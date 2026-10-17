@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-15T19:31:34.614255+00:00",
+  "scope": "BASE-01/02/03 bounded read-only CodeSwitchOS-owned cache space assessment during full157; no cleanup or build authorization implied.",
+  "conclusion": "Current internal headroom is low and falling during native compilation. Sufficiency for remaining full native plus a new debug app and separately staged copy is UNKNOWN; no measured peak or supported numeric reserve establishes it. No artifact is certified ready to relocate during this live run.",
+  "observedSpace": [
+    {
+      "recordedUtc": "2026-10-15T19:28:50.755948+00:00",
+      "availableBytes": 5120000000,
+      "availableGiB": 4.76837158203125
+    },
+    {
+      "recordedUtc": "2026-10-15T19:30:02.387376+00:00",
+      "availableBytes": 3796992000,
+      "availableGiB": 3.536224365234375
+    }
+  ],
+  "spaceInterpretation": "Point-in-time statvfs observations of the internal cache volume. Decrease is not attributed solely to Cargo; no unrelated processes or home directories were inspected. The active build races all metadata observations.",
+  "buildRequirementEvidence": [
+    {
+      "fact": "Full157 native uses the parent-confirmed explicit checkout target; the wrapper also prepares the runner in its aarch64-apple-darwin/debug subtree. Both host and target debug roots show current writes.",
+      "source": "scripts/native.mjs; scripts/native-environment.mjs; scripts/runner-packaging.mjs:58-82; shallow-cache-inventory.json"
+    },
+    {
+      "fact": "Future debug Tauri app targets aarch64-apple-darwin/debug and needs an application executable plus bundle/resources. Both exact codeswitch-desktop and CodeSwitchOS.app outputs are currently absent. Existing host test libraries/binaries cannot be treated as a ready app or zero-cost link.",
+      "source": "old-msrv-flat-measurements.json; target/completion155/local-build-preflight.json"
+    },
+    {
+      "fact": "The reviewed route requires a separate fresh staged app; any previous output bundle present at actual build time must also be preserved. Thus final bundle size alone would not be peak compiler/link/staging cost.",
+      "source": "target/completion155/baseline-build-review.json"
+    },
+    {
+      "fact": "No target-size or linker temporary-space ceiling exists in the inspected preparation record; native156\u2019s parent-reported2.8GB drop is an observation, not an upper bound for full native or app packaging.",
+      "source": "Parent assignment; inspected build preparation"
+    }
+  ],
+  "potentialLaterArchiveCandidates": [
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/msrv-1.88.0",
+      "classification": "Old isolated compiler cache; candidate for separately verified archival after the active lane settles, not a currently certified inactive/portable artifact.",
+      "whyCandidate": "The old directory metadata is dated8October. Current nativeEnvironment and runnerBuildPlan use the explicit target root and never append msrv-1.88.0; +1.88.0 selects toolchain, not this old subdirectory. Current focused/full commands contain no target-dir suffix.",
+      "measuredFlatLeaves": [
+        {
+          "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/msrv-1.88.0/debug/deps",
+          "regularFiles": 1274,
+          "logicalBytes": 641658731,
+          "sumAllocatedBytes": 644349952,
+          "completeOneLevel": true
+        },
+        {
+          "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/msrv-1.88.0/debug/examples",
+          "regularFiles": 10,
+          "logicalBytes": 4864,
+          "sumAllocatedBytes": 20480,
+          "completeOneLevel": true
+        },
+        {
+          "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/msrv-1.88.0/aarch64-apple-darwin/debug/deps",
+          "regularFiles": 507,
+          "logicalBytes": 95076527,
+          "sumAllocatedBytes": 96030720,
+          "completeOneLevel": true
+        }
+      ],
+      "measuredFlatLogicalBytes": 736740122,
+      "sumFlatAllocatedBytes": 740401152,
+      "notMeasured": "build/incremental/fingerprint/resources and full tree; no recursive du. Some files have hard links, and APFS sharing/snapshots prevent equating summed st_blocks with recoverable free space.",
+      "requiredBeforeMove": "After current children settle, verify no active owner/open file and no prior-bundle/evidence dependency on this old target, inventory the exact tree, make a fresh verified off-volume preservation copy and retain a restore manifest before any separately authorized removal. Do not relocate this or any cache during157."
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/toolchains/node-v24.18.0-darwin-arm64.tar.gz",
+      "classification": "Exact52MB cached download; possible later archive candidate only, too small to establish build headroom.",
+      "logicalBytes": 52087559,
+      "allocatedBytes": 52088832,
+      "whyCandidate": "A separate extracted node-v24.18.0-darwin-arm64 runtime directory is present. Inspected current build/qualification paths execute tools, not this tarball; no deletion is needed for this review.",
+      "requiredBeforeMove": "Keep extracted runtime intact; verify archive bytes and consumers before any off-volume move. No liveness/content identity was established here."
+    }
+  ],
+  "excludedFromReclamation": [
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug",
+      "reason": "Active native workspace target; deps/examples/build/incremental and locks are current, regardless of per-file mtime."
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/aarch64-apple-darwin/debug",
+      "reason": "Current runner preparation and planned app target; not inactive."
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/releases",
+      "reason": "Contains14 historical release directories, potentially previous bundles and retained evidence. Excluded; no recursive inspection or reclaim claim."
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/baseline155-preserved-profile-r8mrpc_u",
+      "reason": "Preservation copy for known disposable profile; excluded entirely. Only top-level directory metadata was observed."
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/toolchains/node-v24.18.0-darwin-arm64",
+      "reason": "Extracted executable toolchain may be in use; excluded."
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target",
+      "reason": "Shallow directory is empty; no meaningful recoverable space."
+    },
+    {
+      "path": "Prior staged candidates and repository failure evidence",
+      "reason": "Outside allowed cache inventory or explicitly protected; untouched and no sizes inferred."
+    }
+  ],
+  "recommendation": [
+    "Keep157 serial and leave the active cache untouched. The parent should monitor available space and retain any ENOSPC/interruption as a failed/incomplete run, never a pass.",
+    "After157 settles, recheck free space before starting the debug app build. Do not claim the observed3.797GB is sufficient for compilation, link, bundle creation and a second staged copy.",
+    "If space must be recovered, the isolated old MSRV cache is the only material scoped candidate found; require the exact inactive-owner/dependency and verified-preservation checks above first. Its measured flat leaves (~737MB logical) plus52MB Node archive do not establish enough headroom, and whole-tree/freeable bytes remain unknown.",
+    "Do not remove active incremental/deps files, prior releases, staged bundles, profile copies or failure evidence to force qualification through. No cleanup action is proposed as automatically authorized by this read-only assessment."
+  ],
+  "inspectionLimits": {
+    "recursiveScans": false,
+    "activeDepsOrIncrementalListed": false,
+    "boundedFlatStatMaximumPerOldLeaf": 2048,
+    "oldFlatFilesMeasured": 1791,
+    "fileContentsReadInOwnedCache": false,
+    "profileOrCredentialsRead": false,
+    "cargoOrBuildRun": false,
+    "filesMovedDeletedOrCompressed": false,
+    "rootSourceOrProgressEdited": false
+  },
+  "artifacts": [
+    {
+      "path": "target/completion157/build-space/shallow-cache-inventory.json",
+      "sha256": "26ff8eeb14d253b34218225802133c8a93139878c94b9d71af87151c21837697"
+    },
+    {
+      "path": "target/completion157/build-space/secondary-cache-inventory.json",
+      "sha256": "e636f66e739c2ed66ddfbc6a53b82154e8c3abd62d8719e22041268d06ce7349"
+    },
+    {
+      "path": "target/completion157/build-space/old-msrv-flat-measurements.json",
+      "sha256": "84a29360a836498577ede0f7872517b799161dc2ff8be179653bfda0c53ba8c1"
+    }
+  ],
+  "sourceReferences": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "5dd31c5223accebb3c1b6e6adb3346607d811d0b26b8fbc81e29f32f785688f4"
+    },
+    {
+      "path": "Progress.md",
+      "sha256": "7343dc947396688c1932bdfda46b87b1f6f6bf8ca0e3d6ff61419ea27b046c59"
+    },
+    {
+      "path": "scripts/native-environment.mjs",
+      "sha256": "15944216f19c9630eaaeef4715ac65dcf42821259d1ee7fd2f58e11c27dc8eae"
+    },
+    {
+      "path": "scripts/native.mjs",
+      "sha256": "f05e938c6fa93f4d908987d0abfc3de79f24529ce630168ea2dd94bb9fe2cae3"
+    },
+    {
+      "path": "scripts/runner-packaging.mjs",
+      "sha256": "0e8ad629cc4f2026fabcacfdbdb5d6aee9e1b9169464f42fb8ce7f32b43d1266"
+    },
+    {
+      "path": "scripts/qualification-run.mjs",
+      "sha256": "b2af19d7630ab26d14e3b268b4aa43e0016127092291711189ae4ccb33fb8ba4"
+    },
+    {
+      "path": "target/completion155/baseline-build-review.json",
+      "sha256": "70968d4515ef6126242f3bf5599e787b46f5369eaac784009c0e95eb775ac5ab"
+    },
+    {
+      "path": "target/completion155/local-build-preflight.json",
+      "sha256": "906ca6b0aa6f575a59f2b7170097df05dd4c7c2ca7ded191f6360b30426fdde8"
+    },
+    {
+      "path": "target/completion156/lead/native156.mjs",
+      "sha256": "218c9aba016f0582b37b8d2c2f667658a04bd80912ebd41776918b39485157bd"
+    }
+  ]
+}

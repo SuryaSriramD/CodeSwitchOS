@@ -1,0 +1,62 @@
+{
+  "name": "native",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "--workspace",
+    "--no-fail-fast",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "scope": "Serial Rust workspace tests, including desktop; ignored live tests remain unqualified",
+  "status": "failed",
+  "startedAt": "2026-10-15T19:28:48.191Z",
+  "finishedAt": "2026-10-16T06:57:37.967Z",
+  "recordedAt": "2026-10-16T06:57:37.968Z",
+  "durationMs": 41329797,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "hostBefore": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      3.67333984375,
+      3.96923828125,
+      4.16455078125
+    ],
+    "freeMemoryBytes": 3869442048,
+    "totalMemoryBytes": 25769803776
+  },
+  "hostAfter": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      3.42822265625,
+      3.560546875,
+      4.0048828125
+    ],
+    "freeMemoryBytes": 749125632,
+    "totalMemoryBytes": 25769803776
+  },
+  "evidence": [
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/native.log",
+      "sha256": "9c24a7d0afe17c67c2328a59e53d90a8d28e2bfd762195a88f81841f9972e715"
+    }
+  ],
+  "reason": "Command did not exit successfully; inspect the retained log.",
+  "nativeResults": {
+    "summaries": 49,
+    "passed": 3724,
+    "failed": 6,
+    "ignored": 20,
+    "failedSummaries": 4,
+    "valid": false
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "command": [
+    "node",
+    "--check",
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion173/runner/native173-v1.mjs"
+  ],
+  "exitCode": 0,
+  "output": "",
+  "toolChunk": "499c39",
+  "runnerSha256": "087e4ad711e43b189c269a35e3bd58a805332502ea848bd52d6224ae91f4cc4b",
+  "limitations": "Syntax-only. Runner, account parser, source snapshots and all native commands remain unexecuted."
+}

@@ -1,0 +1,16 @@
+{
+  "name": "format",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "fmt",
+    "--all",
+    "--",
+    "--check"
+  ],
+  "status": "not-run",
+  "reason": "Prerequisite or evidence failure prevented a completed result.",
+  "sourceStable": null,
+  "sourceVerification": "Source captured before first command and after last; root must preserve the sole native lane and no concurrent source writes."
+}

@@ -1,0 +1,60 @@
+{
+  "scope": "Development compilation and focused retained-owner regressions; full workspace, minimum Rust and installed acceptance remain separate",
+  "status": "failed",
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-15T11:29:11.983Z",
+      "finishedAt": "2026-10-15T11:29:19.931Z",
+      "durationMs": 7948,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--keep-going",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "startedAt": "2026-10-15T11:29:19.936Z",
+      "finishedAt": "2026-10-15T11:31:13.605Z",
+      "durationMs": 113666,
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "7f233b902e64a5ab11824fdf5a2740ae2dc1c97ed85c1e2602705404d51683b1",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    }
+  ],
+  "notRun": [
+    "storage-review-queue",
+    "desktop-retained-owners",
+    "orchestrator-retained-originals"
+  ]
+}

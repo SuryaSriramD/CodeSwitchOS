@@ -1,0 +1,76 @@
+{
+  "at": "2026-10-17T06:49:28.719076+00:00",
+  "status": "accepted-focused-journal-reuse-repair",
+  "actualOuterSession": 21221,
+  "actualOuterExit": 0,
+  "outerCompletionChunk": "9e4988",
+  "sourceSha256": "0867095707a3f3e161a5e4c5118f1847ffe9a1ba855b620f1bdc0c1b11ea7900",
+  "sourceIdentitySha256": "01515624532d7bc7ce4077c5517d1247a895337dbe2ff7ed6cd420b75dda2cb8",
+  "sourceInputs": 2314,
+  "sourceStable": true,
+  "counts": {
+    "passed": 126,
+    "failed": 0,
+    "ignored": 0
+  },
+  "selected": 126,
+  "filtered": 2343,
+  "nativeTestDuration": "1507.78s",
+  "formatPassed": true,
+  "strictClippyPassed": true,
+  "actualRust188Passed": true,
+  "processObservation": {
+    "at": "2026-10-17T06:49:02.020065+00:00",
+    "psExit": 0,
+    "matches": [],
+    "scope": "Original five PIDs and PGID32648, exact169 runner, native binary/filter and orchestrator library Cargo command; observer processes excluded.",
+    "toolChunk": "b4604e"
+  },
+  "evidence": [
+    {
+      "path": "result.json",
+      "sha256": "dba91ec810bd63f9970f1b22ac947bd70ff97b0dac7fb929519df227150f6581"
+    },
+    {
+      "path": "source-before.json",
+      "sha256": "3e8109908c6a86d318bc421aba9920bae10e5e277edae38b6f07d5acb4cfeb7c"
+    },
+    {
+      "path": "source-after.json",
+      "sha256": "7990f9d5c97e01b968d01de81b220f5efc11d7e2706682ec4ccb5fccbca66d8e"
+    },
+    {
+      "path": "final-verifier.stdout.json",
+      "sha256": "39e4b9c5eec1e72170f0450d2f44ceadb96158002e82d1a94fbedab07a0ac327"
+    },
+    {
+      "path": "final-verifier.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "final-verifier.execution.json",
+      "sha256": "9dfe37559943c29d21b57eaa767183d61f6ff4e483edbfd73e82da3f81288eca"
+    },
+    {
+      "path": "process-settlement-observation.json",
+      "sha256": "96b0925f6040915f784d531c12f92c49e7cd6e78e58ab4ca87d99ffb91fc5f29"
+    },
+    {
+      "path": "reuse-observation.json",
+      "sha256": "9754aa9795911311af20f9dbf3ca685a35a749995dd14354fef3ee2d3e8badd5"
+    },
+    {
+      "path": "integration-workspace.log",
+      "sha256": "0b2acc9d75742185e6e83dfe322f1cffcf683953d871569ad60f17a9c9e2d7eb"
+    },
+    {
+      "path": "manifest.json",
+      "sha256": "6d84fa65f8e82d2a7f0b48432c99ccce6ca1a1075bb5f2babfe0e02da6bfe761"
+    },
+    {
+      "path": "patch.diff",
+      "sha256": "54d992bc295d1cc142c9ee2da700b16d460528600338a6beb7f962d460af3bfd"
+    }
+  ],
+  "limits": "Focused journal-reuse repair accepted. Five original167 profile prerequisites and initialization failure, three endpoint gates, fresh complete candidate and installed acceptance remain open. No timing-gap attribution."
+}

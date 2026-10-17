@@ -1,0 +1,144 @@
+{
+  "scope": "Step1 BASE-03 capacity diagnosis after accepted history161. Exact v5 seven-file failure-only diagnostic delta; original64-project case once. No cause or behavior repair claim.",
+  "status": "passed",
+  "preflightPassed": true,
+  "sourceStable": true,
+  "interrupted": false,
+  "activityFenceRetained": true,
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-16T12:01:45.358Z",
+      "finishedAt": "2026-10-16T12:02:12.986Z",
+      "durationMs": 27627,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 175,
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--keep-going",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "startedAt": "2026-10-16T12:02:12.988Z",
+      "finishedAt": "2026-10-16T12:03:32.461Z",
+      "durationMs": 79473,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 866,
+      "logSha256": "10ca2a6c41dd32cb7663b89a9bac85c218364ebb7bb4285bfccba1de7d26e6ce",
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "minimum-rust",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "+1.88.0",
+        "check",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked"
+      ],
+      "startedAt": "2026-10-16T12:03:32.466Z",
+      "finishedAt": "2026-10-16T12:04:36.778Z",
+      "durationMs": 64311,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 824,
+      "logSha256": "def6ac13c46e3817c6423270723e133f50502572ef365cd38afaa1331c3de0c7",
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "capacity",
+      "exactTest": "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+      "crate": "codeswitch-orchestrator",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T12:04:36.782Z",
+      "finishedAt": "2026-10-16T12:25:10.089Z",
+      "durationMs": 1233302,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 1513,
+      "logSha256": "e38c74aa382af54df25ae4a5c2fc092fb61e210e47095d16808137be4d662b23",
+      "nativeResults": {
+        "expected": "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+        "announced": [
+          1
+        ],
+        "selected": [
+          "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files"
+        ],
+        "summaries": [
+          {
+            "outcome": "ok",
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered": 2466,
+            "duration": "1172.72s"
+          }
+        ],
+        "passed": true
+      },
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    }
+  ],
+  "notRun": [],
+  "limitations": [
+    "Focused4-command/one original capacity case diagnostic only; no cause, behavior repair, performance, complete workspace, browser, provider or installed acceptance.",
+    "Native descendants are not certified settled by wrapper exit; lead records separate owner settlement and removes the empty activity fence before a later native run."
+  ]
+}

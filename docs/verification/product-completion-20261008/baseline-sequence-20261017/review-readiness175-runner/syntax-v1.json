@@ -1,0 +1,14 @@
+{
+  "at": "2026-10-17T10:30:40.350800+00:00",
+  "command": [
+    "node",
+    "--check",
+    "target/completion175/runner/native175-v2.mjs"
+  ],
+  "exitCode": 0,
+  "output": "",
+  "toolChunk": "d9e12a",
+  "runnerSha256": "ef7efc73cd9210e6c9941a65d3c3adb69c8eb36ddded6598bc3fd4e6b4e4654d",
+  "runnerExecuted": false,
+  "testsExecuted": false
+}

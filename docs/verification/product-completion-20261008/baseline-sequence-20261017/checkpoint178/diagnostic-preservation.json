@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "at": "2026-10-17T12:55:05.986816+00:00",
+  "workItem": "BASE-01",
+  "archive": "/private/tmp/codeswitch-checkpoint178-tnwk2h6r/retained-diagnostic-binaries.tar.gz",
+  "sha256": "7d3844abd0ec2f20214379f361bfc4dc81a5ef00fd4d867511c267631f7e1e44",
+  "bytes": 10433,
+  "members": [
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow163/shadow-feasibility",
+      "gitStatus": "??",
+      "bytes": 34944,
+      "sha256": "d53dabad96e03e3685a448981781ffd4e65eb27683b337d6350e16bba8158d52",
+      "mode": 448,
+      "classification": "exclude-exact-compiled-diagnostic-preserve-in-place"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow164/shadow-feasibility",
+      "gitStatus": "??",
+      "bytes": 34960,
+      "sha256": "dc17a5bef4f6319d839ac1df8cebe44a9d3a85323c9f71d266d2b185832fe711",
+      "mode": 448,
+      "classification": "exclude-exact-compiled-diagnostic-preserve-in-place"
+    }
+  ],
+  "verification": "Exact two archive member bodies and modes verified; originals remain unchanged in place. Temporary internal-volume copy is not a permanent backup. No generated executable enters Git."
+}

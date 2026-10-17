@@ -1,0 +1,27 @@
+{
+  "kind": "Prepared native167 read-only final verifier",
+  "recordedAt": "2026-10-16T17:18:25.607218+00:00",
+  "workItem": "BASE-03",
+  "verifier": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion167/final-evidence-verifier-v1.mjs",
+    "bytes": 13046,
+    "sha256": "4035f2f8904def8e8fc27108db587be7ec62f63679ea070a0a86c29239814175"
+  },
+  "command": [
+    "/opt/homebrew/bin/node",
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion167/final-evidence-verifier-v1.mjs"
+  ],
+  "state": "prepared; not executed",
+  "inputs": "Fixed completed original167 result/command/log/source, frozen runner/observation/review, accepted165 source/result/settlement, reviewed helper and existing release-evidence module.",
+  "output": "JSON to stdout only; lead retains exact output separately after original finalization.",
+  "sourceSnapshotCalled": false,
+  "processOrHostActions": false,
+  "qualificationAccepted": false,
+  "limits": [
+    "Only syntax checking is authorized during preparation; no incomplete live evidence audit.",
+    "Historical gap mapping uses only named cases from the pinned independent review.",
+    "Original strict runner refusal remains unchanged and separately reported.",
+    "Actual outer exit and separate owner settlement require lead verification.",
+    "No new tests or duplicated helper regressions."
+  ]
+}

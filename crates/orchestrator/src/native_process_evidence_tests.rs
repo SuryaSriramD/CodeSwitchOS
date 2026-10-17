@@ -770,7 +770,7 @@ fn original_request_lookup_is_read_only_across_selection_filesystem_and_lifecycl
     std::fs::create_dir(&other).unwrap();
     let catalog = f.service.project_catalog(&f.session).unwrap();
     f.service
-        .open_project(
+        .open_project_fixture(
             &f.session,
             &crate::service::projects::OpenProjectRequest {
                 command_id: Uuid::new_v4().to_string(),
@@ -865,7 +865,7 @@ fn original_request_lookup_after_restart_is_history_only_and_does_not_create_rec
 }
 
 #[test]
-fn unavailable_current_opt_in_never_undoes_original_native_process_evidence() {
+fn optional_review_preparation_is_independent_of_original_native_process_evidence() {
     use crate::learning::LearningScope;
     use crate::learning_review::{ReviewQueueRequest, ReviewSettingsRequest};
     let f = Fixture::new();
@@ -884,8 +884,45 @@ fn unavailable_current_opt_in_never_undoes_original_native_process_evidence() {
             },
         )
         .unwrap();
-    // Deliberately do not warm the current opt-in proof. This tests the real
-    // automatic evidence hook's failure isolation, not a process or reviewer.
+    // Even genuine current opt-in and lifecycle proofs do not put optional
+    // review work on the process persistence/acknowledgement call stack.
+    {
+        let gate = f.service.store.dispatch_guard().unwrap();
+        let mut lifecycle = f
+            .service
+            .store
+            .prepare_native_project_lifecycle_inspection_with_dispatch(&gate, project)
+            .unwrap();
+        for _ in 0..1000 {
+            if lifecycle.progress().complete {
+                break;
+            }
+            f.service
+                .store
+                .advance_native_project_lifecycle_inspection_with_dispatch(&gate, &mut lifecycle)
+                .unwrap();
+        }
+        assert!(lifecycle.progress().complete);
+        let mut setting = f
+            .service
+            .store
+            .prepare_native_namespace_current_with_dispatch(
+                &gate,
+                codeswitch_storage::NativeNamespaceSelection::LearningReviewSettings { project },
+            )
+            .unwrap()
+            .unwrap();
+        for _ in 0..1000 {
+            if setting.progress().complete {
+                break;
+            }
+            f.service
+                .store
+                .advance_native_namespace_current_with_dispatch(&gate, &mut setting)
+                .unwrap();
+        }
+        assert!(setting.progress().complete);
+    }
     let batch = f.prepare();
     let input = f.input(
         &batch.receipt,

@@ -44,4 +44,4 @@ The existing inbox `pendingCount` is the backlog beyond the contiguous Included 
 
 Focused tests cover source/roster binding, queue-without-delivery, immutable post-seal retries, partial ingestion, fair selection, independent acknowledgment/acceptance, out-of-order receipt gaps, concurrent reconciliation, corrupt proofs and repeated restart. The production worker fixture captures the actual child input, checks it against the sealed package and frame hash, verifies inbox receipt prefixes and proves restart does not replay the turn. A replaced shared snapshot is rejected before native setup.
 
-The [implementation status](IMPLEMENTATION_STATUS.md) records assembled check results and remaining native gates. These fixtures do not establish a live supervisor, simultaneous real workers, effective runtime containment or model understanding.
+The [implementation status](../Progress.md#current-completion-baseline) records assembled check results and remaining native gates. These fixtures do not establish a live supervisor, simultaneous real workers, effective runtime containment or model understanding.

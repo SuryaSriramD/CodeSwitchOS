@@ -1,0 +1,46 @@
+{
+  "name": "packaging",
+  "command": [
+    "pnpm",
+    "test:packaging"
+  ],
+  "scope": "Packaging and release evidence unit tests",
+  "status": "passed",
+  "startedAt": "2026-10-16T06:58:08.353Z",
+  "finishedAt": "2026-10-16T06:58:22.835Z",
+  "recordedAt": "2026-10-16T06:58:22.835Z",
+  "durationMs": 14481,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "hostBefore": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      5.53857421875,
+      3.97216796875,
+      4.13330078125
+    ],
+    "freeMemoryBytes": 179470336,
+    "totalMemoryBytes": 25769803776
+  },
+  "hostAfter": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      4.9013671875,
+      3.90771484375,
+      4.10693359375
+    ],
+    "freeMemoryBytes": 390463488,
+    "totalMemoryBytes": 25769803776
+  },
+  "evidence": [
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/packaging.log",
+      "sha256": "0a9eb6a76bbb6384d68d105192672e2f50f709fdd1f49cae61e3cae4bffe423d"
+    }
+  ]
+}

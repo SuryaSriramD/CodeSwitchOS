@@ -1,0 +1,21 @@
+{
+  "complete": true,
+  "outcome": {
+    "name": "native_activity::learning_review::tests::queued_runtime_service_core_blob_and_lease_replacements_never_adopt_new_sources",
+    "status": "ok",
+    "startLine": 34,
+    "statusLine": 34
+  },
+  "summary": {
+    "line": 36,
+    "status": "ok",
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "measured": 0,
+    "filtered": 1515,
+    "duration": "0.38s"
+  },
+  "diagnostics": [],
+  "rawLogUnmodified": true
+}

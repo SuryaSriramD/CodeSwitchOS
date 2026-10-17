@@ -1,0 +1,65 @@
+{
+  "at": "2026-10-17T12:42:07.537640+00:00",
+  "files": [
+    {
+      "source": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-JzoLsI/report.json",
+      "copy": "docs/verification/product-completion-20261008/baseline-browser-build177/fixture/report.json",
+      "bytes": 53312,
+      "sha256": "19dbc28fc02d48a6016106a1fb6130ce910e964a82dcbb147c1ba100bae38884",
+      "sourceMode": 384,
+      "copyMode": 448
+    },
+    {
+      "source": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-JzoLsI/owner-start.json",
+      "copy": "docs/verification/product-completion-20261008/baseline-browser-build177/fixture/owner-start.json",
+      "bytes": 395,
+      "sha256": "6c8d8dd1584e366dd301bfe25f99bef6375b2e6cd88bde3c05f978672507c1f9",
+      "sourceMode": 384,
+      "copyMode": 448
+    },
+    {
+      "source": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-JzoLsI/owner-result.json",
+      "copy": "docs/verification/product-completion-20261008/baseline-browser-build177/fixture/owner-result.json",
+      "bytes": 403,
+      "sha256": "3e2db713b72e5d29307b7a8b325e12e26f192ee1e36c70152ee6613ff6bfc71c",
+      "sourceMode": 384,
+      "copyMode": 448
+    },
+    {
+      "source": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-JzoLsI/source-before.json",
+      "copy": "docs/verification/product-completion-20261008/baseline-browser-build177/fixture/source-before.json",
+      "bytes": 551030,
+      "sha256": "e7a58148c810c54ab544afb1138d6355c52fd19cea3f7e7bfacf1698970e5010",
+      "sourceMode": 384,
+      "copyMode": 448
+    },
+    {
+      "source": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-JzoLsI/source-after.json",
+      "copy": "docs/verification/product-completion-20261008/baseline-browser-build177/fixture/source-after.json",
+      "bytes": 551030,
+      "sha256": "715491f3920daa71098927e2344817801371b80be814fab8590da61422a73c80",
+      "sourceMode": 384,
+      "copyMode": 448
+    },
+    {
+      "source": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-JzoLsI/editor.png",
+      "copy": "docs/verification/product-completion-20261008/baseline-browser-build177/fixture/editor.png",
+      "bytes": 21915,
+      "sha256": "6e73d9cce7159237a24c10009d211503ad01b981b66dd25671a8b882c2065df8",
+      "sourceMode": 420,
+      "copyMode": 448
+    }
+  ],
+  "archive": {
+    "path": "docs/verification/product-completion-20261008/baseline-browser-build177/fixture-originals.tar.gz",
+    "bytes": 256981,
+    "sha256": "378f7248f09b6912a395743885dc7c20eaa1854e21060af474cfeef92f5b00e0",
+    "allMembersByteAndModeVerified": true
+  },
+  "modeLimit": "ExFAT direct copies may report0700; verified archive retains original0600/0644 modes. No xattrs or generated fixture package/cache directories preserved.",
+  "omittedAbsent": [
+    "failure-checkpoint.json",
+    "owner-checkpoint.json"
+  ],
+  "originalsUnchanged": true
+}

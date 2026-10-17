@@ -1,0 +1,33 @@
+{
+  "scope": "Lock-held verified byte preservation of one known disposable verification profile; not authenticated application backup/restore, cold process settlement or native ownership",
+  "startedAt": "2026-10-15T17:41:16.317220+00:00",
+  "source": "/Users/suryasriramduvvuri/Library/Application Support/dev.codeswitchos.desktop/verification-profiles/core-beta-20261005-0c05941-workbench",
+  "status": "passed",
+  "upgradeBackupSibling": "/Users/suryasriramduvvuri/Library/Application Support/dev.codeswitchos.desktop/verification-profiles/core-beta-20261005-0c05941-workbench-upgrade-backups",
+  "openFilePidsBefore": [
+    94483
+  ],
+  "preservedDirectory": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/baseline155-preserved-profile-r8mrpc_u/core-beta-20261005-0c05941-workbench",
+  "copyExitCode": 0,
+  "openFilePidsAfter": [
+    94483
+  ],
+  "entries": 347,
+  "bytesIncludingXattrs": 14902415,
+  "originalApplicationLockHeldThroughout": true,
+  "sourceEntryBytesModesXattrsUnchanged": true,
+  "originalRootAndLockIdentityUnchanged": true,
+  "preservedEntryBytesModesXattrsMatch": true,
+  "upgradeBackupSiblingAbsentAtGuardChecks": true,
+  "sqliteConnectionOpened": false,
+  "rawFilesReadForHashing": true,
+  "keychainRead": false,
+  "restorePerformed": false,
+  "limits": [
+    "The existing advisory lock excludes cooperating app openers only; it is not provider/mount/process settlement.",
+    "No production backup or rollback qualification. No key is copied; the profile name and original app master remain required.",
+    "No directory, lock inode, database or source file was replaced. The private cache copy is an additional retained artifact.",
+    "Manifest comparison covers entry set, bytes, modes and xattrs; timestamps, ACLs and complete metadata preservation or destination crash durability are not qualified."
+  ],
+  "finishedAt": "2026-10-15T17:41:17.022300+00:00"
+}

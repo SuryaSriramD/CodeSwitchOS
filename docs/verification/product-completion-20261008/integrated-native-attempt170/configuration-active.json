@@ -1,0 +1,24 @@
+{
+  "enabled": true,
+  "predecessor": {
+    "runnerSha256": "693ed9d12ec9b22026e6ff1e5ea006075d96d66df3a62d75683cd482d8bd844d",
+    "sourceSha256": "0867095707a3f3e161a5e4c5118f1847ffe9a1ba855b620f1bdc0c1b11ea7900",
+    "sourceIdentitySha256": "01515624532d7bc7ce4077c5517d1247a895337dbe2ff7ed6cd420b75dda2cb8",
+    "sourceAfterSha256": "7990f9d5c97e01b968d01de81b220f5efc11d7e2706682ec4ccb5fccbca66d8e",
+    "resultSha256": "dba91ec810bd63f9970f1b22ac947bd70ff97b0dac7fb929519df227150f6581",
+    "settlementSha256": "2bda91f193f45e9f830414120eaa931c4e39fa8feaf3fe11ef514c5854c7e6e6",
+    "verificationPath": "docs/verification/product-completion-20261008/integrated-native-attempt169/final-verifier.stdout.json",
+    "verificationSha256": "39e4b9c5eec1e72170f0450d2f44ceadb96158002e82d1a94fbedab07a0ac327"
+  },
+  "helpers": {
+    "runCommandSha256": "767116623839dae2ef20f4f1508e1ce3102e1092a302d3e23cd5eda53d26489d",
+    "releaseEvidenceSha256": "b5b2372b0c3069a37cf2dc02000176903f66f90557f2fe1b4b3483dcd1c3c959"
+  },
+  "originalSelectionSha256": "782b77f9d1182db34ce09d1df3c3826109be11950c5792863c617e08ea5bb62b",
+  "patch": {
+    "manifestSha256": "d652187bdf0c3421ac5184c3fdc573d0d52c825703ea20e7eceacf3d29dfa8a4",
+    "patchSha256": "dbef6d687339b9eb2058708e07ebcc4e815720c0c9d631adff730801aff68c9e",
+    "reviewPath": "target/completion170/profile-diagnostics/independent-review-v2.json",
+    "reviewSha256": "69b196e848a5867b15170f2fbc67ab2426ede1e1fc3f0e584cb74a531d232812"
+  }
+}

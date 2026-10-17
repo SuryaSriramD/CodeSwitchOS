@@ -1,0 +1,27 @@
+{
+  "name": "case-02",
+  "test": "native_activity::external_broker::joins::tests::actual_mcp_status_and_stop_reply_before_original_starter_tls_cleanup_is_released",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::external_broker::joins::tests::actual_mcp_status_and_stop_reply_before_original_starter_tls_cleanup_is_released",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T11:43:48.644Z",
+  "finishedAt": "2026-10-17T11:43:51.586Z",
+  "durationMs": 2941,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 1421,
+  "logSha256": "f2e33ed92f8c65b2e1a232727a2d96989cad6d27e33d0ae3aab6bf11165d3ccf"
+}

@@ -1,0 +1,49 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "service::projects::selection::tests::",
+    "project_lifecycle::current::tests::"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.37s
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 49s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 16 tests
+test project_lifecycle::current::tests::actual_absent_source_completes_one_page_at_a_time_and_finishes_once_without_writes ... ok
+test project_lifecycle::current::tests::changed_core_refuses_pending_and_completed_original_without_restarting_it ... ok
+test project_lifecycle::current::tests::completed_owner_cannot_publish_later_state_but_new_inspection_reports_it_without_effects ... ok
+test project_lifecycle::current::tests::finished_original_rechecks_without_reissuing_inspection_and_rejects_changed_source ... ok
+test project_lifecycle::current::tests::held_dispatch_variants_do_not_reacquire_and_reject_a_foreign_guard ... ok
+test project_lifecycle::current::tests::original_stop_or_deadline_is_sticky_before_pages_and_final_publication ... ok
+test project_lifecycle::current::tests::same_core_and_database_cannot_move_original_custody_to_another_store ... ok
+test service::projects::selection::tests::actual_lifecycle_deletion_before_selection_publisher_blocks_write ... ok
+test service::projects::selection::tests::changed_source_rejects_original_owner_without_rebuilding_it ... ok
+test service::projects::selection::tests::completed_target_cohort_uses_genuine_ready_lifecycle_owner_without_new_deadline ... ok
+test service::projects::selection::tests::fresh_selection_requires_actual_source_archive_lifecycle_pages ... ok
+test service::projects::selection::tests::lost_fixed_commit_result_recovers_original_without_another_write ... ok
+test service::projects::selection::tests::original_recovery_precedes_stopped_expired_owner_checks ... ok
+test service::projects::selection::tests::removal_cohort_derives_active_destination_and_rejects_removed_membership ... ok
+test service::projects::selection::tests::stopped_selection_does_not_publish_or_reopen_same_owner ... ok
+test service::projects::selection::tests::stopped_upper_selection_cannot_use_successful_lower_cohort_as_a_writer ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 2450 filtered out; finished in 5.73s
+

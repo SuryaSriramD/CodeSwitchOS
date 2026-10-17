@@ -1,0 +1,307 @@
+[
+  {
+    "review": "startup-smoke-review.json",
+    "sha256": "ae794c50ac957afe10fcb4c3570b72bd33e11a268a268f8a1652af93c7746c62",
+    "sources": [
+      {
+        "path": "apps/desktop/src-tauri/src/application_profile.rs",
+        "sha256": "200bf40153ddeef32e46eeb3ee4eefee8d0ea3df02c2b1bc2b6f3c42ca8a851b",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/lib.rs",
+        "sha256": "15b84a46a3f008473c0e943403e693b57e440aa17e363fbcdff4b49c391523b9",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src/useAutomaticWorkspaceStartup.ts",
+        "sha256": "3a65695917c04f5f83e5a6c5ee99ea3163db7b36ae01310205b1213fea559fc6",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src/App.tsx",
+        "sha256": "35019ee882e54420aeb83424142b00e53d3d473e370dbce53e543164f027da1a",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src/DirectConversation.tsx",
+        "sha256": "765ab4e548dbcb13cca67788f5bc119a6467ca2565505553364c547c37d5fa5a",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src/direct-chat-owner.ts",
+        "sha256": "d5fe0bcf65a1e35dbf2563cb3c7aa36426ffc3b969c7b3d9e3c282c941d034b5",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/direct_chat.rs",
+        "sha256": "a99ca2de6b9729694f9f9fa37133aca6f9f02d9faaa150e1b18bf2408e572b09",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/direct_chat_continuation.rs",
+        "sha256": "34dceedda246a7617ca2d0a2a033c29832b9848b9f23216e1c258c1f80585349",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/direct_chat_archive_service.rs",
+        "sha256": "6e4a57cfc7dedb50f17b8d0887c6f95bf717b328934309962a67c4f574ea20a3",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/direct_chat_archive_status.rs",
+        "sha256": "e0258e1e00f7dd948d0436cff890a364c862ce4ac4a7a5e2beced5248b63ef05",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/direct_chat_models.rs",
+        "sha256": "693e502a42fbc27aa33f8dcb882cec228e590757461a555529c878c48b3d7222",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/direct_chat_claude.rs",
+        "sha256": "c37d0ea03fd4b2fecd5c136ef6da7a07c1c0e99bf8b1d3d05e37a66d691ccb65",
+        "match": true
+      },
+      {
+        "path": "crates/providers/src/discovery.rs",
+        "sha256": "89a19070025ab821da77e69734d2859bcabc46d8dece7ad8d347f10419444e13",
+        "match": true
+      },
+      {
+        "path": "crates/orchestrator/src/execution.rs",
+        "sha256": "aaf582d5888666106d28066c3d0d095abe044903e2f64433080e7030fde4af8f",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/recovery.rs",
+        "sha256": "c443640a241899331297e78e36f3d2c26e980f8d8d030ffddef86fc75d4e2021",
+        "match": true
+      },
+      {
+        "path": "crates/orchestrator/src/startup_recovery.rs",
+        "sha256": "4ba2a75825895489df4f6350a2b569613d77786b16744a84cd1aa65d8202b232",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/inbox_ingestion.rs",
+        "sha256": "b7c6fc709a1e258b140f6daafd1c9640f218bb1218420cbc48c75bee03389f98",
+        "match": true
+      },
+      {
+        "path": "crates/orchestrator/src/team_inbox_pump.rs",
+        "sha256": "61342a975eb79f5188b245b7399000a38e864af97d1e6972b5d1f6086f3eb80e",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/project_capture.rs",
+        "sha256": "0458d6dd9f883af0a7779cc75618fb6849b4539dacc28505f16757097f197886",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/workspace_executor.rs",
+        "sha256": "251b850d80b85e045b0fbcd30e2ff043bc9f9974da779999419c22e100aed16f",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/native_activity.rs",
+        "sha256": "d305b3fd783aca9fd1f5a7baf66810a9d06c610688aa22c78789122ba2b9fdc2",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/native_activity_learning_reviewer.rs",
+        "sha256": "73b81ac8b89e4b56a5c0be293aef2b7dc7f793796e7f6909e17da50b61300120",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/learning_review.rs",
+        "sha256": "e77cbf97745f00f12db6ef4b186d9867e8cfcbe03cdb5a9f39bff4d64c885a48",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/ide_task_evidence.rs",
+        "sha256": "4b2df75ad0d1650d9df6b6454929b3b39835a2b23cdad1e46c8fdea9a0fc8a5f",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/ide_terminal_evidence.rs",
+        "sha256": "883b1ba0bec0fd7a517bebf01c92964189ad1cdb6f57f8ba2d68b392616cd3cc",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/ide_review_enqueue.rs",
+        "sha256": "a19367e7e0ea25b5906a5b1ecc24e0aed2943e388ee078cc67e4a49053f0b2a0",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src/NativeTeamWorkspace.tsx",
+        "sha256": "53e08455d1c28ceb0ebf26652906649c154af9c91995760ed5bea44c12ec0b6c",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src/native-team-workspace-owner.ts",
+        "sha256": "657f258f448733e3a8363167a9fa5e592effb7bd5a1e084480b502f36af253c5",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src/ImportedHistoryContext.tsx",
+        "sha256": "30c00c1c8a80ae38e67fa480ae65b5bffc4b1fc057974a750983979bb96a2884",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src/NativeProcessEvidence.tsx",
+        "sha256": "65ef8b0944be19e69ee4490253bd06d593a2c1fcedceb641d255f73db1856928",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src/ChatArchive.tsx",
+        "sha256": "b931b7f46872681a1c0a22991f61504ee5eca9359fd46f344a1b4484802cb8ac",
+        "match": true
+      }
+    ]
+  },
+  {
+    "review": "profile-preservation-review.json",
+    "sha256": "232673da228b5226a2787232776f5be95ce42e02c95c2db9d0240a09ea297ac1",
+    "sources": [
+      {
+        "path": "AGENTS.md",
+        "sha256": "5dd31c5223accebb3c1b6e6adb3346607d811d0b26b8fbc81e29f32f785688f4",
+        "match": true
+      },
+      {
+        "path": "Progress.md",
+        "reviewTimeHash": "0cb0ba272ffaa7c6d423e3b432ee2fdc42ad6c9eca2e0d8b2a812f34032abdf5",
+        "currentHash": "0cb0ba272ffaa7c6d423e3b432ee2fdc42ad6c9eca2e0d8b2a812f34032abdf5",
+        "mutableProgressRecord": true
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/application_profile.rs",
+        "sha256": "200bf40153ddeef32e46eeb3ee4eefee8d0ea3df02c2b1bc2b6f3c42ca8a851b",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/lib.rs",
+        "sha256": "15b84a46a3f008473c0e943403e693b57e440aa17e363fbcdff4b49c391523b9",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/provider_connections_upgrade.rs",
+        "sha256": "b2eb5cd9c2f13db18e0e6158456f608805904e0fe26a39a2b048adb3a091bfb5",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/admission_startup.rs",
+        "sha256": "29a0281c8c639dceed709ff68242744f96723b5c8eab59ea6c015927436e8862",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/offline_backup.rs",
+        "sha256": "1cf4aa1c88d7028f7364e387ec1c5ab0c25e820eab44d65dff382baf4cc7fe61",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/offline_recovery.rs",
+        "sha256": "5e09e8938a1e3b1846754889e82ce73a042052d931a0f53923112ed7097d4718",
+        "match": true
+      },
+      {
+        "path": "crates/storage/src/lib.rs",
+        "sha256": "17189ba4a255b5ebf0ea86f0aa393e90c6e606b8c12b694fafbb9a1aaff69de4",
+        "match": true
+      },
+      {
+        "path": "crates/storage/src/backup.rs",
+        "sha256": "80982e29a25b0594afad5b8a416b0e2b8288a204529b2771e47b7a9db0dbdd12",
+        "match": true
+      },
+      {
+        "path": "crates/storage/src/backup_upgrade.rs",
+        "sha256": "cfadb1b683c0c70d4a4c987f1fa2ce3e10e12753b992256df970d9bf7652e686",
+        "match": true
+      },
+      {
+        "path": "crates/storage/src/backup_live_source.rs",
+        "sha256": "95bf420dd083bc59d5de36d83c7b02668c8fed959102bbf46b0370208be4fd52",
+        "match": true
+      },
+      {
+        "path": "crates/storage/src/dispatch_gate.rs",
+        "sha256": "45fe8063a7f38262ec1f46cb6ebabc4759138bfab3eedc212614eaf8f350b153",
+        "match": true
+      },
+      {
+        "path": "crates/storage/src/blobs.rs",
+        "sha256": "b4172261881a2cf734f1a6fd6d828a2efeb4b6b5684d171e9cdb40dcf960669f",
+        "match": true
+      },
+      {
+        "path": "crates/orchestrator/src/service.rs",
+        "sha256": "ee9f8a59625b36868aa4f69bf2e044190b1c93a0eff72ce3ca583bcb933b4c25",
+        "match": true
+      },
+      {
+        "path": "crates/orchestrator/src/execution.rs",
+        "sha256": "aaf582d5888666106d28066c3d0d095abe044903e2f64433080e7030fde4af8f",
+        "match": true
+      },
+      {
+        "path": "crates/orchestrator/src/startup_recovery.rs",
+        "sha256": "4ba2a75825895489df4f6350a2b569613d77786b16744a84cd1aa65d8202b232",
+        "match": true
+      },
+      {
+        "path": "crates/orchestrator/src/team_inbox_pump.rs",
+        "sha256": "61342a975eb79f5188b245b7399000a38e864af97d1e6972b5d1f6086f3eb80e",
+        "match": true
+      },
+      {
+        "path": "docs/coordinated-backup.md",
+        "sha256": "5ef0b7ca30335b4c07e523d81f8ba0ef7cf811e15e1f7915a0feb98df4be5d61",
+        "match": true
+      },
+      {
+        "path": "target/completion155/installed-input-review.json",
+        "sha256": "74f7225418a968216c24c484c71559e7305d26f3b5abafa78505df9ca542bfc3",
+        "match": true
+      },
+      {
+        "path": "crates/orchestrator/src/connections_metadata_upgrade.rs",
+        "sha256": "f0ee882fc8b6aff2e65c1440d8c28075eaae360a64f6d9aa5306fbd16602ee6f",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/release_cohort_startup.rs",
+        "sha256": "597fb9072730da5632159eb9838f0c3e6f1f8a17d18442eacf92bc96a8178016",
+        "match": true
+      }
+    ]
+  },
+  {
+    "review": "preserve-profile-review.json",
+    "sha256": "05fea35ccbdc92f9aad4526dc321270275ecc5e2baef3b196e981e34aeb93c69",
+    "sources": [
+      {
+        "path": "AGENTS.md",
+        "sha256": "5dd31c5223accebb3c1b6e6adb3346607d811d0b26b8fbc81e29f32f785688f4",
+        "match": true
+      },
+      {
+        "path": "Progress.md",
+        "reviewTimeHash": "0cb0ba272ffaa7c6d423e3b432ee2fdc42ad6c9eca2e0d8b2a812f34032abdf5",
+        "currentHash": "0cb0ba272ffaa7c6d423e3b432ee2fdc42ad6c9eca2e0d8b2a812f34032abdf5",
+        "mutableProgressRecord": true
+      },
+      {
+        "path": "crates/storage/src/backup.rs",
+        "sha256": "80982e29a25b0594afad5b8a416b0e2b8288a204529b2771e47b7a9db0dbdd12",
+        "match": true
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/application_profile.rs",
+        "sha256": "200bf40153ddeef32e46eeb3ee4eefee8d0ea3df02c2b1bc2b6f3c42ca8a851b",
+        "match": true
+      }
+    ]
+  }
+]

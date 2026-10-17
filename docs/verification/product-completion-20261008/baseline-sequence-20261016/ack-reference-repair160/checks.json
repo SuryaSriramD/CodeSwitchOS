@@ -1,0 +1,65 @@
+[
+  {
+    "argv": [
+      "rustfmt",
+      "--edition",
+      "2021",
+      "--config",
+      "skip_children=true",
+      "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-reference-repair/source/crates/orchestrator/tests/workspace_observation/inventory.rs"
+    ],
+    "exitCode": 127,
+    "output": "zsh:1: command not found: rustfmt\n",
+    "scope": "Initial lookup only; no file edited by missing command"
+  },
+  {
+    "argv": [
+      "/Users/suryasriramduvvuri/.cargo/bin/rustfmt",
+      "--edition",
+      "2021",
+      "--config",
+      "skip_children=true",
+      "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-reference-repair/source/crates/orchestrator/tests/workspace_observation/inventory.rs"
+    ],
+    "exitCode": 0,
+    "output": "",
+    "scope": "Copied file formatted"
+  },
+  {
+    "argv": [
+      "/Users/suryasriramduvvuri/.cargo/bin/rustfmt",
+      "--check",
+      "--edition",
+      "2021",
+      "--config",
+      "skip_children=true",
+      "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-reference-repair/source/crates/orchestrator/tests/workspace_observation/inventory.rs"
+    ],
+    "cwd": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-reference-repair",
+    "exitCode": 0,
+    "output": ""
+  },
+  {
+    "argv": [
+      "git",
+      "apply",
+      "--check",
+      "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-reference-repair/repair.patch"
+    ],
+    "cwd": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-reference-repair/base",
+    "exitCode": 0,
+    "output": ""
+  },
+  {
+    "argv": [
+      "git",
+      "apply",
+      "--reverse",
+      "--check",
+      "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-reference-repair/repair.patch"
+    ],
+    "cwd": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-reference-repair/source",
+    "exitCode": 0,
+    "output": ""
+  }
+]

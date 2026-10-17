@@ -1,0 +1,97 @@
+{
+  "at": "2026-10-17T07:03:04.005005+00:00",
+  "status": "accepted-focused-profile-diagnostics",
+  "actualOuterSession": 67857,
+  "actualOuterExit": 0,
+  "outerCompletionChunk": "4f1542",
+  "sourceSha256": "a3f6cb169224dac1109220017daedea4b1203815f5cad7369b79426abedd23a6",
+  "sourceIdentitySha256": "5d5a434ce95c0aab16a245d296911838a0349b0c95e10d69d9b620d3ef7964c6",
+  "sourceInputs": 2314,
+  "sourceStable": true,
+  "formatPassed": true,
+  "strictClippyPassed": true,
+  "actualRust188Passed": true,
+  "counts": {
+    "passed": 5,
+    "failed": 0,
+    "ignored": 0
+  },
+  "outcomes": [
+    {
+      "name": "supervisor_instructions::tests::accepted_failed_review_is_explicitly_reselected_after_delivery_and_decided_once",
+      "status": "ok",
+      "duration": "3.07s",
+      "diagnostics": 0
+    },
+    {
+      "name": "supervisor_instructions::tests::exact_retry_preserves_original_receipt_and_successful_action_is_single_use",
+      "status": "ok",
+      "duration": "2.21s",
+      "diagnostics": 0
+    },
+    {
+      "name": "supervisor_instructions::tests::large_decided_backlog_advances_in_bounded_bookkeeping_without_model_decisions",
+      "status": "ok",
+      "duration": "16.99s",
+      "diagnostics": 0
+    },
+    {
+      "name": "supervisor_instructions_desktop::tests::nested_summary_string_and_evidence_bounds_are_independent",
+      "status": "ok",
+      "duration": "2.74s",
+      "diagnostics": 0
+    },
+    {
+      "name": "supervisor_instructions_desktop::tests::pagination_authenticates_fixed_bounds_target_and_current_progress",
+      "status": "ok",
+      "duration": "4.86s",
+      "diagnostics": 0
+    }
+  ],
+  "processObservation": {
+    "at": "2026-10-17T07:02:19.131758+00:00",
+    "psExit": 0,
+    "matches": [],
+    "scope": "Original170-retry1 PID/PGID48979, exact runner and matching native/Cargo commands; observer excluded",
+    "toolChunk": "b58070"
+  },
+  "evidence": [
+    {
+      "path": "result.json",
+      "sha256": "f553d973a669c468431f040a59b94259c1b8bc8f6b08bb914756ba41e7a5ec36"
+    },
+    {
+      "path": "source-before.json",
+      "sha256": "b234e8448ddf4e79e22ef4e62cb11417b9a0a17f21a85da4ee16c99f351a1b71"
+    },
+    {
+      "path": "source-after.json",
+      "sha256": "91d8dbb27e3e1eff3f0cd8a3279f502bdfdb3075c5b122fc84d0972fb271488b"
+    },
+    {
+      "path": "lead-verification.json",
+      "sha256": "9e0386f14a8a5ee6337a89f16a08133fe33aa27d00e5f359bfc38db412a185dc"
+    },
+    {
+      "path": "process-settlement-observation.json",
+      "sha256": "2cfeb8e0ce91ae373e4a92cdedfe5e39dd0d6299f2716f7d3a869226dbdff85b"
+    },
+    {
+      "path": "manifest-v2.json",
+      "sha256": "d652187bdf0c3421ac5184c3fdc573d0d52c825703ea20e7eceacf3d29dfa8a4"
+    },
+    {
+      "path": "profile-diagnostics-v2.patch",
+      "sha256": "dbef6d687339b9eb2058708e07ebcc4e815720c0c9d631adff730801aff68c9e"
+    },
+    {
+      "path": "configuration-active.json",
+      "sha256": "de05c616c8faf0f2c95667668ed4c5734497c5b7b102ecb3825f48100a764a92"
+    },
+    {
+      "path": "native170-retry1.mjs",
+      "sha256": "02868d5ae2a0f68c058d39ed62e251c505ac4282b2f63a3247d30b628ba949c0"
+    }
+  ],
+  "limits": "Current five focused tests pass without diagnostics; original167 failures remain unattributed. No expiry repair, full baseline, endpoint or installed acceptance."
+}

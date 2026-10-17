@@ -1,0 +1,50 @@
+--- a/crates/storage/src/evidence_read_budget_tests.rs
++++ b/crates/storage/src/evidence_read_budget_tests.rs
+@@ -317,12 +317,16 @@
+         let target = if external { &peer } else { &store };
+         // A real write through the existing connection, bypassing only the
+         // public dispatch gate so the unchanged-source check sees this race.
++        // Updating the row preserves the original command foreign key.
+         assert_eq!(
+             target
+                 .connection
+                 .lock()
+                 .unwrap()
+-                .execute("DELETE FROM projections WHERE projection_key='read'", [])
++                .execute(
++                    "UPDATE projections SET revision=revision+1 WHERE projection_key='read'",
++                    [],
++                )
+                 .unwrap(),
+             1
+         );
+@@ -330,6 +334,6 @@
+         assert!(budget.check().is_err());
+         assert!(store.load_projection("read").is_err());
+         drop(budget);
+-        assert!(store.load_projection("read").unwrap().is_none());
+-    }
+-}
++        assert_eq!(store.load_projection("read").unwrap().unwrap().revision, 2);
++    }
++}
+--- a/crates/orchestrator/src/experiment_restricted_canary_tests.rs
++++ b/crates/orchestrator/src/experiment_restricted_canary_tests.rs
+@@ -1312,7 +1312,7 @@
+             assert_eq!(
+                 connection
+                     .execute(
+-                        "DELETE FROM projections WHERE projection_key=?1",
++                        "UPDATE projections SET revision=revision+1 WHERE projection_key=?1",
+                         [projection]
+                     )
+                     .unwrap(),
+@@ -1355,7 +1355,7 @@
+     assert_eq!(
+         connection
+             .execute(
+-                "DELETE FROM projections WHERE projection_key=?1",
++                "UPDATE projections SET revision=revision+1 WHERE projection_key=?1",
+                 [positive_control::key(f.command.experiment_id)]
+             )
+             .unwrap(),

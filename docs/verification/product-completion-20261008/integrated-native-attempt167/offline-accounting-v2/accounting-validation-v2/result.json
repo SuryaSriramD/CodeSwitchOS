@@ -1,0 +1,88 @@
+{
+  "kind": "Isolated offline accounting validation",
+  "createdAt": "2026-10-16T16:23:44.596060+00:00",
+  "inputs": [
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion167/interleaved-accounting-v2.mjs",
+      "bytes": 10606,
+      "sha256": "12ef768dfcf901bb8ab002e1187e935a203567e31bf86c48e5a99bd9bdda82e0"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion167/interleaved-accounting-tests.mjs",
+      "bytes": 9891,
+      "sha256": "ef335d54827936133033e33dc889ecc4952a1848e55c8f7207cdfe7052c7744f"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion167/accounting-review/review-v2.json",
+      "bytes": 3694,
+      "sha256": "7fba6725ef2966787b3e8db6571018be36094fad0d116dc672e422f993114e53"
+    }
+  ],
+  "checks": [
+    {
+      "name": "module-syntax",
+      "command": [
+        "/opt/homebrew/bin/node",
+        "--check",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion167/interleaved-accounting-v2.mjs"
+      ],
+      "exitCode": 0,
+      "elapsedMs": 63,
+      "stdout": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion167/accounting-validation-v2/module-syntax.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion167/accounting-validation-v2/module-syntax.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "tests-syntax",
+      "command": [
+        "/opt/homebrew/bin/node",
+        "--check",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion167/interleaved-accounting-tests.mjs"
+      ],
+      "exitCode": 0,
+      "elapsedMs": 55,
+      "stdout": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion167/accounting-validation-v2/tests-syntax.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion167/accounting-validation-v2/tests-syntax.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "string-tests",
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion167/interleaved-accounting-tests.mjs"
+      ],
+      "exitCode": 0,
+      "elapsedMs": 104,
+      "stdout": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion167/accounting-validation-v2/string-tests.stdout",
+        "bytes": 5580,
+        "sha256": "e049ea7018459ca819059475cc6d9bc7ff13027df277f268f2465d85d3500799"
+      },
+      "stderr": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion167/accounting-validation-v2/string-tests.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "passed": true,
+  "limits": [
+    "No native, Cargo, browser, process inspection or host commands.",
+    "No live qualification artifact reads or active runner changes.",
+    "Synthetic source guards do not authenticate real source; final native167 acceptance remains with the lead."
+  ]
+}

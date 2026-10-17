@@ -1,6 +1,6 @@
 # Desktop staged learning proposals
 
-Current status · 4 October 2026: manual proposals now have immutable paired evaluation, explicit promotion, future-turn selection and rollback. See [reviewed learning evaluation](learning-evaluation.md) and [current completion register](../PRODUCT_TRACKER.md#phase-7-complete-recall-and-restricted-automatic-learning). Restricted automatic reviewers and complete item lifecycle/search remain unfinished.
+Current status · 4 October 2026: manual proposals now have immutable paired evaluation, explicit promotion, future-turn selection and rollback. See [reviewed learning evaluation](learning-evaluation.md) and [current completion register](../Progress.md#phase-7-complete-recall-and-restricted-automatic-learning). Restricted automatic reviewers and complete item lifecycle/search remain unfinished.
 
 The following is the preserved **18 September component record**. Its statements about unavailable evaluation/promotion describe that original slice, not the present product.
 

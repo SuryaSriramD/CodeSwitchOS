@@ -1,0 +1,104 @@
+{
+  "kind": "BASE-03 diagnostic158 exact legacy receipt failure reconciliation",
+  "createdAtUtc": "2026-10-16T07:13:05.500949+00:00",
+  "sourceManifest": {
+    "path": "source-manifest.json",
+    "sha256": "4e4edb0a2207217b5d0516665815e6df0c1b7c21317c0a8bd27a3da756f6f877"
+  },
+  "observed": {
+    "case": "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+    "result": "One exact case failed; zero passed or ignored",
+    "exitCode": 101,
+    "timeout": false,
+    "externalSignal": false,
+    "panic": "projects_tests.rs:874:14 unwrap returned Persistence(\"Local project records could not be verified\")",
+    "panicLogLineLf": 25,
+    "logBytes": 3648,
+    "logSha256": "199035023c257f2a34725830b48592408bde5d9bd1258e799966826f0bf54b2c",
+    "logDigestVerified": true,
+    "originalBinarySha256FromPlan": "e3c6bfeb649c7af74bfca43060636ff56e8b4a7724eb8335b46c2387dcae4033",
+    "sourceSha256FromPrelaunch": "228145bc858d799e3c3f5498be207836b43d97b99ad456191de18b5b654e24ae",
+    "sourceIdentitySha256FromPrelaunch": "34052b92bf0b6f2cbaaa12c6a2264b0c952ed018043cfb28063f1667af8537a0",
+    "identityLimit": "This review consumes retained plan/prelaunch identities; it does not rehash or run the binary. The case result marks logFinal=false and does not prove descendant settlement; a separate lead settlement record reports the unchanged log and absent direct child/group for this source-only Store/filesystem case."
+  },
+  "sourceTrace": [
+    {
+      "path": "crates/orchestrator/src/projects_tests.rs",
+      "lines": "793-855",
+      "fact": "Fresh disposable encrypted Store/Core; the original catalogue/ACTIVE is deliberately written through commit_with_updates and that write succeeds before the observed panic."
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "lines": "549-568,624-646,702-725",
+      "fact": "Legacy API delegates to commit_observed_with_inventory with None; it does not synthesize public inventory for this original UUID."
+    },
+    {
+      "path": "crates/storage/src/commit_engine.rs",
+      "lines": "480-505",
+      "fact": "Original command is persisted; inventory.publish is conditional on Some. None invalidates old public mappings, while protected continuity publication remains separately retained."
+    },
+    {
+      "path": "crates/orchestrator/src/projects_tests.rs",
+      "lines": "856-875",
+      "fact": "Deletion inventory and original evidence reads and directory rename all return before first duplicate lookup; the actual panic is the unwrap of that lookup at874."
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection.rs",
+      "lines": "691-705,104-123",
+      "fact": "open_project_fixture first prepares one retained owner; prepare calls project_original before any current inspection/page, folder revalidation or fresh publication."
+    },
+    {
+      "path": "crates/orchestrator/src/projects.rs",
+      "lines": "304-324",
+      "fact": "project_original calls strict read_native_desktop_selection_original; storage failure is mapped by persist before catalogue/result/request/event checks."
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+      "lines": "506-518,140-156",
+      "fact": "One Deferred transaction loads the exact original and invokes catalog_original. After valid catalogue shape/attribution, its line156 unconditionally requires original inventory."
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_project.rs",
+      "lines": "194-203",
+      "fact": "inventory_in returns None when neither an inventory commit nor inventory-origin rows exist for this exact original; the strict caller converts that None to IntegrityFailed."
+    },
+    {
+      "path": "crates/orchestrator/src/projects.rs",
+      "lines": "553-554",
+      "fact": "persist discards the underlying error variant and emits exactly Persistence(\"Local project records could not be verified\")."
+    }
+  ],
+  "attribution": {
+    "conclusion": "The observed original-binary failure is at the exact historical lookup predicted by the source audit. The fixture deliberately supplies no public inventory, while the selected strict reader requires it. That is a deterministic contract mismatch and a source-backed sufficient explanation for this case.",
+    "precision": "The panic contains only the upper generic Persistence value, not the internal Storage variant or a backtrace. IntegrityFailed at the inventory requirement is source-derived, not a captured lower stack frame. No transient contention, sleep or capacity explanation is needed for this deterministic mismatch, but no general statement is made about other cases.",
+    "alreadyCompletedInFailedCase": [
+      "Real legacy commit",
+      "Read of existing deletion inventory",
+      "Read of original command evidence",
+      "Directory rename"
+    ],
+    "notReached": [
+      "Successful original duplicate assertion",
+      "Post-recovery unchanged inventory/original assertions",
+      "Changed same-UUID request refusal assertion"
+    ]
+  },
+  "frozenRepairReconciliation": {
+    "patchSha256": "e7cda948baa84904f6034483580a8c71b393eecdab8132af42d15458ce330a76",
+    "independentReviewSha256": "c5e839e6fbf52b2a24a89753f16f3a4ee55a0561eb4bbf4aff0c918cb6f99ec8",
+    "disposition": "No candidate revision is indicated by this diagnostic. The new history-only reader is adopted only in project_original and retains original request/catalogue/result/event checks. It authenticates full protected original evidence without asserting public-inventory ownership. Existing strict readers/current/archive/publication checks remain unchanged.",
+    "historicalFlowAfterRepair": "A verified Some receipt becomes Source::Historical in preparation, complete() bypasses fresh pages, and commit_project_selection repeats exact original verification and returns duplicate=true without any fresh publisher. executionAvailable remains false.",
+    "validationRequired": "Run unchanged original failing case plus the 23 source-selected focused cases after lead integration, with formatting/strict compilation and minimum-version checks. All remain unrun on this candidate.",
+    "scopeLimits": [
+      "No generic inventory-None fallback or legacy classification",
+      "No current companion reconstruction requirement",
+      "No new authority or write/backfill",
+      "True pre-continuity originals without protected proof remain unavailable"
+    ]
+  },
+  "nonClaims": [
+    "This158 result does not recover the buffered157 panic or prove identical host conditions. It confirms the same named original-binary case fails at the predicted boundary.",
+    "No repair/runtime pass, full baseline acceptance, or project-capacity diagnosis.",
+    "No process, source, Progress, Cargo or runtime changes by this review."
+  ]
+}

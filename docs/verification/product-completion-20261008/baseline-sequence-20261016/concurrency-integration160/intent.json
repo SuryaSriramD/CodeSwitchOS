@@ -1,0 +1,9 @@
+{
+  "createdAt": "2026-10-16T10:34:07.602593+00:00",
+  "file": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+  "baseSha256": "ec3239b3e9a14bb73d82b030fa048fecf832e27ecdbeff942c4a2f506591f153",
+  "sourceSha256": "f8d68d507626e218177ae92023470ee4062bc48486e8cca330c0b150041dac3c",
+  "patchSha256": "1fbd85447f0872bec985a2956123eda417f33abd57de51f356053e3f157c9b91",
+  "sourceReference": "diagnostic-native-attempt158/source-after.json",
+  "scope": "One test-only setup relocation; assertions, barrier race and production code unchanged."
+}

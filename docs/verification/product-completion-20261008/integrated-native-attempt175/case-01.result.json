@@ -1,0 +1,27 @@
+{
+  "name": "case-01",
+  "test": "native_activity::learning_review::tests::altered_original_request_and_poisoned_reply_never_release_retained_resources",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::learning_review::tests::altered_original_request_and_poisoned_reply_never_release_retained_resources",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T12:30:06.346Z",
+  "finishedAt": "2026-10-17T12:30:49.977Z",
+  "durationMs": 43630,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 1504,
+  "logSha256": "e3eb88ecad2e95a0a49e11b7682285cdae25e7dc00b275f7a8d41f2c4d986c28"
+}

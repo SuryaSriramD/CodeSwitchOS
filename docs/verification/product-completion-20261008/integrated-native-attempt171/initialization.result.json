@@ -1,0 +1,27 @@
+{
+  "name": "initialization",
+  "test": "worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T07:11:14.147Z",
+  "finishedAt": "2026-10-17T07:12:10.697Z",
+  "durationMs": 56550,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 1150,
+  "logSha256": "83193671e809b28c0fe41e038d92b5d445fb82b1a0a52d7d65d75aa1581c09ab"
+}

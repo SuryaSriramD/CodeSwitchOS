@@ -1,0 +1,20 @@
+{
+  "name": "case-11",
+  "test": "native_activity::learning_review::tests::stop_of_actual_store_blocked_original_prevents_metadata_write_without_replacement",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::learning_review::tests::stop_of_actual_store_blocked_original_prevents_metadata_write_without_replacement",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T12:31:00.669Z"
+}

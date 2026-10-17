@@ -1,0 +1,14 @@
+{
+  "recordedAt": "2026-10-16T06:45:31.671886+00:00",
+  "observationSha256": "f529d20e1843260d29fa9652924f5327ce3ab78a6826734131a56baf7d846bd5",
+  "sectionStart": 415868,
+  "sectionEndExclusive": 426841,
+  "sectionBytes": 10973,
+  "sectionSha256": "a20856867750912b876dcd184ec62a7024b95ea464b0f4b94ddbcbed1587dcce",
+  "uniquePassed": 105,
+  "failed": 0,
+  "ignored": 0,
+  "navigationPasses": 1,
+  "summary": "105 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in1539.86s",
+  "limits": "Only this completed admission target; whole native, final source and other suites pending."
+}

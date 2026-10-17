@@ -1,0 +1,47 @@
+{
+  "at": "2026-10-17T11:38:03.369232+00:00",
+  "scope": "BASE-03 exact reviewed two-file join fixture; no new Connections feature",
+  "settled176Sha256": "26a5f81871a31c85d70a2ea45064842e37d1bf5765b42fd54f3909dfbdc526b5",
+  "sourceBaseSha256": "7cc573269367f58f9549a79ede9073b7c9466e2a0361ce445e7b2167bb2971ab",
+  "sourceBaseIdentitySha256": "8abe41dce73ceb4035350cb413bbffa82473665d941a7008485562c311647394",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+      "base": {
+        "sha256": "66f46a260376288cd32067ad6a3127810dfe7785375ecffc01646681dc1ccd2b",
+        "bytes": 18416,
+        "mode": "0o700"
+      },
+      "after": {
+        "sha256": "9830ac9ff2ad8000fe6e6c2e8fddbf1fead20ac40751d2265345c5fccb0d7bd7",
+        "bytes": 18690,
+        "mode": "0o700"
+      }
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_external_broker_join_tests.rs",
+      "base": {
+        "sha256": "f2584fd933cce5bf7c63c8fd9fb1037c3ad081c550a150d7ebbb02ad35085c8e",
+        "bytes": 8256,
+        "mode": "0o700"
+      },
+      "after": {
+        "sha256": "238e2166c652a6db5faf5a1e9e7f89cca8c435bf3e578e3c5c0950285477bd72",
+        "bytes": 8276,
+        "mode": "0o700"
+      }
+    }
+  ],
+  "configSha256": "c7aaae11e88947fe88c1b3970d884edb0788457d46eefeb35bb053775865db40",
+  "runnerSha256": "087e4ad711e43b189c269a35e3bd58a805332502ea848bd52d6224ae91f4cc4b",
+  "final172PinsVerified": {
+    "sourceBeforeSha256": "7ccd4e9435d526b6b6f37d46c0214a83cf914f50e892b7f73167d3d818f0d1d0",
+    "sourceAfterSha256": "036cd152a8157af2856e7048c3a6b57ab2dfc290c18e5da9d69f516753735610",
+    "resultSha256": "c323fa81127437393347bfb8a36a5d8e8ee52ef17e502cb92284c87bfaffe932",
+    "checksSha256": "13112f467692d310387c57041d28a226731e188eeaf30d2af590f56e47095d8a",
+    "outerResultSha256": "f236cb4181d0e896e558099e3eefb96c73cf94700ab55c2f4f8dd3ab1a9dc510",
+    "settlementSha256": "f5f6b2eb8f713521aed4c13081e4fb09a236eb6b5b6116a8cc78d8c6ebb19694"
+  },
+  "focusedVerification": "not-run",
+  "sourceAcceptance": false
+}

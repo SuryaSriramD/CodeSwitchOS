@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "kind": "bounded-source-diagnosis",
+  "date": "2026-10-17",
+  "scope": "BASE-03; five native167 supervisor/desktop failures; no repair/runtime/source changes",
+  "inputs": [
+    {
+      "path": "crates/orchestrator/src/admission.rs",
+      "sha256": "16c2ef02572d0c5678618e966d7a7b9fc7f59dfee7ce3627eb98b34ec713d09c"
+    },
+    {
+      "path": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "sha256": "f8d68d507626e218177ae92023470ee4062bc48486e8cca330c0b150041dac3c"
+    },
+    {
+      "path": "crates/orchestrator/src/supervisor_instructions_desktop_tests.rs",
+      "sha256": "c1cbee310973b770f411003dea66869fbeb55e8750d15fac7c98b40ca1bb46c1"
+    },
+    {
+      "path": "crates/providers/src/session/mod.rs",
+      "sha256": "b43aab3790d5aeb152e5b148c2848a425bb1252f8e48e72ec8b78adf59a9caa4"
+    }
+  ],
+  "priorMaps": [
+    "docs/verification/product-completion-20261008/integrated-native-attempt167/source-triage/supervisor-source-map-v1.json",
+    "docs/verification/product-completion-20261008/integrated-native-attempt167/source-triage/desktop-source-map-v1.json"
+  ],
+  "originalFooter": "docs/verification/product-completion-20261008/integrated-native-attempt167/orchestrator.log; first standalone failures: section",
+  "confirmed": [
+    {
+      "case": "accepted_failed_review_is_explicitly_reselected_after_delivery_and_decided_once",
+      "panic": "supervisor_instructions_tests.rs:858:18",
+      "stage": "review_selection.submit_once; before successful return from synthetic transport submission",
+      "error": "Permission: Execution profile is revoked, expired or bound to another runtime/role"
+    },
+    {
+      "case": "exact_retry_preserves_original_receipt_and_successful_action_is_single_use",
+      "panic": "supervisor_instructions_tests.rs:180:18",
+      "stage": "Fixture::with_profile_lifetime.record_profile; fixture construction does not finish",
+      "error": "InvalidInput: A new exact qualified profile observation is required"
+    },
+    {
+      "case": "large_decided_backlog_advances_in_bounded_bookkeeping_without_model_decisions",
+      "panic": "supervisor_instructions_tests.rs:557:14",
+      "stage": "Fixture::frame.prepare_turn; before admission/submit for that review",
+      "error": "Permission: Execution profile is revoked, expired or bound to another runtime/role"
+    },
+    {
+      "case": "nested_summary_string_and_evidence_bounds_are_independent",
+      "panic": "supervisor_instructions_tests.rs:557:14",
+      "stage": "Fixture::frame.prepare_turn; before desktop-bound assertions",
+      "error": "Permission: Execution profile is revoked, expired or bound to another runtime/role"
+    },
+    {
+      "case": "pagination_authenticates_fixed_bounds_target_and_current_progress",
+      "panic": "supervisor_instructions_tests.rs:858:18",
+      "stage": "review_selection.submit_once; the footer does not distinguish its three review invocations",
+      "error": "Permission: Execution profile is revoked, expired or bound to another runtime/role"
+    }
+  ],
+  "exactBranches": [
+    {
+      "source": "admission.rs:890-905",
+      "stage": "record_profile",
+      "predicate": "profile.id.is_nil OR profile.revoked OR invalid lowercase64-hex profile_hash OR expires_at_ms<=now_ms OR any nil native evidence UUID OR profile ID already registered",
+      "ordering": "after current core, original-command recovery, current admission snapshot and expected-revision checks; before connection/physical-directory verification, qualification guard and profile commit"
+    },
+    {
+      "source": "admission.rs:1955-1976",
+      "stage": "eligible_profile",
+      "predicate": "profile.revoked OR expires_at_ms<=now_ms OR profile.connection!=current.connection OR profile.role!=requested role",
+      "ordering": "profile exists; failure occurs before validate_registered_profile. At submit_once this is line1423 and precedes the durable claim and transport callback; this is not the separate post-claim expiration error at1489."
+    }
+  ],
+  "fixtureEvidence": [
+    "tests55-56 establishes default600000ms lifetime. tests170 computes expiry from fresh wall-clock now per each of the three registration calls; a long lifetime of the whole test binary does not age a fixture created later.",
+    "tests136-138 and171-173 construct new UUIDv4 profile/evidence IDs; tests174 sets revoked=false. tests168 obtains a digest formatted as lowercase SHA256 hex (session/mod.rs192-193,588-589). Each listed profile is registered once into a newly initialized Store.",
+    "tests148-155 registers Worker/Worker/Supervisor against the one cloned connection. supervisor_selection uses the same connection and supervisor_profile at309 and357; worker selection uses matching worker profiles and the same connection at361-409. None of these five test bodies revokes a profile, replaces the account or deliberately alters its role.",
+    "The fixture registers all profiles before policies, context/plan preparation, backlog creation and later reviews. It binds these otherwise non-timing regression tests to a finite real wall-clock profile prerequisite; that dependency can fail before their intended assertions.",
+    "Native159 exact_retry passed on matching supervisor tests/admission source. That does not repair or invalidate the current assembled failure."
+  ],
+  "inferenceAndLimits": [
+    "Under the ordinary documented fixture path, expiry is the only changing member of the rejected predicate; revocation, role/connection mismatch, nil IDs/bad hash or duplicate profile are not intentionally produced. This is strong source-supported inference, not observation of the exact evaluated clause.",
+    "The footer has no profile expiry timestamp, original predicate wall-clock sample, monotonic elapsed value, profile ordinal or review ordinal. It cannot distinguish real elapsed work, scheduling/suspension, wall-clock change, or unexpected fixture state. No attribution to the overnight observation gap is made.",
+    "The broad Permission error does not mean qualification validation failed: the eligibility branch returns before that call. The broad InvalidInput error does not establish duplicate enrollment or missing native qualification.",
+    "For accepted_failed_review and pagination, common helper panic lines do not tell which review invocation failed. The backlog failure likewise does not identify its review iteration. No supervisor decision/pagination defect is established by these failures."
+  ],
+  "smallestNextDiscriminator": [
+    "After original run/source/owner settlement, use one bounded test-only diagnostic increment at the two exact rejection sites. Retain the original short-circuit predicates, single wall-clock comparison and error values; capture the wall-clock sample actually used in the predicate, not a later replacement sample.",
+    "On rejection only, best-effort write fixed named flags: revoked, expired, connection_mismatch, role_mismatch; registration additionally nil_id, invalid_hash, nil_evidence, duplicate_id. Record expiry and evaluated wall-clock values; do not emit account/runtime identities, hashes, paths, input or credentials. Do not retry or refresh profiles.",
+    "A small fixture-local start wall-clock/Instant and stage elapsed diagnostic at the existing failed Result sites can distinguish elapsed work from wall-clock movement. Keep600000ms and all production deadlines/fences unchanged. Do not introduce a global clock override or extend lifetimes as an assumed repair.",
+    "Run the existing five exact tests only after that reviewed diagnostic is integrated. If they pass, retain native167 as unattributed prerequisite failures; a later pass alone cannot establish the clock cause. If predicate evidence confirms expiry, then choose a bounded fixture-time design or performance repair based on the measured interval, preserving separate real expiry controls."
+  ],
+  "notPerformed": [
+    "No native/compiler/test/process/host operation",
+    "No database read or source/Progress edit",
+    "No deadline/limit/assertion change",
+    "No repair overlay or global clock framework"
+  ]
+}

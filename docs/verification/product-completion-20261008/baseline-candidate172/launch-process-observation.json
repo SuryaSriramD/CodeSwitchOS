@@ -1,0 +1,23 @@
+{
+  "at": "2026-10-17T07:25:18.634136+00:00",
+  "actualPsExit": 0,
+  "chunk": "b5736b",
+  "owners": [
+    {
+      "pid": 63650,
+      "ppid": 2003,
+      "pgid": 63650,
+      "startLocal": "Sat Oct 17 12:54:35 2026",
+      "command": "node target/completion172/launch.mjs"
+    },
+    {
+      "pid": 63651,
+      "ppid": 63650,
+      "pgid": 63650,
+      "startLocal": "Sat Oct 17 12:54:35 2026",
+      "command": "/usr/bin/caffeinate -i node target/completion172/launch.mjs"
+    }
+  ],
+  "status": "running",
+  "settlementConfirmed": false
+}

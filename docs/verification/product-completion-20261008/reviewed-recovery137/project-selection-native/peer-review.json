@@ -1,0 +1,29 @@
+{
+  "patchSha256": "3e3671ff41ddc9a113ef327f32ec905183b7bde2c61e14e45c0c0e971760a210",
+  "storageDependencySha256": "c175d6dbec6d1f02ef3d05cdc03d331c936cdcf3d5f3498340ba7d84baf8630b",
+  "reviewers": [
+    {
+      "agent": "/root/storage_recovery",
+      "scope": "Upper/lower recipe compatibility; exact protected original recovery; archive typed digest; lifecycle/Core/source ordering; actual native join; final sticky Stop delta",
+      "result": "source review clear; no Cargo/tests"
+    },
+    {
+      "agent": "/root/review_recovery",
+      "scope": "Native worker and IPC; exact registry pairs; independent Stop; actual join publication; unknown retention; no REQUEST_GATE across pages; observer-waker adapter",
+      "result": "source review clear at 283a27e49908702d6984e07aa4a5fc50f654882769ae60d4189c71e875d11439; final delta changes only upper sticky negative control and observer comment, no worker/IPC behavior"
+    }
+  ],
+  "checks": {
+    "rustfmt": "pass",
+    "gitApplyCheck": "pass",
+    "cargo": "not run",
+    "runtimeTests": "not run",
+    "frontend": "parent owned",
+    "installed": "not run"
+  },
+  "newRegressionCounts": {
+    "orchestrator": 6,
+    "desktop": 8
+  },
+  "remaining": "Parent records Progress.md, integrates storage+upper+frontend together and runs exact-candidate checks."
+}

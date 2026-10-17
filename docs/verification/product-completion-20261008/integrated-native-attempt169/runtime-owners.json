@@ -1,0 +1,43 @@
+{
+  "at": "2026-10-17T06:40:15.960563+00:00",
+  "psExit": 0,
+  "originalOuterSession": 21221,
+  "originalOwner": 32648,
+  "processes": [
+    {
+      "pid": 32648,
+      "ppid": 2003,
+      "pgid": 32648,
+      "started": "Sat Oct 17 11:07:30 2026",
+      "command": "node target/completion169/run.mjs"
+    },
+    {
+      "pid": 32649,
+      "ppid": 32648,
+      "pgid": 32648,
+      "started": "Sat Oct 17 11:07:30 2026",
+      "command": "/usr/bin/caffeinate -i node target/completion169/run.mjs"
+    },
+    {
+      "pid": 33550,
+      "ppid": 32648,
+      "pgid": 32648,
+      "started": "Sat Oct 17 11:09:06 2026",
+      "command": "node scripts/native.mjs cargo test -p codeswitch-orchestrator --lib --offline --locked worker_artifact::tests::integration_candidate::integration_workspace:: -- --test-threads=1"
+    },
+    {
+      "pid": 33558,
+      "ppid": 33550,
+      "pgid": 32648,
+      "started": "Sat Oct 17 11:09:06 2026",
+      "command": "/Users/suryasriramduvvuri/.rustup/toolchains/stable-aarch64-apple-darwin/bin/cargo test -p codeswitch-orchestrator --lib --offline --locked worker_artifact::tests::integration_candidate::integration_workspace:: -- --test-threads=1"
+    },
+    {
+      "pid": 33967,
+      "ppid": 33558,
+      "pgid": 32648,
+      "started": "Sat Oct 17 11:09:46 2026",
+      "command": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b worker_artifact::tests::integration_candidate::integration_workspace:: --test-threads=1"
+    }
+  ]
+}

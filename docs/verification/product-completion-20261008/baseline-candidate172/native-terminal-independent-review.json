@@ -1,0 +1,1459 @@
+{
+  "schema": 1,
+  "kind": "independent completed native172 terminal audit only",
+  "workItem": "BASE-03",
+  "recordedAt": "2026-10-17T11:06:36.440221+00:00",
+  "status": "complete-failed",
+  "accountingComplete": true,
+  "qualificationAccepted": false,
+  "sourceSettlementVerified": false,
+  "ownerSettlementVerified": false,
+  "command": {
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "--workspace",
+      "--no-fail-fast",
+      "--locked",
+      "--",
+      "--test-threads=1"
+    ],
+    "status": "failed",
+    "exitCode": 101,
+    "signal": null,
+    "interrupted": false,
+    "startedAt": "2026-10-17T07:27:22.661Z",
+    "finishedAt": "2026-10-17T11:00:13.120Z",
+    "durationMs": 12770391
+  },
+  "log": {
+    "bytes": 806490,
+    "sha256": "e5d2742593a4d26ad106570d8fbbba5adcd601fe70edbed8b17ba68007e4c476"
+  },
+  "counts": {
+    "passed": 6199,
+    "failed": 7,
+    "ignored": 23
+  },
+  "uniqueTargetQualifiedOutcomes": 6229,
+  "targetCounts": {
+    "passed": 47,
+    "failed": 3,
+    "incomplete": 0
+  },
+  "targets": [
+    {
+      "key": "unit:codeswitch_desktop:src/lib.rs",
+      "headerLine": 32,
+      "announcementLine": 34,
+      "announced": 1516,
+      "summaryLine": 1584,
+      "counts": {
+        "passed": 1502,
+        "failed": 4,
+        "ignored": 10
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "1223.88s",
+      "uniqueExplicitOutcomes": 1516,
+      "interleavedCases": 0,
+      "status": "failed",
+      "outcomeSequenceSha256": "5b0575c0ebbc8555de5d52b341c2cb08d8034687132da18639d48ab5c51a7884"
+    },
+    {
+      "key": "unit:codeswitch_desktop:src/main.rs",
+      "headerLine": 1587,
+      "announcementLine": 1589,
+      "announced": 0,
+      "summaryLine": 1591,
+      "counts": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "0.00s",
+      "uniqueExplicitOutcomes": 0,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "key": "unit:codeswitch_orchestrator:src/lib.rs",
+      "headerLine": 1593,
+      "announcementLine": 1595,
+      "announced": 2469,
+      "summaryLine": 4350,
+      "counts": {
+        "passed": 2466,
+        "failed": 0,
+        "ignored": 3
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "8221.25s",
+      "uniqueExplicitOutcomes": 2469,
+      "interleavedCases": 20,
+      "status": "passed",
+      "outcomeSequenceSha256": "6f29c169c1367eeb5179da5094bd76b850bbd155f8618c65ba1ba45f5060f472"
+    },
+    {
+      "key": "integration:admission:tests/admission.rs",
+      "headerLine": 4352,
+      "announcementLine": 4354,
+      "announced": 105,
+      "summaryLine": 4461,
+      "counts": {
+        "passed": 105,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "1317.91s",
+      "uniqueExplicitOutcomes": 105,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "22fb8fe495b0e4bf53e882a3106bb4f8fb5e7b8969980e848d75dea1ee8790dc"
+    },
+    {
+      "key": "integration:backup_recovery:tests/backup_recovery.rs",
+      "headerLine": 4463,
+      "announcementLine": 4465,
+      "announced": 2,
+      "summaryLine": 4469,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "1.69s",
+      "uniqueExplicitOutcomes": 2,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "a4ffb832a74b62ea6d90792edcabe1d8d5d29450fd5571cc6ecacdd9ae7e182c"
+    },
+    {
+      "key": "integration:capture_archive:tests/capture_archive.rs",
+      "headerLine": 4471,
+      "announcementLine": 4473,
+      "announced": 35,
+      "summaryLine": 4510,
+      "counts": {
+        "passed": 35,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "134.56s",
+      "uniqueExplicitOutcomes": 35,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "bc93194b196c533696ff87f4396684dfe88f1c9a3a4a5dc77698d971bbcd78c8"
+    },
+    {
+      "key": "integration:capture_desktop:tests/capture_desktop.rs",
+      "headerLine": 4512,
+      "announcementLine": 4514,
+      "announced": 4,
+      "summaryLine": 4520,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "0.93s",
+      "uniqueExplicitOutcomes": 4,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "e5738fcd38ba0a426fc0bbdc3993eddafa5904a9f9933d0eeae0aeba0cd5b80e"
+    },
+    {
+      "key": "integration:connections:tests/connections.rs",
+      "headerLine": 4522,
+      "announcementLine": 4524,
+      "announced": 6,
+      "summaryLine": 4532,
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "17.84s",
+      "uniqueExplicitOutcomes": 6,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "8cbd88237d99361e9a0e6254a4df99d5fead736c3bf10a843c6f4e01459ab353"
+    },
+    {
+      "key": "integration:context:tests/context.rs",
+      "headerLine": 4534,
+      "announcementLine": 4536,
+      "announced": 8,
+      "summaryLine": 4546,
+      "counts": {
+        "passed": 8,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "1.46s",
+      "uniqueExplicitOutcomes": 8,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "51580dc2f99ebaf7d63cd1d4a8136dfa8763f76704016276924e7e497e2faac3"
+    },
+    {
+      "key": "integration:context_delivery:tests/context_delivery.rs",
+      "headerLine": 4548,
+      "announcementLine": 4550,
+      "announced": 16,
+      "summaryLine": 4568,
+      "counts": {
+        "passed": 16,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "7.30s",
+      "uniqueExplicitOutcomes": 16,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "e0b0d8f5b891487fb4ebae92c5df316e62105589cbb3dd9fb7fc226300a79869"
+    },
+    {
+      "key": "integration:coordination:tests/coordination.rs",
+      "headerLine": 4570,
+      "announcementLine": 4572,
+      "announced": 6,
+      "summaryLine": 4580,
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "0.01s",
+      "uniqueExplicitOutcomes": 6,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "d89cb7f4b17c80db408bd4013cb014063a5ace8c6c52791de720c36dd2598846"
+    },
+    {
+      "key": "integration:execution:tests/execution.rs",
+      "headerLine": 4582,
+      "announcementLine": 4584,
+      "announced": 10,
+      "summaryLine": 4596,
+      "counts": {
+        "passed": 10,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "0.98s",
+      "uniqueExplicitOutcomes": 10,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "2236c43c97a0dce1b3d154f63bde822b70b7b9365d65137156d50e4aa5180a21"
+    },
+    {
+      "key": "integration:managed_workspace:tests/managed_workspace.rs",
+      "headerLine": 4598,
+      "announcementLine": 4600,
+      "announced": 11,
+      "summaryLine": 4613,
+      "counts": {
+        "passed": 10,
+        "failed": 0,
+        "ignored": 1
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "5.95s",
+      "uniqueExplicitOutcomes": 11,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "e405708b9ba9bd507487968d35b36abb68b26f163254d960dc5c8cfd7c356a1e"
+    },
+    {
+      "key": "integration:native_transport:tests/native_transport.rs",
+      "headerLine": 4615,
+      "announcementLine": 4617,
+      "announced": 31,
+      "summaryLine": 4650,
+      "counts": {
+        "passed": 31,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "25.59s",
+      "uniqueExplicitOutcomes": 31,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "a1a9e2e6df1325a6df5d5cc2994f5fed6225dd03a8f8bdd56409e8521fcc4855"
+    },
+    {
+      "key": "integration:persistence:tests/persistence.rs",
+      "headerLine": 4652,
+      "announcementLine": 4654,
+      "announced": 6,
+      "summaryLine": 4662,
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "1.36s",
+      "uniqueExplicitOutcomes": 6,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "6cad02f5324826f3677783196614fcd789f21c79bc5972ba20ce76daa32aad05"
+    },
+    {
+      "key": "integration:plans:tests/plans.rs",
+      "headerLine": 4664,
+      "announcementLine": 4666,
+      "announced": 29,
+      "summaryLine": 4697,
+      "counts": {
+        "passed": 29,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "2.98s",
+      "uniqueExplicitOutcomes": 29,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "7c2d8c076d272d2ddfe615f1f68f5752c7f2e9d13fc9e63dc72b3ad741f5cb61"
+    },
+    {
+      "key": "integration:project_diff_desktop:tests/project_diff_desktop.rs",
+      "headerLine": 4699,
+      "announcementLine": 4701,
+      "announced": 3,
+      "summaryLine": 4706,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "0.22s",
+      "uniqueExplicitOutcomes": 3,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "5c0b671db77aa4f302b11f6942cfd23585a226be8ca0993db17bda530d19d233"
+    },
+    {
+      "key": "integration:qualification_canary_contract:tests/qualification_canary_contract.rs",
+      "headerLine": 4708,
+      "announcementLine": 4710,
+      "announced": 1,
+      "summaryLine": 4713,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "0.11s",
+      "uniqueExplicitOutcomes": 1,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "56a720554f73171f094b1a38cc4ecb692ba5138f6353191fa49cc953ccaa4b64"
+    },
+    {
+      "key": "integration:qualification_fixture_contract:tests/qualification_fixture_contract.rs",
+      "headerLine": 4715,
+      "announcementLine": 4717,
+      "announced": 1,
+      "summaryLine": 4720,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "0.00s",
+      "uniqueExplicitOutcomes": 1,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "159a5a5a9b34c6342cdc4f7efdd02204a34fec9692ffd19437ae0c00e1651e2a"
+    },
+    {
+      "key": "integration:supervisor_context_delivery:tests/supervisor_context_delivery.rs",
+      "headerLine": 4722,
+      "announcementLine": 4724,
+      "announced": 10,
+      "summaryLine": 4736,
+      "counts": {
+        "passed": 10,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "2.23s",
+      "uniqueExplicitOutcomes": 10,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "45fc7febeb7cb81f8e9469b57b2d3ad932f66a9fe7935dc0ead040b4f7bb87fd"
+    },
+    {
+      "key": "integration:supervisor_execution:tests/supervisor_execution.rs",
+      "headerLine": 4738,
+      "announcementLine": 4740,
+      "announced": 11,
+      "summaryLine": 4753,
+      "counts": {
+        "passed": 11,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "1.49s",
+      "uniqueExplicitOutcomes": 11,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "0a7d2df2343e6595262a57a67aed53ee0a21607cce27b3747ff76562d98b7b28"
+    },
+    {
+      "key": "integration:workspace_observation:tests/workspace_observation.rs",
+      "headerLine": 4755,
+      "announcementLine": 4757,
+      "announced": 27,
+      "summaryLine": 4786,
+      "counts": {
+        "passed": 27,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "34.17s",
+      "uniqueExplicitOutcomes": 27,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "23504d91710770f01a96dfcefea11eb3f1bf1a8715c767114e9be46dab2639b0"
+    },
+    {
+      "key": "integration:workspace_storage:tests/workspace_storage.rs",
+      "headerLine": 4788,
+      "announcementLine": 4790,
+      "announced": 15,
+      "summaryLine": 4807,
+      "counts": {
+        "passed": 15,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "3.40s",
+      "uniqueExplicitOutcomes": 15,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "0a9bc9821efc4f4bd3ff34427e91d083a3524a9449f1a6194cd6bcf2a18302db"
+    },
+    {
+      "key": "unit:codeswitch_providers:src/lib.rs",
+      "headerLine": 4809,
+      "announcementLine": 4811,
+      "announced": 159,
+      "summaryLine": 4972,
+      "counts": {
+        "passed": 159,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "17.97s",
+      "uniqueExplicitOutcomes": 159,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "1e37684e97bb357af3726314d7c3d3d379e9c2e0efbf90e1c27ebcc6c91ffe10"
+    },
+    {
+      "key": "integration:codex_named_permissions:tests/codex_named_permissions.rs",
+      "headerLine": 4974,
+      "announcementLine": 4976,
+      "announced": 11,
+      "summaryLine": 4989,
+      "counts": {
+        "passed": 11,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "0.01s",
+      "uniqueExplicitOutcomes": 11,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "90292cf9be89d0c28e1c51e354d3eec8f0dae39a1f519f267e3addf42b3a6dac"
+    },
+    {
+      "key": "integration:codex_supervisor_reads:tests/codex_supervisor_reads.rs",
+      "headerLine": 4991,
+      "announcementLine": 4993,
+      "announced": 17,
+      "summaryLine": 5012,
+      "counts": {
+        "passed": 17,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "0.22s",
+      "uniqueExplicitOutcomes": 17,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "b28a54a8192feb5a71dae5c5cae6ec1afbb0bfbae46d2d217ffd6d7bed6d0ea1"
+    },
+    {
+      "key": "integration:codex_worker_context_reads:tests/codex_worker_context_reads.rs",
+      "headerLine": 5014,
+      "announcementLine": 5016,
+      "announced": 11,
+      "summaryLine": 5029,
+      "counts": {
+        "passed": 11,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "0.22s",
+      "uniqueExplicitOutcomes": 11,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "3a04e7b5079da1aa88094a3d60f4284d62f0ce4f9fa65b8f9554d9e07bca06d0"
+    },
+    {
+      "key": "integration:session_input_answers:tests/session_input_answers.rs",
+      "headerLine": 5031,
+      "announcementLine": 5033,
+      "announced": 10,
+      "summaryLine": 5045,
+      "counts": {
+        "passed": 10,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "0.02s",
+      "uniqueExplicitOutcomes": 10,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "d6cf3b5cfe202e18fb919e26910d9b919d4778acc1ac449cf9fab8243e6b100e"
+    },
+    {
+      "key": "integration:session_questions:tests/session_questions.rs",
+      "headerLine": 5047,
+      "announcementLine": 5049,
+      "announced": 6,
+      "summaryLine": 5057,
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "0.02s",
+      "uniqueExplicitOutcomes": 6,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "cea114c52b10ee2a8078db7227b9ab142d4b5d47b25f8ea2d90e719b66894209"
+    },
+    {
+      "key": "integration:sessions:tests/sessions.rs",
+      "headerLine": 5059,
+      "announcementLine": 5061,
+      "announced": 28,
+      "summaryLine": 5091,
+      "counts": {
+        "passed": 28,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "0.36s",
+      "uniqueExplicitOutcomes": 28,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "f6c458fa8c7916e4b7d9959422aae2f9a21989bc642d0a9432a10a1f8ecbc393"
+    },
+    {
+      "key": "unit:codeswitch_runner:src/lib.rs",
+      "headerLine": 5093,
+      "announcementLine": 5095,
+      "announced": 50,
+      "summaryLine": 5147,
+      "counts": {
+        "passed": 50,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "0.09s",
+      "uniqueExplicitOutcomes": 50,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "14a694fffd2a678f4440c621e36c59eab3dfd9cf95384de31af28821c75d3a6e"
+    },
+    {
+      "key": "unit:codeswitch_runner:src/main.rs",
+      "headerLine": 5149,
+      "announcementLine": 5151,
+      "announced": 0,
+      "summaryLine": 5153,
+      "counts": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "0.00s",
+      "uniqueExplicitOutcomes": 0,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "key": "integration:anchored:tests/anchored.rs",
+      "headerLine": 5155,
+      "announcementLine": 5157,
+      "announced": 5,
+      "summaryLine": 5164,
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "0.49s",
+      "uniqueExplicitOutcomes": 5,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "acc6cfaf39f8e37888a8ac09ef352639425a796d649fb73917dae3abf90a90a1"
+    },
+    {
+      "key": "integration:client:tests/client.rs",
+      "headerLine": 5166,
+      "announcementLine": 5168,
+      "announced": 15,
+      "summaryLine": 5185,
+      "counts": {
+        "passed": 15,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "29.51s",
+      "uniqueExplicitOutcomes": 15,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "b10b7f3c97eb6dcd82028458549becc31c68022e699b0c503c0f82b62ed96827"
+    },
+    {
+      "key": "integration:duplex:tests/duplex.rs",
+      "headerLine": 5187,
+      "announcementLine": 5189,
+      "announced": 6,
+      "summaryLine": 5197,
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "1.69s",
+      "uniqueExplicitOutcomes": 6,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "81410342ce0e1e78a95ed450ecd6a7795b8819023943da18d50ea14d1a91214a"
+    },
+    {
+      "key": "integration:egress_canary:tests/egress_canary.rs",
+      "headerLine": 5199,
+      "announcementLine": 5201,
+      "announced": 2,
+      "summaryLine": 5223,
+      "counts": {
+        "passed": 0,
+        "failed": 2,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "0.01s",
+      "uniqueExplicitOutcomes": 2,
+      "interleavedCases": 0,
+      "status": "failed",
+      "outcomeSequenceSha256": "d56495378203041a2d063d795188700358e8a7994da4a72f0b42c596953cb289"
+    },
+    {
+      "key": "integration:egress_canary_v2:tests/egress_canary_v2.rs",
+      "headerLine": 5226,
+      "announcementLine": 5228,
+      "announced": 2,
+      "summaryLine": 5248,
+      "counts": {
+        "passed": 1,
+        "failed": 1,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "0.14s",
+      "uniqueExplicitOutcomes": 2,
+      "interleavedCases": 0,
+      "status": "failed",
+      "outcomeSequenceSha256": "5c87266d0fb4a9f9f2ee5fd60ad1f64da79a0cc4e551ae2cd3623c1a5a8a7ea3"
+    },
+    {
+      "key": "integration:qualification_canary:tests/qualification_canary.rs",
+      "headerLine": 5251,
+      "announcementLine": 5253,
+      "announced": 4,
+      "summaryLine": 5259,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "0.12s",
+      "uniqueExplicitOutcomes": 4,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "5663f674a65b743493b0d0646aed8c446beee672da2c0b9c1ee0ed2433c71b72"
+    },
+    {
+      "key": "integration:qualification_experiment_protocol:tests/qualification_experiment_protocol.rs",
+      "headerLine": 5261,
+      "announcementLine": 5263,
+      "announced": 9,
+      "summaryLine": 5274,
+      "counts": {
+        "passed": 9,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "0.13s",
+      "uniqueExplicitOutcomes": 9,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "67a95f6246ba303739a07a4ca4216e143c2bb5b0745e430fdc7155de469db293"
+    },
+    {
+      "key": "integration:runtime_probe_protocol:tests/runtime_probe_protocol.rs",
+      "headerLine": 5276,
+      "announcementLine": 5278,
+      "announced": 8,
+      "summaryLine": 5288,
+      "counts": {
+        "passed": 8,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "0.01s",
+      "uniqueExplicitOutcomes": 8,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "f79e13021f86ee28bff3c9a657d537b8fa081f9ecf38ece2a035df877bdd0c4b"
+    },
+    {
+      "key": "integration:startup_canary:tests/startup_canary.rs",
+      "headerLine": 5290,
+      "announcementLine": 5292,
+      "announced": 2,
+      "summaryLine": 5296,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "0.11s",
+      "uniqueExplicitOutcomes": 2,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "30c937a6da9d8b96821ac9f396ecd235b2e2b8db756667457795ac975b8cc56c"
+    },
+    {
+      "key": "integration:watchdog:tests/watchdog.rs",
+      "headerLine": 5298,
+      "announcementLine": 5300,
+      "announced": 15,
+      "summaryLine": 5317,
+      "counts": {
+        "passed": 14,
+        "failed": 0,
+        "ignored": 1
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "4.16s",
+      "uniqueExplicitOutcomes": 15,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "74966dc1b5cd875af69602b0fb29ed19d03ce206bf3471ed4820374486b61277"
+    },
+    {
+      "key": "unit:codeswitch_storage:src/lib.rs",
+      "headerLine": 5319,
+      "announcementLine": 5321,
+      "announced": 1127,
+      "summaryLine": 6474,
+      "counts": {
+        "passed": 1121,
+        "failed": 0,
+        "ignored": 6
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "1103.37s",
+      "uniqueExplicitOutcomes": 1127,
+      "interleavedCases": 7,
+      "status": "passed",
+      "outcomeSequenceSha256": "9d7d7a16e8958cc94b08c6cb705f82e46bd111b8fc9ed5598b7e49513783784f"
+    },
+    {
+      "key": "unit:codeswitch_workspace:src/lib.rs",
+      "headerLine": 6476,
+      "announcementLine": 6478,
+      "announced": 403,
+      "summaryLine": 6885,
+      "counts": {
+        "passed": 401,
+        "failed": 0,
+        "ignored": 2
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "228.89s",
+      "uniqueExplicitOutcomes": 403,
+      "interleavedCases": 1,
+      "status": "passed",
+      "outcomeSequenceSha256": "e67b8e360ba1a2e6ccd71c277d1911fc62f938b68240aa3fab55941f1da47763"
+    },
+    {
+      "key": "doc:codeswitch_desktop",
+      "headerLine": 6887,
+      "announcementLine": 6889,
+      "announced": 0,
+      "summaryLine": 6891,
+      "counts": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "0.00s",
+      "uniqueExplicitOutcomes": 0,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "key": "doc:codeswitch_orchestrator",
+      "headerLine": 6893,
+      "announcementLine": 6895,
+      "announced": 9,
+      "summaryLine": 6906,
+      "counts": {
+        "passed": 9,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "4.34s",
+      "uniqueExplicitOutcomes": 9,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "e1358440ed7106ca3c86c72bb0f483ac2a670703905a15dc7f87ae67d15d047c"
+    },
+    {
+      "key": "doc:codeswitch_providers",
+      "headerLine": 6908,
+      "announcementLine": 6910,
+      "announced": 0,
+      "summaryLine": 6912,
+      "counts": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "0.00s",
+      "uniqueExplicitOutcomes": 0,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "key": "doc:codeswitch_runner",
+      "headerLine": 6914,
+      "announcementLine": 6916,
+      "announced": 0,
+      "summaryLine": 6918,
+      "counts": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "0.00s",
+      "uniqueExplicitOutcomes": 0,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "key": "doc:codeswitch_storage",
+      "headerLine": 6920,
+      "announcementLine": 6922,
+      "announced": 4,
+      "summaryLine": 6928,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "1.51s",
+      "uniqueExplicitOutcomes": 4,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "cd68071874ab4d8f3b3c5e460ff18aa63a107a5509b5c9d63341dc18090e5085"
+    },
+    {
+      "key": "doc:codeswitch_workspace",
+      "headerLine": 6930,
+      "announcementLine": 6932,
+      "announced": 4,
+      "summaryLine": 6938,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "ignored": 0
+      },
+      "measured": 0,
+      "filtered": 0,
+      "duration": "1.52s",
+      "uniqueExplicitOutcomes": 4,
+      "interleavedCases": 0,
+      "status": "passed",
+      "outcomeSequenceSha256": "028419eb0a7a0ccb11c80a39b2c28578000e1b94518d71fda46c11571d53df1d"
+    }
+  ],
+  "failed": [
+    {
+      "target": "unit:codeswitch_desktop:src/lib.rs",
+      "name": "native_activity::external_broker::joins::tests::actual_mcp_status_and_stop_reply_before_original_starter_tls_cleanup_is_released",
+      "startLine": 974,
+      "diagnosticLines": [],
+      "status": "FAILED",
+      "statusLine": 974
+    },
+    {
+      "target": "unit:codeswitch_desktop:src/lib.rs",
+      "name": "native_activity::external_broker::joins::tests::native_starter_join_result_precedes_panic_payload_destructor_and_observer_completion",
+      "startLine": 975,
+      "diagnosticLines": [],
+      "status": "FAILED",
+      "statusLine": 975
+    },
+    {
+      "target": "unit:codeswitch_desktop:src/lib.rs",
+      "name": "native_activity::github_publication_workflow::tests::actual_original_worker_precedes_release_and_stop_is_independent_of_native_waits",
+      "startLine": 1031,
+      "diagnosticLines": [],
+      "status": "FAILED",
+      "statusLine": 1031
+    },
+    {
+      "target": "unit:codeswitch_desktop:src/lib.rs",
+      "name": "native_activity::learning_review::tests::stop_of_actual_store_blocked_original_prevents_metadata_write_without_replacement",
+      "startLine": 1056,
+      "diagnosticLines": [],
+      "status": "FAILED",
+      "statusLine": 1056
+    },
+    {
+      "target": "integration:egress_canary:tests/egress_canary.rs",
+      "name": "distinct_loopback_guard_requires_successful_positive_controls_before_route_denials",
+      "startLine": 5202,
+      "diagnosticLines": [],
+      "status": "FAILED",
+      "statusLine": 5202
+    },
+    {
+      "target": "integration:egress_canary:tests/egress_canary.rs",
+      "name": "genuine_local_positive_controls_repeat_every_route_after_self_exec",
+      "startLine": 5203,
+      "diagnosticLines": [],
+      "status": "FAILED",
+      "statusLine": 5203
+    },
+    {
+      "target": "integration:egress_canary_v2:tests/egress_canary_v2.rs",
+      "name": "coordinator_guard_requires_reachable_same_port_ipv4_before_restricting_every_epoch",
+      "startLine": 5229,
+      "diagnosticLines": [],
+      "status": "FAILED",
+      "statusLine": 5229
+    }
+  ],
+  "ignored": [
+    {
+      "target": "unit:codeswitch_desktop:src/lib.rs",
+      "name": "direct_chat::models::tests::installed_model_discovery_uses_official_metadata_without_turns",
+      "ignoredReason": "read-only official runtime metadata qualification; no coding turn is submitted"
+    },
+    {
+      "target": "unit:codeswitch_desktop:src/lib.rs",
+      "name": "direct_chat::provider::claude::tests::installed_claude_edits_checks_resumes_and_stops",
+      "ignoredReason": "Uses the signed-in Claude subscription in a disposable local project"
+    },
+    {
+      "target": "unit:codeswitch_desktop:src/lib.rs",
+      "name": "direct_chat::tests::installed_codex_acknowledges_an_automatic_context_boundary",
+      "ignoredReason": "controlled installed Codex steering qualification; set CODESWITCH_VERIFY_LIVE_CODEX=1"
+    },
+    {
+      "target": "unit:codeswitch_desktop:src/lib.rs",
+      "name": "direct_chat::tests::installed_codex_edits_checks_resumes_after_reopen_and_stops",
+      "ignoredReason": "controlled installed Codex account verification; set CODESWITCH_VERIFY_LIVE_CODEX=1"
+    },
+    {
+      "target": "unit:codeswitch_desktop:src/lib.rs",
+      "name": "direct_chat::tests::installed_independent_conversations_share_context_without_enabling_delegation",
+      "ignoredReason": "controlled installed Codex parallel project verification; set CODESWITCH_VERIFY_LIVE_CODEX=1"
+    },
+    {
+      "target": "unit:codeswitch_desktop:src/lib.rs",
+      "name": "direct_chat::tests::installed_selected_model_edit_check_and_default_reset_after_reopen",
+      "ignoredReason": "controlled actual Codex model selection and same-session default-reset qualification"
+    },
+    {
+      "target": "unit:codeswitch_desktop:src/lib.rs",
+      "name": "direct_chat::tests::provider_acceptance::installed_claude_broker_edits_checks_reopens_and_stops",
+      "ignoredReason": "controlled Claude2.1.283 subscription broker qualification; set CODESWITCH_VERIFY_LIVE_CLAUDE=1"
+    },
+    {
+      "target": "unit:codeswitch_desktop:src/lib.rs",
+      "name": "direct_chat::tests::provider_acceptance::installed_metadata_requires_both_qualified_provider_accounts",
+      "ignoredReason": "read-only exact runtime/account/model qualification for both providers; set CODESWITCH_VERIFY_MODEL_CATALOGUE=1"
+    },
+    {
+      "target": "unit:codeswitch_desktop:src/lib.rs",
+      "name": "direct_chat::tests::qualification::installed_helpers_integrate_reviewed_results_preserving_user_edits",
+      "ignoredReason": "controlled installed Codex helper/integration verification; set CODESWITCH_VERIFY_LIVE_CODEX=1"
+    },
+    {
+      "target": "unit:codeswitch_desktop:src/lib.rs",
+      "name": "direct_chat::tests::qualification::installed_paired_learning_has_actual_checks_reviewed_promotion_and_rollback",
+      "ignoredReason": "controlled installed Codex paired learning verification; set CODESWITCH_VERIFY_LIVE_CODEX=1"
+    },
+    {
+      "target": "unit:codeswitch_orchestrator:src/lib.rs",
+      "name": "file_operations::crash_campaign::file_entry_crash_child",
+      "ignoredReason": "Private original child entry; invoke through the seeded file-entry campaign"
+    },
+    {
+      "target": "unit:codeswitch_orchestrator:src/lib.rs",
+      "name": "file_operations::crash_campaign::seeded_file_entry_crash_campaign",
+      "ignoredReason": "Opt-in seeded Explorer SIGKILL campaign; retains all disposable original fixtures"
+    },
+    {
+      "target": "unit:codeswitch_orchestrator:src/lib.rs",
+      "name": "native_qualification_experiment::tests::experiment_crash_child",
+      "ignoredReason": "child-process entry point used by the bounded crash test"
+    },
+    {
+      "target": "integration:managed_workspace:tests/managed_workspace.rs",
+      "name": "native_managed_apfs_repositories_roundtrip",
+      "ignoredReason": "Creates and mounts one app-owned 256 MiB encrypted APFS image with a synthetic in-memory key; never accesses Keychain"
+    },
+    {
+      "target": "integration:watchdog:tests/watchdog.rs",
+      "name": "coordinator_fixture_entry",
+      "ignoredReason": null
+    },
+    {
+      "target": "unit:codeswitch_storage:src/lib.rs",
+      "name": "dispatch_gate::tests::child_process",
+      "ignoredReason": null
+    },
+    {
+      "target": "unit:codeswitch_storage:src/lib.rs",
+      "name": "dispatch_gate::workspace_lifecycle_guard_tests::child_process",
+      "ignoredReason": null
+    },
+    {
+      "target": "unit:codeswitch_storage:src/lib.rs",
+      "name": "request_claims::reviewer_namespace::import::tests::reservation_campaign::reviewer_reservation_crash_child",
+      "ignoredReason": "Private child entry; invoke only through the reviewer reservation campaign"
+    },
+    {
+      "target": "unit:codeswitch_storage:src/lib.rs",
+      "name": "request_claims::reviewer_namespace::import::tests::reservation_campaign::seeded_reviewer_reservation_crash_campaign",
+      "ignoredReason": "Opt-in seeded reviewer reservation SIGKILL campaign; retains synthetic evidence"
+    },
+    {
+      "target": "unit:codeswitch_storage:src/lib.rs",
+      "name": "request_claims::tests::campaign::request_claim_crash_child",
+      "ignoredReason": "Private child entry; invoke only through the seeded claim campaign"
+    },
+    {
+      "target": "unit:codeswitch_storage:src/lib.rs",
+      "name": "request_claims::tests::campaign::seeded_request_claim_crash_campaign",
+      "ignoredReason": "Opt-in seeded request-claim SIGKILL campaign; retains every synthetic fixture"
+    },
+    {
+      "target": "unit:codeswitch_workspace:src/lib.rs",
+      "name": "volume::tests::encrypted_apfs_fixture_roundtrip",
+      "ignoredReason": "Creates one app-owned 256 MiB encrypted APFS sparse image; opt-in macOS integration fixture"
+    },
+    {
+      "target": "unit:codeswitch_workspace:src/lib.rs",
+      "name": "volume::tests::pending_intent_crash_child",
+      "ignoredReason": "Internal child entry point; only invoked with a generated synthetic fixture path"
+    }
+  ],
+  "ignoredComparison": {
+    "reference": "docs/verification/product-completion-20261008/baseline-candidate157/native.log",
+    "sameNamesTargetsAndReasons": true,
+    "count": 23,
+    "limit": "157 contains three explicit ignored outcomes in its interrupted orchestrator and20 in completed targets; no missing old enabled outcome is inferred."
+  },
+  "diagnostics": {
+    "knownFixedGrammarLines": 308,
+    "scopedGitLines": 2,
+    "interleavedCases": 28,
+    "unrecognizedOrAmbiguousAfterExactGitInspection": []
+  },
+  "existingVerifierGap": {
+    "verifier": "target/completion172/final-accounting/final-native-accounting-v1.mjs",
+    "status": "unmodified-v1-would-refuse-scoped-Git-output",
+    "originalStrictAudit": "Refused at6484 before any status inference; no report accepted from that first strict attempt.",
+    "exactCurrentBlock": {
+      "outcome": {
+        "target": "unit:codeswitch_workspace:src/lib.rs",
+        "name": "agent_copy::tests::packed_linked_worktree_capture_and_existing_destination_are_safe",
+        "startLine": 6484,
+        "diagnosticLines": [
+          6484,
+          6485
+        ],
+        "status": "ok",
+        "statusLine": 6486
+      },
+      "lines": [
+        {
+          "line": 6484,
+          "text": "test agent_copy::tests::packed_linked_worktree_capture_and_existing_destination_are_safe ... Preparing worktree (detached HEAD 9589138)"
+        },
+        {
+          "line": 6485,
+          "text": "HEAD is now at 9589138 baseline"
+        },
+        {
+          "line": 6486,
+          "text": "ok"
+        }
+      ]
+    },
+    "sourceEvidence": {
+      "path": "crates/workspace/src/agent_copy.rs",
+      "matchesOriginal172BeforeSnapshot": true,
+      "gitHelperLines": "180\u2013192 uses Command.status() with inherited standard output/error",
+      "fixtureLines": "194\u2013211 creates commit message baseline",
+      "selectedTestLines": "251\u2013264 invokes worktree add --detach HEAD"
+    },
+    "next": "Prepare separately reviewed v2 scoped ordered two-message recognition; final gated verifier is not executed here."
+  },
+  "membership": {
+    "targetCatalogueCount": 50,
+    "exactTargetCatalogueOrder": true,
+    "desktopEarlier172OutcomeMatches": 1516,
+    "orchestratorEarlier172OutcomeMatches": 2469,
+    "original167NamesRetained": 2467,
+    "twoAccepted169Additions": [
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::current_batch_reuses_one_journal_read_and_reauthenticates_each_guard",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::prepared_journal_rejects_foreign_store_and_guard_before_batch_lookup"
+    ],
+    "original167EightFailuresNowPass": [
+      {
+        "target": "unit:codeswitch_orchestrator:src/lib.rs",
+        "name": "supervisor_instructions::tests::accepted_failed_review_is_explicitly_reselected_after_delivery_and_decided_once",
+        "startLine": 3752,
+        "diagnosticLines": [],
+        "status": "ok",
+        "statusLine": 3752
+      },
+      {
+        "target": "unit:codeswitch_orchestrator:src/lib.rs",
+        "name": "supervisor_instructions::tests::exact_retry_preserves_original_receipt_and_successful_action_is_single_use",
+        "startLine": 3756,
+        "diagnosticLines": [],
+        "status": "ok",
+        "statusLine": 3756
+      },
+      {
+        "target": "unit:codeswitch_orchestrator:src/lib.rs",
+        "name": "supervisor_instructions::tests::large_decided_backlog_advances_in_bounded_bookkeeping_without_model_decisions",
+        "startLine": 3758,
+        "diagnosticLines": [],
+        "status": "ok",
+        "statusLine": 3758
+      },
+      {
+        "target": "unit:codeswitch_orchestrator:src/lib.rs",
+        "name": "supervisor_instructions_desktop::tests::nested_summary_string_and_evidence_bounds_are_independent",
+        "startLine": 3767,
+        "diagnosticLines": [],
+        "status": "ok",
+        "statusLine": 3767
+      },
+      {
+        "target": "unit:codeswitch_orchestrator:src/lib.rs",
+        "name": "supervisor_instructions_desktop::tests::pagination_authenticates_fixed_bounds_target_and_current_progress",
+        "startLine": 3769,
+        "diagnosticLines": [],
+        "status": "ok",
+        "statusLine": 3769
+      },
+      {
+        "target": "unit:codeswitch_orchestrator:src/lib.rs",
+        "name": "worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation",
+        "startLine": 3990,
+        "diagnosticLines": [],
+        "status": "ok",
+        "statusLine": 3990
+      },
+      {
+        "target": "unit:codeswitch_orchestrator:src/lib.rs",
+        "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming",
+        "startLine": 4043,
+        "diagnosticLines": [],
+        "status": "ok",
+        "statusLine": 4043
+      },
+      {
+        "target": "unit:codeswitch_orchestrator:src/lib.rs",
+        "name": "workspace_jobs::recovery_desktop::tests::old_scope_cannot_use_historical_fast_path_and_fresh_core_can_inspect",
+        "startLine": 4295,
+        "diagnosticLines": [],
+        "status": "ok",
+        "statusLine": 4295
+      }
+    ],
+    "original157NineFailuresAndStalledCaseNowPass": [
+      {
+        "target": "unit:codeswitch_orchestrator:src/lib.rs",
+        "name": "ordinary_history::append::send_origin::startup::tests::output_tests::genuine_native_batch_publishes_format_two_and_lost_ack_never_releases_or_recreates_it",
+        "startLine": 2937,
+        "diagnosticLines": [],
+        "status": "ok",
+        "statusLine": 2937
+      },
+      {
+        "target": "unit:codeswitch_orchestrator:src/lib.rs",
+        "name": "ordinary_history::append::send_origin::startup::tests::output_tests::native_frame_source_freezes_exact_input_and_rejects_crossed_original_receipts_without_release",
+        "startLine": 2940,
+        "diagnosticLines": [],
+        "status": "ok",
+        "statusLine": 2940
+      },
+      {
+        "target": "unit:codeswitch_orchestrator:src/lib.rs",
+        "name": "ordinary_history::append::send_origin::startup::tests::output_tests::only_the_same_live_batch_can_prepare_original_bookkeeping",
+        "startLine": 2941,
+        "diagnosticLines": [],
+        "status": "ok",
+        "statusLine": 2941
+      },
+      {
+        "target": "unit:codeswitch_orchestrator:src/lib.rs",
+        "name": "ordinary_history::append::send_origin::startup::tests::responses_tests::original_stop_closes_retained_local_tls_and_foreign_control_cannot_substitute",
+        "startLine": 2951,
+        "diagnosticLines": [],
+        "status": "ok",
+        "statusLine": 2951
+      },
+      {
+        "target": "unit:codeswitch_orchestrator:src/lib.rs",
+        "name": "ordinary_history::append::send_origin::startup::tests::responses_tests::responses_input_revocation_or_replaced_transmission_cannot_reuse_armed_listener",
+        "startLine": 2957,
+        "diagnosticLines": [],
+        "status": "ok",
+        "statusLine": 2957
+      },
+      {
+        "target": "unit:codeswitch_orchestrator:src/lib.rs",
+        "name": "ordinary_history::append::send_origin::startup::tests::retained_cleanup_tests::successful_negative_cleanup_keeps_original_after_account_or_core_revocation",
+        "startLine": 2959,
+        "diagnosticLines": [],
+        "status": "ok",
+        "statusLine": 2959
+      },
+      {
+        "target": "unit:codeswitch_orchestrator:src/lib.rs",
+        "name": "ordinary_history::append::send_origin::startup::tests::same_process_account_or_configuration_drift_retains_stage_and_sends_no_frame",
+        "startLine": 2960,
+        "diagnosticLines": [],
+        "status": "ok",
+        "statusLine": 2960
+      },
+      {
+        "target": "unit:codeswitch_orchestrator:src/lib.rs",
+        "name": "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+        "startLine": 3564,
+        "diagnosticLines": [
+          3564
+        ],
+        "status": "ok",
+        "statusLine": 3565
+      },
+      {
+        "target": "unit:codeswitch_orchestrator:src/lib.rs",
+        "name": "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+        "startLine": 3566,
+        "diagnosticLines": [
+          3566,
+          3567
+        ],
+        "status": "ok",
+        "statusLine": 3568
+      },
+      {
+        "target": "unit:codeswitch_orchestrator:src/lib.rs",
+        "name": "supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record",
+        "startLine": 3754,
+        "diagnosticLines": [],
+        "status": "ok",
+        "statusLine": 3754
+      }
+    ],
+    "limit": "No fresh listing or unsupported historical-name reconstruction. Current zero-filter membership follows unique explicit statuses plus matching announcements/summaries."
+  },
+  "method": "Independent read-only Python state-machine audit. Fixed grammar/catalogue read as data from v1, never imported/executed. Only the exact known workspace three-line block receives separate ordered source-backed recognition; all other unknown output refuses. Failure footers and final Cargo target list exactly match explicit FAILED outcomes.",
+  "inputs": {
+    "docs/verification/product-completion-20261008/baseline-candidate172/native.result.json": {
+      "bytes": 1493,
+      "sha256": "5c645bf73a3d187c2a35bb71d33bd05aaa1ae5970f4b128b4e2d896cf81faf25"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/native.log": {
+      "bytes": 806490,
+      "sha256": "e5d2742593a4d26ad106570d8fbbba5adcd601fe70edbed8b17ba68007e4c476"
+    },
+    "target/completion172/final-accounting/final-native-accounting-v1.mjs": {
+      "bytes": 24977,
+      "sha256": "9d673e635b395f20ce015bc8484db1a8409d19f0a32678ed92879f0e99c78838"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/orchestrator-target-accounting.json": {
+      "bytes": 15723,
+      "sha256": "501ccde6c669f248439789789e5d5edc134b184059ed5b815a7ecf30a952e7e4"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/orchestrator-target-section.log": {
+      "bytes": 337942,
+      "sha256": "65d1001ca57657658fb325a6cfe1e6eee6367a88a26365b730168b66c4527635"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/orchestrator-target-outcomes.json": {
+      "bytes": 719375,
+      "sha256": "fb96521772841eee0b509bf1faf3fb8e2b457ce47805e16ee3e2b871994d7291"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/orchestrator-target-diagnostics.json": {
+      "bytes": 105772,
+      "sha256": "1924007e52fe52e5f4e0238d4ec6605506190bcb4001b6f91a1e39454140be7b"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/desktop-case-outcomes.json": {
+      "bytes": 437288,
+      "sha256": "231f8d2bb0e19da6fea987350d7feedde89b4796b53c65e6a2de50cd5a563a1b"
+    },
+    "docs/verification/product-completion-20261008/integrated-native-attempt167/selected-tests.json": {
+      "bytes": 289824,
+      "sha256": "782b77f9d1182db34ce09d1df3c3826109be11950c5792863c617e08ea5bb62b"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/original167-controls-observation-v4.json": {
+      "bytes": 9061,
+      "sha256": "2d956d48d9f7fd66f2e64672419fe0e73ce30e314c5bc418b2883f26a2311acf"
+    },
+    "docs/verification/product-completion-20261008/integrated-native-attempt167/independent-review.json": {
+      "bytes": 35981,
+      "sha256": "172cebec39e6800402b93b21258abd4307e38b6ad24e8678b121a197d02727b1"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate157/native.result.json": {
+      "bytes": 1499,
+      "sha256": "c6fcfcf5cd66372b2c94b4a0a06e079c596233b93f81cd892ee117b6a2ec9dfb"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate157/native.log": {
+      "bytes": 694915,
+      "sha256": "9c24a7d0afe17c67c2328a59e53d90a8d28e2bfd762195a88f81841f9972e715"
+    },
+    "crates/workspace/src/agent_copy.rs": {
+      "bytes": 10547,
+      "sha256": "6cbf7aa0a5ce1361a74c69db0f366201a39e853788e507a5d5d345799fb32a35"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/source-before.json": {
+      "bytes": 550267,
+      "sha256": "7ccd4e9435d526b6b6f37d46c0214a83cf914f50e892b7f73167d3d818f0d1d0"
+    }
+  },
+  "limitations": [
+    "This is terminal native command evidence only; original172 candidate/later suites, final source-after and actual outer/owner settlement remain parent-owned and pending.",
+    "The before source snapshot is read only to bind the inspected Git fixture source; no sourceSnapshot function or host/process action runs.",
+    "Original native result stays failed;23 ignored cases remain unqualified. No test/compiler/runtime/source/Progress changes.",
+    "Final v1 verifier is unchanged/unexecuted. Root must review v2 and wait for all final prerequisites before using it."
+  ]
+}

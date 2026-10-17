@@ -1,0 +1,23 @@
+{
+  "recordedAt": "2026-10-16T13:38:19.152428+00:00",
+  "sessionId": 20531,
+  "scope": "Read-only live original launcher and descendant observation; no signals",
+  "owners": [
+    {
+      "pid": 10874,
+      "ppid": 2003,
+      "pgid": 10874,
+      "started": "Fri Oct 16 19:07:44 2026",
+      "state": "Us",
+      "command": "node target/completion165/activated-v2/native165.mjs integrated-native-attempt165 docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-custody165/launch-v2.json"
+    },
+    {
+      "pid": 10875,
+      "ppid": 10874,
+      "pgid": 10874,
+      "started": "Fri Oct 16 19:07:44 2026",
+      "state": "S",
+      "command": "/usr/bin/caffeinate -i node target/completion165/activated-v2/native165.mjs integrated-native-attempt165 docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-custody165/launch-v2.json"
+    }
+  ]
+}

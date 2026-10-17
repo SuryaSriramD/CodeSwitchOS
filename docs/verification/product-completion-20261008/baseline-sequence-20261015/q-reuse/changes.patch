@@ -1,0 +1,370 @@
+diff --git a/crates/storage/src/execution_receipts.rs b/crates/storage/src/execution_receipts.rs
+--- a/crates/storage/src/execution_receipts.rs
++++ b/crates/storage/src/execution_receipts.rs
+@@ -813,6 +813,8 @@
+ /// Decode and authenticate one exact Q. Only callers inside the same native
+ /// read transaction use this private value; it never escapes as authority.
+ fn original_receipt(c: &Connection, key: &[u8; 32], command: &str) -> Result<Option<Receipt>> {
++    #[cfg(test)]
++    original_companion::q_read_counts::record(command);
+     let Some(proof) = inventory::authenticated_command_projection_in(c, HEAD, command)? else {
+         return Ok(None);
+     };
+diff --git a/crates/storage/src/execution_receipts_experiment_intent.rs b/crates/storage/src/execution_receipts_experiment_intent.rs
+--- a/crates/storage/src/execution_receipts_experiment_intent.rs
++++ b/crates/storage/src/execution_receipts_experiment_intent.rs
+@@ -132,14 +132,17 @@
+     {
+         return Err(Error::IntegrityFailed);
+     }
+-    original_companion::authenticate_primary(c, key, &name, &command, &projection, charge)?;
+-
+     // The execution dependency is recovered from the protected original.
+-    // Derive its revision from the authenticated original Q, never today's
+-    // head and never a caller-supplied revision; use it solely as recipe data.
+-    let receipt_command = receipt_command(&command);
+-    archive_exclusion::charge_private(c, HEAD, &receipt_command, false, charge)?;
+-    let receipt = original_receipt(c, key, &receipt_command)?.ok_or(Error::IntegrityFailed)?;
++    // Reuse the primary helper's authenticated Q in this same transaction,
++    // solely as recipe data, never as today's head or execution authority.
++    let receipt = original_companion::authenticate_primary_receipt(
++        c,
++        key,
++        &name,
++        &command,
++        &projection,
++        charge,
++    )?;
+     if receipt.original.command_id != command
+         || receipt.before.revision == 0
+         || receipt.before != receipt.after
+diff --git a/crates/storage/src/execution_receipts_experiment_positive.rs b/crates/storage/src/execution_receipts_experiment_positive.rs
+--- a/crates/storage/src/execution_receipts_experiment_positive.rs
++++ b/crates/storage/src/execution_receipts_experiment_positive.rs
+@@ -152,14 +152,17 @@
+     {
+         return Err(Error::IntegrityFailed);
+     }
+-    original_companion::authenticate_primary(c, key, &name, &command, &projection, charge)?;
+-
+     // The execution dependency is recovered from the protected original.
+-    // Derive its revision from the authenticated original Q, never today's
+-    // head and never a caller-supplied revision; use it solely as recipe data.
+-    let receipt_command = receipt_command(&command);
+-    archive_exclusion::charge_private(c, HEAD, &receipt_command, false, charge)?;
+-    let receipt = original_receipt(c, key, &receipt_command)?.ok_or(Error::IntegrityFailed)?;
++    // Reuse the primary helper's authenticated Q in this same transaction,
++    // solely as recipe data, never as today's head or execution authority.
++    let receipt = original_companion::authenticate_primary_receipt(
++        c,
++        key,
++        &name,
++        &command,
++        &projection,
++        charge,
++    )?;
+     if receipt.original.command_id != command
+         || receipt.before.revision == 0
+         || receipt.before != receipt.after
+diff --git a/crates/storage/src/execution_receipts_experiment_q_reuse_tests.rs b/crates/storage/src/execution_receipts_experiment_q_reuse_tests.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/storage/src/execution_receipts_experiment_q_reuse_tests.rs
+@@ -0,0 +1,157 @@
++//! Uses the existing fixed historical recipe fixture, without native authority.
++use super::*;
++use std::collections::BTreeMap;
++
++#[derive(Clone, Copy)]
++enum Read {
++    Intent,
++    Positive,
++    Restricted,
++}
++
++fn read(fixture: &Fixture, reader: Read) -> Result<Option<CommandEvidence>> {
++    match reader {
++        Read::Intent => fixture
++            .store
++            .read_native_experiment_execution_intent_original(fixture.experiment, 1),
++        Read::Positive => fixture
++            .store
++            .read_native_experiment_positive_control_original(fixture.experiment, 2),
++        Read::Restricted => fixture.read(2),
++    }
++}
++
++#[test]
++fn q_reuse_is_local_and_next_fixed_read_authenticates_every_dependency_again() {
++    let f = Fixture::new();
++    f.write(1, true, true);
++    f.write(2, true, true);
++    let intent = receipt_command(&format!("experiment-execution-intent:{}:1", f.experiment));
++    let positive = receipt_command(&format!("experiment-positive-control:{}:2", f.experiment));
++    let restricted = receipt_command(&f.command(2));
++    let before = f.count();
++    let cases = [
++        // Intent one still authenticates its primary and index companion.
++        (Read::Intent, BTreeMap::from([(intent.clone(), 2)])),
++        (
++            Read::Positive,
++            BTreeMap::from([(positive.clone(), 1), (intent.clone(), 2)]),
++        ),
++        (
++            Read::Restricted,
++            // The two intent dependencies are deliberately NOT coalesced here.
++            BTreeMap::from([(restricted, 1), (positive, 1), (intent, 4)]),
++        ),
++    ];
++    for (reader, expected_counts) in cases {
++        let expected = read(&f, reader).unwrap().unwrap();
++        for _ in 0..2 {
++            let (result, counts) = original_companion::q_read_counts::capture(|| read(&f, reader));
++            assert_eq!(result.unwrap(), Some(expected.clone()));
++            assert_eq!(counts, expected_counts);
++        }
++    }
++    assert_eq!(f.count(), before);
++}
++
++#[test]
++fn next_fixed_read_refuses_changed_primary_or_standalone_positive_intent_q() {
++    for (reader, family) in [
++        (Read::Intent, "execution-intent"),
++        (Read::Positive, "positive-control"),
++        (Read::Restricted, "restricted-canary"),
++        (Read::Positive, "execution-intent"),
++    ] {
++        let f = Fixture::new();
++        f.write(1, true, true);
++        f.write(2, true, true);
++        assert!(read(&f, reader).unwrap().is_some());
++        let revision = if family == "execution-intent" { 1 } else { 2 };
++        let q = receipt_command(&format!("experiment-{family}:{}:{revision}", f.experiment));
++        f.corrupt(|c| {
++            assert_eq!(
++                c.execute(
++                    "UPDATE commands SET projection_json='{}' WHERE command_id=?1",
++                    [&q],
++                )
++                .unwrap(),
++                1
++            );
++        });
++        let before = f.count();
++        assert!(read(&f, reader).is_err(), "changed {family} Q");
++        assert_eq!(f.count(), before);
++    }
++}
++
++#[test]
++fn authenticated_q_is_not_returned_after_terminal_or_byte_budget_rejection() {
++    let f = Fixture::new();
++    f.write(1, true, true);
++    let original = f.write(2, true, true);
++    let projection = Projection {
++        revision: 2,
++        value: original.projection,
++    };
++    let before = f.count();
++    let mut c = f.store.lock().unwrap();
++    let tx = c
++        .transaction_with_behavior(TransactionBehavior::Deferred)
++        .unwrap();
++    let mut charges = Vec::new();
++    let receipt = original_companion::authenticate_primary_receipt(
++        &tx,
++        &KEY,
++        &f.key(),
++        &f.command(2),
++        &projection,
++        &mut |n| {
++            charges.push(n);
++            Ok(())
++        },
++    )
++    .unwrap();
++    assert_eq!(receipt.original.command_id, f.command(2));
++    assert_eq!(charges.last(), Some(&0));
++    let mut visited = 0;
++    let terminal = original_companion::authenticate_primary_receipt(
++        &tx,
++        &KEY,
++        &f.key(),
++        &f.command(2),
++        &projection,
++        &mut |n| {
++            assert_eq!(n, charges[visited]);
++            visited += 1;
++            if visited == charges.len() {
++                Err(Error::InvalidInput)
++            } else {
++                Ok(())
++            }
++        },
++    );
++    assert!(terminal.is_err());
++    assert_eq!(visited, charges.len());
++    let limit = charges.iter().sum::<usize>() - 1;
++    let mut spent = 0usize;
++    let bounded = original_companion::authenticate_primary_receipt(
++        &tx,
++        &KEY,
++        &f.key(),
++        &f.command(2),
++        &projection,
++        &mut |n| {
++            spent += n;
++            if spent > limit {
++                Err(Error::InvalidInput)
++            } else {
++                Ok(())
++            }
++        },
++    );
++    assert!(bounded.is_err());
++    assert!(spent > limit);
++    tx.commit().unwrap();
++    drop(c);
++    assert_eq!(f.count(), before);
++}
+diff --git a/crates/storage/src/execution_receipts_experiment_restricted.rs b/crates/storage/src/execution_receipts_experiment_restricted.rs
+--- a/crates/storage/src/execution_receipts_experiment_restricted.rs
++++ b/crates/storage/src/execution_receipts_experiment_restricted.rs
+@@ -143,7 +143,9 @@
+         {
+             return Err(Error::IntegrityFailed);
+         }
+-        original_companion::authenticate_primary(
++        // Reuse the primary helper's authenticated historical Q only for this
++        // same transaction's guard recipe, never as current execution authority.
++        let receipt = original_companion::authenticate_primary_receipt(
+             &tx,
+             &self.key,
+             &name,
+@@ -152,13 +154,6 @@
+             &mut charge,
+         )?;
+ 
+-        // The execution dependency is recovered from the protected original.
+-        // Derive its revision from the authenticated original Q, never today's
+-        // head and never a caller-supplied revision; use it solely as recipe data.
+-        let receipt_command = receipt_command(&command);
+-        archive_exclusion::charge_private(&tx, HEAD, &receipt_command, false, &mut charge)?;
+-        let receipt =
+-            original_receipt(&tx, &self.key, &receipt_command)?.ok_or(Error::IntegrityFailed)?;
+         if receipt.original.command_id != command
+             || receipt.before.revision == 0
+             || receipt.before != receipt.after
+diff --git a/crates/storage/src/execution_receipts_experiment_restricted_tests.rs b/crates/storage/src/execution_receipts_experiment_restricted_tests.rs
+--- a/crates/storage/src/execution_receipts_experiment_restricted_tests.rs
++++ b/crates/storage/src/execution_receipts_experiment_restricted_tests.rs
+@@ -1,6 +1,8 @@
+ //! Historical fixed recipe fixtures only; no runtime observation or native owner.
+ use super::*;
+ use serde_json::json;
++#[path = "execution_receipts_experiment_q_reuse_tests.rs"]
++mod q_reuse_tests;
+ const KEY: [u8; 32] = [206; 32];
+ struct Fixture {
+     dir: tempfile::TempDir,
+diff --git a/crates/storage/src/execution_receipts_original_companion.rs b/crates/storage/src/execution_receipts_original_companion.rs
+--- a/crates/storage/src/execution_receipts_original_companion.rs
++++ b/crates/storage/src/execution_receipts_original_companion.rs
+@@ -21,6 +21,7 @@
+         projection,
+         charge,
+     )
++    .map(|_| ())
+ }
+ 
+ /// Fixed native census read only. The selected primary must itself be present
+@@ -34,6 +35,20 @@
+     projection: &Projection,
+     charge: &mut impl FnMut(usize) -> Result<()>,
+ ) -> Result<()> {
++    authenticate_primary_receipt(c, key, primary, command, projection, charge).map(|_| ())
++}
++
++/// Return only this invocation's fully authenticated historical Q for a fixed
++/// reader's guard-recipe checks in the same transaction. It is not a current
++/// source proof, retained cache, or execution authority.
++pub(super) fn authenticate_primary_receipt(
++    c: &Connection,
++    key: &[u8; 32],
++    primary: &str,
++    command: &str,
++    projection: &Projection,
++    charge: &mut impl FnMut(usize) -> Result<()>,
++) -> Result<Receipt> {
+     authenticate_write(
+         c,
+         key,
+@@ -65,7 +80,7 @@
+     selected: (&str, bool),
+     projection: &Projection,
+     charge: &mut impl FnMut(usize) -> Result<()>,
+-) -> Result<()> {
++) -> Result<Receipt> {
+     let (companion, is_primary) = selected;
+     validate_id(primary)?;
+     validate_id(command)?;
+@@ -85,6 +100,8 @@
+     let (_, anchor_digest) = anchor(c, key)?;
+     let receipt_command = receipt_command(command);
+     archive_exclusion::charge_private(c, HEAD, &receipt_command, false, charge)?;
++    #[cfg(test)]
++    q_read_counts::record(&receipt_command);
+     let proof = inventory::authenticated_command_projection_in(c, HEAD, &receipt_command)?
+         .ok_or(Error::IntegrityFailed)?;
+     if proof.ownership != application()
+@@ -141,5 +158,10 @@
+     )? {
+         return Err(Error::IntegrityFailed);
+     }
+-    charge(0)
++    charge(0)?;
++    Ok(receipt)
+ }
++
++#[cfg(test)]
++#[path = "execution_receipts_q_read_counts.rs"]
++pub(super) mod q_read_counts;
+diff --git a/crates/storage/src/execution_receipts_q_read_counts.rs b/crates/storage/src/execution_receipts_q_read_counts.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/storage/src/execution_receipts_q_read_counts.rs
+@@ -0,0 +1,33 @@
++//! Test-only counts at the two exact Q lookup sites affected by local reuse.
++//! These count helper lookups, not recursive SQL or cryptographic operations.
++use std::{cell::RefCell, collections::BTreeMap};
++
++thread_local! {
++    static READS: RefCell<Option<BTreeMap<String, usize>>> = const { RefCell::new(None) };
++}
++
++pub(crate) fn record(command: &str) {
++    READS.with(|reads| {
++        if let Some(reads) = reads.borrow_mut().as_mut() {
++            *reads.entry(command.to_owned()).or_default() += 1;
++        }
++    });
++}
++
++pub(crate) fn capture<T>(read: impl FnOnce() -> T) -> (T, BTreeMap<String, usize>) {
++    struct Reset;
++    impl Drop for Reset {
++        fn drop(&mut self) {
++            READS.with(|reads| *reads.borrow_mut() = None);
++        }
++    }
++    READS.with(|reads| {
++        let mut reads = reads.borrow_mut();
++        assert!(reads.is_none(), "nested Q read counter");
++        *reads = Some(BTreeMap::new());
++    });
++    let _reset = Reset;
++    let result = read();
++    let counts = READS.with(|reads| reads.borrow_mut().take().unwrap());
++    (result, counts)
++}

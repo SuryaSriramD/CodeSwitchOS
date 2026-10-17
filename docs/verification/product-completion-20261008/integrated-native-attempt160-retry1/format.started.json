@@ -1,0 +1,26 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "fmt",
+    "--all",
+    "--",
+    "--check"
+  ],
+  "startedAt": "2026-10-16T10:50:30.521Z",
+  "host": {
+    "loadAverage": [
+      2.5341796875,
+      3.37353515625,
+      3.92724609375
+    ],
+    "freeMemoryBytes": 303349760
+  },
+  "environment": {
+    "CARGO_NET_OFFLINE": "true",
+    "CARGO_TARGET_DIR": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f",
+    "CARGO_BUILD_JOBS": "1"
+  },
+  "launch": "Lead launch should use caffeinate -i; temporary idle sleep inhibition only."
+}

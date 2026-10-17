@@ -1,0 +1,305 @@
+{
+  "kind": "read-only verification evidence audit",
+  "latestAttemptInspected": 141,
+  "sourceQualification": "Later observations are scoped historical results, not current-candidate passes.",
+  "cases": [
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/desktop-recovery.log",
+      "name": "direct_chat::archive_codec::pending::activity::tests::reviewer_priority_holds_exact_idle_metadata_container_without_claiming_it_settled",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/desktop-recovery.log",
+      "name": "direct_chat::archive_codec::pending::activity::tests::reviewer_priority_refuses_pending_contention_original_link_replacement_and_lost_owner",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/desktop-recovery.log",
+      "name": "direct_chat::archive_codec::pending::activity::tests::reviewer_priority_refuses_unfinished_native_startup_and_missing_original_container",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/desktop-transport.log",
+      "name": "direct_chat::tests::connection_tests::saved_disconnect_blocks_both_native_evaluation_arms_before_claiming_their_grants",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "native_worker::bridge_routes_approve_deny_and_stop_through_actual_helper_without_releasing_unknown_effects",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::capability_enrollment_requires_complete_containment_and_monotonic_explicit_prior_scope",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::capability_limits_scope_evidence_expiry_and_replacement_block_positive_decision_or_reply",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::concurrent_conflicting_user_decisions_commit_at_most_one_outbox_intent",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::newly_proposed_file_changes_require_exact_user_approval_and_reject_unsafe_forms",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::qualified_policy_revocation_after_queue_blocks_actual_reply_write_and_preserves_uncertainty",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::qualified_workspace_commands_cover_new_text_with_one_exact_user_decision_and_no_prefix_parser",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::user_approve_once_requires_existing_exact_ceiling_and_commits_one_decision_outbox_receipt",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::user_scope_revocation_blocks_actual_write_and_preserves_unknown_reply",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "worker_turn_desktop::confirming_the_frame_does_not_approve_a_subsequent_native_tool_request",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-storage-volumes.log",
+      "name": "all_volume_originals_are_application_owned_without_claiming_physical_cleanup",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/orchestrator-admission.log",
+      "name": "supervisor_review_selection::tests::supervisor_reader_accepts_reselected_migrated_legacy_with_unchanged_trigger_history",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/orchestrator-evaluation.log",
+      "name": "recall::tests::missing_public_recall_cannot_be_downgraded_to_none_by_original_or_reconstructed_binding",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/orchestrator-originals.log",
+      "name": "external_connections::publication_workflow::http::tests::bounded_complete_original_http_body_and_peer_are_required",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/orchestrator-originals.log",
+      "name": "external_connections::publication_workflow::http::tests::lost_handoff_reply_keeps_exact_child_and_second_start_is_rejected",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/orchestrator-workers.log",
+      "name": "worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 136,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt136/desktop-new-owners.log",
+      "name": "native_activity::simulation_command::tests::actual_transition_and_lost_reply_recover_one_original_without_second_write",
+      "laterObserved": [
+        {
+          "attempt": 138,
+          "status": "passed",
+          "log": "docs/verification/product-completion-20261008/integrated-native-attempt138/desktop-retained-owners.log"
+        },
+        {
+          "attempt": 140,
+          "status": "passed",
+          "log": "docs/verification/product-completion-20261008/integrated-native-attempt140/desktop-retained-owners.log"
+        }
+      ]
+    },
+    {
+      "originalAttempt": 136,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt136/desktop-new-owners.log",
+      "name": "native_activity::simulation_command::tests::same_original_status_contention_waits_before_one_fixed_transition",
+      "laterObserved": [
+        {
+          "attempt": 138,
+          "status": "passed",
+          "log": "docs/verification/product-completion-20261008/integrated-native-attempt138/desktop-retained-owners.log"
+        },
+        {
+          "attempt": 140,
+          "status": "passed",
+          "log": "docs/verification/product-completion-20261008/integrated-native-attempt140/desktop-retained-owners.log"
+        }
+      ]
+    },
+    {
+      "originalAttempt": 136,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt136/orchestrator-new-originals.log",
+      "name": "experiment_workspace::native::configuration::tests::actual_configuration_inventory_and_historical_guards_survive_workspace_stop",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 136,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt136/orchestrator-new-originals.log",
+      "name": "experiment_workspace::native::execution_intent::tests::actual_intent_original_index_inventory_and_stop_remain_metadata_only",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 136,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt136/orchestrator-new-originals.log",
+      "name": "experiment_workspace::native::metadata::tests::actual_metadata_claim_inventory_index_and_stopped_cold_history_never_restore_effects",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 136,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt136/orchestrator-new-originals.log",
+      "name": "experiment_workspace::native::positive_control::tests::actual_positive_claim_inventory_and_stopped_history_keep_original_source_and_no_release",
+      "laterObserved": []
+    },
+    {
+      "originalAttempt": 136,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt136/orchestrator-new-originals.log",
+      "name": "experiment_workspace::native::restricted_canary::tests::actual_restricted_claim_inventory_stopped_cold_history_and_index_remain_metadata_only",
+      "laterObserved": [
+        {
+          "attempt": 140,
+          "status": "passed",
+          "log": "docs/verification/product-completion-20261008/integrated-native-attempt140/orchestrator-restricted-canary.log"
+        }
+      ]
+    },
+    {
+      "originalAttempt": 136,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt136/orchestrator-new-originals.log",
+      "name": "experiment_workspace::native::restricted_canary::tests::actual_runner_mirror_can_truncate_while_full_duplex_parser_coverage_is_complete",
+      "laterObserved": [
+        {
+          "attempt": 140,
+          "status": "passed",
+          "log": "docs/verification/product-completion-20261008/integrated-native-attempt140/orchestrator-restricted-canary.log"
+        }
+      ]
+    },
+    {
+      "originalAttempt": 136,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt136/orchestrator-new-originals.log",
+      "name": "experiment_workspace::native::restricted_canary::tests::bounded_runtime_scratch_observed_without_weakening_pristine_prelaunch_config",
+      "laterObserved": [
+        {
+          "attempt": 140,
+          "status": "passed",
+          "log": "docs/verification/product-completion-20261008/integrated-native-attempt140/orchestrator-restricted-canary.log"
+        }
+      ]
+    },
+    {
+      "originalAttempt": 136,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt136/orchestrator-new-originals.log",
+      "name": "experiment_workspace::native::restricted_canary::tests::configuration_drift_after_protocol_prevents_observed_and_retains_resources",
+      "laterObserved": [
+        {
+          "attempt": 140,
+          "status": "passed",
+          "log": "docs/verification/product-completion-20261008/integrated-native-attempt140/orchestrator-restricted-canary.log"
+        }
+      ]
+    },
+    {
+      "originalAttempt": 136,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt136/orchestrator-new-originals.log",
+      "name": "experiment_workspace::native::restricted_canary::tests::final_receipt_before_commit_or_lost_ack_reuses_exact_evidence_without_io",
+      "laterObserved": [
+        {
+          "attempt": 140,
+          "status": "passed",
+          "log": "docs/verification/product-completion-20261008/integrated-native-attempt140/orchestrator-restricted-canary.log"
+        }
+      ]
+    }
+  ]
+}

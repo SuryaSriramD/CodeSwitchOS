@@ -1,0 +1,25 @@
+{
+  "name": "minimum-rust",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "+1.88.0",
+    "check",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked"
+  ],
+  "startedAt": "2026-10-16T12:03:32.466Z",
+  "finishedAt": "2026-10-16T12:04:36.778Z",
+  "durationMs": 64311,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logBytes": 824,
+  "logSha256": "def6ac13c46e3817c6423270723e133f50502572ef365cd38afaa1331c3de0c7",
+  "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+}

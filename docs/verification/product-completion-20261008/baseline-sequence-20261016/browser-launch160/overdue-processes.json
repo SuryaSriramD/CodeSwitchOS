@@ -1,0 +1,31 @@
+{
+  "observedAt": "2026-10-16T11:02:57.674621+00:00",
+  "processes": [
+    {
+      "pid": "35111",
+      "ppid": "35090",
+      "pgid": "35090",
+      "elapsed": "07:10",
+      "state": "S",
+      "command": "node scripts/qualification-run.mjs --output docs/verification/product-completion-20261008/baseline-browser160 --suites editor-browser"
+    },
+    {
+      "pid": "35880",
+      "ppid": "35111",
+      "pgid": "35090",
+      "elapsed": "05:37",
+      "state": "S",
+      "command": "node /opt/homebrew/bin/pnpm test:editor-browser"
+    },
+    {
+      "pid": "35912",
+      "ppid": "35880",
+      "pgid": "35090",
+      "elapsed": "05:36",
+      "state": "U",
+      "command": "node scripts/editor-browser-smoke.cjs"
+    }
+  ],
+  "signalsSent": false,
+  "scope": "Exact known qualification/fixture argv and descendants only"
+}

@@ -1,4 +1,6 @@
 use super::*;
+#[cfg(test)]
+use crate::projects::ProjectSelectionFixture as _;
 use codeswitch_orchestrator::{
     service::{
         projects::{OpenProjectRequest, ProjectOpenOperation},
@@ -211,7 +213,7 @@ fn navigation_before_capture_and_after_capture_rejects_old_selection() {
     let catalog = f.held.service.project_catalog(&f.held.session).unwrap();
     f.held
         .service
-        .open_project(
+        .open_project_fixture(
             &f.held.session,
             &OpenProjectRequest {
                 command_id: Uuid::new_v4().to_string(),

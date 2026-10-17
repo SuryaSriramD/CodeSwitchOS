@@ -1,0 +1,71 @@
+{
+  "createdAtUtc": "2026-10-16T06:48:42.845576+00:00",
+  "kind": "bounded source hashes for history-only boundary review",
+  "sources": [
+    {
+      "path": "crates/orchestrator/src/projects.rs",
+      "bytes": 29551,
+      "sha256": "9e0a13fa299daeb7db1938c2b7ff63bb5cbb3bd9d20ae08c26b78a65f2435229"
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection.rs",
+      "bytes": 26182,
+      "sha256": "9a060e5209af014c8883323eca16690730dcc93df578a6691b8b846f2b4cba78"
+    },
+    {
+      "path": "crates/orchestrator/src/projects_tests.rs",
+      "bytes": 29293,
+      "sha256": "ded0f187b3af6bd0bbd5c849d9689758d619b1849b11e021f7bec09006c344f6"
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection_tests.rs",
+      "bytes": 13354,
+      "sha256": "31a545c86b7578dc9ac3c757c86fa2e0d0f03229c08f711dd2855db69ee982eb"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+      "bytes": 23127,
+      "sha256": "ca46df5b0533262da69a73510baeccfa266fb1036872a9283dfa1ca2828c12f9"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection_tests.rs",
+      "bytes": 21067,
+      "sha256": "878a1cce6aee6241330236ca3ded78b8841d49485ec11abf49446457c58410f2"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_original_companion.rs",
+      "bytes": 10174,
+      "sha256": "173fa09ef76a0688d3c2ee63aa0764379e08c6da8bb4ac5a6a9a7d639b9fe2c8"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_project_tests.rs",
+      "bytes": 21196,
+      "sha256": "0a1db45457b6654e5bb142499aefc5406f0604a2664c73542c65872eb25347db"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/projects.rs",
+      "bytes": 5474,
+      "sha256": "5d2864202587b834d7905f3bfede72b657b3c325c1bde0e7e1c527a5ecc62e52"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_project_selection.rs",
+      "bytes": 18718,
+      "sha256": "4451f0cef06c07b799080a375fc02342c6c9b6ba562531c7b76f1a844d1e7af0"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_project_selection_tests.rs",
+      "bytes": 10483,
+      "sha256": "160113bf90f517df2ac7f1199d2c60a5d60fbdad0f8e543c0cbe80f04e1464a8"
+    },
+    {
+      "path": "apps/desktop/src/project-selection-owner.ts",
+      "bytes": 13719,
+      "sha256": "d6b1ca2cc701ac3a686391df2b6ecca255d61da3edc4c829b8208945fc238cd1"
+    },
+    {
+      "path": "apps/desktop/src/project-selection-owner.test.ts",
+      "bytes": 13143,
+      "sha256": "d152be4ed1c77130c903caa5876f665a90a1f3da32476d2f5527d6dfecd953b5"
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "scope": "BASE-03 one-shot pure-FD differential; original fileport gates unchanged",
+  "startedUtc": "2026-10-15T14:13:21.149608+00:00",
+  "commands": [
+    {
+      "log": "source-check.json",
+      "command": [
+        "python3",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion143/endpoint-fd-control/verify-source.py"
+      ],
+      "exitCode": 0,
+      "sha256": "6d3c1985d63716c1ef72b8219c47823ce8fd6d657ac34d59dc0e4d3261bd08a2"
+    },
+    {
+      "log": "compiler-path.txt",
+      "command": [
+        "xcrun",
+        "--find",
+        "clang"
+      ],
+      "exitCode": 0,
+      "sha256": "083060ae79a9cc17bc69cb6166b1e16396c638b533de036324d8c6d49b77af24"
+    },
+    {
+      "log": "sdk-path.txt",
+      "command": [
+        "xcrun",
+        "--show-sdk-path"
+      ],
+      "exitCode": 0,
+      "sha256": "5cb2cff3541ae65432805aa9d9bbfa3454381ef60694cc7b47eed0e2bf973aaf"
+    },
+    {
+      "log": "compiler.txt",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+        "--version"
+      ],
+      "exitCode": 0,
+      "sha256": "4e8a77bcb032deb6591b0db384ff9808d01d9030f00e2d877394df88a12a2536"
+    },
+    {
+      "log": "sdk-version.txt",
+      "command": [
+        "xcrun",
+        "--show-sdk-version"
+      ],
+      "exitCode": 0,
+      "sha256": "7b01c549928398a045692f24bcac7803b348524cdd76f21265b02984b2ba556a"
+    },
+    {
+      "log": "os.txt",
+      "command": [
+        "sw_vers"
+      ],
+      "exitCode": 0,
+      "sha256": "4ef10a0fc370704ea84699cf3851e51488598c5f1ab35cb572eb6b96278a8e5c"
+    },
+    {
+      "log": "architecture.txt",
+      "command": [
+        "uname",
+        "-m"
+      ],
+      "exitCode": 0,
+      "sha256": "c1669e1d8edca98769c37d494b76442a1d6e5ffffd7b4da1fb63aef8ebaf6f01"
+    },
+    {
+      "log": "fixture-build.log",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+        "-isysroot",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion143/endpoint-fd-control/fd-control-fixture.c",
+        "-lproc",
+        "-lbsm",
+        "-o",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion143/endpoint-fd-control/run-1/fd-control-fixture"
+      ],
+      "exitCode": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "log": "launcher-build.log",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+        "-isysroot",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-DCODESWITCH_FD_CONTROL_FIXTURE=\"/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion143/endpoint-fd-control/run-1/fd-control-fixture\"",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion143/endpoint-fd-control/fd-control-probe.c",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion143/endpoint-fd-control/fd-control-launcher.c",
+        "-o",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion143/endpoint-fd-control/run-1/fd-control-launcher"
+      ],
+      "exitCode": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "log": "undefined-symbols.txt",
+      "command": [
+        "nm",
+        "-u",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion143/endpoint-fd-control/run-1/fd-control-fixture",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion143/endpoint-fd-control/run-1/fd-control-launcher"
+      ],
+      "exitCode": 0,
+      "sha256": "181877dd3d9a021446713bd1b50eef8dc5c7711650a0c2f31c55a8696bc5b892"
+    },
+    {
+      "log": "probe.log",
+      "command": [
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion143/endpoint-fd-control/run-1/fd-control-launcher"
+      ],
+      "exitCode": 1,
+      "sha256": "ffa0af4f7816d67335de7c8e487ea02b30aec7e21f39ee62131d398dc2c5ad0f"
+    },
+    {
+      "log": "source-check-after.json",
+      "command": [
+        "python3",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion143/endpoint-fd-control/verify-source.py"
+      ],
+      "exitCode": 0,
+      "sha256": "6d3c1985d63716c1ef72b8219c47823ce8fd6d657ac34d59dc0e4d3261bd08a2"
+    }
+  ],
+  "probe": {
+    "exitCode": 1,
+    "output": "control=pure-fd mode=0 fixedStage=232041\ncontrol=pure-fd mode=2 fixedStage=0\n"
+  },
+  "binaries": [
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion143/endpoint-fd-control/run-1/fd-control-fixture",
+      "sha256": "1715a58b3798cfb523f7f31224bb4c174e415063be089221fddbd6313f82c450"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion143/endpoint-fd-control/run-1/fd-control-launcher",
+      "sha256": "e397719639cf1d0db0744a4c987ee574361b5fd2aa8b691f69204df4d65b3647"
+    }
+  ],
+  "status": "failed",
+  "finishedUtc": "2026-10-15T14:13:24.345214+00:00"
+}

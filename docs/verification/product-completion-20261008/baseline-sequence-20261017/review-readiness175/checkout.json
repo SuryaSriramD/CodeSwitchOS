@@ -1,0 +1,42 @@
+{
+  "createdAt": "2026-10-17T09:04:47.790668+00:00",
+  "workItem": "BASE-03",
+  "scope": "Isolated source-only preparation for existing172 fixture failure; no later feature activation",
+  "clone": "/private/tmp/codeswitch-review-readiness175-g5mebcue/CodeSwitchOS",
+  "head": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+  "sparsePaths": [
+    "apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs",
+    "apps/desktop/src-tauri/src/native_activity_learning_review.rs"
+  ],
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs",
+      "sha256": "7b0bdd618888b8c7b8c6ddce1fe63cf86c7cc8ba441285f956553b8b154abc10",
+      "bytes": 19611,
+      "mode": 448,
+      "role": "editable-test-fixture"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_learning_review.rs",
+      "sha256": "569ec96ba0b292e82cd91d61a2308a08c889e67b0ba91fcdebfc259165f27d84",
+      "bytes": 17619,
+      "mode": 448,
+      "role": "read-only-support"
+    }
+  ],
+  "rootSource172": {
+    "sha256": "7cc573269367f58f9549a79ede9073b7c9466e2a0361ce445e7b2167bb2971ab",
+    "identitySha256": "8abe41dce73ceb4035350cb413bbffa82473665d941a7008485562c311647394"
+  },
+  "cloneStatus": [
+    "M apps/desktop/src-tauri/src/native_activity_learning_review.rs",
+    " M apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs"
+  ],
+  "restrictions": [
+    "Modify only the named fixture test file in this sparse checkout.",
+    "No root source edits, Cargo/rustfmt/compiler/native/UI/provider commands, integration or tests.",
+    "Preserve every deadline and intended assertion; new waits must remain within existing original readiness budget.",
+    "Integration remains sequential after173 focused acceptance and previous owner settlement.",
+    "The sparse clone uses shared read-only Git objects; it is not an independent repository backup."
+  ]
+}

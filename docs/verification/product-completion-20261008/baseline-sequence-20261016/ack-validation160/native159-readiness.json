@@ -1,0 +1,30 @@
+{
+  "kind": "Read-only native159 completion inputs for next ACK runner; not launch authorization",
+  "createdAtUtc": "2026-10-16T10:44:14.471715+00:00",
+  "priorStatus": "passed",
+  "priorOutcomeCount": 8,
+  "priorOutcomesAllPassAndStable": true,
+  "priorSourceSha256": "cf9651e5a89e7d3fb849a6403acd181166eddd8c606b6c585e546ab0ec4d6a05",
+  "priorSourceIdentitySha256": "593119b855a33f2185683aff55e24e36f7b40e1712908729d1ec0d28b99ef17a",
+  "inputs": [
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt159/result.json",
+      "bytes": 8258,
+      "sha256": "f2cdd0f67867f14171d9c018de3e83a93dd9eb9e7225f98504413aa391764c1f"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt159/source-after.json",
+      "bytes": 546104,
+      "sha256": "a1546817fae4e3f59dc1f62e4e9566fbaba4b5d7b4de3d67dc58c74442288840"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt159/settlement.json",
+      "bytes": 579,
+      "sha256": "e8107a5ec1e8a093980a9b6cc988cd412591a7e43b85e207b6f3320b11ddeb6b"
+    }
+  ],
+  "settlementEvidenceOnly": "Lead retained settlement record read and hashed. This preparation did not independently inspect processes.",
+  "runnerSha256": "b092dc304c034f87e7823fc9ed6bc2d8662d8b734c589e535dce2859ec53f791",
+  "output160StillAbsent": true,
+  "requiredNext": "Root records159acceptance, integrates only reviewedACKfixture, supplies separate true launch prerequisites with actual settled-lane evidence and invokes reviewed runner. Provided launch-example remains false."
+}

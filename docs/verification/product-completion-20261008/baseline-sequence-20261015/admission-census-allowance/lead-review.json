@@ -1,0 +1,38 @@
+{
+  "scope": "Step1 BASE-03 fixture-only census effort bound after native148 final pass",
+  "integratedAt": "2026-10-15T15:03:34.327639+00:00",
+  "patchSha256": "1c1ffd983c172a823fcfe630800b86342c15bcba361aeed4ddf639a311858dc7",
+  "independentReviewSha256": "cc94d5443c1c006b2e2c82e9e6e6f83c11a7b8797da5e89676045a9c149944cd",
+  "files": [
+    {
+      "path": "crates/orchestrator/tests/admission.rs",
+      "baseSha256": "01b4f1e2cc53bf72aa5620ab172da75c25653ed6c11f999c73f0ec33358f0c23",
+      "sourceSha256": "9b4b5fad5a52c278584bf820ca6681d574b6030e4347d8d5a1e768baeee59120",
+      "rootMatchesBase": true
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/tool_approvals.rs",
+      "baseSha256": "3aa26ba6fb7ecfc1cb63b3840d26a8d6fb20dedb38a7539a509c189d94caa76a",
+      "sourceSha256": "a38b5b1adc862e4b9061c2e52ac87d4eb61574b5d5ac70d10d4604b22e7debd2",
+      "rootMatchesBase": true
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/census_allowance.rs",
+      "baseSha256": null,
+      "sourceSha256": "e7bf785228a76d8111cf23f14398341a57c9f064023dc792d8fba993dd08c45d",
+      "rootMatchesBase": true
+    }
+  ],
+  "checks": {
+    "exactBeforeAndAfterHashes": "pass",
+    "strictApplyCheck": "pass",
+    "defaultHelpersUnchanged": "pass",
+    "leadSourceReview": "pass; counts bound effort only; every actual owner must complete without interruption; post-revoke refresh follows all live behavior assertions"
+  },
+  "verification": "native149 pending",
+  "limits": [
+    "Test setup only; no production limit, runtime/approval deadline or behavior assertion changed.",
+    "Counts are not authentication; native original source and final completion remain required.",
+    "No repaired historical admission or full-candidate gate claimed until actual run."
+  ]
+}

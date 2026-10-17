@@ -1,0 +1,62 @@
+{
+  "schema": 2,
+  "started": "2026-10-17T11:09:09.783Z",
+  "engine": "chromium",
+  "passed": false,
+  "status": "failed",
+  "incomplete": true,
+  "activeStage": "source_before_write",
+  "elapsedMs": 911.538291990757,
+  "acceptanceBudgetMs": 180000,
+  "deadlineExceeded": false,
+  "reason": "Error: Cannot find module 'playwright'\nRequire stack:\n- /Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/editor-browser-smoke.cjs\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1447:15)\n    at defaultResolveImpl (node:internal/modules/cjs/loader:1058:19)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1063:22)\n    at Module._load (node:internal/modules/cjs/loader:1233:25)\n    at TracingChannel.traceSync (node:diagnostics_channel:328:14)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:245:24)\n    at Module.require (node:internal/modules/cjs/loader:1547:12)\n    at require (node:internal/modules/helpers:152:16)\n    at runFixture (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/editor-browser-smoke.cjs:84:36)\n    at async runOwnedFixture (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/editor-browser-owner.cjs:99:9)",
+  "failedChecks": [
+    "harness",
+    "initial",
+    "bind_json",
+    "register_packages",
+    "yaml_activate",
+    "stop_restart",
+    "json_diagnostics",
+    "prettier_format",
+    "yaml_diagnostics",
+    "schema_refresh"
+  ],
+  "source": {
+    "before": "source-before.json",
+    "beforeRecorded": true,
+    "sha256": "7cc573269367f58f9549a79ede9073b7c9466e2a0361ce445e7b2167bb2971ab",
+    "identitySha256": "8abe41dce73ceb4035350cb413bbffa82473665d941a7008485562c311647394",
+    "unchanged": false
+  },
+  "reachedPhases": [],
+  "attemptedPhases": [],
+  "incompletePhases": [],
+  "notRun": [
+    "initial",
+    "bind_json",
+    "json_diagnostics",
+    "register_packages",
+    "prettier_format",
+    "yaml_activate",
+    "yaml_diagnostics",
+    "schema_refresh",
+    "stop_restart"
+  ],
+  "bootstrap": [
+    {
+      "stage": "source_capture_started",
+      "elapsedMs": 9
+    },
+    {
+      "stage": "source_capture_completed",
+      "elapsedMs": 902
+    }
+  ],
+  "pendingRequests": [],
+  "cleanup": "pending",
+  "sourceAfter": "unavailable until actually captured",
+  "omissions": [
+    "Phase payloads, console and detailed diagnostics require the final report; this checkpoint is not scenario acceptance"
+  ]
+}

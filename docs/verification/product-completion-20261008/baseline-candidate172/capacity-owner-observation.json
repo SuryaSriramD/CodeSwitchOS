@@ -1,0 +1,47 @@
+{
+  "recordedAt": "2026-10-17T09:00:09.817302+00:00",
+  "scope": "Read-only original172 process identity and active capacity-case observation; not acceptance or settlement",
+  "toolChunk": "6641ce",
+  "command": [
+    "/bin/ps",
+    "-p",
+    "63650,63651,65367,65376,87316",
+    "-o",
+    "pid=,ppid=,pgid=,lstart=,state=,time=,comm="
+  ],
+  "psExit": 0,
+  "outerSession": 71041,
+  "originalGroup": 63650,
+  "rows": [
+    "63650  2003 63650 Sat Oct 17 12:54:35 2026     Ss     0:01.47 node",
+    "63651 63650 63650 Sat Oct 17 12:54:35 2026     S      0:00.01 /usr/bin/caffeinate",
+    "65367 63650 63650 Sat Oct 17 12:57:22 2026     S      0:00.09 node",
+    "65376 65367 63650 Sat Oct 17 12:57:23 2026     S      0:00.45 /Users/suryasriramduvvuri/.rustup/toolchains/stable-aarch64-apple-darwin/bin/cargo",
+    "87316 65376 63650 Sat Oct 17 13:22:07 2026     R     59:08.93 /Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-215471f29cbe98bd"
+  ],
+  "previousObservation": {
+    "path": "docs/verification/product-completion-20261008/baseline-candidate172/orchestrator-owner-observation.json",
+    "sha256": "0829d49bc65ed502dfce1c35a181c77f84d2fcb0d6617a2b663ee4c640c668dc"
+  },
+  "nativeCpu": {
+    "previous": "15:56.45",
+    "current": "59:08.93",
+    "samePidParentGroupStartAndExecutable": true
+  },
+  "logObservation": {
+    "prefixBytes": 426677,
+    "prefixSha256": "31d52fa7f5b7ae496e0b7ef1328c9e7218eaed68d78892c3b450211b5e748cbc",
+    "tail": [
+      "test service::projects::tests::history_tests::legacy_history_ack_survives_overwritten_companions_and_reopened_store ... ok",
+      "test service::projects::tests::legacy_project_is_read_without_migration_and_roundtrip_preserves_its_history ... ok",
+      "test service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows ... project selection fixture failed: stage=prepare",
+      "ok",
+      "test service::projects::tests::registration_validates_directory_and_capacity_without_creating_files ... project selection fixture failed: stage=advance target_phase=false originals=2 physical_rows=29 complete=true interrupted=false deadline_elapsed=false"
+    ]
+  },
+  "limits": [
+    "CPU-time increase proves original process activity, not completion of the current case.",
+    "Only five named processes are observed; no global descendant-settlement claim.",
+    "No signals, source edits, runtime restart, administrator operation or host setting change."
+  ]
+}

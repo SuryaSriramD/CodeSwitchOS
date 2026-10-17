@@ -1,0 +1,73 @@
+{
+  "schema": "codeswitch.diagnostic171.runner-preparation.v1",
+  "scope": "BASE-03 disabled single-case initialization diagnostic runner",
+  "files": [
+    {
+      "path": "target/completion171/runner/native171-v1.mjs",
+      "sha256": "f101456869866efbd16da03d58522959892013694a4d1d2eed9b97d69fd17868",
+      "bytes": 15185
+    },
+    {
+      "path": "target/completion171/runner/configuration-v1.json",
+      "sha256": "2d7d5cecd4150624ab458ecd66b694ed125cd9ece8fe5ff85c3be4382119c1f9",
+      "bytes": 1368
+    }
+  ],
+  "syntax": {
+    "command": [
+      "node",
+      "--check",
+      "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion171/runner/native171-v1.mjs"
+    ],
+    "exitCode": 0,
+    "toolChunk": "7c039f",
+    "syntaxOutputBytes": 0
+  },
+  "commands": [
+    "cargo fmt --all --check",
+    "cargo clippy --workspace --all-targets --offline --locked -- -D warnings",
+    "cargo +1.88.0 check --workspace --all-targets --offline --locked",
+    "cargo test -p codeswitch-orchestrator --lib --offline --locked worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation -- --exact --test-threads=1"
+  ],
+  "selectedTests": [
+    "worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation"
+  ],
+  "currentTotalTests": 2469,
+  "filteredPerCase": 2468,
+  "sourcePackage": {
+    "manifestPath": "target/completion171/initialization-diagnostics/manifest-v2.json",
+    "manifestSha256": "649ff294fc8b54ff37773e7048e0244b7f51f185afebc830ff858496e0ff9139",
+    "reviewPath": "target/completion171/initialization-diagnostics/independent-review-v2.json",
+    "reviewSha256": "ec5d063c7da1a8cd6a8d3a7f7eb1c7b626f961cc5521c44bed0d39bb102daca9"
+  },
+  "checks": [
+    "Accepted170-retry1 source/result/verification/settlement hashes pinned; actual outer0 and no-owner settlement verified before dispatch.",
+    "One reviewed native_worker.rs delta only, with exact before/after hash/bytes/mode; its accepted base is clean so only one Git clean-to-M entry is admitted.",
+    "Exactly two sourceSnapshot call sites: before and final. None follows successful intermediate commands.",
+    "Reuses previously source-reviewed exact single-case parser with only diagnostic prefix/grammar changed; no parser test or runtime claim.",
+    "Fixed initialization diagnostic grammar preserves every field in source order; phase includes source fallback0, checkpoint1..3, unsigned decimals and exact bool spellings. Raw logs remain unmodified.",
+    "All terminal command records and log hashes are published before accounting; stop at any nonzero exit, interruption, unknown result or accounting refusal. No retry.",
+    "Remaining intended commands recorded as not-run; a started command without terminal receipt recorded incomplete.",
+    "Fresh exclusive171 output/activity fence, synchronous final result/exit assignment then finally removes signal handlers. No automatic fence removal or descendant claim."
+  ],
+  "activationProcedure": [
+    "Obtain independent runner source review. Preserve disabled runner/configuration and all pinned source/review artifacts.",
+    "Lead confirms only the exact reviewed formatted native_worker.rs delta is integrated and no other native owner remains.",
+    "Create fresh configuration-active.json by changing only enabled:false to enabled:true; verify exact inverse equality and preserve activation evidence.",
+    "Lead launches once from repository with ordinary existing-cache access through require_escalated, CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=1 node target/completion171/runner/native171-v1.mjs configuration-active.json. This is cache access, not a new macOS administrator or network operation.",
+    "Retain original outer completion and independently settle original owners/descendants before removing the empty activity fence. A pass without timeout diagnostics leaves original167 cause unknown."
+  ],
+  "notPerformed": [
+    "runner execution",
+    "parser execution/tests",
+    "Cargo/compiler/native checks",
+    "source snapshots",
+    "process probes",
+    "root-source or Progress edits"
+  ],
+  "limits": [
+    "Only Node syntax checked; independent runner source review pending.",
+    "Existing runCommand supervises direct child; descendant settlement belongs to lead.",
+    "No deadline extension, profile refresh, source repair, whole-baseline or installed acceptance."
+  ]
+}

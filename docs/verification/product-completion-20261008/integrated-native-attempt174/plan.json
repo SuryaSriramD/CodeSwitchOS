@@ -1,0 +1,132 @@
+{
+  "scope": "BASE-03 workflow fixture only; original assertions/deadlines preserved",
+  "commands": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ]
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ]
+    },
+    {
+      "name": "minimum-rust",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "+1.88.0",
+        "check",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked"
+      ]
+    },
+    {
+      "name": "case-01",
+      "test": "native_activity::github_publication_workflow::tests::actual_original_worker_precedes_release_and_stop_is_independent_of_native_waits",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "native_activity::github_publication_workflow::tests::actual_original_worker_precedes_release_and_stop_is_independent_of_native_waits",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "name": "case-02",
+      "test": "native_activity::github_publication_workflow::tests::actual_tls_join_never_blocks_status_stop_or_original_slot",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "native_activity::github_publication_workflow::tests::actual_tls_join_never_blocks_status_stop_or_original_slot",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "name": "case-03",
+      "test": "native_activity::github_publication_workflow::tests::original_preparation_retry_and_stop_cannot_manufacture_qualification",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "native_activity::github_publication_workflow::tests::original_preparation_retry_and_stop_cannot_manufacture_qualification",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "name": "case-04",
+      "test": "native_activity::github_publication_workflow::tests::replaced_original_resource_entry_never_publishes_or_retires_another_owner",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "native_activity::github_publication_workflow::tests::replaced_original_resource_entry_never_publishes_or_retires_another_owner",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    }
+  ],
+  "totalTests": 1516,
+  "selectedTests": [
+    "native_activity::github_publication_workflow::tests::actual_original_worker_precedes_release_and_stop_is_independent_of_native_waits",
+    "native_activity::github_publication_workflow::tests::actual_tls_join_never_blocks_status_stop_or_original_slot",
+    "native_activity::github_publication_workflow::tests::original_preparation_retry_and_stop_cannot_manufacture_qualification",
+    "native_activity::github_publication_workflow::tests::replaced_original_resource_entry_never_publishes_or_retires_another_owner"
+  ],
+  "noRetry": true,
+  "sourceCaptures": "before/final; also after any known failed test before continuation",
+  "qualificationAccepted": false
+}

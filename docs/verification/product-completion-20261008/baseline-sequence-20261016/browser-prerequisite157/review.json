@@ -1,0 +1,197 @@
+{
+  "kind": "Read-only browser prerequisite diagnosis for baseline157",
+  "observedAtUtc": "2026-10-16T07:08:35.990711+00:00",
+  "conclusion": "The editor-browser suite failed before browser launch and before any scenario phase because the exact Playwright WebKit launcher is absent. No browser behavior assertion was exercised.",
+  "result": {
+    "status": "failed",
+    "exitCode": 1,
+    "durationMs": 2666,
+    "harnessError": "browserType.launch: Failed to launch webkit because executable doesn't exist at /Users/suryasriramduvvuri/Library/Caches/ms-playwright/webkit-2336/pw_run.sh\n    at /Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/editor-browser-smoke.cjs:73:35",
+    "bootstrap": [
+      {
+        "stage": "source_capture_started",
+        "elapsedMs": 4
+      },
+      {
+        "stage": "source_capture_completed",
+        "elapsedMs": 516
+      },
+      {
+        "stage": "fixture_extraction_started",
+        "elapsedMs": 660
+      },
+      {
+        "stage": "fixture_extraction_completed",
+        "elapsedMs": 743
+      },
+      {
+        "stage": "vite_listening",
+        "elapsedMs": 1306
+      }
+    ],
+    "phases": []
+  },
+  "runtime": {
+    "node": "v25.5.0",
+    "platform": "darwin",
+    "architecture": "arm64",
+    "playwright": {
+      "module": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright",
+      "version": "1.62.1"
+    }
+  },
+  "expectedExecutable": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright/webkit-2336/pw_run.sh",
+  "packageWebKitDescriptor": {
+    "name": "webkit",
+    "revision": "2336",
+    "installByDefault": true,
+    "revisionOverrides": {
+      "mac14": "2251",
+      "mac14-arm64": "2251",
+      "ubuntu20.04-x64": "2092",
+      "ubuntu20.04-arm64": "2092"
+    },
+    "browserVersion": "26.5",
+    "title": "WebKit"
+  },
+  "supportedConfiguration": {
+    "PLAYWRIGHT_MODULE_PATH": "Harness chooses module at scripts/editor-browser-smoke.cjs:14; recorded package1.62.1 depends on playwright-core1.62.1.",
+    "PLAYWRIGHT_BROWSER": "Harness accepts chromium or webkit at lines18\u201319; this attempt explicitly selected webkit.",
+    "PLAYWRIGHT_EXECUTABLE_PATH": "Harness line63 accepts exact override, then passes that same path to launch at line73. A compatible complete installed WebKit directory would still be needed.",
+    "PLAYWRIGHT_BROWSERS_PATH": "Installed coreBundle.js32825\u201332840 supports absolute registry directory;0 selects package-local .local-browsers. Default Darwin registry is ~/Library/Caches/ms-playwright.",
+    "qualificationInheritance": "scripts/qualification-run.mjs65 inherits process.env; it logs only CARGO_BUILD_JOBS, so the failed harness report is the evidence for actual module/engine/executable. Current audit-shell Playwright environment is empty, which does not establish the parent qualification environment.",
+    "deadlines": "No change proposed to overall180000ms or existing navigation/scenario deadlines."
+  },
+  "inspectedLocations": [
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright",
+      "exists": true,
+      "kind": "directory",
+      "mode": "0o755",
+      "modifiedNs": 1790861742611503425,
+      "immediateEntries": []
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright/webkit-2336/pw_run.sh",
+      "exists": false
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/.local-browsers",
+      "exists": false
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/.local-browsers",
+      "exists": false
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/.cache/ms-playwright",
+      "exists": false
+    },
+    {
+      "path": "/ms-playwright",
+      "exists": false
+    }
+  ],
+  "boundedRuntimeDirectoryInventory": {
+    "root": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime",
+    "topLevel": [
+      "dependencies",
+      "plugins",
+      "runtime.json"
+    ],
+    "nativeDependencies": [
+      "git",
+      "jxrlib",
+      "libheif",
+      "libreoffice-headless",
+      "poppler"
+    ],
+    "runtimeContainer": "/Users/suryasriramduvvuri/.cache/codex-runtimes",
+    "runtimeContainerEntries": [
+      "codex-primary-runtime"
+    ]
+  },
+  "lowestChangeRemedyProposal": {
+    "selected": "Install the matching browser using the already-recorded bundled Playwright1.62.1 CLI into the existing expected cache; no repository or module-version change.",
+    "notExecuted": true,
+    "command": [
+      "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/cli.js",
+      "install",
+      "webkit"
+    ],
+    "environment": {
+      "PLAYWRIGHT_BROWSERS_PATH": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright",
+      "PLAYWRIGHT_SKIP_BROWSER_GC": "1"
+    },
+    "sourceSupport": "coreBundle.js69369\u201369420 and72928 expose install webkit;33598\u201333630 resolves WebKit plus its ffmpeg dependency;33319 supports skipping removal of other cached browser versions.",
+    "expectedPackageRevisions": {
+      "webkit": "2336",
+      "ffmpeg": "1011"
+    },
+    "subsequentValidation": "After the lead settles current qualification/build and records installation identity, rerun the unchanged editor-browser suite in fresh evidence output with PLAYWRIGHT_BROWSER=webkit and the exact recorded PLAYWRIGHT_MODULE_PATH. Keep original157 failure. Successful installation alone does not establish browser/test acceptance.",
+    "networkAndDisk": "Requires actual download/install outside this read-only task; availability, installed size and launch compatibility remain unverified."
+  },
+  "inputs": [
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/editor-browser.log",
+      "bytes": 961,
+      "sha256": "e8d3ed5ba387da776fe18eeb3c926074d9d8cdc242a640fd4a8ae5ca4ba11533"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/editor-browser.result.json",
+      "bytes": 1233,
+      "sha256": "928cb3b06be408cc3e58da760d238665c3d7b8bec660fc31e56a65fa7eebd766"
+    },
+    {
+      "path": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-mjlVLz/report.json",
+      "bytes": 24507,
+      "sha256": "7fba239732a48b33219e341de380f3bdae5a9b6ffa0ddc14c2066a1a7e66f50d"
+    },
+    {
+      "path": "scripts/editor-browser-smoke.cjs",
+      "bytes": 24607,
+      "sha256": "09099268e2243e73704423807fbc775adbd7241daccb8e2fb212ae5e4a6eb946"
+    },
+    {
+      "path": "scripts/qualification-run.mjs",
+      "bytes": 12146,
+      "sha256": "b2af19d7630ab26d14e3b268b4aa43e0016127092291711189ae4ccb33fb8ba4"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1569,
+      "sha256": "72c9acc556760e542798affe813a2c5e0dfb1a41f684262244947fafd1a41571"
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/package.json",
+      "bytes": 1416,
+      "sha256": "ca170ec143a88ed3043ac953eb3b2377b2b97304104f4e1e23316684ce2c35af"
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/cli.js",
+      "bytes": 698,
+      "sha256": "5e79302a6aad7d835d92d5ae6b4244c91cf61b28e94d7917279090e6c231f7a1"
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/package.json",
+      "bytes": 876,
+      "sha256": "07c47543631fef9508760365dee9fbe958c562093ec8d122543949ed231f233f"
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/browsers.json",
+      "bytes": 1780,
+      "sha256": "f306eed529599b1eaf2f8a85db9de2b23e1a3fe36c2b66434b7c9434fb627a99"
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/lib/coreBundle.js",
+      "bytes": 3425603,
+      "sha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+    }
+  ],
+  "limits": [
+    "Only supported standard cache/package-local locations and the named bundled runtime were inspected; no whole-home/disk search or claim that no alternate installation exists elsewhere.",
+    "No Safari/system WebKit substitution, browser-engine change, protocol/version change, dependency download, installation, browser launch, process probe, source mutation, Cargo or tests occurred.",
+    "The harness records its own unchanged before/after source; full qualification final source/candidate acceptance remains outside this diagnosis."
+  ]
+}

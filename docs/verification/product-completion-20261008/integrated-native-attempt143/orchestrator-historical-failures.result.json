@@ -1,0 +1,54 @@
+{
+  "name": "orchestrator-historical-failures",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "supervisor_review_selection::tests::supervisor_reader_accepts_reselected_migrated_legacy_with_unchanged_trigger_history",
+    "recall::tests::missing_public_recall_cannot_be_downgraded_to_none_by_original_or_reconstructed_binding",
+    "external_connections::publication_workflow::http::tests::bounded_complete_original_http_body_and_peer_are_required",
+    "external_connections::publication_workflow::http::tests::lost_handoff_reply_keeps_exact_child_and_second_start_is_rejected",
+    "worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease"
+  ],
+  "startedAt": "2026-10-15T13:53:28.171Z",
+  "finishedAt": "2026-10-15T13:53:52.813Z",
+  "durationMs": 24642,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "a4af61701272d2b0b20cf1cc029d0c294107a45e55ce7f958f81391d34833faf",
+  "filterCoverage": [
+    {
+      "filter": "supervisor_review_selection::tests::supervisor_reader_accepts_reselected_migrated_legacy_with_unchanged_trigger_history",
+      "selected": 1
+    },
+    {
+      "filter": "recall::tests::missing_public_recall_cannot_be_downgraded_to_none_by_original_or_reconstructed_binding",
+      "selected": 1
+    },
+    {
+      "filter": "external_connections::publication_workflow::http::tests::bounded_complete_original_http_body_and_peer_are_required",
+      "selected": 1
+    },
+    {
+      "filter": "external_connections::publication_workflow::http::tests::lost_handoff_reply_keeps_exact_child_and_second_start_is_rejected",
+      "selected": 1
+    },
+    {
+      "filter": "worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease",
+      "selected": 1
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

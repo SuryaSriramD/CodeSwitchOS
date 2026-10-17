@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "workItem": "BASE-03",
+  "kind": "final source-reviewed package pinned in disabled native165 validation runner",
+  "launchEnabled": false,
+  "packageReviewComplete": true,
+  "sourcePackage": {
+    "path": "target/completion165/endpoint-resource-set/manifest-v4.json",
+    "bytes": 8776,
+    "sha256": "0c6ab3cf17911fb703979847ac3d707db56e2e1b77dd79ffa77090a586de6e74"
+  },
+  "sourceReview": {
+    "path": "target/completion165/endpoint-resource-set/independent-implementation-review-v4.json",
+    "bytes": 11184,
+    "sha256": "544cfeb27b31a798597775a17f06afb431f482a8618a43149e478cadff85e7c5"
+  },
+  "files": [
+    {
+      "path": "target/completion165/custody-validation/configuration-v2.json",
+      "bytes": 5039,
+      "sha256": "353239220655f77d72fa0e18a041141370d897a8c1fe402ec5c9f2c05f12ed96"
+    },
+    {
+      "path": "target/completion165/custody-validation/native165-v2.mjs",
+      "bytes": 22716,
+      "sha256": "04b299daf5f04a862b3cfc42e1628a4b315f2a4ade6d046aa55ff4b3f4b95917"
+    },
+    {
+      "path": "target/completion165/custody-validation/native165-v1-to-v2.diff",
+      "bytes": 3604,
+      "sha256": "e6d55db79b19b223a95ff6fef6b555fe8e869a1782787657cb87be60ef0c16df"
+    },
+    {
+      "path": "target/completion165/custody-validation/checks-v2.json",
+      "bytes": 808,
+      "sha256": "34ab11176837af3bd807325f9a03b261c61ee6ad6a34be87718e2563c788bc1b"
+    },
+    {
+      "path": "target/completion165/custody-validation/activation-v2.json",
+      "bytes": 2547,
+      "sha256": "54f9ee26ce350d394c09f373388dc736827e34cdf807deaac77faffbd597dc0a"
+    }
+  ],
+  "syntaxPassed": true,
+  "configurationOnlyDeltaFromProvisionalV1": true,
+  "preservedControlTemplate": {
+    "path": "target/completion162/runner-preparation/native162-v2.mjs",
+    "bytes": 27535,
+    "sha256": "4725c88ee15130c7d9257120c8c127f2aef04365244e52d1132cccd3ebd4415c"
+  },
+  "previousPreparation": {
+    "path": "target/completion165/custody-validation/manifest-v1.json",
+    "bytes": 1766,
+    "sha256": "f75760ec1a94d238ca6a2def07e6769a55ff438fed1882619d54c463536704dd"
+  },
+  "runtimeNotRun": true,
+  "requiredBeforeActivation": [
+    "Independent bounded runner-delta review",
+    "Exact root integration recorded by lead",
+    "Actual sole-lane and prior-owner settlement launch prerequisites"
+  ],
+  "remainingAcceptance": "Run the four commands once on frozen integrated source; retain actual outcomes, final source and separate owner settlement."
+}

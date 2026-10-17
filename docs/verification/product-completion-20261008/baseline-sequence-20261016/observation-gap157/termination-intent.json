@@ -1,0 +1,11 @@
+{
+  "createdAt": "2026-10-16T06:14:53.682416+00:00",
+  "target": "22818 97117 Fri Oct 16 01:26:52 2026     /Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-215471f29cbe98bd --test-threads=1",
+  "parent": "97117 97107 Fri Oct 16 00:58:48 2026     /Users/suryasriramduvvuri/.rustup/toolchains/stable-aarch64-apple-darwin/bin/cargo test --workspace --no-fail-fast --locked -- --test-threads=1",
+  "directChildren": [],
+  "signal": "SIGTERM",
+  "reason": "Confirmed orphaned two-party barrier: one worker absent and sole remaining worker at barrier, parent joining, libtest waiting. Native log unchanged since04:56:11Z.",
+  "preservedManifest": "manifest.json",
+  "scope": "Terminate only original orchestrator test process; leave Cargo and qualification runner alive.",
+  "limits": "Target incomplete and failed; buffered failures unavailable. Signal receipt does not certify descendant settlement."
+}

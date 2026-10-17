@@ -1,0 +1,55 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "supervisor_review_selection::tests::supervisor_reader_accepts_reselected_migrated_legacy_with_unchanged_trigger_history",
+    "recall::tests::missing_public_recall_cannot_be_downgraded_to_none_by_original_or_reconstructed_binding",
+    "external_connections::publication_workflow::http::tests::bounded_complete_original_http_body_and_peer_are_required",
+    "external_connections::publication_workflow::http::tests::lost_handoff_reply_keeps_exact_child_and_second_start_is_rejected",
+    "worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 5 tests
+test external_connections::publication_workflow::http::tests::bounded_complete_original_http_body_and_peer_are_required ... publication exchange body failure: timeout=false body=false
+publication exchange empty complete body
+publication exchange route mismatch: url=true peer=false
+ok
+test external_connections::publication_workflow::http::tests::lost_handoff_reply_keeps_exact_child_and_second_start_is_rejected ... ok
+test recall::tests::missing_public_recall_cannot_be_downgraded_to_none_by_original_or_reconstructed_binding ... ok
+test supervisor_review_selection::tests::supervisor_reader_accepts_reselected_migrated_legacy_with_unchanged_trigger_history ... ok
+test worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease ... 
+thread 'worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease' (605446) panicked at crates/orchestrator/src/worker_artifact/../artifact_consumption_tests.rs:1431:26:
+called `Result::unwrap()` on an `Err` value: IntegrityFailed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease' (605446) panicked at crates/orchestrator/src/worker_artifact/../artifact_consumption_tests.rs:1451:6:
+called `Result::unwrap()` on an `Err` value: InvalidState("Dependent owner was interrupted")
+FAILED
+
+failures:
+
+failures:
+    worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 2456 filtered out; finished in 23.77s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`

@@ -1,0 +1,46 @@
+{
+  "at": "2026-10-17T11:18:28.602583+00:00",
+  "kind": "Lead compile176 v2 activation review",
+  "scriptSha256": "3d43bb3c688f086c3562e8803208483ad56a371bdc97a816f1625ed9a147974f",
+  "disabledConfigurationSha256": "820ef0353b215abd802dd2b8ab4f1f21961d6cb11477f8028ccc8e7a72868233",
+  "activeConfigurationSha256": "700b94d5972b648a6f732588bfb94d67ca6e5b0c51eeeef040c1ce063544e986",
+  "launchSha256": "efec3771da85cb27df253cb99f0a8c294a6f223fb6fca302bad596d5e2ef7f66",
+  "settlementSha256": "f5f6b2eb8f713521aed4c13081e4fb09a236eb6b5b6116a8cc78d8c6ebb19694",
+  "inputPinsVerified": [
+    "docs/verification/product-completion-20261008/baseline-candidate172/source-before.json",
+    "docs/verification/product-completion-20261008/baseline-candidate172/source-after.json",
+    "docs/verification/product-completion-20261008/baseline-candidate172/result.json",
+    "docs/verification/product-completion-20261008/baseline-candidate172/checks.json",
+    "docs/verification/product-completion-20261008/baseline-candidate172/native.result.json",
+    "target/completion172/outer-result.json",
+    "docs/verification/product-completion-20261008/baseline-candidate172/native.log",
+    "docs/verification/product-completion-20261008/baseline-candidate172/final-process-observation.json",
+    "docs/verification/product-completion-20261008/baseline-candidate172/browser-failure/report.json",
+    "docs/verification/product-completion-20261008/baseline-candidate172/browser-failure/owner-result.json",
+    "crates/runner/tests/egress_canary.rs",
+    "scripts/native.mjs",
+    "scripts/qualification-run.mjs",
+    "scripts/release-evidence.mjs"
+  ],
+  "executionAndFinalizationTailUnchanged": true,
+  "syntax": {
+    "command": [
+      "node",
+      "--check",
+      "target/completion176/loopback-window-preparation/prepare176-v2.mjs"
+    ],
+    "exitCode": 0,
+    "toolChunk": "e61626"
+  },
+  "originalOutcomesRetained": {
+    "native": "failed",
+    "browser": "failed",
+    "build": "not-run"
+  },
+  "outerAndOwnerSettlementVerified": true,
+  "sourceStable": true,
+  "helperExecution": "not-run",
+  "hostWindow": "not-run",
+  "independentReviewRequiredBeforeDispatch": true,
+  "qualificationAccepted": false
+}

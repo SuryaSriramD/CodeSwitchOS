@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "at": "2026-10-17T09:52:54.608184+00:00",
+  "workItem": "BASE-01",
+  "inspection": {
+    "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/grouped-triage167-preservation/inspection.json",
+    "sha256": "56f2544b3f85579a376b0d9c134b2dd4446290a717b9b517bc47ef6fc880862e"
+  },
+  "copiedPayloads": [
+    {
+      "source": "target/completion167/supervisor-triage/profile-failure-analysis-v1.json",
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/grouped-triage167-preservation/payloads/supervisor-triage/profile-failure-analysis-v1.json",
+      "sha256": "5fb6ff9ad83930b4e5144adadd8dfd127b19057e4148cd4eda48ec077bd0b79b",
+      "bytes": 8134,
+      "mode": "0700"
+    },
+    {
+      "source": "target/completion167/consumption-triage/source-map-v1.json",
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/grouped-triage167-preservation/payloads/consumption-triage/source-map-v1.json",
+      "sha256": "6e499c5e3e67578e5f4ce81b41549deb493cea97b83b314164d23e740931893d",
+      "bytes": 19991,
+      "mode": "0700"
+    },
+    {
+      "source": "target/completion167/consumption-triage/timeout-diagnosis-v1.json",
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/grouped-triage167-preservation/payloads/consumption-triage/timeout-diagnosis-v1.json",
+      "sha256": "83f103b12827fa8e412a22e4d572c65e9aad52cf95dfc114a943517cbc719048",
+      "bytes": 10551,
+      "mode": "0700"
+    },
+    {
+      "source": "target/completion167/check-timeout-triage/diagnosis-design-v1.json",
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/grouped-triage167-preservation/payloads/check-timeout-triage/diagnosis-design-v1.json",
+      "sha256": "ffbf2fd1647f49e8982ed50545320b4df02debcf711fc5df74412b919e26fb4d",
+      "bytes": 9430,
+      "mode": "0700"
+    },
+    {
+      "source": "target/completion167/check-timeout-triage/source-map-v1.json",
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/grouped-triage167-preservation/payloads/check-timeout-triage/source-map-v1.json",
+      "sha256": "16f4d7cbb6174255b85f9dc20a348acd2ba69c6fe9deaa95baad7a2fed1de99a",
+      "bytes": 7972,
+      "mode": "0700"
+    }
+  ],
+  "existingCopyMappingsRechecked": [
+    {
+      "source": "target/completion167/supervisor-triage/source-map-v1.json",
+      "destination": "docs/verification/product-completion-20261008/integrated-native-attempt167/source-triage/supervisor-source-map-v1.json",
+      "bytes": 13133,
+      "sha256": "8884eddfb38543d6ab48ea9ca6fccf9ba299e82e424c8c436db28c4a07890748",
+      "mode": "0700",
+      "contentMatch": true,
+      "modeMatch": true,
+      "evidence": {
+        "path": "Progress.md",
+        "sha256": "89f6b8fb39b36370413ff352de8d0043971672bff66b670bbad6389b42e755ed",
+        "line": 310,
+        "kind": "direct preservation link plus current exact byte/mode comparison"
+      }
+    },
+    {
+      "source": "target/completion167/consumption-triage/source-map-v2.json",
+      "destination": "docs/verification/product-completion-20261008/integrated-native-attempt167/source-triage/consumption-source-map-v2.json",
+      "bytes": 20105,
+      "sha256": "b76012b575a155a1b155a02b2fe9f7f86f8ce30d1532c74a3121efee6eda3e71",
+      "mode": "0700",
+      "contentMatch": true,
+      "modeMatch": true,
+      "evidence": {
+        "path": "Progress.md",
+        "sha256": "89f6b8fb39b36370413ff352de8d0043971672bff66b670bbad6389b42e755ed",
+        "line": 306,
+        "kind": "direct preservation link plus current exact byte/mode comparison"
+      }
+    },
+    {
+      "source": "target/completion167/check-timeout-triage/source-map-v2.json",
+      "destination": "docs/verification/product-completion-20261008/integrated-native-attempt167/source-triage/check-timeout-source-map-v2.json",
+      "bytes": 7973,
+      "sha256": "b5b0f9a6ea4da7cd27da851c26fd4ad3e1dbdb7970ea8d8f91b7a2bfabdaa386",
+      "mode": "0700",
+      "contentMatch": true,
+      "modeMatch": true,
+      "evidence": {
+        "path": "Progress.md",
+        "sha256": "89f6b8fb39b36370413ff352de8d0043971672bff66b670bbad6389b42e755ed",
+        "line": 292,
+        "kind": "direct preservation link plus current exact byte/mode comparison"
+      }
+    }
+  ],
+  "allEightPayloadsMapped": true,
+  "archive": {
+    "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/grouped-triage167-preservation/remaining-triage167-payloads.tar.gz",
+    "sha256": "c603e446c63bb3b45ecbbd1d85747ffa5456f3faea0dcdf44214d41e61a609d7",
+    "bytes": 16408,
+    "members": 5,
+    "memberBytes": 56078,
+    "temporaryInternalCopy": "/private/tmp/codeswitch-triage167-97j99_uv/remaining-triage167-payloads.tar.gz",
+    "allMembersVerified": true
+  },
+  "rootSourceChanged": false,
+  "gitChanged": false,
+  "runtimeAction": false,
+  "limitations": [
+    "Only these three named historical triage groups are covered, not all ignored target dependencies or a final repository checkpoint.",
+    "Eight generated AppleDouble files remain classified and untouched; they are excluded from this JSON-payload archive, as are timestamps and xattrs.",
+    "Temporary internal copy is an additional recovery copy, not a permanent backup.",
+    "Original172 final source/owner and acceptance remain pending."
+  ]
+}

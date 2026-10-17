@@ -1,0 +1,24 @@
+{
+  "name": "codeswitchos",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.19.0",
+  "scripts": {
+    "progress": "node scripts/progress.mjs",
+    "dev": "pnpm --filter @codeswitchos/desktop dev",
+    "build": "pnpm --filter @codeswitchos/desktop build",
+    "test": "pnpm --filter @codeswitchos/desktop test",
+    "test:packaging": "node --test scripts/runner-packaging.test.mjs scripts/release-evidence.test.mjs scripts/qualification-run.test.mjs scripts/editor-host.test.mjs scripts/native-environment.test.mjs scripts/release-archive-preflight.test.mjs scripts/release-compatibility.test.mjs scripts/release-candidate.test.mjs scripts/release-identity.test.mjs scripts/continuation-benchmark.test.mjs scripts/crash-campaign.test.mjs scripts/mixed-performance.test.mjs",
+    "qualify": "node scripts/qualification-run.mjs",
+    "release:evidence": "node scripts/release-evidence.mjs",
+    "release:candidate": "node scripts/release-candidate.mjs",
+    "test:ide-services": "pnpm --filter @codeswitchos/desktop test:ide-services",
+    "test:editor-browser": "node scripts/editor-browser-smoke.cjs",
+    "typecheck": "pnpm --filter @codeswitchos/desktop typecheck",
+    "desktop": "pnpm --filter @codeswitchos/desktop tauri",
+    "rust": "node scripts/native.mjs cargo",
+    "check:rust:msrv": "node scripts/native.mjs cargo +1.88.0 check --workspace --all-targets --locked",
+    "check": "pnpm test:packaging && pnpm typecheck && pnpm test && pnpm test:ide-services && pnpm build",
+    "qualify:crashes": "node scripts/crash-campaign.mjs"
+  }
+}

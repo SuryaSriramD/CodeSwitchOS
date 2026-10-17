@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "kind": "independent-source-review-of-diagnostic-runner",
+  "scope": "Step 1 BASE-03; ten previously failed/stalled cases on the original frozen157 binary before fixture-patch integration.",
+  "verdict": "clear-with-recorded-operational-preconditions",
+  "blockers": [],
+  "runner": {
+    "path": "target/completion158/diagnostic158-preparation/native158-v4.mjs",
+    "sha256": "d1e31250c349e00588f5446f26de8ac597734f447488b3be7b7d8b049a91bd0e"
+  },
+  "preparationSha256": "6d71aa49a1da5869895f4d3d7410709c84ca28177f82e3f1e76d2fe6ed771ab5",
+  "independentChecks": {
+    "manifestSourceFilesVerified": 16,
+    "distinctCaseIds": 10,
+    "distinctExactTestNames": 10,
+    "testSpawnCallsites": 1,
+    "noCargoBuildOrTestLaunchInRunner": true,
+    "staticSourceInspectionOnly": true,
+    "v4DeltaReviewed": "Exact diff contains only launch-record digest capture and loadPlan refusals for changed launch record, selected cases or reference source identities. All16 v4 manifest file hashes/lengths were reverified."
+  },
+  "findings": [
+    "Init refuses absent/incomplete full157 result or source drift and requires the exact known source and identity hashes, final157 source-after, lead closure/sole-lane/prior-child-settlement flags, actual frozen executable/helper digests, and reviewed runtime environment. A passing157 result is deliberately not required.",
+    "Each case is a separate explicit invocation. It preserves declared order, refuses a previously started identity, takes an activity fence, checks executable identities and full sourceSnapshot/unchanged before spawning, and records a blocked result with retained fence if prelaunch checks fail. No integration/rebuild can be silently accepted as frozen157 evidence.",
+    "The only test spawn uses the exact existing orchestrator executable, crate cwd, selected full name, --exact --nocapture --test-threads=1. No loop launches another case; no automatic retry exists. Ten names/IDs are distinct and include all nine observed failures plus the stalled decision test.",
+    "The result parser retains all summaries but requires exactly one nonempty one-test primary summary and the exact named line. Zero-test-only, ignored, multi-test, timed-out, signalled, spawn/evidence-error, unclosed-child or surviving/unknown-group outcomes cannot pass. Additional completed zero-test helper summaries do not masquerade as selected tests.",
+    "Operational ceilings are external600s (capacity1800s), with direct-child SIGTERM then5s SIGKILL and10s final unknown boundary. No in-test assertion/deadline changes, broad group termination or replacement process is introduced. Timeout is incomplete even if the child later exits normally.",
+    "Failed startup, timeout, abnormal/unknown or incomplete outcomes retain the diagnostic activity fence. The runner explicitly does not certify independently grouped descendants from child/group absence; the lead checks actual case cleanup and targeted ownership evidence before the next separate invocation. No user-approval loop is added.",
+    "Each case keeps its original observed log digest. Finish separately rehashes logs, full source and both executables; changed/unavailable final log evidence cannot yield overall passed. Missing cases remain distinct notRun entries, and original case observations are not rewritten.",
+    "V4 freezes the launch-record digest and compares the selected case list/reference source hashes with the script constants on each loadPlan. This prevents accidental runtime environment or selected-scope drift between independent invocations; all prior execution/outcome/ownership boundaries are unchanged."
+  ],
+  "operationalPreconditions": [
+    "Wait for full157, its later suites and original owners to settle; preserve final source evidence before init.",
+    "Keep the single native lane and original source frozen throughout these independent invocations. Do not integrate the reviewed concurrency fixture until diagnostics are complete.",
+    "Use lead-recorded actual binary/helper digests and the reviewed native environment; full historical inherited environment equivalence is explicitly unavailable.",
+    "Before every next invocation, the lead resolves the bounded prior-case ownership condition; process/group absence is only one observation, not a universal descendant proof. Unknown ownership stays fenced pending targeted recovery."
+  ],
+  "limitations": [
+    "No runner mode, test, Cargo, sourceSnapshot, process query/signal, executable hash or syntax execution was performed by this review.",
+    "Source review does not establish a diagnostic result, clean target, endpoint capability or installed acceptance.",
+    "The exact vanished-worker cause and the nine earlier buffered panic details remain unresolved until actual diagnostic evidence."
+  ],
+  "actions": "Read-only source/artifact inspection and deterministic hash/case-list checks; this immutable technical review only. No source/Progress edit.",
+  "priorReview": {
+    "path": "target/completion158/diagnostic158-preparation/independent-review-v3.json",
+    "sha256": "454b65e88103609bedae4c10dce881d0471f2973b9bcc09cd843b8039f74ce1c",
+    "preserved": true
+  }
+}

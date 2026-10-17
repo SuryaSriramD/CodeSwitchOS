@@ -1,0 +1,17 @@
+{
+  "recordedAt": "2026-10-16T13:31:32.251477+00:00",
+  "command": [
+    "/bin/ps",
+    "-axo",
+    "pid=,ppid=,stat=,command="
+  ],
+  "exitCode": 0,
+  "matchingProcesses": [],
+  "excludedObservationAncestorPids": [
+    1,
+    1930,
+    2003,
+    7768
+  ],
+  "scope": "Read-only sole native lane and matching fixture/qualification owner check; no signals or host mutation"
+}

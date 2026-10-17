@@ -1,0 +1,272 @@
+{
+  "scope": "BASE-03 negative broker-join fixture only; all original deadlines/assertions unchanged",
+  "commands": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ]
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ]
+    },
+    {
+      "name": "minimum-rust",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "+1.88.0",
+        "check",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked"
+      ]
+    },
+    {
+      "name": "case-01",
+      "test": "native_activity::external_broker::joins::tests::actual_join_is_retained_before_metadata_contention_and_status_never_reschedules",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "native_activity::external_broker::joins::tests::actual_join_is_retained_before_metadata_contention_and_status_never_reschedules",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "name": "case-02",
+      "test": "native_activity::external_broker::joins::tests::actual_mcp_status_and_stop_reply_before_original_starter_tls_cleanup_is_released",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "native_activity::external_broker::joins::tests::actual_mcp_status_and_stop_reply_before_original_starter_tls_cleanup_is_released",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "name": "case-03",
+      "test": "native_activity::external_broker::joins::tests::native_starter_join_result_precedes_panic_payload_destructor_and_observer_completion",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "native_activity::external_broker::joins::tests::native_starter_join_result_precedes_panic_payload_destructor_and_observer_completion",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "name": "case-04",
+      "test": "native_activity::external_grant::tests::actual_worker_handle_precedes_release_and_status_stop_never_wait_for_runtime_or_owner",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "native_activity::external_grant::tests::actual_worker_handle_precedes_release_and_status_stop_never_wait_for_runtime_or_owner",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "name": "case-05",
+      "test": "native_activity::external_grant::tests::explicit_read_only_inspection_after_join_gets_distinct_poll_identity_without_retrying_approval",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "native_activity::external_grant::tests::explicit_read_only_inspection_after_join_gets_distinct_poll_identity_without_retrying_approval",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "name": "case-06",
+      "test": "native_activity::external_grant::tests::join_regressions::original_consent_result_survives_ledger_contention_without_another_observer",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "native_activity::external_grant::tests::join_regressions::original_consent_result_survives_ledger_contention_without_another_observer",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "name": "case-07",
+      "test": "native_activity::external_grant::tests::join_regressions::status_list_and_stop_return_before_original_consent_tls_teardown",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "native_activity::external_grant::tests::join_regressions::status_list_and_stop_return_before_original_consent_tls_teardown",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "name": "case-08",
+      "test": "native_activity::external_grant::tests::queued_stop_and_capture_block_worker_before_consent_source_or_store_effect",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "native_activity::external_grant::tests::queued_stop_and_capture_block_worker_before_consent_source_or_store_effect",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "name": "case-09",
+      "test": "native_activity::external_grant::tests::repeated_concurrent_approval_cannot_spawn_another_original_stage",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "native_activity::external_grant::tests::repeated_concurrent_approval_cannot_spawn_another_original_stage",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "name": "case-10",
+      "test": "native_activity::external_grant::tests::unknown_setup_closed_admission_and_ledger_contention_refuse_without_backend_wait",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "native_activity::external_grant::tests::unknown_setup_closed_admission_and_ledger_contention_refuse_without_backend_wait",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "name": "case-11",
+      "test": "native_activity::external_grant::tests::unregistered_setup_refuses_consent_but_retains_original_for_status_and_stop",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "native_activity::external_grant::tests::unregistered_setup_refuses_consent_but_retains_original_for_status_and_stop",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    }
+  ],
+  "totalTests": 1516,
+  "selectedTests": [
+    "native_activity::external_broker::joins::tests::actual_join_is_retained_before_metadata_contention_and_status_never_reschedules",
+    "native_activity::external_broker::joins::tests::actual_mcp_status_and_stop_reply_before_original_starter_tls_cleanup_is_released",
+    "native_activity::external_broker::joins::tests::native_starter_join_result_precedes_panic_payload_destructor_and_observer_completion",
+    "native_activity::external_grant::tests::actual_worker_handle_precedes_release_and_status_stop_never_wait_for_runtime_or_owner",
+    "native_activity::external_grant::tests::explicit_read_only_inspection_after_join_gets_distinct_poll_identity_without_retrying_approval",
+    "native_activity::external_grant::tests::join_regressions::original_consent_result_survives_ledger_contention_without_another_observer",
+    "native_activity::external_grant::tests::join_regressions::status_list_and_stop_return_before_original_consent_tls_teardown",
+    "native_activity::external_grant::tests::queued_stop_and_capture_block_worker_before_consent_source_or_store_effect",
+    "native_activity::external_grant::tests::repeated_concurrent_approval_cannot_spawn_another_original_stage",
+    "native_activity::external_grant::tests::unknown_setup_closed_admission_and_ledger_contention_refuse_without_backend_wait",
+    "native_activity::external_grant::tests::unregistered_setup_refuses_consent_but_retains_original_for_status_and_stop"
+  ],
+  "noRetry": true,
+  "sourceCaptures": "before/final; also after any known failed test before continuation",
+  "qualificationAccepted": false
+}

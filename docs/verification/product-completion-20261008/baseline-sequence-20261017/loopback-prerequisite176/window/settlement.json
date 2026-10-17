@@ -1,0 +1,125 @@
+{
+  "at": "2026-10-17T11:37:23.306844+00:00",
+  "status": "settled-failed-loopback-window-host-restored",
+  "operationId": "db9caf09-037c-49a5-bd13-68213bd3d513",
+  "testCounts": {
+    "passed": 1,
+    "failed": 1,
+    "ignored": 0,
+    "filtered": 0
+  },
+  "originalTestsUnchanged": true,
+  "sourceStable": true,
+  "sourceSha256": "7cc573269367f58f9549a79ede9073b7c9466e2a0361ce445e7b2167bb2971ab",
+  "sourceIdentitySha256": "8abe41dce73ceb4035350cb413bbffa82473665d941a7008485562c311647394",
+  "sourceInputs": 2314,
+  "originalExecutablesUnchanged": true,
+  "hostRestored": true,
+  "cleanupRequired": false,
+  "interfaceSemanticLines": [
+    "inet 127.0.0.1 netmask 0xff000000",
+    "inet6 ::1 prefixlen 128",
+    "inet6 fe80::1%lo0 prefixlen 64 scopeid 0x1",
+    "lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384",
+    "nd6 options=201<PERFORMNUD,DAD>",
+    "options=1203<RXCSUM,TXCSUM,TXSTATUS,SW_TIMESTAMP>"
+  ],
+  "processObservation": {
+    "psExit": 0,
+    "matches": [],
+    "originalGroups": [
+      67221,
+      68736,
+      71562,
+      72258
+    ],
+    "scopes": [
+      "target/completion176/invoke-",
+      "target/completion176/loopback-window-preparation/prepare176-v2.mjs",
+      "egress_canary-5da2cc83dc795436",
+      "/cargo-targets/bb476ba44205babd5604df5f/debug/codeswitch-runner"
+    ]
+  },
+  "sourceObservation": {
+    "actualOuterSession": 15504,
+    "actualOuterExit": 0,
+    "toolChunk": "d2205c"
+  },
+  "addActualOuterSession": 6122,
+  "addActualOuterExit": 0,
+  "testsActualOuterSession": 30377,
+  "testsActualOuterExit": 1,
+  "removeActualOuterSession": 86506,
+  "removeActualOuterExit": 0,
+  "evidence": [
+    {
+      "path": "intent.json",
+      "sha256": "90a96e7d33cd54ce2f9e87b5f9d29def35a464340346f4fbeac0b4b3f602bdf5"
+    },
+    {
+      "path": "source-before.json",
+      "sha256": "f882bcae0b93af4815b618084122aafc3ec80cd1a7a922c50928d4a24d212f1c"
+    },
+    {
+      "path": "source-before-add.json",
+      "sha256": "5c63f8ef5d70039edcf248f4c33e42cc4d220f6646f13f343ae64e84c9966a31"
+    },
+    {
+      "path": "source-before-tests.json",
+      "sha256": "e98cff4c766b67490d236a5216b83aeb71447c7d024122201b759f8fd0253ba8"
+    },
+    {
+      "path": "source-after.json",
+      "sha256": "cffa1d7f86cbb16b6ff5358cd3792ba88db073d60e3526110b75610cb20a2d0d"
+    },
+    {
+      "path": "prepare-settlement.json",
+      "sha256": "06d31fd78b38776694116409c31431c9408627aad350a6d37c8d73190c47cb65"
+    },
+    {
+      "path": "add.result.json",
+      "sha256": "20062245f8688ee6b677b4c844e65c60f1eb476466585550a14dd444d57bebf6"
+    },
+    {
+      "path": "add-settlement.json",
+      "sha256": "58199796f3149c2eabde71303c6f710663f01ba7eeb3fc76d6c332607d5c85cf"
+    },
+    {
+      "path": "tests.result.json",
+      "sha256": "bc7cc8c742cebed06237bba993f35464662dd0df4f4572d5741941684a9508e8"
+    },
+    {
+      "path": "tests-settlement.json",
+      "sha256": "51bd09f563c78ca6a7d3dd947d943ddb09c40946c8f17a3a5d864e9f45321373"
+    },
+    {
+      "path": "remove.result.json",
+      "sha256": "92c07a325e0027bff64c19859b25eb02d2ec77759cf98203bdef4098bd7150e3"
+    },
+    {
+      "path": "remove-settlement.json",
+      "sha256": "c7901f8f68c64abc2a71855fa168f0d3bfa1560c479caa1dd36361d48d28a1b6"
+    },
+    {
+      "path": "tests.log",
+      "sha256": "62772087405553eae6a97f26298cf36386a853ca5e9411d65df50ae10f67c319"
+    }
+  ],
+  "preservedExecutors": [
+    {
+      "path": "invoke-add-once.mjs",
+      "sha256": "9f866b77b12de6b4137dbcb67050c5ddac34627719c074499dab36610cad4cf0"
+    },
+    {
+      "path": "invoke-tests-once.mjs",
+      "sha256": "ef65a7d928ad9def5180955339f4210b6595ec8cc4432124c5aecd5e79715f36"
+    },
+    {
+      "path": "invoke-remove-once.mjs",
+      "sha256": "1dce6451bb467acd2d4f071f44b4c795220937daf4b92eb24c5634fdd0ea97ad"
+    }
+  ],
+  "activityFenceReleaseAuthorized": true,
+  "qualificationAccepted": false,
+  "remaining": "V1 restricted rule is rejected before helper; V2 exact-address isolation remains failed. No test or candidate acceptance is inferred."
+}

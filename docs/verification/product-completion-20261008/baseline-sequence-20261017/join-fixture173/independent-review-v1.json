@@ -1,0 +1,140 @@
+{
+  "kind": "independent-source-review",
+  "scope": "Step 1 / BASE-03; negative broker-join fixture isolation",
+  "reviewer": "/root/browser_recovery",
+  "createdAt": "2026-10-17T08:03:50.193879+00:00",
+  "verdict": "No blocking source finding; focused runtime acceptance remains pending.",
+  "pins": {
+    "manifest-v1.json": "3e5909e43a0f830f7290af5fb224096774f8cba9352bfaebcc3a7572f2750f60",
+    "join-fixture-v1.patch": "9d252af6937fc9086c2785fe260f94089e321a8d999a85deca078060d4101fcb",
+    "source-validation-v1.json": "d9936eef69d2a2170f174da7d4368d6fc1d53aa1a186ca2fdb1963ee1d42f1a7",
+    "supporting-sources-manifest-v1.json": "d3d521e51ee3098a8a647b6d8e6bedade438275339feb4732dc8a0553e734013"
+  },
+  "checkedFiles": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+      "base": {
+        "sha256": "66f46a260376288cd32067ad6a3127810dfe7785375ecffc01646681dc1ccd2b",
+        "bytes": 18416,
+        "mode": "0o700"
+      },
+      "after": {
+        "sha256": "9830ac9ff2ad8000fe6e6c2e8fddbf1fead20ac40751d2265345c5fccb0d7bd7",
+        "bytes": 18690,
+        "mode": "0o700"
+      }
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_external_broker_join_tests.rs",
+      "base": {
+        "sha256": "f2584fd933cce5bf7c63c8fd9fb1037c3ad081c550a150d7ebbb02ad35085c8e",
+        "bytes": 8256,
+        "mode": "0o700"
+      },
+      "after": {
+        "sha256": "238e2166c652a6db5faf5a1e9e7f89cca8c435bf3e578e3c5c0950285477bd72",
+        "bytes": 8276,
+        "mode": "0o700"
+      }
+    }
+  ],
+  "supportingSources": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_external_credential.rs",
+      "sha256": "479662329fb8dd800346db2655c078e4263ce0d5bc111d1098caf284ab7a5766",
+      "bytes": 14834,
+      "mode": "0o700"
+    },
+    {
+      "path": "crates/orchestrator/src/external_connections_setup.rs",
+      "sha256": "ae96c6c4ce2eadff5e043060367de9e847152d6aefe51548d70814d5dcf622b1",
+      "bytes": 18811,
+      "mode": "0o700"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_external_broker.rs",
+      "sha256": "0b460b1e6cfff6a05a140e298694fd263700a018c6fd3781544581f98e560fda",
+      "bytes": 15953,
+      "mode": "0o700"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_external_broker_join.rs",
+      "sha256": "0eef33c819d31fe44749613704d8a0d9b71041cc1d6599137d09e93c51388ac5",
+      "bytes": 3372,
+      "mode": "0o700"
+    }
+  ],
+  "mechanicalChecks": {
+    "allPackagePinsMatch": true,
+    "allBaseAfterSupportHashesLengthsModesMatch": true,
+    "supportManifestBindsCandidate": true,
+    "unifiedPatchReconstructsBothAfterImages": true,
+    "exactHelperRemovalRestoresGrantBase": true,
+    "exactOneCallInverseRestoresEntireTestBase": true,
+    "allThreeTestBodiesHelpersDestructorsDeadlinesAndAssertionsByteIdentical": true,
+    "exactThreeOriginalTestNames": [
+      "actual_mcp_status_and_stop_reply_before_original_starter_tls_cleanup_is_released",
+      "actual_join_is_retained_before_metadata_contention_and_status_never_reschedules",
+      "native_starter_join_result_precedes_panic_payload_destructor_and_observer_completion"
+    ]
+  },
+  "sourceFindings": [
+    {
+      "finding": "Only a cfg(test) pub(super) helper delegates existing retain(activity, selection)?.view(); production prepare still retains, starts Stage::Preview and returns view. Removing the helper restores all original grant bytes.",
+      "source": "source-v1/apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+      "lines": [
+        83,
+        96
+      ]
+    },
+    {
+      "finding": "negative() changes only the grant construction call; it still manually retains the same negative broker resources and exercises original threads/join observers. Qualification and SDK worker remain absent by fixture design. All original test logic after await_join is byte-identical.",
+      "source": "source-v1/apps/desktop/src-tauri/src/native_activity_external_broker_join_tests.rs",
+      "lines": [
+        11,
+        100
+      ]
+    },
+    {
+      "finding": "Credential prepare synchronously allocates/registers the existing task with no handle and false submission/attachment flags. Thread start belongs to separate submit/start paths; allocation new/bind perform no worker spawn.",
+      "sources": [
+        "supporting-sources-v1/apps/desktop/src-tauri/src/native_activity_external_credential.rs",
+        "supporting-sources-v1/crates/orchestrator/src/external_connections_setup.rs"
+      ],
+      "lines": [
+        [
+          53,
+          111
+        ],
+        [
+          98,
+          148
+        ]
+      ]
+    },
+    {
+      "finding": "Broker status first tries the activity ledger and then the task view. View observes the actual retained join and reads owner/handle; it does not require a grant preview. Stop retains its independent control registry. The original join observer still takes and joins the exact starter handle and waits for observer completion before joined status.",
+      "sources": [
+        "supporting-sources-v1/apps/desktop/src-tauri/src/native_activity_external_broker.rs",
+        "supporting-sources-v1/apps/desktop/src-tauri/src/native_activity_external_broker_join.rs"
+      ],
+      "lines": [
+        [
+          144,
+          255
+        ],
+        [
+          13,
+          89
+        ]
+      ]
+    }
+  ],
+  "limitations": [
+    "The original172 status refusals do not identify their exact failed try_lock branch. Removing unrelated preview-worker interference is source-supported; the historical contention event is inferred, not proven.",
+    "Intentional panic_any in the third test is expected and distinct from the outer status unwrap failure.",
+    "No formatting, compilation, test or runtime validation was performed in this review. Focused current-source acceptance is still required after original172 final source and owner settlement.",
+    "Review read preserved package/support copies only, apart from required Progress reading. No root/clone source changes, source snapshots, process/host actions or live-log audit.",
+    "This review does not close Step 1, installed acceptance, or the other two desktop172 fixture failures."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "at": "2026-10-17T11:45:32.947242+00:00",
+  "scope": "BASE-03 existing exact-address feasibility prerequisites; read-only public signing/provisioning metadata",
+  "signingIdentityObservation": {
+    "sandboxedCommandExit": 0,
+    "sandboxedReportedNone": true,
+    "unsandboxedCommandExit": 0,
+    "appleDevelopmentIdentities": 1,
+    "developerIdApplicationIdentities": 0,
+    "limitation": "Key availability and entitlement authorization are not proven by identity count."
+  },
+  "profileDirectories": [
+    {
+      "path": "/Users/suryasriramduvvuri/Library/MobileDevice/Provisioning Profiles",
+      "exists": false
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Developer/Xcode/UserData/Provisioning Profiles",
+      "exists": true
+    }
+  ],
+  "profilesFound": 2,
+  "decodeFailures": 0,
+  "networkExtensionCapableProfiles": [],
+  "privateKeyOrCredentialRead": false,
+  "hostChanged": false
+}

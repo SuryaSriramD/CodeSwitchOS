@@ -1,0 +1,53 @@
+{
+  "name": "history-14",
+  "exactTest": "service::projects::tests::saved_command_reconciliation_never_reselects_or_rereads_an_old_directory",
+  "crate": "codeswitch-orchestrator",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "service::projects::tests::saved_command_reconciliation_never_reselects_or_rereads_an_old_directory",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--exact",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-16T11:48:56.786Z",
+  "finishedAt": "2026-10-16T11:48:58.280Z",
+  "durationMs": 1494,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logBytes": 1009,
+  "logSha256": "e910bb1170074b0fc279220aad57054a2ab878343bd7c66870d78eacb285c800",
+  "nativeResults": {
+    "expected": "service::projects::tests::saved_command_reconciliation_never_reselects_or_rereads_an_old_directory",
+    "announced": [
+      1
+    ],
+    "selected": [
+      "service::projects::tests::saved_command_reconciliation_never_reselects_or_rereads_an_old_directory"
+    ],
+    "summaries": [
+      {
+        "outcome": "ok",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0,
+        "measured": 0,
+        "filtered": 2466,
+        "duration": "0.92s"
+      }
+    ],
+    "passed": true
+  },
+  "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+}

@@ -1,3 +1,4 @@
+import { projectSelectionOwner, submitProjectSelection, recoverProjectSelection, incorporateProjectSelection } from "./project-selection-owner";
 import { ProjectHistory } from "./ProjectHistory";
 import { historyOwner, type HistoryApi } from "./project-history-owner";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -5,16 +6,16 @@ import { ArrowUpRight, Check, ChevronDown, Clock3, Folder, FolderOpen, History, 
 import type { AppSnapshot, CoordinatorApi, OpenProjectRequest, ProjectCatalogView, ProjectOpenReceipt } from "@codeswitchos/shared";
 import "./Projects.css";
 
-type ProjectApi = Pick<CoordinatorApi, "transport" | "getSnapshot" | "getProjectCatalog" | "openLocalProject" | "getProjectOpenReceipt"> & {
+type ProjectApi = Pick<CoordinatorApi, "transport" | "getSnapshot" | "getProjectCatalog" | "openLocalProject" | "getProjectOpenReceipt" | "projectSelection"> & {
   chooseLocalProjectFolder?: (request: { expectedProjectId: string | null; expectedProjectRevision: number }) => Promise<{ name: string; rootPath: string } | null>;
 };
 type Api = HistoryApi & ProjectApi;
 export type ProjectCatalogOwner = { pending: OpenProjectRequest | null; running: boolean; choosing: boolean; listeners: Set<() => void>; selectionBlocked?: () => boolean };
 type Owner = ProjectCatalogOwner;
 const owners = new WeakMap<object, Owner>();
-export function projectCatalogOwner(api: object): Owner {
+export function projectCatalogOwner(api: ProjectApi): Owner {
   let owner = owners.get(api);
-  if (!owner) { owner = { pending: null, running: false, choosing: false, listeners: new Set() }; owners.set(api, owner); }
+  if (!owner) { owner = { pending: projectSelectionOwner(api)?.request ?? null, running: false, choosing: false, listeners: new Set() }; owners.set(api, owner); }
   return owner;
 }
 export const notifyProjectCatalogOwner = (owner: Owner) => { for (const listener of owner.listeners) listener(); };
@@ -88,10 +89,11 @@ export function useProjectFolder({ api, snapshot, onSnapshot, onOpened, onRecove
       request = { commandId: crypto.randomUUID(), expectedProjectId: catalog.selectedProjectId, expectedProjectRevision: catalog.projectRevision,
         expectedCatalogRevision: catalog.revision, operation: { kind: "register", name: folder.name, rootPath: folder.rootPath } };
       owner.pending = request; owner.running = true; owner.choosing = false; notify(owner);
-      const receipt = await api.openLocalProject(request);
+      const receipt = await submitProjectSelection(api, request);
       validateProjectOpenReceipt(receipt, request);
       const latest = await api.getSnapshot();
       if (latest.revision < receipt.projectRevision) throw new Error("Saved selection needs a workspace refresh.");
+      await incorporateProjectSelection(api, request, receipt, latest);
       owner.pending = null;
       const active = current.current;
       if (active.active && active.api === captured.api && active.revision !== undefined && active.revision <= latest.revision &&
@@ -106,7 +108,7 @@ export function useProjectFolder({ api, snapshot, onSnapshot, onOpened, onRecove
       }
     } finally {
       owner.choosing = false;
-      if (request) owner.running = false;
+      if (request) { owner.running = false; const selection = projectSelectionOwner(api); if (selection) owner.pending = selection.request; }
       notify(owner);
     }
   };
@@ -138,6 +140,12 @@ export function Projects({ api, snapshot, onSnapshot, onOpened, compact = false 
     const captured = scope; const sequence = ++read.current;
     setBusy(true); setError(null); setCheckedAbsent(false);
     try {
+      const selection = projectSelectionOwner(api);
+      if (selection) {
+        await selection.discover();
+        owner.pending = selection.request;
+        if (live(captured)) setPending(owner.pending);
+      }
       const next = await api.getProjectCatalog();
       if (!live(captured) || sequence !== read.current) return;
       validateProjectCatalog(next);
@@ -169,6 +177,7 @@ export function Projects({ api, snapshot, onSnapshot, onOpened, compact = false 
     // than replaying its old snapshot when another selection has since committed.
     const latest = await api.getSnapshot();
     if (latest.revision < receipt.projectRevision) throw new Error("Saved selection needs a workspace refresh.");
+    await incorporateProjectSelection(api, request, receipt, latest);
     owner.pending = null;
     const active = current.current;
     if (active.active && active.api === captured.api && active.revision <= latest.revision &&
@@ -184,9 +193,9 @@ export function Projects({ api, snapshot, onSnapshot, onOpened, compact = false 
     const captured = scope;
     owner.running = true; owner.pending = request; setPending(request); setBusy(true); setError(null); setCheckedAbsent(false);
     notify(owner);
-    try { await accept(await api.openLocalProject(request), request, captured); }
+    try { await accept(await submitProjectSelection(api, request), request, captured); }
     catch (failure) { if (live(captured)) setError(`${message(failure)} Check the saved outcome before retrying.`); }
-    finally { owner.running = false; if (live(captured)) setBusy(false); notify(owner); }
+    finally { owner.running = false; const selection = projectSelectionOwner(api); if (selection) owner.pending = selection.request; if (live(captured)) setBusy(false); notify(owner); }
   }
   function begin(operation: OpenProjectRequest["operation"]) {
     if (!view || pending || owner.pending || busy || owner.running || owner.choosing || owner.selectionBlocked?.()) return;
@@ -200,11 +209,22 @@ export function Projects({ api, snapshot, onSnapshot, onOpened, compact = false 
     const captured = scope; owner.running = true; setBusy(true); setError(null); setCheckedAbsent(false);
     notify(owner);
     try {
-      const receipt = await api.getProjectOpenReceipt(request);
+      const receipt = await recoverProjectSelection(api, request);
       if (receipt) await accept(receipt, request, captured);
-      else if (live(captured)) setCheckedAbsent(true);
+      else {
+        const selection = projectSelectionOwner(api), noEffect = selection?.noEffect();
+        if (selection && noEffect !== null && noEffect !== undefined) {
+          if (live(captured)) setError(noEffect);
+          await selection.acknowledgeNoEffect();
+          owner.pending = null;
+          if (live(captured)) setPending(null);
+        } else if (live(captured)) {
+          if (selection) setError("The original project request has not settled. Check again; no new request has been submitted.");
+          else setCheckedAbsent(true);
+        }
+      }
     } catch (failure) { if (live(captured)) setError(message(failure)); }
-    finally { owner.running = false; if (live(captured)) setBusy(false); notify(owner); }
+    finally { owner.running = false; const selection = projectSelectionOwner(api); if (selection) owner.pending = selection.request; if (live(captured)) setBusy(false); notify(owner); }
   }
   return <div className={`projects-page${compact ? " projects-compact" : ""}`}><section className="projects-collection" aria-label="Local projects">
     <header className="projects-heading">
@@ -221,7 +241,10 @@ export function Projects({ api, snapshot, onSnapshot, onOpened, compact = false 
       {pending && <section className="projects-recovery" aria-label="Pending project request">
         <div className="projects-recovery-heading"><Clock3 size={17} aria-hidden /><div><h3>Check the last project request</h3><p>The saved outcome is not yet confirmed. Check it before opening another project.</p></div></div>
         <div className="projects-recovery-actions"><button className="projects-button" disabled={busy || owner.running || owner.choosing} onClick={() => void reconcile()}><RefreshCw size={13} aria-hidden />Check saved outcome</button>
-          {checkedAbsent && <><button className="projects-button" disabled={busy || owner.running} onClick={() => void submit(pending)}>Retry same request</button>
+          {api.projectSelection && <button className="projects-button" disabled={owner.choosing} onClick={() => {
+            void projectSelectionOwner(api)!.stop().catch(failure => { if (live(scope)) setError(message(failure)); }).finally(() => notify(owner));
+          }}>Stop project preparation</button>}
+          {checkedAbsent && !api.projectSelection && <><button className="projects-button" disabled={busy || owner.running} onClick={() => void submit(pending)}>Retry same request</button>
             <button className="projects-button projects-button-subtle" disabled={busy || owner.running} onClick={() => { owner.pending = null; setPending(null); setCheckedAbsent(false); notify(owner); }}>Discard saved retry</button></>}
         </div>
         {checkedAbsent && <p className="projects-recovery-note">No saved outcome was found for this exact request. Discarding clears only the local retry; it does not undo a selection or establish the final outcome.</p>}

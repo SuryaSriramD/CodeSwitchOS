@@ -1,0 +1,28 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "+1.88.0",
+    "check",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked"
+  ],
+  "startedAt": "2026-10-15T15:42:02.073Z",
+  "host": {
+    "loadAverage": [
+      4.2841796875,
+      3.72998046875,
+      3.89501953125
+    ],
+    "freeMemoryBytes": 1284964352
+  },
+  "diagnosticEnvironment": {
+    "CODESWITCH_INTEGRATION_AUTH_TIMING": "1",
+    "CODESWITCH_REQUEST_CLAIM_CRASH_TRIALS": null,
+    "CODESWITCH_REQUEST_CLAIM_CRASH_SEED": null
+  },
+  "launch": "caffeinate -i; temporary idle sleep inhibition only"
+}

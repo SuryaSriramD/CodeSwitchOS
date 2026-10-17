@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "finishedAt": "2026-10-16T10:33:55.350Z",
+  "sourceStable": true,
+  "executableStable": true,
+  "evidenceStable": true,
+  "status": "passed",
+  "outcomes": [
+    {
+      "id": "startup-drift",
+      "name": "ordinary_history::append::send_origin::startup::tests::same_process_account_or_configuration_drift_retains_stage_and_sends_no_frame",
+      "externalCeilingMs": 600000,
+      "startedAt": "2026-10-16T10:31:19.685Z",
+      "finishedAt": "2026-10-16T10:32:23.136Z",
+      "exitCode": 0,
+      "signal": null,
+      "directChildClosed": true,
+      "pid": 24803,
+      "timedOut": false,
+      "parentInterrupted": false,
+      "spawnError": null,
+      "childEvidenceError": null,
+      "signalAttempts": [],
+      "durationMs": 9117,
+      "processGroup": {
+        "state": "absent"
+      },
+      "status": "passed",
+      "completeExact": true,
+      "summaries": [
+        {
+          "result": "ok",
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0
+        }
+      ],
+      "primarySummary": {
+        "result": "ok",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "zeroTestSummaries": 0,
+      "exactNamedCaseSeen": true,
+      "logSha256": "1925f47345dc1d2596044eccdbed223138b943801d2c71ed5691290c4fd03ee7",
+      "logBytes": 3194,
+      "logFinal": false,
+      "logDigestMeaning": "Observed bytes at direct-child return; separately grouped child/descriptor settlement is lead-owned.",
+      "descendantsSettled": "not-established-by-this-runner",
+      "furtherCase": "No automatic continuation; root must verify prior owned-child settlement before invoking another case."
+    }
+  ],
+  "finalCaseEvidence": [
+    {
+      "id": "startup-drift",
+      "readAt": "2026-10-16T10:33:02.278Z",
+      "finalLogSha256": "1925f47345dc1d2596044eccdbed223138b943801d2c71ed5691290c4fd03ee7",
+      "finalLogBytes": 3194,
+      "originalLogSha256": "1925f47345dc1d2596044eccdbed223138b943801d2c71ed5691290c4fd03ee7",
+      "originalLogBytes": 3194,
+      "stable": true
+    }
+  ],
+  "notRun": [],
+  "scope": "Exact diagnostic cases only; not a completed qualification run or installed acceptance.",
+  "descendantsSettled": "Lead-owned per-case verification; never inferred from direct child/group absence."
+}

@@ -1,4 +1,6 @@
 //! One capture at a time, without holding the desktop mutex during source/blob IO.
+#[cfg(test)]
+use crate::projects::ProjectSelectionFixture as _;
 use crate::DesktopRuntime;
 use codeswitch_orchestrator::{
     capture_archive::PublishedCapture,
@@ -593,7 +595,7 @@ mod tests {
                 .unwrap();
             guard
                 .service
-                .open_project(
+                .open_project_fixture(
                     &guard.execution_session,
                     &OpenProjectRequest {
                         command_id: "fixture-project-rebind".into(),

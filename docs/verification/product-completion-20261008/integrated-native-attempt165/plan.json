@@ -1,0 +1,159 @@
+{
+  "scope": "Step1 BASE-03 fixed three-resource disposable fileport custody fixture only. Formatting, strict Clippy, actual Rust1.88 and the complete exact14-case module once; no production or egress qualification.",
+  "launchEnabled": true,
+  "packageReviewComplete": true,
+  "previousDirectory": "baseline-browser163",
+  "previousSourceSha256": "c56487ac36b598d1487b579175f789210589d6bbf482ff4d991cf61d364182a6",
+  "previousSourceIdentitySha256": "8206f53ac1f83e17926b0bd4faaf4d0cfeeb5188dfcd148c47f6a12355095048",
+  "previousSourceEntries": 2314,
+  "previousEvidencePins": {
+    "source-before.json": "8d3ef4fc5f6b0d56e5381dd8bde26570e038b4d982da50de0478237b17ed358e",
+    "source-after.json": "788bdd41c4f7ad8925e63b70fe1b4268fca628a836ef3cbf2130e1be32217a46",
+    "result.json": "0c729766d6968e39951dc85b2f3d5108eb0d409a88670b26c1c9cb9b3033071d",
+    "editor-browser.result.json": "a967377be1984153cecf88fdf17eeaa68ba4c2a0333b50e34a6898cb9649f983",
+    "lead-verification.json": "333ce7b58e5839c2a54611fc03a534243e0d9e50c4ad858859655c1e17a70faa",
+    "settlement.json": "94e82a3e0aba55de89549a493be87df28900ce3c3aefe7c6ceed4238069fe790",
+    "checks.json": "da2fea9de92bb7af0693385d9f223bc392d117a28c6ada5ebe36727075617fe3",
+    "editor-browser.log": "22d14fc0d2dce92be3d4d36d8be53b29501bb2fa7ea4fbac9dcfc5bbd36bd8c0"
+  },
+  "shadowSettlement": {
+    "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow164/settlement.json",
+    "bytes": 911,
+    "sha256": "c53513978f7d8f2e5b28311e5aeb6360839cc76830774bc8039c77cd764bf450"
+  },
+  "packagePins": {
+    "manifest-v4.json": "0c6ab3cf17911fb703979847ac3d707db56e2e1b77dd79ffa77090a586de6e74",
+    "resource-set-v4.patch": "eb1aa2e66d21404e4a5a421b96fb09ceec60da9b6301224915a6c48fb7615ff8"
+  },
+  "independentCodeReview": {
+    "path": "target/completion165/endpoint-resource-set/independent-implementation-review-v4.json",
+    "bytes": 11184,
+    "sha256": "544cfeb27b31a798597775a17f06afb431f482a8618a43149e478cadff85e7c5"
+  },
+  "increments": [
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+      "baseSha256": "98fe78579724f0b8918c80ae5176e15f4891875c4fcc4d07d364ab5aa127db60",
+      "baseBytes": 19723,
+      "newSha256": "7cbc1a2bc9487c480a1b737d3465724f7958a09d1f466dd38d3e76c5a3cc7fc5",
+      "newBytes": 28210,
+      "mode": 448
+    },
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_probe.c",
+      "baseSha256": "8c515049cdcb06dd5a507e76ba03691c6d30b9226a717dc05de7e8605e9b5f65",
+      "baseBytes": 5353,
+      "newSha256": "e66d2926c59b17dcb4dff9111022638b642e15beb9bf074dc8aa825f41d05fc0",
+      "newBytes": 5609,
+      "mode": 448
+    },
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_probe.rs",
+      "baseSha256": "22c109db2857a6ce5f93e29bba3a40cd87246ebc630cfaa6bc7f0bb015263ccc",
+      "baseBytes": 15862,
+      "newSha256": "a743fd4fbfecec1307fceee10fd6ac678bdec97721caa2d55d9bd44ab22e40df",
+      "newBytes": 18234,
+      "mode": 448
+    }
+  ],
+  "expectedTests": [
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::cleanup_diagnostic_preserves_the_original_failure_and_fixed_substages",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::inherited_child_stage_diagnostics_do_not_turn_timeout_into_success",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::subset_failure_diagnostics_keep_isolation_cleanup_and_child_lookup_distinct",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::subset_rpc_and_returned_right_failures_remain_distinct_without_relabelling_history",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::private_transport_diagnostics_preserve_real_bind_failures_and_legacy_meanings",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::helper_exit_keeps_original_port_reserved_without_desktop_descriptor",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::ordinary_fileport_is_socket_capability_not_inert_provider_custody",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::malformed_original_transfer_cannot_supply_custody",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::resource_set_diagnostics_preserve_rejection_and_cleanup_stages",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::missing_resource_descriptor_cannot_supply_custody",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::extra_resource_descriptor_cannot_supply_custody",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::duplicate_resource_identity_cannot_supply_custody",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::wrong_resource_role_cannot_supply_custody",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::changed_assigned_resource_address_cannot_supply_custody"
+  ],
+  "packageLimit": "Final v4 package has independent source review; compilation/runtime/installed acceptance remain unproven. Launch remains disabled until lead integration, runner review and actual settled prerequisites.",
+  "suite": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ]
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--keep-going",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ]
+    },
+    {
+      "name": "minimum-rust",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "+1.88.0",
+        "check",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked"
+      ]
+    },
+    {
+      "name": "fileport-custody",
+      "expectedTests": [
+        "ordinary_runtime_owner::endpoint_fileport_probe::tests::cleanup_diagnostic_preserves_the_original_failure_and_fixed_substages",
+        "ordinary_runtime_owner::endpoint_fileport_probe::tests::inherited_child_stage_diagnostics_do_not_turn_timeout_into_success",
+        "ordinary_runtime_owner::endpoint_fileport_probe::tests::subset_failure_diagnostics_keep_isolation_cleanup_and_child_lookup_distinct",
+        "ordinary_runtime_owner::endpoint_fileport_probe::tests::subset_rpc_and_returned_right_failures_remain_distinct_without_relabelling_history",
+        "ordinary_runtime_owner::endpoint_fileport_probe::tests::private_transport_diagnostics_preserve_real_bind_failures_and_legacy_meanings",
+        "ordinary_runtime_owner::endpoint_fileport_probe::tests::helper_exit_keeps_original_port_reserved_without_desktop_descriptor",
+        "ordinary_runtime_owner::endpoint_fileport_probe::tests::ordinary_fileport_is_socket_capability_not_inert_provider_custody",
+        "ordinary_runtime_owner::endpoint_fileport_probe::tests::malformed_original_transfer_cannot_supply_custody",
+        "ordinary_runtime_owner::endpoint_fileport_probe::tests::resource_set_diagnostics_preserve_rejection_and_cleanup_stages",
+        "ordinary_runtime_owner::endpoint_fileport_probe::tests::missing_resource_descriptor_cannot_supply_custody",
+        "ordinary_runtime_owner::endpoint_fileport_probe::tests::extra_resource_descriptor_cannot_supply_custody",
+        "ordinary_runtime_owner::endpoint_fileport_probe::tests::duplicate_resource_identity_cannot_supply_custody",
+        "ordinary_runtime_owner::endpoint_fileport_probe::tests::wrong_resource_role_cannot_supply_custody",
+        "ordinary_runtime_owner::endpoint_fileport_probe::tests::changed_assigned_resource_address_cannot_supply_custody"
+      ],
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-providers",
+        "--lib",
+        "ordinary_runtime_owner::endpoint_fileport_probe::",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture"
+      ]
+    }
+  ],
+  "sourceSha256": "2c18d180818ccf1bb9f3f4c5d4ee1266b05e386b4d2530976617c795725f2d1d",
+  "sourceIdentitySha256": "47a6ecca2e5ed2fe288dc0cac4036e6faaa2813ae595b7a23eebb633621f86a7",
+  "exclusions": [],
+  "boundaries": "One integrated change and one native lane. No automatic retry, deadline adjustment, provider/installed qualification or next increment."
+}

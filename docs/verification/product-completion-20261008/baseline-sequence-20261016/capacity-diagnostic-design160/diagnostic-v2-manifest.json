@@ -1,0 +1,66 @@
+{
+  "kind": "BASE-03 isolated failure-only diagnostic overlay; not integrated or executed",
+  "createdAtUtc": "2026-10-16T07:55:54.835808+00:00",
+  "paths": [
+    {
+      "path": "crates/orchestrator/src/projects.rs",
+      "baseBytes": 29551,
+      "baseSha256": "9e0a13fa299daeb7db1938c2b7ff63bb5cbb3bd9d20ae08c26b78a65f2435229",
+      "proposedBytes": 32037,
+      "proposedSha256": "d0475eee3b4a1c2e9ca56ed85f8d1592972a7e39c4a4f905d015114f6b8819c4"
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection.rs",
+      "baseBytes": 26182,
+      "baseSha256": "9a060e5209af014c8883323eca16690730dcc93df578a6691b8b846f2b4cba78",
+      "proposedBytes": 27430,
+      "proposedSha256": "c7f5a1ae0b9925a7553fadf0a5e1e763c43d77870a9fe1e4d31d416dfef3f0a5"
+    },
+    {
+      "path": "crates/orchestrator/src/projects_tests.rs",
+      "baseBytes": 29293,
+      "baseSha256": "ded0f187b3af6bd0bbd5c849d9689758d619b1849b11e021f7bec09006c344f6",
+      "proposedBytes": 29392,
+      "proposedSha256": "7f763e6bf4fdf2d7286553f934288e3ead2b24f74498134f0b7678759ec0c516"
+    },
+    {
+      "path": "crates/storage/src/namespace_initialization.rs",
+      "baseBytes": 37021,
+      "baseSha256": "e598c118a0ff3ed6cb8c5be6faaa6e209dde2a29fef41900996925898ac4910b",
+      "proposedBytes": 37352,
+      "proposedSha256": "f3f99eb14f301e71e64e3d89ad0d4cbdccc5c5114d9c688cb56642572a20718e"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_project.rs",
+      "baseBytes": 24722,
+      "baseSha256": "0deed00d0824f735f13616b4b00ced6109ce9df1b87c5777e8abddc9aabb7c4d",
+      "proposedBytes": 25056,
+      "proposedSha256": "caa86f38424ec976831b12490d197a362eaf83628400681fdaf2ce9f89226831"
+    },
+    {
+      "path": "crates/storage/src/inventory.rs",
+      "baseBytes": 50101,
+      "baseSha256": "5abab2feac24377dc310eb71fc99faa9b0ddba5295d45a0a3c3a75366e6dc3c1",
+      "proposedBytes": 50377,
+      "proposedSha256": "ff93ddb2247e148f1b5be62cfa9e7459eac99a1a4908805b79300ffcf8a7f23e"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+      "baseBytes": 23127,
+      "baseSha256": "ca46df5b0533262da69a73510baeccfa266fb1036872a9283dfa1ca2828c12f9",
+      "proposedBytes": 23430,
+      "proposedSha256": "9c1b0dda7c8b5fabcfde91e3b9eff8385f79528a2c0a8c9a908564fb02f483a7"
+    }
+  ],
+  "patchSha256": "e104d35bcc19bdb0c25c84419fd1a28a1eb364ebd3d9d8488a833834c8e8e7b4",
+  "patchBytes": 12364,
+  "formattingCompileRuntimeChecks": "not run per delegated restrictions",
+  "storageDiagnosticGate": "Existing fault-injection dev dependency in crates/orchestrator/Cargo.toml; no new feature/dependency",
+  "productionDefaults": "Storage diagnostics compile only test/fault-injection; service mapper resolves to original persist outside cfg(test); fixture is cfg(test).",
+  "limits": "No deadline, bound, assertion, retry, source authentication or mutation recipe changed; output only after an existing error. Numeric elapsed values are recorded after refusal, not a timing acceptance result.",
+  "priorVersionPreserved": [
+    "diagnostic.patch",
+    "diagnostic-manifest.json"
+  ],
+  "additionalBranch": "Final native publication Stop/original deadline refusal. Additional values are sampled after the unchanged refusal predicate, so no claim of atomic stop/time snapshot."
+}

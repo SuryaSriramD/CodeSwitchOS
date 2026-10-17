@@ -1,0 +1,81 @@
+{
+  "observedAt": "2026-10-17T08:13:28.732779+00:00",
+  "scope": "Original nine source/Stop/deadline controls observed in ongoing172; partial target only",
+  "original142": {
+    "path": "docs/verification/product-completion-20261008/integrated-native-attempt142/orchestrator-source-controls.log",
+    "sha256": "73ed567f17c9fe2e9c2cde020d247213e2063227abae6b39dc16a3a9e02e5074",
+    "retainedFailure": "experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof"
+  },
+  "focused150": {
+    "path": "docs/verification/product-completion-20261008/integrated-native-attempt150/orchestrator-source-controls.log",
+    "sha256": "b017ca0982d18a559abf3bdfa12ab6f116755ce0e4f39442f722e1269adcb8f2"
+  },
+  "current": {
+    "path": "docs/verification/product-completion-20261008/baseline-candidate172/native.log",
+    "prefixBytes": 283375,
+    "prefixSha256": "d8827adfc92265c99a02fc09ee9dd73c5f201596e0db6a2f21b76db482458940",
+    "throughLine": 2400,
+    "outcomes": [
+      {
+        "test": "experiment_workspace::native::positive_control::tests::deadline_uses_original_sticky_token_and_cannot_be_reset_by_claim_ack_retry",
+        "status": "ok",
+        "lineNumber": 2361,
+        "line": "test experiment_workspace::native::positive_control::tests::deadline_uses_original_sticky_token_and_cannot_be_reset_by_claim_ack_retry ... ok"
+      },
+      {
+        "test": "experiment_workspace::native::positive_control::tests::fixed_real_runner_control_has_exact_full_native_stream_and_no_input_or_authority_changes",
+        "status": "ok",
+        "lineNumber": 2363,
+        "line": "test experiment_workspace::native::positive_control::tests::fixed_real_runner_control_has_exact_full_native_stream_and_no_input_or_authority_changes ... ok"
+      },
+      {
+        "test": "experiment_workspace::native::positive_control::tests::post_read_stop_and_file_substitution_are_rechecked_before_spawn",
+        "status": "ok",
+        "lineNumber": 2372,
+        "line": "test experiment_workspace::native::positive_control::tests::post_read_stop_and_file_substitution_are_rechecked_before_spawn ... ok"
+      },
+      {
+        "test": "experiment_workspace::native::restricted_canary::tests::expired_original_stage_budget_never_spawns_or_rearms",
+        "status": "ok",
+        "lineNumber": 2387,
+        "line": "test experiment_workspace::native::restricted_canary::tests::expired_original_stage_budget_never_spawns_or_rearms ... ok"
+      },
+      {
+        "test": "experiment_workspace::native::restricted_canary::tests::live_source_bundle_is_fresh_at_every_boundary",
+        "status": "ok",
+        "lineNumber": 2390,
+        "line": "test experiment_workspace::native::restricted_canary::tests::live_source_bundle_is_fresh_at_every_boundary ... ok"
+      },
+      {
+        "test": "experiment_workspace::native::restricted_canary::tests::live_source_reuse_keeps_last_stop_check_before_transport",
+        "status": "ok",
+        "lineNumber": 2391,
+        "line": "test experiment_workspace::native::restricted_canary::tests::live_source_reuse_keeps_last_stop_check_before_transport ... ok"
+      },
+      {
+        "test": "experiment_workspace::native::restricted_canary::tests::live_source_reuse_refuses_raw_write_after_last_read_before_transport",
+        "status": "ok",
+        "lineNumber": 2392,
+        "line": "test experiment_workspace::native::restricted_canary::tests::live_source_reuse_refuses_raw_write_after_last_read_before_transport ... ok"
+      },
+      {
+        "test": "experiment_workspace::native::restricted_canary::tests::original_owner_fixed_sequence_has_actual_pipe_receipts_eof_and_outer_terminal_only",
+        "status": "ok",
+        "lineNumber": 2395,
+        "line": "test experiment_workspace::native::restricted_canary::tests::original_owner_fixed_sequence_has_actual_pipe_receipts_eof_and_outer_terminal_only ... ok"
+      },
+      {
+        "test": "experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof",
+        "status": "ok",
+        "lineNumber": 2400,
+        "line": "test experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof ... ok"
+      }
+    ]
+  },
+  "qualificationAccepted": false,
+  "limits": [
+    "Current native command is still running on original session71041.",
+    "Final native result, source stability and separate owner settlement remain pending.",
+    "The four completed desktop failures remain open; no full-candidate or installed acceptance."
+  ]
+}

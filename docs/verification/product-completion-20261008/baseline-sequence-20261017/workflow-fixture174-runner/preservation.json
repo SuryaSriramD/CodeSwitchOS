@@ -1,0 +1,64 @@
+{
+  "at": "2026-10-17T10:31:02.749778+00:00",
+  "workItem": "BASE-03",
+  "kind": "Exact disabled runner preparation preservation",
+  "files": [
+    {
+      "source": "target/completion174/runner/configuration-v1.json",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174-runner/configuration-v1.json",
+      "bytes": 2154,
+      "mode": 448,
+      "sha256": "89b11ff97df8f6bad005828e823b26f5b71d65ced1771a7eb13c906b5d22b3ce"
+    },
+    {
+      "source": "target/completion174/runner/independent-review-v1.json",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174-runner/independent-review-v1.json",
+      "bytes": 12244,
+      "mode": 448,
+      "sha256": "bb1647b2f17ac985e5f63982e23168232bfba45718bf482a10c8f3a21b43534e"
+    },
+    {
+      "source": "target/completion174/runner/native173-to-native174-v1.diff",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174-runner/native173-to-native174-v1.diff",
+      "bytes": 22437,
+      "mode": 448,
+      "sha256": "538c557289763898b9e26668c61e5a05d6585e875b8a44875d6f073294b7eccd"
+    },
+    {
+      "source": "target/completion174/runner/native174-v1.mjs",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174-runner/native174-v1.mjs",
+      "bytes": 23145,
+      "mode": 448,
+      "sha256": "1136cfea45edc9e3fb5768eeb2963bd193f6fbc4a79b2c0a3b9ddafd499a9282"
+    },
+    {
+      "source": "target/completion174/runner/preparation-v1.json",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174-runner/preparation-v1.json",
+      "bytes": 4777,
+      "mode": 448,
+      "sha256": "201dd472fd7d702f43c96462478fb291a707af8aecd65e5cd33a728991da689c"
+    },
+    {
+      "source": "target/completion174/runner/source-validation-v1.json",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174-runner/source-validation-v1.json",
+      "bytes": 7970,
+      "mode": 448,
+      "sha256": "ed4475b8d59c2967ba10bf3b834735771e6d4524267ced99c349c3bb218050fe"
+    },
+    {
+      "source": "target/completion174/runner/syntax-v1.json",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174-runner/syntax-v1.json",
+      "bytes": 342,
+      "mode": 448,
+      "sha256": "45d55fe94b241a3b4fd30d102ba6be9118c9107fdad0061c8fd3c5f31b3c8c4a"
+    }
+  ],
+  "originalsUnchanged": true,
+  "copiesBytesAndModesVerified": true,
+  "launchEnabled": false,
+  "limitations": [
+    "Only named regular preparation payloads preserved; generated AppleDouble, timestamps and xattrs excluded.",
+    "Syntax/source review is not runner/test execution or future acceptance.",
+    "Unknown future predecessor pins remain null; parent must review actual activation evidence after preceding acceptance."
+  ]
+}

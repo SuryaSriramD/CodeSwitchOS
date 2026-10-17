@@ -1,0 +1,29 @@
+{
+  "at": "2026-10-17T07:52:03.245770+00:00",
+  "status": "running-with-observed-failures",
+  "outerSession": 71041,
+  "observedLogBytes": 181429,
+  "observedLogSha256": "a68c34d5a2bd3f8f0c20b5bcf53f9323ed4cb51eba9505bd5af5e27f5d165e55",
+  "explicitFailedCases": [
+    {
+      "line": 974,
+      "text": "test native_activity::external_broker::joins::tests::actual_mcp_status_and_stop_reply_before_original_starter_tls_cleanup_is_released ... FAILED"
+    },
+    {
+      "line": 975,
+      "text": "test native_activity::external_broker::joins::tests::native_starter_join_result_precedes_panic_payload_destructor_and_observer_completion ... FAILED"
+    },
+    {
+      "line": 1031,
+      "text": "test native_activity::github_publication_workflow::tests::actual_original_worker_precedes_release_and_stop_is_independent_of_native_waits ... FAILED"
+    },
+    {
+      "line": 1056,
+      "text": "test native_activity::learning_review::tests::stop_of_actual_store_blocked_original_prevents_metadata_write_without_replacement ... FAILED"
+    }
+  ],
+  "completedTargetSummaries": [],
+  "lastObservedLine": "test worker_tool_scope::tests::restart_conflict_is_authenticated_rejection_and_does_not_block_a_later_valid_save ... ",
+  "qualificationAccepted": false,
+  "limits": "Full target panic/footer and command result not yet available at observation. No cause inferred from case names. Original run continues."
+}

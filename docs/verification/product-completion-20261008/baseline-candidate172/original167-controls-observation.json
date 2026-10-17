@@ -1,0 +1,209 @@
+{
+  "schema": 1,
+  "observedAt": "2026-10-17T09:29:22.487197+00:00",
+  "kind": "Bounded partial original167 failure-control observation in ongoing172",
+  "workItem": "BASE-03",
+  "qualificationAccepted": false,
+  "targetAccepted": false,
+  "finalSourceOrOwnerSettlementVerified": false,
+  "originalEvidence": [
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt167/settlement.json",
+      "bytes": 5316,
+      "sha256": "41fe5de6afdf408d4e8f22f8910a823c03a6d59e1f391a54c7b27e418c021ef9"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt167/result.json",
+      "bytes": 1657,
+      "sha256": "e1a75574fb18236b6c9498bc31fdc6e228d1437941958a378e7cfafce13cef79"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt167/orchestrator.result.json",
+      "bytes": 485,
+      "sha256": "046656e3d440036ee5ef9df5f4eaa0e3ccc4d3581c687a43b201c91907e3c6ee"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt167/orchestrator.log",
+      "bytes": 349114,
+      "sha256": "f3c7fb166b2b4e72bede8ad31123acb973d55ca9c2ff80a42b8164006add6eb8"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt167/final-verifier.stdout.json",
+      "bytes": 762947,
+      "sha256": "2771d3242346f9867047b26f8f69116fed99f8964a584caa7e1eb257731013fd"
+    }
+  ],
+  "selectionProof": {
+    "source": "Original167 settled nonpassing FAILED records, cross-checked against exact raw FAILED lines and complete final failure footer.",
+    "uniqueFailedCases": 8,
+    "originalSummaryLine": 2825,
+    "originalSummary": "test result: FAILED. 2456 passed; 8 failed; 3 ignored; 0 measured; 0 filtered out; finished in 10285.17s",
+    "originalStrictParserRefusalPreserved": true
+  },
+  "currentEvidence": {
+    "path": "docs/verification/product-completion-20261008/baseline-candidate172/native.log",
+    "observedReadBytes": 468246,
+    "prefixBytes": 468105,
+    "prefixSha256": "d4eab1b099b2b1feaa7734a588b10ba1953ab8cf074a65ed194491f94ac2dd5f",
+    "completeLines": 3931,
+    "trailingIncompleteBytesExcluded": 141,
+    "prefixRecheckedUnchanged": true,
+    "wholeLogFinal": false
+  },
+  "counts": {
+    "selected": 8,
+    "explicitPassed": 5,
+    "explicitFailed": 0,
+    "explicitIgnored": 0,
+    "absentPending": 3,
+    "startedPendingOrAmbiguous": 0,
+    "duplicateAmbiguous": 0
+  },
+  "cases": [
+    {
+      "name": "supervisor_instructions::tests::accepted_failed_review_is_explicitly_reselected_after_delivery_and_decided_once",
+      "original167": {
+        "status": "FAILED",
+        "startLine": 2180,
+        "statusLine": 2180,
+        "failureFooterLine": 2816
+      },
+      "current172": {
+        "state": "explicit-terminal",
+        "startLine": 3752,
+        "statusLine": 3752,
+        "status": "ok",
+        "rawLine": "test supervisor_instructions::tests::accepted_failed_review_is_explicitly_reselected_after_delivery_and_decided_once ... ok",
+        "diagnosticLines": [],
+        "interleaved": false
+      }
+    },
+    {
+      "name": "supervisor_instructions::tests::exact_retry_preserves_original_receipt_and_successful_action_is_single_use",
+      "original167": {
+        "status": "FAILED",
+        "startLine": 2184,
+        "statusLine": 2184,
+        "failureFooterLine": 2817
+      },
+      "current172": {
+        "state": "explicit-terminal",
+        "startLine": 3756,
+        "statusLine": 3756,
+        "status": "ok",
+        "rawLine": "test supervisor_instructions::tests::exact_retry_preserves_original_receipt_and_successful_action_is_single_use ... ok",
+        "diagnosticLines": [],
+        "interleaved": false
+      }
+    },
+    {
+      "name": "supervisor_instructions::tests::large_decided_backlog_advances_in_bounded_bookkeeping_without_model_decisions",
+      "original167": {
+        "status": "FAILED",
+        "startLine": 2186,
+        "statusLine": 2186,
+        "failureFooterLine": 2818
+      },
+      "current172": {
+        "state": "explicit-terminal",
+        "startLine": 3758,
+        "statusLine": 3758,
+        "status": "ok",
+        "rawLine": "test supervisor_instructions::tests::large_decided_backlog_advances_in_bounded_bookkeeping_without_model_decisions ... ok",
+        "diagnosticLines": [],
+        "interleaved": false
+      }
+    },
+    {
+      "name": "supervisor_instructions_desktop::tests::nested_summary_string_and_evidence_bounds_are_independent",
+      "original167": {
+        "status": "FAILED",
+        "startLine": 2195,
+        "statusLine": 2195,
+        "failureFooterLine": 2819
+      },
+      "current172": {
+        "state": "explicit-terminal",
+        "startLine": 3767,
+        "statusLine": 3767,
+        "status": "ok",
+        "rawLine": "test supervisor_instructions_desktop::tests::nested_summary_string_and_evidence_bounds_are_independent ... ok",
+        "diagnosticLines": [],
+        "interleaved": false
+      }
+    },
+    {
+      "name": "supervisor_instructions_desktop::tests::pagination_authenticates_fixed_bounds_target_and_current_progress",
+      "original167": {
+        "status": "FAILED",
+        "startLine": 2197,
+        "statusLine": 2197,
+        "failureFooterLine": 2820
+      },
+      "current172": {
+        "state": "explicit-terminal",
+        "startLine": 3769,
+        "statusLine": 3769,
+        "status": "ok",
+        "rawLine": "test supervisor_instructions_desktop::tests::pagination_authenticates_fixed_bounds_target_and_current_progress ... ok",
+        "diagnosticLines": [],
+        "interleaved": false
+      }
+    },
+    {
+      "name": "worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation",
+      "original167": {
+        "status": "FAILED",
+        "startLine": 2414,
+        "statusLine": 2414,
+        "failureFooterLine": 2821
+      },
+      "current172": {
+        "state": "absent-pending",
+        "startLine": null,
+        "statusLine": null,
+        "status": null,
+        "reason": "No exact selected test start in the retained current prefix; no outcome inferred."
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming",
+      "original167": {
+        "status": "FAILED",
+        "startLine": 2467,
+        "statusLine": 2467,
+        "failureFooterLine": 2822
+      },
+      "current172": {
+        "state": "absent-pending",
+        "startLine": null,
+        "statusLine": null,
+        "status": null,
+        "reason": "No exact selected test start in the retained current prefix; no outcome inferred."
+      }
+    },
+    {
+      "name": "workspace_jobs::recovery_desktop::tests::old_scope_cannot_use_historical_fast_path_and_fresh_core_can_inspect",
+      "original167": {
+        "status": "FAILED",
+        "startLine": 2717,
+        "statusLine": 2717,
+        "failureFooterLine": 2823
+      },
+      "current172": {
+        "state": "absent-pending",
+        "startLine": null,
+        "statusLine": null,
+        "status": null,
+        "reason": "No exact selected test start in the retained current prefix; no outcome inferred."
+      }
+    }
+  ],
+  "diagnosticHandling": "All observed selected terminal statuses are literal inline outcomes on the same exact-name line; no selected interleaving was interpreted. A nonterminal/interleaved selected start remains pending/ambiguous rather than consuming an unproven standalone status. Unrelated diagnostic lines are outside this bounded comparison.",
+  "limits": [
+    "This is a current-prefix observation, not final172 accounting. The final-accounting module was not invoked.",
+    "Individual current passes do not diagnose the original167 failure cause or accept the orchestrator/native/full candidate.",
+    "Absent selected cases remain pending in the original run; no outcome is inferred from ordering or aggregate counts.",
+    "No source/Progress edits, compiler/test/helper/process/host action or additional test lane. Root owns original-run final accounting and separate source/owner settlement."
+  ]
+}

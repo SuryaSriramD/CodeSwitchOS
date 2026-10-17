@@ -1,0 +1,56 @@
+{
+  "at": "2026-10-17T11:17:40.909250+00:00",
+  "files": [
+    {
+      "source": "target/completion172/native-terminal-review/review-v1.json",
+      "destination": "docs/verification/product-completion-20261008/baseline-candidate172/native-terminal-independent-review.json",
+      "bytes": 49014,
+      "sha256": "95d3a6ccab561a18a6a86492aba6f9f19de40634a12ce40a511106d52a929c75",
+      "mode": 448
+    },
+    {
+      "source": "target/completion172/browser-dependency-triage/diagnosis-v1.json",
+      "destination": "docs/verification/product-completion-20261008/baseline-candidate172/browser-dependency-diagnosis.json",
+      "bytes": 12646,
+      "sha256": "32aceb2f5a10cac97cb3b16f234547d95116b7a750287417117cf51698e49dd6",
+      "mode": 448
+    },
+    {
+      "source": "target/completion172/final-accounting/final-native-accounting-v2.mjs",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/final-native172-accounting/v2/final-native-accounting-v2.mjs",
+      "bytes": 26705,
+      "sha256": "06dbc77f482a24c368bd9a0555f059359987ada9fb0c654d0239c65834bc2e19",
+      "mode": 448
+    },
+    {
+      "source": "target/completion172/final-accounting/final-native-accounting-v1-to-v2.diff",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/final-native172-accounting/v2/final-native-accounting-v1-to-v2.diff",
+      "bytes": 6410,
+      "sha256": "8b7bc3e2bfd9c02bf113e65bd7b4dd1130c9ee3a57ec08c556900810c066c1aa",
+      "mode": 448
+    },
+    {
+      "source": "target/completion172/final-accounting/preparation-v2.json",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/final-native172-accounting/v2/preparation-v2.json",
+      "bytes": 3945,
+      "sha256": "f90dbe7ede653e694d1820c5123e0c1e3b80caf0cefd45c6b5e5e0890ace3d42",
+      "mode": 448
+    },
+    {
+      "source": "target/completion172/final-accounting/independent-review-v2.json",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/final-native172-accounting/v2/independent-review-v2.json",
+      "bytes": 6852,
+      "sha256": "708aa982c0fd23ae0e7144b318d364586ca96297704a35f8f742f773e47d4806",
+      "mode": 448
+    },
+    {
+      "source": "target/completion172/final-accounting/lead-parser-controls-v2.json",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/final-native172-accounting/v2/lead-parser-controls-v2.json",
+      "bytes": 5692,
+      "sha256": "71943ec2f5ec5b7f11caeedde18b19bc181f2117f7b88ae756bdd29097b7370a",
+      "mode": 448
+    }
+  ],
+  "byteSizeModeReadbackVerified": true,
+  "qualificationAccepted": false
+}

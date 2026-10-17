@@ -1,0 +1,68 @@
+{
+  "status": "passed",
+  "launchPath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-validation-preparation/lead-launch-record.json",
+  "launchSha256": "dc5212db244090cbf9ac2b783d37db1c0267a75d55a1aa8e50b1e3ceed6bba63",
+  "launch": {
+    "kind": "native160 first-ACK launch prerequisites",
+    "observedAt": "2026-10-16T10:49:06.838652+00:00",
+    "native159Settled": true,
+    "soleNativeLane": true,
+    "noConcurrentSourceWrites": true,
+    "noConcurrentHeavyFrontend": true,
+    "matchingNamedNativeProcesses": [],
+    "settlementEvidence": "docs/verification/product-completion-20261008/integrated-native-attempt159/settlement.json",
+    "settlementEvidenceSha256": "e8107a5ec1e8a093980a9b6cc988cd412591a7e43b85e207b6f3320b11ddeb6b"
+  },
+  "settlementPath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/settlement.json",
+  "settlementSha256": "e8107a5ec1e8a093980a9b6cc988cd412591a7e43b85e207b6f3320b11ddeb6b",
+  "native159ResultSha256": "f2cdd0f67867f14171d9c018de3e83a93dd9eb9e7225f98504413aa391764c1f",
+  "priorSourceSha256": "cf9651e5a89e7d3fb849a6403acd181166eddd8c606b6c585e546ab0ec4d6a05",
+  "priorSourceIdentitySha256": "593119b855a33f2185683aff55e24e36f7b40e1712908729d1ec0d28b99ef17a",
+  "currentSourceSha256": "42e9ad2ddbdd5d2893cd646db38c075b8fda7ab98804bd9f20c944f2a47228ba",
+  "currentSourceIdentitySha256": "593119b855a33f2185683aff55e24e36f7b40e1712908729d1ec0d28b99ef17a",
+  "changed": [
+    "crates/orchestrator/tests/workspace_observation/inventory.rs"
+  ],
+  "priorLogs": [
+    {
+      "name": "format",
+      "bytes": 175,
+      "sha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662"
+    },
+    {
+      "name": "clippy",
+      "bytes": 770,
+      "sha256": "00bb4361342aea8b57a6c02e5d428decc84e5b2a0c4bbb637d395808386915ef"
+    },
+    {
+      "name": "minimum-rust",
+      "bytes": 728,
+      "sha256": "8e2eedf656c3161611cc70544c4d696c5774d6e346ceed76bf05722ea154ac60"
+    },
+    {
+      "name": "supervisor-1",
+      "bytes": 1107,
+      "sha256": "db9c34bbddba1751289f0d04eb2c88f648e836906530504488b04f454dc74392"
+    },
+    {
+      "name": "supervisor-2",
+      "bytes": 1025,
+      "sha256": "eb41925200580bf747dfa8cb674e039de69f0a310e4a125d2394cea790bed144"
+    },
+    {
+      "name": "supervisor-3",
+      "bytes": 997,
+      "sha256": "3cf74548112142fb65645ea8d59e0cc8ca39861f902dca075d03342918e21b7b"
+    },
+    {
+      "name": "supervisor-4",
+      "bytes": 1023,
+      "sha256": "5178554110eb37bd5835a53eabe8313cf881af9ebc6f1280962770a9a716abe5"
+    },
+    {
+      "name": "supervisor-5",
+      "bytes": 1031,
+      "sha256": "6da049c9cc516bf60c5e3d8c5d9b91e43443e2749fbb2ffdfa5bc0acae65adaf"
+    }
+  ]
+}

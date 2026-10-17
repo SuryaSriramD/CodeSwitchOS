@@ -1,0 +1,77 @@
+[
+  {
+    "path": "crates/storage/src/execution_receipts.rs",
+    "line": 270,
+    "function": "anchor"
+  },
+  {
+    "path": "crates/storage/src/execution_receipts.rs",
+    "line": 786,
+    "function": "authenticate_duplicate"
+  },
+  {
+    "path": "crates/storage/src/execution_receipts.rs",
+    "line": 792,
+    "function": "authenticate_duplicate"
+  },
+  {
+    "path": "crates/storage/src/execution_receipts.rs",
+    "line": 859,
+    "function": "validate_duplicate_receipt"
+  },
+  {
+    "path": "crates/storage/src/execution_receipts.rs",
+    "line": 874,
+    "function": "validate_duplicate_receipt"
+  },
+  {
+    "path": "crates/storage/src/execution_receipts.rs",
+    "line": 909,
+    "function": "prepare"
+  },
+  {
+    "path": "crates/storage/src/execution_receipts.rs",
+    "line": 1057,
+    "function": "bootstrap"
+  },
+  {
+    "path": "crates/storage/src/execution_receipts_archive_controls.rs",
+    "line": 138,
+    "function": "retained_archive_blocker_pages"
+  },
+  {
+    "path": "crates/storage/src/execution_receipts_archive_exclusion.rs",
+    "line": 146,
+    "function": "authenticated_archive_exclusion"
+  },
+  {
+    "path": "crates/storage/src/execution_receipts_baseline.rs",
+    "line": 69,
+    "function": "lookup"
+  },
+  {
+    "path": "crates/storage/src/execution_receipts_baseline.rs",
+    "line": 371,
+    "function": "census_read"
+  },
+  {
+    "path": "crates/storage/src/execution_receipts_census_range.rs",
+    "line": 262,
+    "function": "authenticate_original"
+  },
+  {
+    "path": "crates/storage/src/execution_receipts_footprint.rs",
+    "line": 123,
+    "function": "read"
+  },
+  {
+    "path": "crates/storage/src/execution_receipts_observation.rs",
+    "line": 293,
+    "function": "capture"
+  },
+  {
+    "path": "crates/storage/src/execution_receipts_original_companion.rs",
+    "line": 261,
+    "function": "finish_original_proof"
+  }
+]

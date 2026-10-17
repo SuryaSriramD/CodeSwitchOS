@@ -1,0 +1,24 @@
+{
+  "verifiedAt": "2026-10-16T08:02:52.155Z",
+  "sourceSha256": "228145bc858d799e3c3f5498be207836b43d97b99ad456191de18b5b654e24ae",
+  "sourceIdentitySha256": "34052b92bf0b6f2cbaaa12c6a2264b0c952ed018043cfb28063f1667af8537a0",
+  "executableIdentities": {
+    "binary": {
+      "dev": "16777229",
+      "ino": "77878568",
+      "mode": "33261",
+      "size": "234871608",
+      "mtimeNs": "1792084403643312821",
+      "ctimeNs": "1792084403643312821"
+    },
+    "helper": {
+      "dev": "16777229",
+      "ino": "78264155",
+      "mode": "33261",
+      "size": "3998352",
+      "mtimeNs": "1791886309855107100",
+      "ctimeNs": "1792092528752174728"
+    }
+  },
+  "testStarted": false
+}

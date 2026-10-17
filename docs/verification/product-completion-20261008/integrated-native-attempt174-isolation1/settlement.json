@@ -1,0 +1,76 @@
+{
+  "at": "2026-10-17T12:23:15.125479+00:00",
+  "status": "accepted-focused-workflow-fixture-isolation",
+  "actualOuterSession": 76322,
+  "actualOuterExit": 0,
+  "outerCompletionChunk": "df44b7",
+  "sourceStable": true,
+  "sourceSha256": "140f7cfc09772aaee528b897b04b56299f09b9dddffdec96c76af854a88e355a",
+  "sourceIdentitySha256": "c25459f945e64702bdbd4ff54044e07742d37d420962da7e427db1dc0b475527",
+  "sourceInputs": 2314,
+  "formatPassed": true,
+  "strictClippyPassed": true,
+  "actualRust188Passed": true,
+  "commandsPassed": 18,
+  "counts": {
+    "passed": 15,
+    "failed": 0,
+    "ignored": 0
+  },
+  "processObservation": {
+    "at": "2026-10-17T12:21:30.897106+00:00",
+    "psExit": 0,
+    "ownerPid": 90928,
+    "ownerGroup": 90928,
+    "scopeTokens": [
+      "native174-isolation1-v1.mjs",
+      "codeswitch_desktop-",
+      "/cargo-targets/bb476ba44205babd5604df5f/"
+    ],
+    "excludedInspectionPids": [
+      93334
+    ],
+    "matches": []
+  },
+  "evidence": [
+    {
+      "path": "result.json",
+      "sha256": "6cff83ae06e7890257087cd835ad50033875749781b2600161e7f0228154dace"
+    },
+    {
+      "path": "source-before.json",
+      "sha256": "7b4260744e2b3b5e80c6a2282015d88ee99a53fbdcc27a9b1b177d6d505d30ea"
+    },
+    {
+      "path": "source-after.json",
+      "sha256": "fcd158070db382926381bc89a5f8add03bd1c2efb7b01db3a77a88419518fb98"
+    },
+    {
+      "path": "plan.json",
+      "sha256": "572380a393ee43b42922ea784e3aba8e27b252c3489b2db88595b7a8829b6600"
+    },
+    {
+      "path": "owner.json",
+      "sha256": "2f1d5b308ceb83c63bd29e29ea6eb937ed6f900d97ec2edb1c42490f7ca4ee3a"
+    },
+    {
+      "path": "harness.mjs",
+      "sha256": "7b2f2b5f3da8e030658378d91fb988aa2eb42968c1db6289c0937954b51d089a"
+    },
+    {
+      "path": "configuration.json",
+      "sha256": "afb452eb8e800c3c64596ac9e49a62b2a029a79a5ccac77dc3b51758ca4c8908"
+    },
+    {
+      "path": "process-settlement-observation.json",
+      "sha256": "6f197dc8e483880581efb397b93a2f240c993af43d4e05f43a9906eaeb5ebfe4"
+    },
+    {
+      "path": "lead-verification.json",
+      "sha256": "d64a28ec28932e52274bd696c4bb536ec8bf9499265e41e8b45829f393b0798c"
+    }
+  ],
+  "activityFenceReleaseAuthorized": true,
+  "qualificationAccepted": false,
+  "limitation": "Focused repair only. Failed original174 and full172 remain preserved; endpoint, complete candidate and installed acceptance remain open."
+}

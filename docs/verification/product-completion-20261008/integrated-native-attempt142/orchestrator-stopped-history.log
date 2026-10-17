@@ -1,0 +1,37 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "experiment_workspace::native::configuration::tests::actual_configuration_inventory_and_historical_guards_survive_workspace_stop",
+    "experiment_workspace::native::execution_intent::tests::actual_intent_original_index_inventory_and_stop_remain_metadata_only",
+    "experiment_workspace::native::metadata::tests::actual_metadata_claim_inventory_index_and_stopped_cold_history_never_restore_effects",
+    "experiment_workspace::native::positive_control::tests::actual_positive_claim_inventory_and_stopped_history_keep_original_source_and_no_release"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.37s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 4 tests
+test experiment_workspace::native::configuration::tests::actual_configuration_inventory_and_historical_guards_survive_workspace_stop ... ok
+test experiment_workspace::native::execution_intent::tests::actual_intent_original_index_inventory_and_stop_remain_metadata_only ... ok
+test experiment_workspace::native::metadata::tests::actual_metadata_claim_inventory_index_and_stopped_cold_history_never_restore_effects ... ok
+test experiment_workspace::native::positive_control::tests::actual_positive_claim_inventory_and_stopped_history_keep_original_source_and_no_release ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 2457 filtered out; finished in 12.99s
+

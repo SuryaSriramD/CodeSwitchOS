@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "scope": "BASE-03, delivery step 1 only; read-only diagnosis of final native143 historical admission/orchestration cohort",
+  "createdUtc": "2026-10-15T13:59:50.005237+00:00",
+  "verification": {
+    "sourceInspection": true,
+    "newTestsOrCargo": false,
+    "rootEdits": false,
+    "newProbes": false,
+    "sourceManifest": "source-manifest.json",
+    "finalNative143": {
+      "sourceStable": true,
+      "totalPass": 56,
+      "totalFail": 12,
+      "historicalPass": 19,
+      "historicalFail": 11,
+      "admissionPass": 9,
+      "admissionFail": 10
+    }
+  },
+  "groups": [
+    {
+      "id": "A",
+      "cases": [
+        "tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts"
+      ],
+      "observed": "tool_approvals.rs:1220 decides after original four-second LiveToolApproval expires.",
+      "sourceFacts": [
+        "tool_approvals.rs:1157-1220 starts native transport, awaits approval, inspects TTL=4s, observes, then qualifies the ApproveOnce fixture before deciding.",
+        "qualify performs genuine first-scope/current-proof/ceiling fixture preparation; the passed native_worker bridge establishes corresponding prerequisites before native timing."
+      ],
+      "diagnosis": "Fixture ordering puts heavyweight prerequisites inside an already-live approval and native runtime. No phase durations were captured, so exclusive timing causality is not established.",
+      "minimumNext": "Move the existing ApproveOnce-only qualification immediately after prepared p creation and before native_session; retain four-second approval, five-second transport polling bound, original runtime policy and every outbox/write/result assertion. Add bounded elapsed-stage diagnostics if it still fails."
+    },
+    {
+      "id": "B",
+      "cases": [
+        "tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision",
+        "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+        "tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect"
+      ],
+      "observed": "The first two fail at change_scope:1788; the third at set_user:2266. All report current provider connections unavailable with the shared archive-cutover error text.",
+      "sourceFacts": [
+        "change_scope:1760-1810 opens a new Store; positive replacement calls context without completing ProviderConnections/Admission inspection on that Store. Negative revoke reuses the original binding.",
+        "real_user_rule_bound:2249-2266 opens another cold CoordinatorService and performs positive set_user without current-proof setup. save_scope returns an existing scope early; it does not warm that distinct coordinator.",
+        "namespace_current authenticates a Store-instance/source-stamp-bound proof; unavailable current proof uses RequestClaimArchiveUnavailable. This message alone does not prove missing ordinary archive activation."
+      ],
+      "minimumNext": "For positive fixture writes only, complete the existing genuine ProviderConnections and Admission inspections on the exact new Store before positive context/set_user. Preserve the original negative revoke binding and all old decision pins. After the narrower user-policy write, use a genuine original-Store inspection if necessary to test actual rule denial rather than merely stale-proof refusal; keep the same live approval and deadline. Do not synthesize proof/cutover, use historical fallback, or update the old decision pin."
+    },
+    {
+      "id": "C",
+      "cases": [
+        "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope"
+      ],
+      "observed": "approve_once_available at1999 fails RequestClaimArchiveUnavailable after a successful rename from another Store.",
+      "sourceFacts": [
+        "The test uses an independent CoordinatorService(Store::open(...)) for rename; original worker retains f.store.",
+        "namespace_initialization::stamp uses data_version and total_changes; external commit invalidates the original Store proof.",
+        "The failing line precedes later project navigation, so later navigation behavior was not tested in this attempt."
+      ],
+      "minimumNext": "Explicitly assert stale current proof after the legitimate external write, complete the existing real current inspections on the original Store, and recheck the same owner/token within its unchanged20s approval. Repeat only where another external mutation actually invalidates source. This establishes explicit refresh recovery, not immediate cross-Store availability or desktop installed qualification."
+    },
+    {
+      "id": "D",
+      "cases": [
+        "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+        "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority"
+      ],
+      "observed": "Both reach2397 and fail at service.snapshot().unwrap() with storage integrity check failed after intentional invalid recipe mutation.",
+      "sourceFacts": [
+        "The test first saves a genuine decision, then generically commits a current row with a wrong or absent userScopeCommand.",
+        "The intended prepare/claim refusal already succeeds; exact original decision evidence and receipt recovery remain unchanged before the failing snapshot.",
+        "tool_approvals current authenticated_row calls the fixed original reader and rejects malformed current evidence."
+      ],
+      "minimumNext": "Expect authenticated current inspection refusal after deliberate corruption. Preserve no-new-authority evidence using exact original decision equality, before/after command/event counts, unchanged intentionally-mutated bytes and exact absence of the attempted claim command; do not replace the current reader with an unauthenticated successful snapshot. Apply same final oracle to later_scope after its separate cold setup is repaired."
+    },
+    {
+      "id": "E",
+      "cases": [
+        "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+        "tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once"
+      ],
+      "observed": "First reaches provider_current.rs104 after1000 advances; second reaches128 after1000 advances. Neither panic is an advance error.",
+      "sourceFacts": [
+        "provider_current::warm_provider loops1000 times and checks completion before each advance; it lacks a final completion check after the last advance.",
+        "warm_store checks completion after its1000 advances.",
+        "namespace census advances exactly one original, then one physical survivor from one of eight tables per call. More than1000 required pages is possible as fixture history expands."
+      ],
+      "diagnosis": "The second definitely remains incomplete after the fixed loop. The first may be incomplete or may finish on advance1000 because its final check is missing. Final progress counters are omitted; the exact required pages/phase are unknown.",
+      "minimumNext": "First retain typed final progress and add the missing final completion check in warm_provider without increasing the cap. If still incomplete, measure actual frozen fixture record/physical counts and select a source-derived finite setup budget or reduce redundant fixture history. Do not blindly increase1000, enlarge any execution/approval deadline, or mark partial census complete."
+    },
+    {
+      "id": "F",
+      "cases": [
+        "tool_approvals::user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply"
+      ],
+      "observed": "transport.cancel().unwrap at2109 returns Runner(FinishTimeout). The actual-write sibling passes.",
+      "sourceFacts": [
+        "Fixture starts native transport before qualification; qualify then live observe/decision/claim/external revocation occur before cancel.",
+        "Native synthetic policy is heartbeat2000ms, runtime10000ms, grace50ms (native_dispatch.rs:65-99).",
+        "RunnerClient::cancel:469-498 checks existing absolute/finish deadlines before reading results. check_deadlines:950-957 returns FinishTimeout for either absolute runtime+grace deadline or already-established finish deadline.",
+        "NativeTransport::cancel:758-778 fences input and retains the original fault; no terminal observation or writer release is implied."
+      ],
+      "diagnosis": "Distinct unresolved runtime deadline failure. Current logs do not distinguish expired absolute runtime from prior finish state, or measure each intervening stage.",
+      "minimumNext": "Move independent qualification before launch as in group A, but retain exact native policy/deadlines. Add bounded payload-free original deadline/phase elapsed diagnostics to identify any remaining failure. Keep real Stop, unknown response/writer assertions and retained original error; do not accept missing terminal as successful cancellation or simply swallow cancel failure."
+    },
+    {
+      "id": "G",
+      "cases": [
+        "worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease"
+      ],
+      "observed": "artifact_consumption_tests.rs1431: actual Admission census advance returns IntegrityFailed; panic unwinding subsequently surfaces Dependent owner was interrupted at1451.",
+      "sourceFacts": [
+        "A hook after complete Initialize observation opens a separate genuine service and invalidates the selected artifact dependency through change_user.",
+        "The intended outbound refusal, one-write/no-turn assertions and original setup Intent checks occur before the failing refresh.",
+        "The test then asserts current Admission unavailable and prepares a new real census. A page advance fails, before its4096 completion assertion.",
+        "Census authenticates all protected originals and physical survivors, not just Admission writes; several integrity checks can fail. The log records neither failed stage nor counters."
+      ],
+      "diagnosis": "Unresolved authenticated reinspection failure after an intended legitimate external mutation, distinct from cold Store unavailable and fixture1000-page exhaustion. The second interrupted-owner panic is a consequence of unwinding, not evidence the first failed predicate is harmless.",
+      "minimumNext": "Add bounded typed page/progress/stage diagnostics or a lower focused reproduction retaining the exact genuine dependency mutation and surrounding original setup records. Identify the failing original/physical relation without logging payloads. Preserve all protected witnesses, source-stamp checks, real inspection and zero-dispatch/unreleased-writer assertions. No fake archive activation or general historical fallback."
+    }
+  ],
+  "runOrder": [
+    "Repair and independently review the minimal setup ordering, exact cold-current prerequisites and corrupted-current test oracle. Record final typed progress on both1000-page failures before any budget choice.",
+    "Run the two corrected prerequisite/corruption families with original approval/native deadlines. Keep native cancellation diagnostic separate.",
+    "Run the dependency-invalidation focused reproduction after bounded diagnostics identify the exact census stage.",
+    "Only after focused failures settle, rerun affected19 admission cases and five historical library cases; then follow the documented complete frozen candidate qualification."
+  ],
+  "outOfScope": [
+    "The independent no-outer-EOF3s failure remains open under the separately reviewed intent1 authentication reuse change.",
+    "Five endpoint qualification failures remain open; no unavailable capability has been activated or reclassified as passing.",
+    "No full candidate, installed acceptance, Step1 exit or later phase completion is claimed."
+  ]
+}

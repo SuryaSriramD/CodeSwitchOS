@@ -1,0 +1,21 @@
+{
+  "complete": true,
+  "outcome": {
+    "name": "native_activity::external_broker::joins::tests::actual_join_is_retained_before_metadata_contention_and_status_never_reschedules",
+    "status": "ok",
+    "startLine": 37,
+    "statusLine": 37
+  },
+  "summary": {
+    "line": 39,
+    "status": "ok",
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "measured": 0,
+    "filtered": 1515,
+    "duration": "0.11s"
+  },
+  "diagnostics": [],
+  "rawLogUnmodified": true
+}

@@ -28,7 +28,7 @@ impl Case {
         let mut f = Fixture::new(ChargeExposure::SubscriptionOnly, 2);
         let service = CoordinatorService::new(Store::open(f.path(), &[97; 32]).unwrap());
         let opened = service
-            .open_project(
+            .open_project_fixture(
                 &f.session,
                 &OpenProjectRequest {
                     command_id: "input-ledger-original-project".into(),

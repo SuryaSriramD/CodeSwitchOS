@@ -1,0 +1,106 @@
+{
+  "status": "passed",
+  "results": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ],
+      "startedAt": "2026-10-17T07:09:07.439Z",
+      "finishedAt": "2026-10-17T07:09:31.069Z",
+      "durationMs": 23629,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "logBytes": 165,
+      "logSha256": "7c51378de59dd53e1a538d2caedf1e868316e66afc9809372b517798c1377ff2"
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "startedAt": "2026-10-17T07:09:31.072Z",
+      "finishedAt": "2026-10-17T07:10:25.589Z",
+      "durationMs": 54517,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "logBytes": 750,
+      "logSha256": "69bccbddbaa7241b349f064c1dd2a2836d9b0f569affb338d341725442b51a9a"
+    },
+    {
+      "name": "minimum-rust",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "+1.88.0",
+        "check",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked"
+      ],
+      "startedAt": "2026-10-17T07:10:25.593Z",
+      "finishedAt": "2026-10-17T07:11:14.126Z",
+      "durationMs": 48533,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "logBytes": 728,
+      "logSha256": "6290fc2ce61b07a80c60692a0abf8f38e1d343b9567f413b4f5bad1277ba0910"
+    },
+    {
+      "name": "initialization",
+      "test": "worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "--offline",
+        "--locked",
+        "worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "startedAt": "2026-10-17T07:11:14.147Z",
+      "finishedAt": "2026-10-17T07:12:10.697Z",
+      "durationMs": 56550,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "logBytes": 1150,
+      "logSha256": "83193671e809b28c0fe41e038d92b5d445fb82b1a0a52d7d65d75aa1581c09ab"
+    }
+  ],
+  "notRun": [],
+  "sourceStable": true,
+  "error": null,
+  "failure": null,
+  "interrupted": false,
+  "interruptSignals": [],
+  "activityFenceRetained": true,
+  "qualificationAccepted": false,
+  "limits": "Exact diagnostic only. Actual outer exit and separate descendant settlement required; fence never removed automatically."
+}

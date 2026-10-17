@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-17T10:43:20.492393+00:00",
+  "command": [
+    "node",
+    "--check",
+    "target/completion176/loopback-window-preparation/prepare176-v1.mjs"
+  ],
+  "exitCode": 0,
+  "output": "",
+  "toolChunk": "605536",
+  "scriptSha256": "40e4dfe964b0bd85d4eeaf23ee5387ea8e81ad9997860aac5e83f32a2166a004",
+  "scriptExecuted": false
+}

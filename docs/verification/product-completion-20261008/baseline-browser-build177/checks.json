@@ -1,0 +1,111 @@
+[
+  {
+    "name": "editor-browser",
+    "command": [
+      "pnpm",
+      "test:editor-browser"
+    ],
+    "scope": "Source browser extension fixtures; installed Tauri assets are separate",
+    "status": "passed",
+    "startedAt": "2026-10-17T12:35:37.289Z",
+    "finishedAt": "2026-10-17T12:38:34.556Z",
+    "recordedAt": "2026-10-17T12:38:34.556Z",
+    "durationMs": 177265,
+    "exitCode": 0,
+    "signal": null,
+    "interrupted": false,
+    "hostBefore": {
+      "platform": "darwin",
+      "architecture": "arm64",
+      "osRelease": "27.0.0",
+      "loadAverage": [
+        28.49267578125,
+        12.32177734375,
+        6.39208984375
+      ],
+      "freeMemoryBytes": 187285504,
+      "totalMemoryBytes": 25769803776
+    },
+    "hostAfter": {
+      "platform": "darwin",
+      "architecture": "arm64",
+      "osRelease": "27.0.0",
+      "loadAverage": [
+        4.71875,
+        8.38623046875,
+        5.87548828125
+      ],
+      "freeMemoryBytes": 1883734016,
+      "totalMemoryBytes": 25769803776
+    },
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261008/baseline-browser-build177/editor-browser.log",
+        "sha256": "d7a42fc64412a7ae7251101a271ec42e56e0ab25aba67206c9bfeadb521248b0"
+      }
+    ]
+  },
+  {
+    "name": "build",
+    "command": [
+      "pnpm",
+      "build"
+    ],
+    "scope": "Desktop frontend production build; no signed application is produced",
+    "status": "passed",
+    "startedAt": "2026-10-17T12:38:39.165Z",
+    "finishedAt": "2026-10-17T12:40:39.287Z",
+    "recordedAt": "2026-10-17T12:40:39.287Z",
+    "durationMs": 120125,
+    "exitCode": 0,
+    "signal": null,
+    "interrupted": false,
+    "hostBefore": {
+      "platform": "darwin",
+      "architecture": "arm64",
+      "osRelease": "27.0.0",
+      "loadAverage": [
+        4.7412109375,
+        8.32958984375,
+        5.8701171875
+      ],
+      "freeMemoryBytes": 1792163840,
+      "totalMemoryBytes": 25769803776
+    },
+    "hostAfter": {
+      "platform": "darwin",
+      "architecture": "arm64",
+      "osRelease": "27.0.0",
+      "loadAverage": [
+        6.080078125,
+        7.24609375,
+        5.7353515625
+      ],
+      "freeMemoryBytes": 1623539712,
+      "totalMemoryBytes": 25769803776
+    },
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261008/baseline-browser-build177/build.log",
+        "sha256": "ba7ec0ba0894507da29c852685db908e78556d8aaa63c5a3f1836e65af9e718a"
+      }
+    ]
+  },
+  {
+    "name": "Source identity remained unchanged",
+    "scope": "Source files, Git identity, dependency locks and observed toolchain across this run",
+    "status": "passed",
+    "method": "Compare release-evidence schema-2 snapshots before, after each command and at completion",
+    "recordedAt": "2026-10-17T12:41:17.594Z",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261008/baseline-browser-build177/source-before.json",
+        "sha256": "37aa551bce963bc357f3f67561d389a032417d395a06ea867ccbacd762aae2aa"
+      },
+      {
+        "path": "docs/verification/product-completion-20261008/baseline-browser-build177/source-after.json",
+        "sha256": "9a494de2eec3ec6edb51384296f126394aed0734e3c18e2cc4926238d829dac6"
+      }
+    ]
+  }
+]

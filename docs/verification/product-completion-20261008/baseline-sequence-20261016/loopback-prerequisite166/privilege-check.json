@@ -1,0 +1,45 @@
+{
+  "recordedAt": "2026-10-16T13:38:52.525758+00:00",
+  "scope": "Read-only exact sudo privilege queries; no ifconfig mutation or authorization prompt executed",
+  "queries": [
+    {
+      "operation": "add",
+      "argv": [
+        "/usr/bin/sudo",
+        "-n",
+        "-l",
+        "--",
+        "/sbin/ifconfig",
+        "lo0",
+        "inet",
+        "127.0.0.2",
+        "netmask",
+        "0xffffffff",
+        "alias"
+      ],
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "sudo: a password is required\n"
+    },
+    {
+      "operation": "remove",
+      "argv": [
+        "/usr/bin/sudo",
+        "-n",
+        "-l",
+        "--",
+        "/sbin/ifconfig",
+        "lo0",
+        "inet",
+        "127.0.0.2",
+        "-alias"
+      ],
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "sudo: a password is required\n"
+    }
+  ],
+  "bothNoninteractivePrivilegesAvailable": false,
+  "custody165StillRunning": true,
+  "hostMutationPerformed": false
+}

@@ -29,12 +29,39 @@ impl Store {
     }
 }
 pub(super) fn read_original(
-    c: &Connection,
+    c: &rusqlite::Transaction<'_>,
     key: &[u8; 32],
     experiment: Uuid,
     revision: u64,
     charge: &mut impl FnMut(usize) -> Result<()>,
 ) -> Result<Option<CommandEvidence>> {
+    Ok(
+        read_original_with_intent(c, key, experiment, revision, charge)?
+            .map(|(_, positive)| positive),
+    )
+}
+
+/// Closed dependency read for a restricted original. Both values are freshly
+/// authenticated by this invocation inside the caller's actual transaction
+/// and aggregate budget. No caller evidence or retained proof is accepted.
+pub(super) fn read_restricted_dependencies(
+    tx: &rusqlite::Transaction<'_>,
+    key: &[u8; 32],
+    experiment: Uuid,
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<(CommandEvidence, CommandEvidence)> {
+    read_original_with_intent(tx, key, experiment, 2, charge)?.ok_or(Error::IntegrityFailed)
+}
+
+// Standalone positive reads authenticate their own intent through this same
+// full reader, then discard it. The pair never represents current authority.
+fn read_original_with_intent(
+    c: &rusqlite::Transaction<'_>,
+    key: &[u8; 32],
+    experiment: Uuid,
+    revision: u64,
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<Option<(CommandEvidence, CommandEvidence)>> {
     let name = format!("qualification.experiment.positive-control.v1.{experiment}");
     let command = format!("experiment-positive-control:{experiment}:{revision}");
     let domain = format!("application:qualification-experiment-positive-control:{experiment}");
@@ -152,14 +179,17 @@ pub(super) fn read_original(
     {
         return Err(Error::IntegrityFailed);
     }
-    original_companion::authenticate_primary(c, key, &name, &command, &projection, charge)?;
-
     // The execution dependency is recovered from the protected original.
-    // Derive its revision from the authenticated original Q, never today's
-    // head and never a caller-supplied revision; use it solely as recipe data.
-    let receipt_command = receipt_command(&command);
-    archive_exclusion::charge_private(c, HEAD, &receipt_command, false, charge)?;
-    let receipt = original_receipt(c, key, &receipt_command)?.ok_or(Error::IntegrityFailed)?;
+    // Reuse the primary helper's authenticated Q in this same transaction,
+    // solely as recipe data, never as today's head or execution authority.
+    let receipt = original_companion::authenticate_primary_receipt(
+        c,
+        key,
+        &name,
+        &command,
+        &projection,
+        charge,
+    )?;
     if receipt.original.command_id != command
         || receipt.before.revision == 0
         || receipt.before != receipt.after
@@ -330,7 +360,7 @@ pub(super) fn read_original(
             .map(|(event, _)| event)
             .collect(),
     };
-    Ok(Some(evidence))
+    Ok(Some((intent, evidence)))
 }
 
 fn positive_inventory(

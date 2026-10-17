@@ -1,0 +1,26 @@
+{
+  "patchSha256": "7982d7a0648fbe0b04c5da5033b16cabd4724cb16a831fe4393fdd1aa0dc0fb8",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/experiment_positive_control.rs",
+      "before": "485e593ce45905eba9161f589dd75fb63d59ff2c538a4d325905764f127fafb3",
+      "after": "d0bf514c1b6f6452636033767b971e15f4c04f3b977c341fbf1913152adcb812"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_positive_control_tests.rs",
+      "before": "61efa4225136a54ea3bcbc6dc16b7cd567b429460f56c653fa23651576b6a244",
+      "after": "464467f1717f4e695015a184cbf7a71d80c914318adcc567632e07679fd0667f"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_restricted_canary_tests.rs",
+      "before": "bf7c96dba5fd8607561b6ff3c04eddde30ff3e07b2c834bf5193570e8e4da626",
+      "after": "23ade2d36ffaf2b66d0656c3bc7529562788d87c6b403b8acd31406e0abb359a"
+    }
+  ],
+  "scope": "Bounded cfg(test) positive-control timing and typed failure diagnostics only. Existing calls/order, production data, errors, assertions and deadlines preserved.",
+  "cargo": "not run",
+  "runtime": "not run",
+  "rootSourceEdits": false,
+  "originalEvidence": "docs/verification/product-completion-20261008/integrated-native-attempt140/orchestrator-restricted-canary.log:57-62",
+  "sourceDigestNote": "Positive-control binding includes its source bytes, so a new candidate naturally records the new source digest even though diagnostic hooks are cfg(test)."
+}

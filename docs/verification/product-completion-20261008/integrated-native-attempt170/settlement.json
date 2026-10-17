@@ -1,0 +1,48 @@
+{
+  "at": "2026-10-17T06:53:09.562Z",
+  "status": "settled-incomplete-cache-access-refusal",
+  "actualOuterSession": 68951,
+  "actualOuterExit": 1,
+  "outerCompletionChunk": "ed0129",
+  "sourceSha256": "a3f6cb169224dac1109220017daedea4b1203815f5cad7369b79426abedd23a6",
+  "sourceIdentitySha256": "5d5a434ce95c0aab16a245d296911838a0349b0c95e10d69d9b620d3ef7964c6",
+  "sourceStable": true,
+  "sourceInputs": 2314,
+  "processObservation": {
+    "at": "2026-10-17T06:53:09.397395+00:00",
+    "psExit": 0,
+    "matches": [],
+    "scope": "Original170 known PIDs/PGID, exact runner and matching native/Cargo commands; observer excluded"
+  },
+  "formatPassed": true,
+  "clippy": "failed at private-runner cache access before lint",
+  "minimumRust": "not-run",
+  "fiveExactTests": "not-run",
+  "evidence": [
+    {
+      "path": "result.json",
+      "sha256": "e111e392b3e9a4d06f4f3c8e1da5f035badd05be6bca323678d5ff5f9eb10c50"
+    },
+    {
+      "path": "source-before.json",
+      "sha256": "3395051b6945654b0453b817dae6a723be438d2d8e00ab9a2ba3ae7a0720f7e3"
+    },
+    {
+      "path": "source-after.json",
+      "sha256": "93db31da5d03d5feb099d20ed799d0b60307bf35224ce288d40a5ad9be7ba8c4"
+    },
+    {
+      "path": "format.log",
+      "sha256": "7c51378de59dd53e1a538d2caedf1e868316e66afc9809372b517798c1377ff2"
+    },
+    {
+      "path": "clippy.log",
+      "sha256": "64b4706ff18bbcdf3c5a63b404dede3c3915107eb075ac19cabbeaf2141cc730"
+    },
+    {
+      "path": "process-settlement-observation.json",
+      "sha256": "3978d67c1b39194d0e401e53b75113f144eeaaefbf0ce9fcb0a866b23fe31cfb"
+    }
+  ],
+  "limits": "No diagnostic test outcome; unchanged source. No administrator prompt or host network change. Retry requires ordinary existing build-cache access, fresh output and no duplicate owners."
+}

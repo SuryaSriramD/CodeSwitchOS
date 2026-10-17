@@ -1,0 +1,287 @@
+{
+  "scope": "Active step1 BASE-03: closed physical-only census cohorts, exact desktop lifecycle and provider/admission preparation, differential and corruption/budget controls. Original navigation20s and source3s deadlines/assertions unchanged. Endpoint/full candidate/installed gates remain open.",
+  "status": "passed",
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-15T16:45:27.018Z",
+      "finishedAt": "2026-10-15T16:45:30.683Z",
+      "durationMs": 3664,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--keep-going",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "startedAt": "2026-10-15T16:45:30.686Z",
+      "finishedAt": "2026-10-15T16:47:54.003Z",
+      "durationMs": 143316,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "3855400ca468790c55eb33a6a8560a40bb1b77de3a86a27cda4f37c6a18ec8df",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "minimum-rust",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "+1.88.0",
+        "check",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked"
+      ],
+      "startedAt": "2026-10-15T16:47:54.006Z",
+      "finishedAt": "2026-10-15T16:49:42.357Z",
+      "durationMs": 108350,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "f2d016b216a8362be5d75773916798678a90d9fe22693649603d162cd507e6ca",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "storage-census-and-authentication",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture",
+        "execution_receipts::",
+        "namespace_initialization::",
+        "evidence_read_budget::tests::"
+      ],
+      "startedAt": "2026-10-15T16:49:42.379Z",
+      "finishedAt": "2026-10-15T16:51:53.264Z",
+      "durationMs": 130884,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "07f0aa322870cf7e8e87cfbdfa7899c277116f17c6afd76ceeb5c23611d646e9",
+      "filterCoverage": [
+        {
+          "filter": "execution_receipts::",
+          "selected": 166
+        },
+        {
+          "filter": "namespace_initialization::",
+          "selected": 93
+        },
+        {
+          "filter": "evidence_read_budget::tests::",
+          "selected": 10
+        }
+      ],
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "orchestrator-selection-lifecycle",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture",
+        "service::projects::selection::tests::",
+        "project_lifecycle::current::tests::"
+      ],
+      "startedAt": "2026-10-15T16:51:53.279Z",
+      "finishedAt": "2026-10-15T16:53:50.662Z",
+      "durationMs": 117382,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "333fb9288f1ed497dad54c46d6dab686000e1d3584a99d84afc4b1c84490b4a8",
+      "filterCoverage": [
+        {
+          "filter": "service::projects::selection::tests::",
+          "selected": 9
+        },
+        {
+          "filter": "project_lifecycle::current::tests::",
+          "selected": 7
+        }
+      ],
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "integration-admission-recovery-and-navigation",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--test",
+        "admission",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture",
+        "census_allowance::tests::",
+        "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+        "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+        "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+        "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+        "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims"
+      ],
+      "startedAt": "2026-10-15T16:53:50.681Z",
+      "finishedAt": "2026-10-15T17:00:27.116Z",
+      "durationMs": 396434,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "33f4b641caa75b4b76c04129325e6939cce69fb14303b98e62896a9066253d7d",
+      "filterCoverage": [
+        {
+          "filter": "census_allowance::tests::",
+          "selected": 3
+        },
+        {
+          "filter": "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+          "selected": 1
+        }
+      ],
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "orchestrator-source-controls",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture",
+        "experiment_workspace::native::positive_control::tests::fixed_real_runner_control_has_exact_full_native_stream_and_no_input_or_authority_changes",
+        "experiment_workspace::native::positive_control::tests::post_read_stop_and_file_substitution_are_rechecked_before_spawn",
+        "experiment_workspace::native::positive_control::tests::deadline_uses_original_sticky_token_and_cannot_be_reset_by_claim_ack_retry",
+        "experiment_workspace::native::restricted_canary::tests::original_owner_fixed_sequence_has_actual_pipe_receipts_eof_and_outer_terminal_only",
+        "experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof",
+        "experiment_workspace::native::restricted_canary::tests::live_source_",
+        "experiment_workspace::native::restricted_canary::tests::expired_original_stage_budget_never_spawns_or_rearms"
+      ],
+      "startedAt": "2026-10-15T17:00:27.135Z",
+      "finishedAt": "2026-10-15T17:01:46.948Z",
+      "durationMs": 79812,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "7ee765e16bb5dd7581a4b62eb1ae89134ff8e0528734087ac94dafe295109af3",
+      "filterCoverage": [
+        {
+          "filter": "experiment_workspace::native::positive_control::tests::fixed_real_runner_control_has_exact_full_native_stream_and_no_input_or_authority_changes",
+          "selected": 1
+        },
+        {
+          "filter": "experiment_workspace::native::positive_control::tests::post_read_stop_and_file_substitution_are_rechecked_before_spawn",
+          "selected": 1
+        },
+        {
+          "filter": "experiment_workspace::native::positive_control::tests::deadline_uses_original_sticky_token_and_cannot_be_reset_by_claim_ack_retry",
+          "selected": 1
+        },
+        {
+          "filter": "experiment_workspace::native::restricted_canary::tests::original_owner_fixed_sequence_has_actual_pipe_receipts_eof_and_outer_terminal_only",
+          "selected": 1
+        },
+        {
+          "filter": "experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof",
+          "selected": 1
+        },
+        {
+          "filter": "experiment_workspace::native::restricted_canary::tests::live_source_",
+          "selected": 3
+        },
+        {
+          "filter": "experiment_workspace::native::restricted_canary::tests::expired_original_stage_budget_never_spawns_or_rearms",
+          "selected": 1
+        }
+      ],
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    }
+  ],
+  "notRun": []
+}

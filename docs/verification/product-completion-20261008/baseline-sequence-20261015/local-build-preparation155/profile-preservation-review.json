@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-15T17:26:40.567193+00:00",
+  "scope": "BASE-02 source-only preservation review during frozen qualification155. No profile/database/Keychain access, copy, restore, lock acquisition, build, runtime test, UI action or root edit.",
+  "conclusion": "Preserve the entire genuinely cold disposable profile before normal launch. Startup can write even without migration. Retain the original profile name and existing master key association. Existing native backups preserve authenticated logical state, not all original profile bytes; verification-profile backup/restore UI is intentionally unavailable. No qualified repository helper for raw whole-profile snapshot/restore was identified.",
+  "exactPaths": {
+    "profile": "/Users/suryasriramduvvuri/Library/Application Support/dev.codeswitchos.desktop/verification-profiles/core-beta-20261005-0c05941-workbench",
+    "schemaAndMetadataBackupParent": "/Users/suryasriramduvvuri/Library/Application Support/dev.codeswitchos.desktop/verification-profiles/core-beta-20261005-0c05941-workbench-upgrade-backups",
+    "profileArgument": "--verification-profile=core-beta-20261005-0c05941-workbench",
+    "previousEvidence": "target/completion155/installed-input-review.json",
+    "qualification": "Paths are grounded in the previous metadata-only review and current source. No additional filesystem inspection was performed here."
+  },
+  "automaticStartupEffects": [
+    {
+      "stage": "Before Store open",
+      "effects": "Create profile directory if missing and set mode0700; open/create application.lock and retain exclusive ownership. Obtain the existing ordinary app Keychain master and derive the profile key; the existing projects.db prevents replacement-key creation. Verification profiles bypass active-store.enc selection.",
+      "source": "application_profile.rs:79-123; desktop lib.rs:1009-1040,1144-1163"
+    },
+    {
+      "stage": "Schema gate",
+      "effects": "Authenticate old schema through a read-only SQLCipher connection. Supported older schema triggers a private sibling backup parent and exclusive schema-<old>-to-9-<request UUID> package/attempt, independently authenticated before migration. Failure keeps completed/partial evidence. Missing DB or current schema skips this automatic schema backup. Actual saved profile schema is unknown. SQLite read-only access may still coordinate WAL/SHM.",
+      "source": "backup_upgrade.rs:103-197; storage lib.rs:146; backup.rs:875-892"
+    },
+    {
+      "stage": "Store::open",
+      "effects": "Open/create database and .codeswitch-dispatch directory/identity-specific lock; set private DB mode, WAL journaling and FULL synchronization; apply supported migrations in an Immediate transaction. This can create/change WAL/SHM/journal files. Same-schema does not mean byte-read-only startup.",
+      "source": "storage lib.rs:317-365,958-1042; dispatch_gate.rs:106-181"
+    },
+    {
+      "stage": "Native startup",
+      "effects": "Create/chmod blobs and create workspaces if absent. begin_execution_lifecycle commits a new Core generation/instance and fences unresolved prior work; it does not resume a runner. Admission initialization may publish only after genuine empty-namespace proof. Fresh-only release enrollment cannot treat historical profile data as fresh.",
+      "source": "desktop lib.rs:1078-1116; blobs.rs:52-65; service.rs:71-93,118-125; execution.rs:696-758; admission_startup.rs:55-120"
+    },
+    {
+      "stage": "Existing provider metadata",
+      "effects": "A separate guarded metadata-only upgrade may create provider-current-<original UUID> backup/attempt under the same sibling backup parent, then publish only if its closed-source proof and retained backup succeed. Broader history may refuse and remain unavailable. This is conditional, not a promised backup of the known history profile.",
+      "source": "provider_connections_upgrade.rs:13-155; connections_metadata_upgrade.rs:12-126"
+    },
+    {
+      "stage": "After publication",
+      "effects": "History recovery and inbox ingestion start as native owners and may commit reconciliation/cursor/delivery/trigger metadata. A read-only UI smoke does not imply no automatic native writes. Stop, unknown ownership and original identities remain; no old execution grant is restored.",
+      "source": "desktop lib.rs:1118-1135; startup_recovery.rs:200-244; team_inbox_pump.rs:345-368"
+    }
+  ],
+  "keyBinding": {
+    "formula": "SHA256(\"CodeSwitchOS isolated verification store v1\\0\" || existing app master key || profile-name bytes)",
+    "effect": "Copying/renaming bytes under a different --verification-profile name selects a different key and cannot be used as a transparent clone. An inert archive may have any private archive-directory name because it is not launched; restoration must return the bytes to the exact original profile path/name with the same master-key association.",
+    "limitations": "The flag isolates native profile directories, not an independently provisioned Keychain or demonstrated separate webview-data store. This review reads no key and proposes no key export/rekey operation."
+  },
+  "existingBackupAndRestore": {
+    "availableStorageMechanism": "OfflineBackupSource/open_with_upgrade_backup retain actual application ownership, validate sidecars, use SQLite backup to include committed WAL state, authenticate physical blobs and supported managed roots, and normalize only the destination DB to DELETE journaling. inspect_backup and restore_backup_to_new authenticate the package and write a new destination without replacing existing data.",
+    "byteLimit": "That package is deliberately self-contained and is not an exact copy of source WAL/SHM/journal bytes, application.lock custody, dispatch-lock metadata, every arbitrary profile entry or external temporary repositories. Store::backup_to is narrower still: database only.",
+    "uiLimit": "offline_backup.rs:803-805 rejects every verification-profile backup/restore operation; offline_recovery.rs:184-188 rejects recovery-key/activation controls. Those refusals must not be bypassed or redirected to the normal profile.",
+    "toolFinding": "The inspected repository scripts and prior profile/candidate evidence do not provide a qualified whole-profile raw snapshot/rollback command. The procedure below is a bounded operational specification, not an executed or already-tested helper."
+  },
+  "coldPreservationProcedure": [
+    "Before normal candidate launch, identify and normally stop the exact app owner and establish that its original background/process owners cannot still mutate the profile. Do not trust old recorded PIDs or window closure. The retained unresolved permission turn is not settled by quitting; if its effects/owners remain uncertain, do not claim a consistent cold copy.",
+    "Acquire and continuously retain exclusive custody of the actual existing profile application.lock inode, verifying the exact root/lock path and no-follow identity. Failure means busy; do not copy live files or bypass ownership. Application flock excludes cooperating app owners only, so separately unresolved native writers still block a consistency claim.",
+    "Into a new private, nonoverlapping archive container, copy the entire quiescent profile by value, including projects.db and any projects.db-wal, projects.db-shm or projects.db-journal; blobs; workspaces; other managed roots; external journals/indexes under the profile; hidden entries and relevant metadata. Do not copy only projects.db, checkpoint the source, delete sidecars, follow links into normal data, or hardlink live files into the archive. Unexpected/special entries must be reported rather than silently omitted.",
+    "Record the exact entry set, file types, permissions/symlink metadata and ciphertext byte digests; verify archive versus source while ownership remains held, then retain the immutable archive and manifest. Preserve any preexisting <profile>-upgrade-backups sibling separately if present; do not merge later packages into the pre-smoke snapshot. This step requires actual future copying/hashing; none occurred here.",
+    "Leave the active profile/root/lock inode intact for the smoke, then release preservation custody immediately before the explicitly coordinated new-candidate launch using the same profile argument. Record the new candidate identity and any automatic backup/startup result. Keep the original permission turn unreplayed and treat saved process receipts as read-only targets.",
+    "After smoke, retain changed-profile evidence separately and normally quiesce the candidate. Do not roll back by default or launch an old binary against newly migrated bytes. The cold archive remains the original-byte preservation evidence; a successful new UI observation does not qualify app recovery."
+  ],
+  "restoreBoundary": {
+    "requiredBytes": "If raw restoration is later needed, use the verified complete pre-smoke generation at the exact original path/name; never overlay an old main database onto newer WAL/SHM/journal or mix generations. Preserve post-smoke bytes separately first. Existing master association is required, and subsequent native authentication can still refuse drifted managed physical resources.",
+    "lockHazard": "An advisory lock protects its opened inode. Replacing the profile directory or application.lock while holding only the old descriptor exposes a new unlocked pathname. Never infer exclusion from that stale guard. An in-place controlled restore must preserve the actual destination root/application.lock identities while restoring the remaining generation, or a separately reviewed swap must hold custody over both destination generations. No such swap helper is selected here.",
+    "interruptionRule": "A partial raw restore must not be launched. Controlled app-start exclusion and verification of the entire restored generation are prerequisites; if those cannot be retained, leave the archive intact and do not attempt rollback. Do not introduce a new lifecycle mechanism within this review.",
+    "authorityLimit": "Restoring bytes or lock-file contents does not restore kernel lock custody, execution authority, physical resource identity or descendant settlement. Startup must still issue fresh Core ownership and preserve unknown effects. This is not backup/restore/activation acceptance."
+  },
+  "checksAndLimits": {
+    "performed": [
+      "Read the current actual startup, key derivation, upgrade/backup/restore and Core/recovery source paths.",
+      "Read prior installed-input evidence; no encrypted content access.",
+      "Storage peer confirmed no known qualified raw helper and independently identified the replaced-lock-inode hazard."
+    ],
+    "notPerformed": [
+      "Filesystem/data/Keychain inspection in this task",
+      "Copy, lock acquisition, archive creation, restore or migration",
+      "Build/Cargo/runtime or installed test",
+      "Any source change"
+    ],
+    "acceptance": "Source-based preparation only. Safe launch is conditional on completed cold preservation/quiescence; no automatic backup success, raw restore success or smoke pass is inferred."
+  },
+  "sources": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "5dd31c5223accebb3c1b6e6adb3346607d811d0b26b8fbc81e29f32f785688f4"
+    },
+    {
+      "path": "Progress.md",
+      "sha256": "0cb0ba272ffaa7c6d423e3b432ee2fdc42ad6c9eca2e0d8b2a812f34032abdf5"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/application_profile.rs",
+      "sha256": "200bf40153ddeef32e46eeb3ee4eefee8d0ea3df02c2b1bc2b6f3c42ca8a851b"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lib.rs",
+      "sha256": "15b84a46a3f008473c0e943403e693b57e440aa17e363fbcdff4b49c391523b9"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/provider_connections_upgrade.rs",
+      "sha256": "b2eb5cd9c2f13db18e0e6158456f608805904e0fe26a39a2b048adb3a091bfb5"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/admission_startup.rs",
+      "sha256": "29a0281c8c639dceed709ff68242744f96723b5c8eab59ea6c015927436e8862"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/offline_backup.rs",
+      "sha256": "1cf4aa1c88d7028f7364e387ec1c5ab0c25e820eab44d65dff382baf4cc7fe61"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/offline_recovery.rs",
+      "sha256": "5e09e8938a1e3b1846754889e82ce73a042052d931a0f53923112ed7097d4718"
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "sha256": "17189ba4a255b5ebf0ea86f0aa393e90c6e606b8c12b694fafbb9a1aaff69de4"
+    },
+    {
+      "path": "crates/storage/src/backup.rs",
+      "sha256": "80982e29a25b0594afad5b8a416b0e2b8288a204529b2771e47b7a9db0dbdd12"
+    },
+    {
+      "path": "crates/storage/src/backup_upgrade.rs",
+      "sha256": "cfadb1b683c0c70d4a4c987f1fa2ce3e10e12753b992256df970d9bf7652e686"
+    },
+    {
+      "path": "crates/storage/src/backup_live_source.rs",
+      "sha256": "95bf420dd083bc59d5de36d83c7b02668c8fed959102bbf46b0370208be4fd52"
+    },
+    {
+      "path": "crates/storage/src/dispatch_gate.rs",
+      "sha256": "45fe8063a7f38262ec1f46cb6ebabc4759138bfab3eedc212614eaf8f350b153"
+    },
+    {
+      "path": "crates/storage/src/blobs.rs",
+      "sha256": "b4172261881a2cf734f1a6fd6d828a2efeb4b6b5684d171e9cdb40dcf960669f"
+    },
+    {
+      "path": "crates/orchestrator/src/service.rs",
+      "sha256": "ee9f8a59625b36868aa4f69bf2e044190b1c93a0eff72ce3ca583bcb933b4c25"
+    },
+    {
+      "path": "crates/orchestrator/src/execution.rs",
+      "sha256": "aaf582d5888666106d28066c3d0d095abe044903e2f64433080e7030fde4af8f"
+    },
+    {
+      "path": "crates/orchestrator/src/startup_recovery.rs",
+      "sha256": "4ba2a75825895489df4f6350a2b569613d77786b16744a84cd1aa65d8202b232"
+    },
+    {
+      "path": "crates/orchestrator/src/team_inbox_pump.rs",
+      "sha256": "61342a975eb79f5188b245b7399000a38e864af97d1e6972b5d1f6086f3eb80e"
+    },
+    {
+      "path": "docs/coordinated-backup.md",
+      "sha256": "5ef0b7ca30335b4c07e523d81f8ba0ef7cf811e15e1f7915a0feb98df4be5d61"
+    },
+    {
+      "path": "target/completion155/installed-input-review.json",
+      "sha256": "74f7225418a968216c24c484c71559e7305d26f3b5abafa78505df9ca542bfc3"
+    },
+    {
+      "path": "crates/orchestrator/src/connections_metadata_upgrade.rs",
+      "sha256": "f0ee882fc8b6aff2e65c1440d8c28075eaae360a64f6d9aa5306fbd16602ee6f"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/release_cohort_startup.rs",
+      "sha256": "597fb9072730da5632159eb9838f0c3e6f1f8a17d18442eacf92bc96a8178016"
+    }
+  ],
+  "parentRecording": "Lead records findings, limitations and any later preservation/smoke results in Progress.md."
+}

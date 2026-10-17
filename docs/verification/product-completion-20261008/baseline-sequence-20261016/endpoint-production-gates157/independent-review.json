@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "kind": "independent-endpoint-production-gate-source-review",
+  "recordedAt": "2026-10-15T20:17:40.434373+00:00",
+  "workItem": "BASE-03",
+  "reviewedNote": {
+    "path": "target/completion157/endpoint-production-gate-review/evidence-note-v2.json",
+    "sha256": "12179af12bcf7dd027f227eeba09b166bd109e181ed46320da7937af6f967746"
+  },
+  "sourceManifest": {
+    "path": "target/completion157/endpoint-production-gate-review/source-manifest.json",
+    "sha256": "5cbd4773c19c84e2b8869ed1f7e1ef7d9c090e57e9b615102d88656a32a72ad7",
+    "referencedFileHashes": "Lead independently verified all33; this review does not claim a second full manifest rehash."
+  },
+  "verdict": "Source-clear within the stated ordinary-turn and candidate-mechanism scope; no correction requested.",
+  "basis": [
+    "Independent current-source trace of application new_for_application\u2192empty production trust\u2192readiness refusal\u2192ordinary Send ConnectionFence before provider resolution/measurement/spawn matches the note.",
+    "Legacy Codex/Claude transports remain compiled and are explicitly distinguished from V1/V2. The note does not claim every subprocess/status path or older installed bundle is disabled.",
+    "V2 is correctly described as a compiled guarded factory, not wholly test-only. Actual ordinary startup still requires a retained qualified profile; production constructor/caller absence and test-only egress seals are separate from recipe construction.",
+    "Archive preparation\u2019s actual retained task\u2192broker.open\u2192storage-mode refusal is accurately described; saved history/profile/IPC cannot supply the missing original producer.",
+    "Five-test classification preserves failed positive environment prerequisites versus failed V2/fileport containment predicates. It does not infer that a failed test itself forms a runtime gate.",
+    "V2 disambiguation correctly identifies native attempt131 result232041 as internal primary stage132 plus cleanup41, preserving the fact that later mode1 capability assertions were not reached.",
+    "Decision implications retain all five enabled baseline failures, no runtime acceptance, no universal mechanism impossibility, no policy-key shortcut and no gate/phase change."
+  ],
+  "scopeLimits": [
+    "Upper application/ordinary startup trace was independently read in this review task; lower fileport/test details are consistent with retained prior failure evidence and Git\u2019s scoped source trace, not a new runtime observation.",
+    "No new broad search, disassembly, policy/network probe, Cargo/test/build/provider invocation or source/Progress/host change.",
+    "The conclusion is limited to inspected current source composition. It is not whole-application security certification or binary attestation."
+  ],
+  "parentAction": "Record reviewed classification and its unchanged acceptance limits in Progress; stop this source review."
+}

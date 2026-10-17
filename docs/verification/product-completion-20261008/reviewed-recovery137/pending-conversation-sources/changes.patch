@@ -1,0 +1,696 @@
+--- a/apps/desktop/src-tauri/src/direct_chat_archive_execution.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_execution.rs
+@@ -9,6 +9,36 @@
+ use codeswitch_providers::runner::CommandSpec;
+ 
+ impl PendingPublications {
++    pub(in crate::direct_chat) fn prepare_send_admission_sources(
++        &mut self,
++        key: PendingKey,
++    ) -> Result<codeswitch_storage::NativeNamespaceCurrentProgress> {
++        self.activity.before_existing()?;
++        let Some(Publication::Send(owner)) = self
++            .originals
++            .entries
++            .get_mut(&key.scope())
++            .filter(|v| v.key() == key)
++        else {
++            return Err("Original Send admission sources are unavailable.".into());
++        };
++        owner.prepare_admission_sources(&self.backend)
++    }
++    pub(in crate::direct_chat) fn advance_send_admission_sources(
++        &mut self,
++        key: PendingKey,
++    ) -> Result<codeswitch_storage::NativeNamespaceCurrentProgress> {
++        self.activity.before_existing()?;
++        let Some(Publication::Send(owner)) = self
++            .originals
++            .entries
++            .get_mut(&key.scope())
++            .filter(|v| v.key() == key)
++        else {
++            return Err("Original Send admission sources are unavailable.".into());
++        };
++        owner.advance_admission_sources(&self.backend)
++    }
+     pub(in crate::direct_chat) fn retain_send_startup(
+         &mut self,
+         key: PendingKey,
+--- a/apps/desktop/src-tauri/src/direct_chat_archive_send.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_send.rs
+@@ -407,6 +407,26 @@
+         Ok(removed)
+     }
+ 
++    pub(super) fn prepare_admission_sources(
++        &mut self,
++        current: &Backend,
++    ) -> Result<codeswitch_storage::NativeNamespaceCurrentProgress> {
++        self.check(current)?;
++        self.backend
++            .service
++            .prepare_ordinary_history_admission_sources(&self.backend.session, &mut self.native)
++            .map_err(|e| e.to_string())
++    }
++    pub(super) fn advance_admission_sources(
++        &mut self,
++        current: &Backend,
++    ) -> Result<codeswitch_storage::NativeNamespaceCurrentProgress> {
++        self.check(current)?;
++        self.backend
++            .service
++            .advance_ordinary_history_admission_sources(&self.backend.session, &mut self.native)
++            .map_err(|e| e.to_string())
++    }
+     pub(super) fn prepare_startup(
+         &self,
+         current: &Backend,
+--- a/apps/desktop/src-tauri/src/direct_chat_archive_worker.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_worker.rs
+@@ -437,6 +437,24 @@
+         }
+         self.attach_archive_send(key)?;
+         self.worker_positive(control, started)?;
++        let mut sources = self
++            .pending_publications
++            .lock()
++            .map_err(|_| INVALID)?
++            .prepare_send_admission_sources(key)?;
++        while !sources.complete {
++            self.worker_positive(control, started)?;
++            sources = self
++                .pending_publications
++                .lock()
++                .map_err(|_| INVALID)?
++                .advance_send_admission_sources(key)?;
++            // Only this actual original worker drives bounded read pages. The
++            // pending ledger and Store dispatch gate are released each time.
++            std::thread::yield_now();
++        }
++        checked(!sources.interrupted)?;
++        self.worker_positive(control, started)?;
+         self.pending_publications
+             .lock()
+             .map_err(|_| INVALID)?
+--- a/crates/orchestrator/src/ordinary_history_send_admission_sources.rs
++++ b/crates/orchestrator/src/ordinary_history_send_admission_sources.rs
+@@ -0,0 +1,238 @@
++//! The original Send retains the two actual read-only source owners before
++//! startup. Each explicit advance reads at most one page; no publisher scans.
++use super::*;
++use codeswitch_storage::{
++    DispatchGuard, NativeNamespaceCurrent, NativeNamespaceCurrentProgress,
++    NativeNamespaceSelection, NativeProjectLifecycleInspection, NativeProjectLifecycleRead,
++    NativeProjectLifecycleState,
++};
++use std::time::{Duration, Instant};
++
++// Reserved in the original Send budget before this optional source exists.
++// These two fixed scans retain cursors/bindings, never history bodies/pages.
++pub(super) const RETAINED_BYTES: usize = 16 * 1024;
++pub(super) const STARTUP_LIMIT: Duration = Duration::from_secs(120);
++
++pub(super) struct Sources {
++    control: NativeOrdinarySendControl,
++    core: (Uuid, u64),
++    core_revision: u64,
++    deadline: Instant,
++    admission: Option<NativeNamespaceCurrent>,
++    lifecycle: Option<NativeProjectLifecycleInspection>,
++    interrupted: bool,
++}
++impl Sources {
++    pub(super) fn require_live(&self, control: &NativeOrdinarySendControl) -> Result<()> {
++        ensure(!self.interrupted && self.control.is_same_original(control))?;
++        control.require_not_cancelled()?;
++        ensure(Instant::now() < self.deadline)
++    }
++    fn progress(&self) -> NativeNamespaceCurrentProgress {
++        let a = self
++            .admission
++            .as_ref()
++            .map(NativeNamespaceCurrent::progress);
++        let l = self
++            .lifecycle
++            .as_ref()
++            .map(NativeProjectLifecycleInspection::progress);
++        let interrupted = self.interrupted
++            || self.control.requested()
++            || Instant::now() >= self.deadline
++            || a.as_ref().is_some_and(|v| v.interrupted)
++            || l.as_ref().is_some_and(|v| v.interrupted);
++        NativeNamespaceCurrentProgress {
++            complete: !interrupted
++                && a.as_ref().is_some_and(|v| v.complete)
++                && l.as_ref().is_some_and(|v| v.complete),
++            interrupted,
++            original_records: a
++                .as_ref()
++                .map_or(0, |v| v.original_records)
++                .saturating_add(l.as_ref().map_or(0, |v| v.original_records)),
++            physical_rows: a
++                .as_ref()
++                .map_or(0, |v| v.physical_rows)
++                .saturating_add(l.as_ref().map_or(0, |v| v.physical_rows)),
++        }
++    }
++    fn check_core(&self, service: &CoordinatorService, session: &CoreSession) -> Result<()> {
++        ensure(
++            self.core == (session.instance(), session.generation())
++                && self.core_revision == crate::working_copy::check_session(service, session)?,
++        )
++    }
++}
++impl CoordinatorService {
++    /// Begin once inside the original retained Send. Missing admission is
++    /// unavailable, not empty policy. This method never initializes a namespace.
++    pub fn prepare_ordinary_history_admission_sources(
++        &self,
++        session: &CoreSession,
++        owner: &mut NativeOrdinarySend,
++    ) -> Result<NativeNamespaceCurrentProgress> {
++        ensure(
++            owner.admission_sources.is_none()
++                && owner.startup.is_none()
++                && owner.startup_binding.is_none()
++                && owner.disposition == OrdinarySendDisposition::FreshRetained
++                && owner.fresh.is_some(),
++        )?;
++        owner.control.require_not_cancelled()?;
++        ensure(Instant::now() < owner.startup_deadline)?;
++        // Retain the attempted owner before any source read. Failure cannot
++        // reroll its deadline or replace it with a newly prepared source.
++        owner.admission_sources = Some(Sources {
++            control: owner.control.clone(),
++            core: (session.instance(), session.generation()),
++            core_revision: 0,
++            deadline: owner.startup_deadline,
++            admission: None,
++            lifecycle: None,
++            interrupted: true,
++        });
++        let gate = self.store.dispatch_guard().map_err(persist)?;
++        self.validate_send_owner(&gate, session, owner)?;
++        self.authenticate_send_journal(&gate, owner)?;
++        let core_revision = crate::working_copy::check_session(self, session)?;
++        let project = owner.identity().project_id;
++        let sources = owner
++            .admission_sources
++            .as_mut()
++            .expect("retained before reads");
++        sources.core_revision = core_revision;
++        sources.admission = Some(
++            self.store
++                .prepare_native_namespace_current_with_dispatch(
++                    &gate,
++                    NativeNamespaceSelection::Admission,
++                )
++                .map_err(persist)?
++                .ok_or_else(|| {
++                    invalid("Admission requires original startup inspection or initialization.")
++                })?,
++        );
++        sources.lifecycle = Some(
++            self.store
++                .prepare_native_project_lifecycle_inspection_with_dispatch(&gate, project)
++                .map_err(persist)?,
++        );
++        sources.check_core(self, session)?;
++        sources.interrupted = false;
++        sources.require_live(&owner.control)?;
++        Ok(sources.progress())
++    }
++
++    /// One actual page on the same original source. Status or a saved progress
++    /// value cannot call this without the retained native Send and its Stop.
++    pub fn advance_ordinary_history_admission_sources(
++        &self,
++        session: &CoreSession,
++        owner: &mut NativeOrdinarySend,
++    ) -> Result<NativeNamespaceCurrentProgress> {
++        let sources = owner
++            .admission_sources
++            .as_mut()
++            .ok_or_else(|| invalid("Original admission source inspection is unavailable."))?;
++        if let Err(error) = sources.require_live(&owner.control) {
++            sources.interrupted = true;
++            return Err(error);
++        }
++        ensure(!sources.progress().complete)?;
++        sources.interrupted = true;
++        let gate = self.store.dispatch_guard().map_err(persist)?;
++        self.validate_send_owner(&gate, session, owner)?;
++        self.authenticate_send_journal(&gate, owner)?;
++        let sources = owner.admission_sources.as_mut().expect("original retained");
++        sources.check_core(self, session)?;
++        let admission = sources
++            .admission
++            .as_mut()
++            .ok_or_else(|| invalid("Admission source is missing."))?;
++        if !admission.progress().complete {
++            self.store
++                .advance_native_namespace_current_with_dispatch(&gate, admission)
++                .map_err(persist)?;
++        } else {
++            self.store
++                .advance_native_project_lifecycle_inspection_with_dispatch(
++                    &gate,
++                    sources
++                        .lifecycle
++                        .as_mut()
++                        .ok_or_else(|| invalid("Lifecycle source is missing."))?,
++                )
++                .map_err(persist)?;
++        }
++        sources.check_core(self, session)?;
++        sources.interrupted = false;
++        if let Err(error) = sources.require_live(&owner.control) {
++            sources.interrupted = true;
++            return Err(error);
++        }
++        let progress = sources.progress();
++        if progress.complete {
++            if let Err(error) = self.check_ordinary_history_admission_sources(&gate, session, owner)
++            {
++                owner
++                    .admission_sources
++                    .as_mut()
++                    .expect("original retained")
++                    .interrupted = true;
++                return Err(error);
++            }
++        }
++        Ok(progress)
++    }
++
++    pub(super) fn check_ordinary_history_admission_sources(
++        &self,
++        gate: &DispatchGuard<'_>,
++        session: &CoreSession,
++        owner: &NativeOrdinarySend,
++    ) -> Result<NativeProjectLifecycleRead> {
++        self.store.validate_dispatch_guard(gate).map_err(persist)?;
++        ensure(std::ptr::eq(self, owner.append.service.as_ref()))?;
++        let sources = owner.admission_sources.as_ref().ok_or_else(|| {
++            invalid("Original admission source inspection is required before startup.")
++        })?;
++        sources.require_live(&owner.control)?;
++        sources.check_core(self, session)?;
++        ensure(sources.progress().complete)?;
++        // Native commits may advance the current admission cut after completed
++        // inspection. This point read authenticates that actual successor; the
++        // retained scan is never replayed or treated as a saved positive grant.
++        let admission = self
++            .store
++            .read_native_namespace_current_with_dispatch(gate, NativeNamespaceSelection::Admission)
++            .map_err(persist)?
++            .ok_or_else(|| invalid("Current admission is unavailable."))?;
++        ensure(
++            admission.revision > 0
++                && admission
++                    .value
++                    .get("revision")
++                    .and_then(serde_json::Value::as_u64)
++                    == Some(admission.revision),
++        )?;
++        let lifecycle = self
++            .store
++            .read_native_project_lifecycle_owner_with_dispatch(
++                gate,
++                sources
++                    .lifecycle
++                    .as_ref()
++                    .ok_or_else(|| invalid("Lifecycle source is missing."))?,
++            )
++            .map_err(persist)?;
++        ensure(
++            lifecycle.project() == owner.identity().project_id
++                && lifecycle.revision() == owner.original.lifecycle_revision
++                && lifecycle.state() == NativeProjectLifecycleState::Active,
++        )?;
++        sources.check_core(self, session)?;
++        sources.require_live(&owner.control)?;
++        Ok(lifecycle)
++    }
++}
+--- a/crates/orchestrator/src/ordinary_history_send_origin.rs
++++ b/crates/orchestrator/src/ordinary_history_send_origin.rs
+@@ -21,6 +21,8 @@
+ #[path = "ordinary_history_send_observation.rs"]
+ mod observation;
+ pub use observation::{NativeOrdinarySendObservation, OrdinarySendBookkeeping};
++#[path = "ordinary_history_send_admission_sources.rs"]
++mod admission_sources;
+ #[path = "ordinary_history_send_startup.rs"]
+ mod startup;
+ pub use startup::{
+@@ -127,6 +129,8 @@
+     receipt: Option<CommitResult>,
+     retained_bytes: usize,
+     control: NativeOrdinarySendControl,
++    startup_deadline: std::time::Instant,
++    admission_sources: Option<admission_sources::Sources>,
+     startup_binding: Option<StartupBindingV1>,
+     startup: Option<Box<startup::NativeOrdinaryStartup>>,
+ }
+@@ -278,6 +282,7 @@
+             .retained_body_bytes()
+             .checked_add(origin_bytes)
+             .and_then(|size| size.checked_add(objective.len()))
++            .and_then(|size| size.checked_add(admission_sources::RETAINED_BYTES))
+             .ok_or_else(|| invalid("Native send custody exceeds its byte budget."))?;
+         let run_input = ProjectRunInput {
+             conversation_id: id.conversation_id.to_string(),
+@@ -304,6 +309,8 @@
+             receipt: None,
+             retained_bytes,
+             control,
++            startup_deadline: std::time::Instant::now() + admission_sources::STARTUP_LIMIT,
++            admission_sources: None,
+             startup_binding: None,
+             startup: None,
+         })
+--- a/crates/orchestrator/src/ordinary_history_send_startup.rs
++++ b/crates/orchestrator/src/ordinary_history_send_startup.rs
+@@ -255,17 +255,14 @@
+         let gate = self.store.dispatch_guard().map_err(persist)?;
+         self.validate_send_owner(&gate, session, owner)?;
+         self.authenticate_send_journal(&gate, owner)?;
+-        let lifecycle = crate::project_lifecycle::active_project_fence(
+-            &self.store,
+-            owner.identity().project_id,
+-        )?;
++        let lifecycle = self.check_ordinary_history_admission_sources(&gate, session, owner)?;
+         let request = ConversationSubmission {
+             command_id: format!("ordinary-send-inference:{}", owner.identity().request_id),
+             dispatch_id: Uuid::new_v4(),
+             profile_id: profile.profile_id(),
+             purpose: ConversationPurpose::DirectedTurn,
+             conversation_id: owner.identity().conversation_id,
+-            lifecycle_generation: lifecycle.generation,
++            lifecycle_generation: lifecycle.generation(),
+             context_digest: body_ref(input.prompt().as_bytes()).hash,
+             settings_digest: body_ref(&serde_json::to_vec(&input.settings()).map_err(persist)?)
+                 .hash,
+@@ -376,6 +373,7 @@
+     )> {
+         self.validate_send_owner(gate, session, owner)?;
+         self.authenticate_send_journal(gate, owner)?;
++        let lifecycle = self.check_ordinary_history_admission_sources(gate, session, owner)?;
+         owner.control.require_not_cancelled()?;
+         let startup = owner
+             .startup
+@@ -383,7 +381,8 @@
+             .ok_or_else(|| invalid("Original startup custody is unavailable."))?;
+         ensure(
+             startup.prepared.original == *owner.identity()
+-                && startup.prepared.core == owner.append.core,
++                && startup.prepared.core == owner.append.core
++                && lifecycle.generation() == startup.prepared.request.lifecycle_generation,
+         )?;
+         let result = self.validate_retained_conversation_startup(
+             gate,
+@@ -672,6 +671,11 @@
+                 .ok_or_else(|| invalid("Original run was lost."))?,
+         };
+         owner.control.require_not_cancelled()?;
++        owner
++            .admission_sources
++            .as_ref()
++            .ok_or_else(|| invalid("Original admission sources are unavailable."))?
++            .require_live(&owner.control)?;
+         let receipt = self.admit_conversation(
+             session,
+             &owners,
+@@ -683,6 +687,11 @@
+             invalid("Only the historical admission remains; no first write may be recreated.")
+         })?;
+         owner.control.require_not_cancelled()?;
++        owner
++            .admission_sources
++            .as_ref()
++            .ok_or_else(|| invalid("Original admission sources are unavailable."))?
++            .require_live(&owner.control)?;
+         startup.transmission = Some(self.claim_conversation(
+             session,
+             &owners,
+@@ -822,9 +831,10 @@
+             startup.prepared.profile.account(),
+             transmission,
+             |bytes| {
+-                if owner.control.requested() {
++                if owner.control.requested() || std::time::Instant::now() >= owner.startup_deadline
++                {
+                     process.fence_input();
+-                    return Err(std::io::Error::other("Original Stop requested"));
++                    return Err(std::io::Error::other("Original startup stopped or expired"));
+                 }
+                 process.write_first_slice(identity, bytes)
+             },
+--- a/crates/orchestrator/src/ordinary_history_send_startup_tests.rs
++++ b/crates/orchestrator/src/ordinary_history_send_startup_tests.rs
+@@ -32,6 +32,10 @@
+     session: CoreSession,
+     owner: NativeOrdinarySend,
+ }
++struct FixtureOptions {
++    approved: bool,
++    inspect_sources: bool,
++}
+ impl Fixture {
+     fn new(exposure: ChargeExposure, fault: &str) -> Self {
+         Self::with_prompt(exposure, fault, "Exact immutable fixture prompt")
+@@ -73,6 +77,30 @@
+         codec: Option<NativeOrdinaryOutputCodec>,
+         approved: bool,
+     ) -> Self {
++        Self::with_sources(
++            exposure,
++            fault,
++            prompt,
++            provider,
++            codec,
++            FixtureOptions {
++                approved,
++                inspect_sources: true,
++            },
++        )
++    }
++    fn with_sources(
++        exposure: ChargeExposure,
++        fault: &str,
++        prompt: &str,
++        provider: ProviderKind,
++        codec: Option<NativeOrdinaryOutputCodec>,
++        options: FixtureOptions,
++    ) -> Self {
++        let FixtureOptions {
++            approved,
++            inspect_sources,
++        } = options;
+         let (archive_provider, version) = match provider {
+             ProviderKind::Codex => (ArchiveProvider::Codex, "0.153.4"),
+             ProviderKind::Claude => (ArchiveProvider::Claude, "2.1.283"),
+@@ -318,6 +346,27 @@
+                 }),
+             )
+             .unwrap();
++        if !inspect_sources {
++            return Self {
++                _dir: source.dir,
++                _provider_lock: source.provider_lock,
++                service,
++                session,
++                owner,
++            };
++        }
++        let mut progress = service
++            .prepare_ordinary_history_admission_sources(&session, &mut owner)
++            .unwrap();
++        for _ in 0..1000 {
++            if progress.complete {
++                break;
++            }
++            progress = service
++                .advance_ordinary_history_admission_sources(&session, &mut owner)
++                .unwrap();
++        }
++        assert!(progress.complete && !progress.interrupted);
+         let prepared = match input {
+             StartupInput::Codex(input) => service.prepare_ordinary_history_startup(
+                 &session, &owner, retained, spec, copy.root, *input,
+@@ -841,3 +890,173 @@
+ 
+ #[path = "ordinary_history_send_profile_consent_tests.rs"]
+ mod profile_consent;
++
++fn source_fixture() -> Fixture {
++    Fixture::with_sources(
++        ChargeExposure::SubscriptionOnly,
++        "none",
++        "Exact source inspection fixture",
++        ProviderKind::Codex,
++        None,
++        FixtureOptions {
++            approved: true,
++            inspect_sources: false,
++        },
++    )
++}
++fn source_counts(f: &Fixture) -> (u64, u64) {
++    let connection = rusqlite::Connection::open(f._dir.path().join("projects.db")).unwrap();
++    connection
++        .pragma_update(None, "key", format!("x'{}'", "8b".repeat(32)))
++        .unwrap();
++    connection
++        .query_row(
++            "SELECT (SELECT count(*) FROM commands),(SELECT count(*) FROM events)",
++            [],
++            |row| Ok((row.get(0)?, row.get(1)?)),
++        )
++        .unwrap()
++}
++#[test]
++fn startup_admission_sources_require_actual_pages_without_publishing_or_consuming_fresh() {
++    let mut f = source_fixture();
++    let before = source_counts(&f);
++    {
++        let gate = f.service.store.dispatch_guard().unwrap();
++        assert!(f
++            .service
++            .check_ordinary_history_admission_sources(&gate, &f.session, &f.owner)
++            .is_err());
++    }
++    let mut progress = f
++        .service
++        .prepare_ordinary_history_admission_sources(&f.session, &mut f.owner)
++        .unwrap();
++    for _ in 0..1000 {
++        if progress.complete {
++            break;
++        }
++        progress = f
++            .service
++            .advance_ordinary_history_admission_sources(&f.session, &mut f.owner)
++            .unwrap();
++    }
++    assert!(progress.complete && !progress.interrupted);
++    let gate = f.service.store.dispatch_guard().unwrap();
++    let actual = f
++        .service
++        .check_ordinary_history_admission_sources(&gate, &f.session, &f.owner)
++        .unwrap();
++    assert_eq!(actual.project(), f.owner.identity().project_id);
++    assert_eq!(actual.generation(), 0);
++    assert!(actual.proven_absent());
++    drop(gate);
++    assert_eq!(source_counts(&f), before);
++    assert!(f.owner.startup.is_none() && f.owner.fresh.is_some());
++    assert_eq!(f.owner.journal_revision, 4);
++    assert!(f
++        .service
++        .prepare_ordinary_history_admission_sources(&f.session, &mut f.owner)
++        .is_err());
++}
++#[test]
++fn original_source_stop_cannot_be_reprepared_or_start_a_provider() {
++    let mut f = source_fixture();
++    f.service
++        .prepare_ordinary_history_admission_sources(&f.session, &mut f.owner)
++        .unwrap();
++    let before = source_counts(&f);
++    f.owner.control.request_stop();
++    assert!(f
++        .service
++        .advance_ordinary_history_admission_sources(&f.session, &mut f.owner)
++        .is_err());
++    assert!(f
++        .service
++        .prepare_ordinary_history_admission_sources(&f.session, &mut f.owner)
++        .is_err());
++    assert_eq!(source_counts(&f), before);
++    assert!(f.owner.startup.is_none() && f.owner.fresh.is_some());
++}
++#[test]
++fn a_prepared_startup_cannot_use_removed_or_changed_source_custody() {
++    let mut f = Fixture::new(ChargeExposure::SubscriptionOnly, "none");
++    let original = f.owner.admission_sources.take().unwrap();
++    let before = source_counts(&f);
++    assert!(f.advance().is_err());
++    assert_eq!(source_counts(&f), before);
++    assert!(f.owner.startup.as_ref().unwrap().process.is_none());
++    f.owner.admission_sources = Some(original);
++    let _new_core = f.service.begin_execution_lifecycle().unwrap();
++    let after_core = source_counts(&f);
++    assert!(f.advance().is_err());
++    assert_eq!(source_counts(&f), after_core);
++    assert!(f.owner.startup.as_ref().unwrap().process.is_none());
++}
++#[test]
++fn completed_source_does_not_survive_an_actual_project_deletion_fence() {
++    let mut f = Fixture::new(ChargeExposure::SubscriptionOnly, "none");
++    let project = f.owner.identity().project_id;
++    f.service
++        .store
++        .commit_with_inventory(
++            &crate::project_lifecycle::project_lifecycle_key(project),
++            0,
++            "source-deletion-fence",
++            &json!({"schema_version":1,"project_id":project,"generation":1,"state":"deleting"}),
++            &[],
++            &[],
++            &[],
++            &codeswitch_storage::CommitInventory::project(&project.to_string(), 0),
++        )
++        .unwrap();
++    let before = source_counts(&f);
++    assert!(f.advance().is_err());
++    assert_eq!(source_counts(&f), before);
++    assert!(f.owner.startup.as_ref().unwrap().process.is_none());
++    assert!(f.owner.fresh.is_some());
++}
++#[test]
++fn missing_admission_head_is_unavailable_and_never_an_empty_startup_policy() {
++    let mut f = source_fixture();
++    let connection = rusqlite::Connection::open(f._dir.path().join("projects.db")).unwrap();
++    connection
++        .pragma_update(None, "key", format!("x'{}'", "8b".repeat(32)))
++        .unwrap();
++    assert_eq!(
++        connection
++            .execute(
++                "DELETE FROM projections WHERE projection_key='execution.admission.v1'",
++                []
++            )
++            .unwrap(),
++        1
++    );
++    let before = source_counts(&f);
++    assert!(f
++        .service
++        .prepare_ordinary_history_admission_sources(&f.session, &mut f.owner)
++        .is_err());
++    assert!(f
++        .service
++        .prepare_ordinary_history_admission_sources(&f.session, &mut f.owner)
++        .is_err());
++    assert_eq!(source_counts(&f), before);
++    assert!(f.owner.startup.is_none() && f.owner.fresh.is_some());
++}
++
++#[test]
++fn source_preparation_cannot_extend_the_original_native_send_deadline() {
++    let mut f = source_fixture();
++    // The actual owner retains its original absolute bound. Expiry is simulated
++    // at that bound, not by creating a replacement source or increasing a timeout.
++    f.owner.startup_deadline = Instant::now();
++    let before = source_counts(&f);
++    assert!(f
++        .service
++        .prepare_ordinary_history_admission_sources(&f.session, &mut f.owner)
++        .is_err());
++    assert!(f.owner.admission_sources.is_none());
++    assert!(f.owner.startup.is_none() && f.owner.fresh.is_some());
++    assert_eq!(source_counts(&f), before);
++}

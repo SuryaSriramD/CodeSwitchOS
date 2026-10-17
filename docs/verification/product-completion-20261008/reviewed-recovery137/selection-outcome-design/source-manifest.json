@@ -1,0 +1,93 @@
+{
+  "scope": "Read-only design audit; no implementation, root edits or Cargo",
+  "inputs": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_project_selection.rs",
+      "sha256": "4451f0cef06c07b799080a375fc02342c6c9b6ba562531c7b76f1a844d1e7af0"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity.rs",
+      "sha256": "d305b3fd783aca9fd1f5a7baf66810a9d06c610688aa22c78789122ba2b9fdc2"
+    },
+    {
+      "path": "apps/desktop/src/project-selection-owner.ts",
+      "sha256": "d6b1ca2cc701ac3a686391df2b6ecca255d61da3edc4c829b8208945fc238cd1"
+    },
+    {
+      "path": "apps/desktop/src/project-selection-owner.test.ts",
+      "sha256": "d152be4ed1c77130c903caa5876f665a90a1f3da32476d2f5527d6dfecd953b5"
+    },
+    {
+      "path": "crates/orchestrator/src/projects.rs",
+      "sha256": "9e0a13fa299daeb7db1938c2b7ff63bb5cbb3bd9d20ae08c26b78a65f2435229"
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection.rs",
+      "sha256": "ae64bcd1f039d703cdf65f09bddf922350e6858a8ca1acb32c6a90b281650f9a"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+      "sha256": "ca46df5b0533262da69a73510baeccfa266fb1036872a9283dfa1ca2828c12f9"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_project.rs",
+      "sha256": "0deed00d0824f735f13616b4b00ced6109ce9df1b87c5777e8abddc9aabb7c4d"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_original_companion.rs",
+      "sha256": "91983a8c998e4af9cd44ae4aa8da4fd10b1795739c25e9d16b054a2eb5500cf2"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_guarded_budget.rs",
+      "sha256": "7f82a96cdc5ae528600f0663946f363b103583d2c109eaea949502ae538d320f"
+    },
+    {
+      "path": "crates/storage/src/namespace_desktop_selection.rs",
+      "sha256": "170c9f559cec6a6207a2b5936f7ad8cfd300df992b7524749416d5814addada3"
+    },
+    {
+      "path": "crates/storage/src/request_claims.rs",
+      "sha256": "68a53d7f7c95ec08a2d058bb382d93dd15c11940182507cdbfa6489e17dd8dd6"
+    },
+    {
+      "path": "crates/storage/src/commit_engine.rs",
+      "sha256": "e4a133d6bed2b4f9ef839f1526971172a5bede6df69525f6384934fed8cf316d"
+    },
+    {
+      "path": "crates/storage/src/schema.sql",
+      "sha256": "7f60e208a00c93f29ca975e638a852c0cd3e870843aac12674563192a51bebfb"
+    },
+    {
+      "path": "crates/storage/src/schema_v2.sql",
+      "sha256": "0af4335d7a83aea462c7c6f7230f20f9cdb68844be084acde33dc124667455e3"
+    },
+    {
+      "path": "crates/storage/src/schema_v3.sql",
+      "sha256": "33b9434c44eea143324fddeec8aab83df56c3da019886d6aebc7dea10829db1d"
+    },
+    {
+      "path": "crates/storage/src/schema_v4.sql",
+      "sha256": "fd149182f33a1e73fe04ac79e02899962ee7c71a36fcee73126c4db4467c6cef"
+    },
+    {
+      "path": "crates/storage/src/schema_v5.sql",
+      "sha256": "1d906a6e9e720098f01809428a4ea5e163792d733ea44eef31f00baadc83e03a"
+    },
+    {
+      "path": "crates/storage/src/schema_v6.sql",
+      "sha256": "09840342d2ccbca9194520e821ad1fdeabe9873da6b9081a7f09d0eaa7ec1014"
+    },
+    {
+      "path": "crates/storage/src/schema_v7.sql",
+      "sha256": "a5b3ca926323e4b1d7b02fbd1c9a8e19896bafe1b3245d3f2b63bc6dc0263782"
+    },
+    {
+      "path": "crates/storage/src/schema_v8.sql",
+      "sha256": "35d53142f37770824ebd1256f193ae5627903c3abd22a92450b006b4032d67a6"
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "sha256": "65d8f8f9e580ad00325e40d0b6ea600bc0bf4a00ca32108da1bf2bc3ced023d7"
+    }
+  ]
+}

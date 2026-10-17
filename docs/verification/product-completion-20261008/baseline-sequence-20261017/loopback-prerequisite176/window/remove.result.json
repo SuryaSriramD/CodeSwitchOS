@@ -1,0 +1,23 @@
+{
+  "at": "2026-10-17T11:35:32.503Z",
+  "operationId": "db9caf09-037c-49a5-bd13-68213bd3d513",
+  "attempted": true,
+  "command": [
+    "/usr/bin/osascript",
+    "-l",
+    "AppleScript",
+    "-s",
+    "e",
+    "-e",
+    "do shell script \"/sbin/ifconfig lo0 inet 127.0.0.2 -alias\" with administrator privileges with prompt \"CodeSwitchOS: remove only the temporary 127.0.0.2 test address added by this operation.\""
+  ],
+  "outcome": {
+    "exitCode": 0,
+    "signal": null,
+    "interrupted": false
+  },
+  "knownTerminalOutcome": true,
+  "activityFenceRetained": true,
+  "limitation": "Parent must independently settle original cleanup owners and verify exact baseline interface restoration. Never automatically replay attempted removal.",
+  "logSha256": "463dfe293a9a3c977e7816993899a5bdd3fb9ef12ee0631bf5739a8252b3cf96"
+}

@@ -1,0 +1,27 @@
+{
+  "command": [
+    "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-215471f29cbe98bd",
+    "ordinary_history::append::send_origin::startup::tests::output_tests::genuine_native_batch_publishes_format_two_and_lost_ack_never_releases_or_recreates_it",
+    "--exact",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "cwd": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator",
+  "externalCeilingMs": 600000,
+  "environment": {
+    "PATH": "/Users/suryasriramduvvuri/.cargo/bin:/Applications/ChatGPT.app/Contents/Resources/codex-cli/codex-path:/Users/suryasriramduvvuri/Library/Application Support/DroidDock/Android/sdk/platform-tools:/Users/suryasriramduvvuri/Library/Application Support/DroidDock/Android/sdk/emulator:/Users/suryasriramduvvuri/.local/bin:/opt/homebrew/opt/libpq/bin:/Users/suryasriramduvvuri/.antigravity-ide/antigravity-ide/bin:/Users/suryasriramduvvuri/Library/Android/sdk/emulator:/Users/suryasriramduvvuri/Library/Android/sdk/platform-tools:/opt/homebrew/lib/ruby/gems/4.0.0/bin:/Users/suryasriramduvvuri/.gem/ruby/4.0.0/bin:/opt/homebrew/opt/ruby/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/pkg/env/global/bin:/Library/Apple/usr/bin:/opt/homebrew/bin:/Users/suryasriramduvvuri/.codex/tmp/arg0/codex-arg0NpTWJ4:/Applications/ChatGPT.app/Contents/Resources/codex-cli/codex-path:/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/bin/override:/opt/homebrew/opt/libpq/bin:/Users/suryasriramduvvuri/.antigravity-ide/antigravity-ide/bin:/Users/suryasriramduvvuri/Library/Android/sdk/emulator:/Users/suryasriramduvvuri/Library/Android/sdk/platform-tools:/opt/homebrew/lib/ruby/gems/4.0.0/bin:/Users/suryasriramduvvuri/.gem/ruby/4.0.0/bin:/opt/homebrew/opt/ruby/bin:/Users/suryasriramduvvuri/.docker/bin:/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/bin/fallback:/Applications/ChatGPT.app/Contents/Resources:/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS:/Users/suryasriramduvvuri/.docker/bin",
+    "CARGO_TARGET_DIR": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f",
+    "CARGO_NET_OFFLINE": "true",
+    "CARGO_BUILD_JOBS": "1",
+    "MACOSX_DEPLOYMENT_TARGET": "14.0",
+    "CODESWITCH_RUNNER_TEST_HELPER": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/aarch64-apple-darwin/debug/codeswitch-runner",
+    "CARGO_MANIFEST_DIR": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator",
+    "CARGO_MANIFEST_PATH": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/Cargo.toml"
+  }
+}
+
+running 1 test
+test ordinary_history::append::send_origin::startup::tests::output_tests::genuine_native_batch_publishes_format_two_and_lost_ack_never_releases_or_recreates_it ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2465 filtered out; finished in 14.45s
+

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "scope": "BASE-03: reuse fully authenticated workspace/configuration Q in the same original read transaction",
+  "sourceFiles": [
+    {
+      "path": "crates/storage/src/execution_receipts_experiment.rs",
+      "baseSha256": "a06f3c26c25c8972a498529124bbc4c7cd8b126d3ce6096efafdaba396525772",
+      "sourceSha256": "5db0bee51dcafea9d52109a71da30bbc6654efe0b6e37c597c6158e53719ac02",
+      "rootStillMatchesBase": true
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_tests.rs",
+      "baseSha256": "2bf4634862d90b6528aaa76c7e8a5275eeca5986397b7fccfb0349e445fd0446",
+      "sourceSha256": "4f2ff8a3b081af24ff64b027f17221bb079ec3cdd77776d889d5e19e213a5db5",
+      "rootStillMatchesBase": true
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_configuration_tests.rs",
+      "baseSha256": "221d0d08b0e286eaa65a9d83fda879b041f89e4a9edeaa1db22be34057940c55",
+      "sourceSha256": "ff1d2e085fb5442cdaebc8f3eff44576b46836e359b9dd597ae56a6314af62f4",
+      "rootStillMatchesBase": true
+    }
+  ],
+  "patchSha256": "d20d203ac2e1b12dc35a5d0b00c6ed798e1121362631d95d63e1b3adbd6594be",
+  "productionChanges": [
+    "Two calls use existing authenticate_primary_receipt and consume its historical Receipt directly.",
+    "Remove only the immediate duplicate Q precharge/read. Original identity, footprint, content/absence, fixed recipes, ownership/inventory, aggregate accounting and final charge remain.",
+    "No metadata implementation, public API, transaction scope, deadline, authority or cross-call proof cache changes."
+  ],
+  "testGroups": [
+    "workspace_q_reuse_is_local_to_each_fresh_original_read",
+    "workspace_next_read_refuses_changed_q_or_complete_footprint",
+    "workspace_q_return_refuses_terminal_or_aggregate_budget_exhaustion",
+    "configuration_q_reuse_is_local_to_each_fresh_original_read",
+    "configuration_next_read_refuses_changed_q_or_complete_footprint",
+    "configuration_evidence_refuses_terminal_or_aggregate_budget_exhaustion"
+  ],
+  "regressionScope": [
+    "Fresh exact per-command Q counts cover legacy and owned originals on repeated public calls. Counters measure direct Q lookup sites, not total SQL or crypto operations.",
+    "Post-success mutations change actual protected Q or complete footprint in a separate encrypted disposable connection; next fresh read must fail without creating commands.",
+    "Workspace budget test exercises the actual complete primary proof helper, not a refactored public workspace API. Configuration test exercises its complete fixed reader. Both record the success charge schedule, reject its exact final zero charge, and reject one shared aggregate limit where every individual charge fits."
+  ],
+  "verification": {
+    "rustfmt": "passed on three isolated source files, skip_children=true",
+    "applyCheck": "passed against unchanged root base with --check --whitespace=error-all",
+    "cargo": "not run; parent serial lane",
+    "runtime": "not run; no performance or repaired-deadline claim",
+    "packagingInitialAttempt": "Failed before writing patch because rglob included filesystem AppleDouble ._ sidecars. Final enumeration uses only the three exact intended paths. No source change or tests occurred during that failure."
+  },
+  "dependencies": [
+    "Current integrated original_companion::authenticate_primary_receipt and cfg(test) q_read_counts."
+  ],
+  "evidence": {
+    "measuredBaseline": "docs/verification/product-completion-20261008/integrated-native-attempt146/orchestrator-census-and-deadline.log",
+    "priorSourceAudit": "target/completion145/workspace-configuration-q-audit/audit.json",
+    "priorSourceAuditSha256": "e78d266c6dbfd6499d875ab1381078a40aa06905640ef874108d8b4af9a79423"
+  },
+  "remaining": "Independent review; parent integration, focused Rust/strict validation and unchanged 3-second source-control rerun. Parent records outcomes in Progress.md."
+}

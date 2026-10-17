@@ -1,0 +1,68 @@
+{
+  "at": "2026-10-17T11:47:56.173801+00:00",
+  "status": "accepted-focused-join-fixture",
+  "actualOuterSession": 40705,
+  "actualOuterExit": 0,
+  "outerCompletionChunk": "bd371e",
+  "sourceStable": true,
+  "sourceSha256": "696ff3a03a5b2185b5e0311d48a11e9d2c22ad6ccc8b9bcdb329d8742bc2659f",
+  "sourceIdentitySha256": "d5cb449a289e4cc388b2be377fbb11b2170094348f3aa8b7dd45bad03c62beed",
+  "sourceInputs": 2314,
+  "processObservation": {
+    "at": "2026-10-17T11:46:02.875849+00:00",
+    "psExit": 0,
+    "matches": [],
+    "originalGroup": 75003,
+    "scopes": [
+      "target/completion173/runner/native173-v1.mjs",
+      "/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-",
+      "/cargo-targets/bb476ba44205babd5604df5f/debug/codeswitch-runner"
+    ],
+    "noSignalsSent": true
+  },
+  "evidence": [
+    {
+      "path": "result.json",
+      "sha256": "a07c840e02bae0de11c365d1c9c7b1c6ee301972099852413899fb559349348b"
+    },
+    {
+      "path": "source-before.json",
+      "sha256": "6c36a1055394d695213524a8379361f6993edc5c1254adb44fc8bdec53d32c75"
+    },
+    {
+      "path": "source-after.json",
+      "sha256": "002acbbf68329888aa26737f69e94bb073545631a6a4b9de0f1498cc1161e8ff"
+    },
+    {
+      "path": "configuration.json",
+      "sha256": "c7aaae11e88947fe88c1b3970d884edb0788457d46eefeb35bb053775865db40"
+    },
+    {
+      "path": "integration-activation.json",
+      "sha256": "c777e93c94b3d011f85293c94f94b61b0c9973b334c430b59da1ad5084873e07"
+    },
+    {
+      "path": "process-settlement.json",
+      "sha256": "315aaaebfc175f92340b73d6ec6181cdf1ea4dc8d54adcba4a15b43da0e00671"
+    },
+    {
+      "path": "plan.json",
+      "sha256": "d30ef22b4b6b181f9f268d4aa9056460a9cd909ddfc88241f52b4e0c65e91353"
+    },
+    {
+      "path": "harness.mjs",
+      "sha256": "087e4ad711e43b189c269a35e3bd58a805332502ea848bd52d6224ae91f4cc4b"
+    },
+    {
+      "path": "lead-verification.json",
+      "sha256": "49722893f6a2006c162683eafb9e355e1e781a67ae2350be0c2db4fc679f734d"
+    }
+  ],
+  "commandsPassed": 14,
+  "testsPassed": 11,
+  "testFailures": 0,
+  "ignored": 0,
+  "activityFenceReleaseAuthorized": true,
+  "qualificationAccepted": false,
+  "limitation": "Does not accept whole172 or later candidate, endpoint containment or installed/provider journeys."
+}

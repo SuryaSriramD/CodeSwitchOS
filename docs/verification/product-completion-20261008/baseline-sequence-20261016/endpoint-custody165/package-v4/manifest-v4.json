@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-16T13:26:07.102266+00:00",
+  "workItem": "BASE-03",
+  "status": "frozen isolated v4 source-only package; independent review pending; no compilation/test/integration",
+  "files": [
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+      "base": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/base/crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+        "bytes": 19723,
+        "sha256": "98fe78579724f0b8918c80ae5176e15f4891875c4fcc4d07d364ab5aa127db60",
+        "mode": "0o700"
+      },
+      "after": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/source-v4/crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+        "bytes": 28210,
+        "sha256": "7cbc1a2bc9487c480a1b737d3465724f7958a09d1f466dd38d3e76c5a3cc7fc5",
+        "mode": "0o700"
+      }
+    },
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_probe.c",
+      "base": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/base/crates/providers/src/ordinary_endpoint_fileport_probe.c",
+        "bytes": 5353,
+        "sha256": "8c515049cdcb06dd5a507e76ba03691c6d30b9226a717dc05de7e8605e9b5f65",
+        "mode": "0o700"
+      },
+      "after": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/source-v4/crates/providers/src/ordinary_endpoint_fileport_probe.c",
+        "bytes": 5609,
+        "sha256": "e66d2926c59b17dcb4dff9111022638b642e15beb9bf074dc8aa825f41d05fc0",
+        "mode": "0o700"
+      }
+    },
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_probe.rs",
+      "base": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/base/crates/providers/src/ordinary_endpoint_fileport_probe.rs",
+        "bytes": 15862,
+        "sha256": "22c109db2857a6ce5f93e29bba3a40cd87246ebc630cfaa6bc7f0bb015263ccc",
+        "mode": "0o700"
+      },
+      "after": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/source-v4/crates/providers/src/ordinary_endpoint_fileport_probe.rs",
+        "bytes": 18234,
+        "sha256": "a743fd4fbfecec1307fceee10fd6ac678bdec97721caa2d55d9bd44ab22e40df",
+        "mode": "0o700"
+      }
+    }
+  ],
+  "patch": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/resource-set-v4.patch",
+    "bytes": 31023,
+    "sha256": "eb1aa2e66d21404e4a5a421b96fb09ceec60da9b6301224915a6c48fb7615ff8",
+    "mode": "0o700"
+  },
+  "cleanupDelta": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/competitor-v3-to-v4.patch",
+    "bytes": 414,
+    "sha256": "7ad0b1061c0641f153b897311c4075e2d4ff6c021d31a03fbbf48d94228fdfc5",
+    "mode": "0o700"
+  },
+  "preservedV1": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/manifest-v1.json",
+    "bytes": 6453,
+    "sha256": "879078665f6a8977d4e3d2623cad0f74e4bfe5cc2c65a1018847c138288ce908",
+    "mode": "0o700"
+  },
+  "preservedFormattingV2": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/formatting-v2.json",
+    "bytes": 752,
+    "sha256": "0e5fb996e3346aecbf2f76713883808f4a03455f84b10296a74bcf3dc40bd567",
+    "mode": "0o700"
+  },
+  "design": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/design-v1.json",
+    "bytes": 7652,
+    "sha256": "0630945e3bb26984c8dcf59d4093c22bb1e159c464afccad44977ef656ede3f0",
+    "mode": "0o700"
+  },
+  "designReview": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/independent-design-review-v1.json",
+    "bytes": 5830,
+    "sha256": "8d0307121b4d7b24c2a9aa4ce176785e25e15e0ea50b1697dc117256a5988535",
+    "mode": "0o700"
+  },
+  "priorImplementationReview": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/independent-implementation-review-v1.json",
+    "bytes": 4176,
+    "sha256": "1e8b51e9deccc211f09207fc2afbc0b78a9d9d96d1129fd6b508a8ff3b45628b",
+    "mode": "0o700"
+  },
+  "cleanupContract": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/cleanup-contract-v4.json",
+    "bytes": 820,
+    "sha256": "5e0877c6e1be6de4a2184f06a24165c01bf02ca04cbb4ad865085840f978a344",
+    "mode": "0o700"
+  },
+  "sdkEvidence": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/stderr-inheritance-sdk-v3.json",
+    "bytes": 1960,
+    "sha256": "47e3c1b6ff25b9049a482f0c6c669c88a28309f5af0e5fa5955c4646b5141ee8",
+    "mode": "0o700"
+  },
+  "staticChecks": {
+    "assigned_ipv4ByteIdentical": true,
+    "stop_and_reapByteIdentical": true,
+    "single_threadedByteIdentical": true,
+    "readyByteIdentical": true,
+    "cloexec_nonblockingByteIdentical": true,
+    "local_addressByteIdentical": true,
+    "exact_peerByteIdentical": true,
+    "spawn_childByteIdentical": true,
+    "competitorExactExceptCheckedClose": true,
+    "occupiedSixLoopExact": true,
+    "releasedSixLoopExact": true,
+    "outerInverseOnlyModeDiagnosticBoundsAndStderr": true,
+    "originalTest_cleanup_diagnostic_preserves_the_original_failure_and_fixed_substages": true,
+    "originalTest_inherited_child_stage_diagnostics_do_not_turn_timeout_into_success": true,
+    "originalTest_subset_failure_diagnostics_keep_isolation_cleanup_and_child_lookup_distinct": true,
+    "originalTest_subset_rpc_and_returned_right_failures_remain_distinct_without_relabelling_history": true,
+    "originalTest_private_transport_diagnostics_preserve_real_bind_failures_and_legacy_meanings": true,
+    "originalTest_helper_exit_keeps_original_port_reserved_without_desktop_descriptor": true,
+    "originalTest_ordinary_fileport_is_socket_capability_not_inert_provider_custody": true,
+    "originalTest_malformed_original_transfer_cannot_supply_custody": true,
+    "fourteenExactTests": true,
+    "v3RustOnly146LabelAndItsFormatterLayoutDeltaFromV2": true,
+    "onlyRawCloseIsCheckedHelper": true,
+    "rootNamedInputsUnchanged": true,
+    "v4ExactOneLineInverseToV3": true,
+    "v4RustAndLauncherUnchangedFromV3": true
+  },
+  "testModule": "ordinary_runtime_owner::endpoint_fileport_probe::tests::",
+  "exactTestNames": [
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::cleanup_diagnostic_preserves_the_original_failure_and_fixed_substages",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::inherited_child_stage_diagnostics_do_not_turn_timeout_into_success",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::subset_failure_diagnostics_keep_isolation_cleanup_and_child_lookup_distinct",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::subset_rpc_and_returned_right_failures_remain_distinct_without_relabelling_history",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::private_transport_diagnostics_preserve_real_bind_failures_and_legacy_meanings",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::helper_exit_keeps_original_port_reserved_without_desktop_descriptor",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::ordinary_fileport_is_socket_capability_not_inert_provider_custody",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::malformed_original_transfer_cannot_supply_custody",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::resource_set_diagnostics_preserve_rejection_and_cleanup_stages",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::missing_resource_descriptor_cannot_supply_custody",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::extra_resource_descriptor_cannot_supply_custody",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::duplicate_resource_identity_cannot_supply_custody",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::wrong_resource_role_cannot_supply_custody",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::changed_assigned_resource_address_cannot_supply_custody"
+  ],
+  "expectedTestCount": 14,
+  "originalTestCount": 8,
+  "notPerformed": [
+    "C/Rust compilation, Cargo/native tests/runtime/probes",
+    "Root source/Progress edits",
+    "Source snapshot",
+    "Host changes",
+    "Production activation"
+  ],
+  "preservedV3": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/manifest-v3.json",
+    "bytes": 8428,
+    "sha256": "53b9c1e499312e4917971d572bce73df07c18e7bf752f1eee57cce7a14a60bfa",
+    "mode": "0o700"
+  }
+}

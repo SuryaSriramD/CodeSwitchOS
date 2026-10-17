@@ -73,6 +73,32 @@ fn running(stop: &AtomicBool, deadline: Instant) -> Result<()> {
     Ok(())
 }
 impl CoordinatorService {
+    /// Negative read at prepared-intent publication/consumption. Only the actual
+    /// completed and consumed inspection can recheck its original source; this
+    /// never rebuilds a missing proof or creates execution authority.
+    pub fn recheck_finished_project_lifecycle_inspection(
+        &self,
+        session: &CoreSession,
+        owner: &ProjectLifecycleInspection,
+    ) -> Result<()> {
+        if !owner.consumed || owner.interrupted || !owner.source.progress().complete {
+            return Err(unavailable());
+        }
+        running(&owner.stop, owner.deadline)?;
+        let gate = self.store.dispatch_guard().map_err(persistence)?;
+        owner.check_core(self, session)?;
+        let read = self
+            .store
+            .read_native_project_lifecycle_owner_with_dispatch(&gate, &owner.source)
+            .map_err(persistence)?;
+        if read.project() != owner.project
+            || read.state() != codeswitch_storage::NativeProjectLifecycleState::Active
+        {
+            return Err(unavailable());
+        }
+        owner.check_core(self, session)?;
+        running(&owner.stop, owner.deadline)
+    }
     pub fn prepare_project_lifecycle_inspection(
         &self,
         session: &CoreSession,

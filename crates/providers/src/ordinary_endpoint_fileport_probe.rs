@@ -142,11 +142,21 @@ mod tests {
             138 => "private Unix connection deadline exceeded",
             139 => "private original accepted socket setup failed",
             140 => "private original descriptor frame shape or EOF differs",
+            141 => "resource-set transfer lacks an exact descriptor",
+            142 => "resource-set transfer has an extra descriptor",
+            143 => "resource-set sockets have duplicate kernel identities",
+            144 => "resource-set socket role or flags differ",
+            145 => "resource-set assigned address differs from frozen parent",
+            146 => "resource-set descriptor cleanup failed",
+            147 => "resource-set declared count differs",
+            148 => "resource-set fileport reference cleanup failed",
+            149 => "resource-set socket identity read failed",
+            150 => "resource-set negative control did not reach its exact rejection",
             _ => "other fixed probe stage",
         }
     }
     fn diagnostic(result: i32) -> String {
-        if !(100000..241000).contains(&result) {
+        if !(100000..251000).contains(&result) {
             return stage_name(result).into();
         }
         let encoded = result - 100000;
@@ -280,5 +290,57 @@ mod tests {
     #[test]
     fn malformed_original_transfer_cannot_supply_custody() {
         probe(2);
+    }
+
+    #[test]
+    fn resource_set_diagnostics_preserve_rejection_and_cleanup_stages() {
+        for (code, expected) in [
+            (141, "resource-set transfer lacks an exact descriptor"),
+            (142, "resource-set transfer has an extra descriptor"),
+            (143, "resource-set sockets have duplicate kernel identities"),
+            (144, "resource-set socket role or flags differ"),
+            (
+                145,
+                "resource-set assigned address differs from frozen parent",
+            ),
+            (146, "resource-set descriptor cleanup failed"),
+            (147, "resource-set declared count differs"),
+            (148, "resource-set fileport reference cleanup failed"),
+            (149, "resource-set socket identity read failed"),
+            (
+                150,
+                "resource-set negative control did not reach its exact rejection",
+            ),
+        ] {
+            assert_eq!(diagnostic(code), expected);
+            let encoded = diagnostic(100000 + code * 1000 + 41);
+            assert!(encoded.starts_with(expected));
+            assert!(encoded.ends_with("group signal denied (EPERM); original reaped"));
+        }
+    }
+
+    #[test]
+    fn missing_resource_descriptor_cannot_supply_custody() {
+        probe(3);
+    }
+
+    #[test]
+    fn extra_resource_descriptor_cannot_supply_custody() {
+        probe(4);
+    }
+
+    #[test]
+    fn duplicate_resource_identity_cannot_supply_custody() {
+        probe(5);
+    }
+
+    #[test]
+    fn wrong_resource_role_cannot_supply_custody() {
+        probe(6);
+    }
+
+    #[test]
+    fn changed_assigned_resource_address_cannot_supply_custody() {
+        probe(7);
     }
 }

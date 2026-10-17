@@ -1,0 +1,27 @@
+{
+  "name": "case-10",
+  "test": "native_activity::github_publication_grant::tests::unknown_setup_closed_admission_and_ledger_contention_refuse_without_backend_wait",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::github_publication_grant::tests::unknown_setup_closed_admission_and_ledger_contention_refuse_without_backend_wait",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T12:19:57.840Z",
+  "finishedAt": "2026-10-17T12:19:58.852Z",
+  "durationMs": 1012,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 1425,
+  "logSha256": "2d62abe728d16ce73342f915505774695539bdc55b6e8920a2413e49b28667f6"
+}

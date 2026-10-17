@@ -1,0 +1,17 @@
+{
+  "scope": "BASE-03 differential only; no original test replacement",
+  "mode0": {
+    "fixedStage": 232041,
+    "primary": 132,
+    "cleanup": 41,
+    "observation": "Reuse-enabled loopback competitor binds after original helper reap while original received descriptor remains held and inspected; no fileport conversion occurs.",
+    "inference": "Fileport conversion is not necessary for this measured bind failure in the matched control. Keeping an ordinary descriptor cannot repair this recipe on the measured host.",
+    "limits": "Later occupied/released matrix cases and original mode1 conversion assertion are not established by a fail-fast result. No universal kernel claim or alternative exclusivity primitive is proved."
+  },
+  "mode2": {
+    "fixedStage": 0,
+    "observation": "Original malformed-transfer negative path passed."
+  },
+  "sourceAndImports": "Source-only verifier before/after passed; exact binaries built with strict warnings; no fileport/Mach-port imports.",
+  "status": "diagnostic complete; original endpoint gates remain failed"
+}

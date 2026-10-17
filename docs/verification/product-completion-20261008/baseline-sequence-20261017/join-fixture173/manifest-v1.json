@@ -1,0 +1,82 @@
+{
+  "scope": "BASE-03 negative broker-join fixture isolation only",
+  "rootIntegration": false,
+  "clone": "/private/tmp/codeswitch-profile170-yz6efr8t/CodeSwitchOS",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+      "base": {
+        "sha256": "66f46a260376288cd32067ad6a3127810dfe7785375ecffc01646681dc1ccd2b",
+        "bytes": 18416,
+        "mode": "0o700"
+      },
+      "after": {
+        "sha256": "9830ac9ff2ad8000fe6e6c2e8fddbf1fead20ac40751d2265345c5fccb0d7bd7",
+        "bytes": 18690,
+        "mode": "0o700"
+      }
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_external_broker_join_tests.rs",
+      "base": {
+        "sha256": "f2584fd933cce5bf7c63c8fd9fb1037c3ad081c550a150d7ebbb02ad35085c8e",
+        "bytes": 8256,
+        "mode": "0o700"
+      },
+      "after": {
+        "sha256": "238e2166c652a6db5faf5a1e9e7f89cca8c435bf3e578e3c5c0950285477bd72",
+        "bytes": 8276,
+        "mode": "0o700"
+      }
+    }
+  ],
+  "patch": {
+    "path": "join-fixture-v1.patch",
+    "sha256": "9d252af6937fc9086c2785fe260f94089e321a8d999a85deca078060d4101fcb"
+  },
+  "sourceValidation": {
+    "path": "source-validation-v1.json",
+    "sha256": "d9936eef69d2a2170f174da7d4368d6fc1d53aa1a186ca2fdb1963ee1d42f1a7"
+  },
+  "selectedOriginalTests": [
+    "native_activity::external_broker::joins::tests::actual_mcp_status_and_stop_reply_before_original_starter_tls_cleanup_is_released",
+    "native_activity::external_broker::joins::tests::actual_join_is_retained_before_metadata_contention_and_status_never_reschedules",
+    "native_activity::external_broker::joins::tests::native_starter_join_result_precedes_panic_payload_destructor_and_observer_completion"
+  ],
+  "design": [
+    "Only cfg(test) retain_for_broker_join_test delegates existing retain and view; negative() switches one call.",
+    "Production prepare/status/Stop/refusal behavior remains byte-identical. All three test bodies, await_join, TLS/panic destructors, original deadlines, resource assertions and Stop checks are byte-identical.",
+    "Current fixture launches an unrelated consent-preview worker; prepare_once takes activity.inner while broker status uses try_lock. Removing that unrelated worker isolates the intended join/teardown contract."
+  ],
+  "diagnosticLimits": [
+    "Original172 footer proves status refusal at163/237; it does not record the exact try_lock branch or prove the historical contention event.",
+    "Intentional panic_any at225 is expected and distinct from the outer status unwrap failure.",
+    "Source validation only: independent review, canonical formatting, compilation and focused runtime verification remain pending; no root integration while172 is live.",
+    "Only two selected files were written in the clone. Its four preexisting dirty path/status entries remain; two known prior source files additionally have before/after byte and mode checks. Existing selected-file clone bytes and modes are preserved under clone-before."
+  ],
+  "credentialNoWorkerEvidence": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_external_credential.rs",
+      "sha256": "479662329fb8dd800346db2655c078e4263ce0d5bc111d1098caf284ab7a5766",
+      "lines": [
+        53,
+        111
+      ],
+      "facts": "prepare synchronously binds/registers Task, stores handle None and all submitted/attached/released/returned flags false, and returns task.view; native thread creation is in separate start at312/325-327, invoked by submit at143-161."
+    },
+    {
+      "path": "crates/orchestrator/src/external_connections_setup.rs",
+      "sha256": "ae96c6c4ce2eadff5e043060367de9e847152d6aefe51548d70814d5dcf622b1",
+      "lines": [
+        98,
+        148
+      ],
+      "facts": "NativeAllocation::new constructs UUID/control state; bind validates current core synchronously and returns CredentialSetup with no intent/registration/credential. Neither starts a worker."
+    }
+  ],
+  "preservation": {
+    "preparationSha256": "4e82ce765762700864318c97bf573830660d279425eea701cbce7ea57f82acd9",
+    "cloneStatusBeforeSha256": "d8ef2ee86e6a81bd2f18553702050313854e978aadfcb8057fb4ab9e0e2d8db6",
+    "cloneStatusAfterSha256": "0e70a7c69e389fb46a75cd84eb7e038a644e31d861d9c0a08ac8ae5da8198e3e"
+  }
+}

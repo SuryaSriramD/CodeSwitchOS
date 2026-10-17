@@ -1,0 +1,12 @@
+{
+  "scope": "BASE-03 test fixture correction only",
+  "patchSha256": "c89a831b2dbf7a335aad93f2f1fbf686bdeac1ba70b1c25ecf636fc6424f5198",
+  "reviewSha256": "ff94ce5e52dab60150cd562e474de67f83ba26f2f21ef448c4da874510e8c58b",
+  "decision": "integrated after native150 final stable snapshot",
+  "checks": {
+    "exactBaseAndDependencyHashes": "passed",
+    "strictApply": "passed",
+    "exactIntegratedHashes": "passed"
+  },
+  "runtime": "pending native151 all eight recipe regression groups"
+}

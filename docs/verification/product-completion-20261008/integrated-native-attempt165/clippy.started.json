@@ -1,0 +1,32 @@
+{
+  "name": "clippy",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--keep-going",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "startedAt": "2026-10-16T13:38:53.077Z",
+  "host": {
+    "loadAverage": [
+      2.9609375,
+      3.75927734375,
+      4.03515625
+    ],
+    "freeMemoryBytes": 2533326848
+  },
+  "environment": {
+    "CARGO_NET_OFFLINE": "true",
+    "CARGO_TARGET_DIR": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f",
+    "CARGO_BUILD_JOBS": "1"
+  },
+  "launch": "Lead should use caffeinate -i; idle-sleep inhibition only."
+}

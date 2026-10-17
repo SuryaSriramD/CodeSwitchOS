@@ -1,0 +1,147 @@
+{
+  "createdAt": "2026-10-16T08:04:54.794640+00:00",
+  "featureGateLimit": "cfg(test) applies to the orchestrator unit-test binary; non-test/integration builds omit the service mapper diagnostics. The selected capacity case is an orchestrator unit test. Storage fault-injection is broader than only this one case, but is already the declared dev feature.",
+  "findings": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/capacity-recovery/findings.json",
+    "sha256": "c76883e9303914b8a9662d8774dd06a0805f1fa09bc618017c382c7220950cb1"
+  },
+  "isolatedClippyEvidence": {
+    "outcomes": {
+      "original-default": 1,
+      "original-test-cfg": 0,
+      "wrapper-default": 0,
+      "wrapper-test-cfg": 0
+    },
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/capacity-diagnostic-review/clippy-shape-results.json",
+    "sha256": "62ef29f325abadb7ab066f3fc5bfc960853502edb69b9b8fe6f114ff4a112503"
+  },
+  "kind": "Independent source and isolated-tool review of capacity diagnostic v2",
+  "limits": [
+    "This is an instrumentation review, not attribution of the original capacity failure or a repair.",
+    "The isolated Clippy check does not type-check the complete project or establish actual Rust1.88 compatibility.",
+    "Logging can alter elapsed time after a lower failure and before recovery; diagnostic timing cannot be used as final acceptance.",
+    "A later history-reader integration overlaps these files and requires rebase plus repeat source review."
+  ],
+  "manifest": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/capacity-recovery/diagnostic-v2-manifest.json",
+    "sha256": "1a58fcf44db9de4f5614cc2a51b3a3426dd863510001b661fe83151a97e90be9"
+  },
+  "notPerformed": [
+    "Root source or Progress edits",
+    "Cargo invocation",
+    "Full project compilation",
+    "Runtime capacity or provider tests",
+    "Browser work",
+    "Root patch integration"
+  ],
+  "patch": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/capacity-recovery/diagnostic-v2.patch",
+    "sha256": "e104d35bcc19bdb0c25c84419fd1a28a1eb364ebd3d9d8488a833834c8e8e7b4"
+  },
+  "requiredRevisions": [
+    {
+      "correction": "Replace the non-test alias with a #[track_caller] typed forwarding function that returns persist(error). Keep the test mapper and its direct closure calls. The isolated wrapper form passes both configurations without suppressing lints.",
+      "evidence": "Installed clippy0.1.98 dependency-free metadata check: original-default exits1 with clippy::redundant_closure; original-test-cfg exits0.",
+      "finding": "cfg(not(test)) aliases unannotated persist, making the forwarding closures redundant under strict Clippy. The test configuration needs the closure to call track_caller directly and preserve the source call site.",
+      "id": "R1",
+      "severity": "blocking",
+      "source": "crates/orchestrator/src/projects.rs:560 and all changed map_err call sites"
+    },
+    {
+      "correction": "Format the corrected overlay and regenerate its source hashes and patch. Do not format root during frozen diagnostics.",
+      "finding": "Explicit rustfmt --check on all seven copied files exits1, reporting only formatting changes in these two files.",
+      "id": "R2",
+      "severity": "blocking for formatting gate",
+      "source": "crates/orchestrator/src/projects.rs and projects_selection.rs"
+    },
+    {
+      "correction": "Use best-effort stderr Write operations and ignore their I/O Results, keeping fixed formatting and the original error return. Do not propagate, unwrap, expect or retry diagnostic output.",
+      "finding": "eprintln! can panic if stderr output fails. Thus failure-only placement alone does not guarantee return of the original Error under output failure. No such stderr fault was exercised here.",
+      "id": "R3",
+      "severity": "required for strict original-error preservation",
+      "source": "All new eprintln hooks plus the inventory deadline diagnostic newly broadened to fault-injection"
+    }
+  ],
+  "rustfmtEvidence": {
+    "exitCode": 1,
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/capacity-diagnostic-review/rustfmt.result.json",
+    "sha256": "39a9b6a2c4cb29cb8b5236e085fd662799b66ae14e638d7bcce008e42276a44f"
+  },
+  "schemaVersion": 1,
+  "sensitiveContentAssessment": "No runtime content exposure identified within the proposed fields. Fixed variant/site tags, numeric counters/codes, enum names and compile-time source location only.",
+  "strictPatchApplyCheck": {
+    "command": [
+      "git",
+      "apply",
+      "--check",
+      "--whitespace=error-all",
+      "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/capacity-recovery/diagnostic-v2.patch"
+    ],
+    "exitCode": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "unchangedSourceChecks": [
+    {
+      "baseSha256": "9e0a13fa299daeb7db1938c2b7ff63bb5cbb3bd9d20ae08c26b78a65f2435229",
+      "originalDurationExpressionsIdentical": true,
+      "path": "crates/orchestrator/src/projects.rs",
+      "reviewedSha256": "d0475eee3b4a1c2e9ca56ed85f8d1592972a7e39c4a4f905d015114f6b8819c4",
+      "rootStillMatchesBase": true
+    },
+    {
+      "baseSha256": "9a060e5209af014c8883323eca16690730dcc93df578a6691b8b846f2b4cba78",
+      "originalDurationExpressionsIdentical": true,
+      "path": "crates/orchestrator/src/projects_selection.rs",
+      "reviewedSha256": "c7f5a1ae0b9925a7553fadf0a5e1e763c43d77870a9fe1e4d31d416dfef3f0a5",
+      "rootStillMatchesBase": true
+    },
+    {
+      "baseSha256": "ded0f187b3af6bd0bbd5c849d9689758d619b1849b11e021f7bec09006c344f6",
+      "originalDurationExpressionsIdentical": true,
+      "path": "crates/orchestrator/src/projects_tests.rs",
+      "reviewedSha256": "7f763e6bf4fdf2d7286553f934288e3ead2b24f74498134f0b7678759ec0c516",
+      "rootStillMatchesBase": true
+    },
+    {
+      "baseSha256": "e598c118a0ff3ed6cb8c5be6faaa6e209dde2a29fef41900996925898ac4910b",
+      "originalDurationExpressionsIdentical": true,
+      "path": "crates/storage/src/namespace_initialization.rs",
+      "reviewedSha256": "f3f99eb14f301e71e64e3d89ad0d4cbdccc5c5114d9c688cb56642572a20718e",
+      "rootStillMatchesBase": true
+    },
+    {
+      "baseSha256": "0deed00d0824f735f13616b4b00ced6109ce9df1b87c5777e8abddc9aabb7c4d",
+      "originalDurationExpressionsIdentical": true,
+      "path": "crates/storage/src/execution_receipts_desktop_project.rs",
+      "reviewedSha256": "caa86f38424ec976831b12490d197a362eaf83628400681fdaf2ce9f89226831",
+      "rootStillMatchesBase": true
+    },
+    {
+      "baseSha256": "5abab2feac24377dc310eb71fc99faa9b0ddba5295d45a0a3c3a75366e6dc3c1",
+      "originalDurationExpressionsIdentical": true,
+      "path": "crates/storage/src/inventory.rs",
+      "reviewedSha256": "ff93ddb2247e148f1b5be62cfa9e7459eac99a1a4908805b79300ffcf8a7f23e",
+      "rootStillMatchesBase": true
+    },
+    {
+      "baseSha256": "ca46df5b0533262da69a73510baeccfa266fb1036872a9283dfa1ca2828c12f9",
+      "originalDurationExpressionsIdentical": true,
+      "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+      "reviewedSha256": "9c1b0dda7c8b5fabcfde91e3b9eff8385f79528a2c0a8c9a908564fb02f483a7",
+      "rootStillMatchesBase": true
+    }
+  ],
+  "verdict": "changes required before integration",
+  "verifiedSourceProperties": [
+    "The storage Error match covers the current enum variants; fields are ignored except sqlite_error_code, I/O kind and numeric raw OS error.",
+    "NativeDesktopSelectionInspection.progress supplies the referenced original_records, physical_rows, complete and interrupted fields. Its borrow occurs after advance_project_selection returns an owned Result; no borrowed Result keeps the prior mutable owner borrow alive.",
+    "The existing orchestrator dev-dependency activates codeswitch-storage/fault-injection. Storage declares that feature; no dependency or feature additions occur. Ordinary no-feature storage builds omit the new logs.",
+    "The original 120-second upper deadline, nested5-second and32/64MiB budgets, checked arithmetic, Stop guards and existing error returns remain unchanged.",
+    "The capacity test differs only by inspect_err before its original unwrap. All registration loop bounds and subsequent refusal assertions remain byte-identical.",
+    "Fixture stage logs execute only on existing errors; lower hooks run only within original rejection branches. Repeated time/Stop samples are explicitly post-refusal observations and are not an atomic description of the predicate.",
+    "No full error Debug/Display, SQL, projection value/key, account, request payload, credentials or repository path is printed. Location.file is compile-time source location, which can reflect build-path spelling; it is not a runtime project path.",
+    "The final publisher remains subject to original Stop/deadline checks and original replay recovery; diagnostics do not authorize publication or replay."
+  ],
+  "workItem": "BASE-03"
+}

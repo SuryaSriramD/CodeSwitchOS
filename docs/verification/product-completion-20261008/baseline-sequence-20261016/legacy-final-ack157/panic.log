@@ -1,0 +1,7 @@
+---- inventory::exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills stdout ----
+
+thread 'inventory::exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills' (2256590) panicked at crates/orchestrator/tests/workspace_observation/inventory.rs:459:17:
+assertion `left == right` failed
+  left: Some(InventoryRecordSummary { kind: Projection, id: "workspace.lifecycle-operation.v1.fd2ab867-fbc2-5df2-7c55-7e999f99d87e", content_hash: "aa8615d1fd690c5e5e0aba815a61e9f969763319f54aa5728d37a6adb55297ee", disposition: Application, ownership: Some(InventoryOwnership { application: true, projects: [] }) })
+ right: Some(InventoryRecordSummary { kind: Projection, id: "workspace.lifecycle-operation.v1.fd2ab867-fbc2-5df2-7c55-7e999f99d87e", content_hash: "f4924df73c96dd67a69f5325f43aec99283d5b8a0151fe478a0e0ea301d3c9b7", disposition: Application, ownership: Some(InventoryOwnership { application: true, projects: [] }) })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

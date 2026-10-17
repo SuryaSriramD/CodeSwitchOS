@@ -1,0 +1,76 @@
+{
+  "kind": "BASE-03 workflow174 fixture correction; isolated preparation only",
+  "createdAt": "2026-10-17T09:08:13.809385+00:00",
+  "clone": "/private/tmp/codeswitch-workflow-fixture174-ejo_o2rs/CodeSwitchOS",
+  "checkout": {
+    "path": "target/completion174/workflow-fixture/checkout.json",
+    "sha256": "e9b8d9e7a3f2ae3b2933ab63ff5c42b85735a8bb5902b7039908a5c8d5fe1eb2"
+  },
+  "rootSource172": {
+    "sha256": "7cc573269367f58f9549a79ede9073b7c9466e2a0361ce445e7b2167bb2971ab",
+    "identitySha256": "8abe41dce73ceb4035350cb413bbffa82473665d941a7008485562c311647394"
+  },
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+      "base": {
+        "path": "target/completion174/workflow-fixture/base/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+        "sha256": "b21800d8b388330aacbdb3d2a29172d90da8bb967d8dc2a6aa8a7d111702b9cf",
+        "bytes": 10180,
+        "mode": 448
+      },
+      "after": {
+        "path": "target/completion174/workflow-fixture/source-v1/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+        "bytes": 11052,
+        "sha256": "b90fefbf40c565df067da368d394324385226533d5fd0f9a60363df6647f76e0",
+        "mode": 448
+      }
+    }
+  ],
+  "readOnlySupport": {
+    "path": "apps/desktop/src-tauri/src/native_activity_github_publication_workflow.rs",
+    "preservedPath": "target/completion174/workflow-fixture/base/apps/desktop/src-tauri/src/native_activity_github_publication_workflow.rs",
+    "sha256": "8a2e6e1c6dcca1527820efe6f60779d75c1db1317a7e0964d4f83c76834765fb",
+    "bytes": 27333,
+    "mode": 448
+  },
+  "patch": {
+    "path": "target/completion174/workflow-fixture/workflow-fixture-v1.patch",
+    "bytes": 1524,
+    "sha256": "e03d504258d49220c3908f51c21a34f4aa7a704334171adedcda99e4c0aee3b6",
+    "mode": 448
+  },
+  "sourceValidation": {
+    "path": "target/completion174/workflow-fixture/source-validation-v1.json",
+    "bytes": 2648,
+    "sha256": "f4cc4c352d9f98b1ca40af302d777c0cd940cf0f6114f33314699ed164147466",
+    "mode": 448
+  },
+  "selectedOriginalTest": "native_activity::github_publication_workflow::tests::actual_original_worker_precedes_release_and_stop_is_independent_of_native_waits",
+  "allTestNames": [
+    "original_preparation_retry_and_stop_cannot_manufacture_qualification",
+    "actual_original_worker_precedes_release_and_stop_is_independent_of_native_waits",
+    "replaced_original_resource_entry_never_publishes_or_retires_another_owner",
+    "actual_tls_join_never_blocks_status_stop_or_original_slot"
+  ],
+  "scope": [
+    "Replace only the failed test two-line start/entry sequence with pre-attempt-only bounded retry using the adjacent TLS test as reference.",
+    "Freeze one five-second entry deadline before the first start, check it at every loop head, and pass only the remaining duration to the original waiting receiver.",
+    "After any error, assert attempted false, original handle/observer absent and not stopped before another call; a post-attempt failure cannot cause replacement.",
+    "Keep original actual worker hook, Stop thread, independently held locks, five-second Stop wait, join helper and all existing post-entry assertions byte-identical."
+  ],
+  "historicalDiagnosis": "Original172 reports only generic unavailable at start.unwrap; transient ledger/view/worker lock refusal is source-supported but the original exact contention branch is not proven.",
+  "notPerformed": [
+    "Root source or Progress edit",
+    "Production implementation change",
+    "Formatting/compiler/Cargo/native/app/provider/helper execution",
+    "New later-phase feature work",
+    "Integration or runtime acceptance"
+  ],
+  "integrationOrder": "Only after original172 final source/owner settlement and focused173 acceptance; then174 before175.",
+  "remaining": [
+    "Independent source review",
+    "Canonical formatting verification and focused runtime validation after lead authorization",
+    "Lead exact-base integration and Progress recording"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "files": [
+    {
+      "file": "review.json",
+      "sha256": "b2c1aa3638cac8d3ab3e3a56e887fe4c5477e6f1cc308842ac6f045280c12345",
+      "bytes": 12164
+    },
+    {
+      "file": "source-manifest.json",
+      "sha256": "a7f0d40759bf92e8d6f894e4a078bb744d1bfed8fe1b758afce3954b6d3cd8b8",
+      "bytes": 4155
+    }
+  ],
+  "initialCopyRecovery": "First concurrency copy preserved review then stopped on incorrect manifest basename; resumed using verified source-manifest.json without replacing any existing bytes."
+}

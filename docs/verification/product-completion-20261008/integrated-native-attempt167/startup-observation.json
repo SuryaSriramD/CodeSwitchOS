@@ -1,0 +1,64 @@
+{
+  "at": "2026-10-16T16:59:51.842226+00:00",
+  "kind": "partial original-native167 assembled startup observation",
+  "originalSession": 40897,
+  "originalProcessIdentityReference": "running-test-owners.json",
+  "historicalFailureAccounting": {
+    "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/observation-gap157/orchestrator-incomplete-accounting.json",
+    "sha256": "8f9d15a8c8aa19b7831ff7e52e57dba7a55fa4b8ab32163a2bce7bfa60d60c5d"
+  },
+  "originalLogPrefix": {
+    "path": "orchestrator.log",
+    "bytes": 178618,
+    "sha256": "21f475492d75424221264dcc4e7ead4e4752f14b2df8f90e1b827a712ad39c45"
+  },
+  "observedCases": [
+    {
+      "name": "ordinary_history::append::send_origin::startup::tests::output_tests::genuine_native_batch_publishes_format_two_and_lost_ack_never_releases_or_recreates_it",
+      "status": "ok",
+      "line": 1365,
+      "text": "test ordinary_history::append::send_origin::startup::tests::output_tests::genuine_native_batch_publishes_format_two_and_lost_ack_never_releases_or_recreates_it ... ok"
+    },
+    {
+      "name": "ordinary_history::append::send_origin::startup::tests::output_tests::native_frame_source_freezes_exact_input_and_rejects_crossed_original_receipts_without_release",
+      "status": "ok",
+      "line": 1368,
+      "text": "test ordinary_history::append::send_origin::startup::tests::output_tests::native_frame_source_freezes_exact_input_and_rejects_crossed_original_receipts_without_release ... ok"
+    },
+    {
+      "name": "ordinary_history::append::send_origin::startup::tests::output_tests::only_the_same_live_batch_can_prepare_original_bookkeeping",
+      "status": "ok",
+      "line": 1369,
+      "text": "test ordinary_history::append::send_origin::startup::tests::output_tests::only_the_same_live_batch_can_prepare_original_bookkeeping ... ok"
+    },
+    {
+      "name": "ordinary_history::append::send_origin::startup::tests::responses_tests::original_stop_closes_retained_local_tls_and_foreign_control_cannot_substitute",
+      "status": "ok",
+      "line": 1379,
+      "text": "test ordinary_history::append::send_origin::startup::tests::responses_tests::original_stop_closes_retained_local_tls_and_foreign_control_cannot_substitute ... ok"
+    },
+    {
+      "name": "ordinary_history::append::send_origin::startup::tests::responses_tests::responses_input_revocation_or_replaced_transmission_cannot_reuse_armed_listener",
+      "status": "ok",
+      "line": 1385,
+      "text": "test ordinary_history::append::send_origin::startup::tests::responses_tests::responses_input_revocation_or_replaced_transmission_cannot_reuse_armed_listener ... ok"
+    },
+    {
+      "name": "ordinary_history::append::send_origin::startup::tests::retained_cleanup_tests::successful_negative_cleanup_keeps_original_after_account_or_core_revocation",
+      "status": "ok",
+      "line": 1387,
+      "text": "test ordinary_history::append::send_origin::startup::tests::retained_cleanup_tests::successful_negative_cleanup_keeps_original_after_account_or_core_revocation ... ok"
+    },
+    {
+      "name": "ordinary_history::append::send_origin::startup::tests::same_process_account_or_configuration_drift_retains_stage_and_sends_no_frame",
+      "status": "ok",
+      "line": 1388,
+      "text": "test ordinary_history::append::send_origin::startup::tests::same_process_account_or_configuration_drift_retains_stage_and_sends_no_frame ... ok"
+    }
+  ],
+  "observedPassed": 7,
+  "nativeTargetCompleted": false,
+  "finalSourceVerified": false,
+  "acceptance": false,
+  "limits": "The original full target is still running. These seven explicit current outcomes do not explain historical failures, qualify the full target or close Step1. Final exact outcome/source/log/outer/owner checks remain mandatory."
+}

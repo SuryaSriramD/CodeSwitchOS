@@ -1,0 +1,153 @@
+{
+  "kind": "source-only-disabled-runner-validation",
+  "recordedAt": "2026-10-17T10:26:54.278215+00:00",
+  "workItem": "BASE-03",
+  "checks": [
+    "Single-case account() is byte-identical to reviewed173; parser never executed",
+    "Exact existing offline/locked validation and per-case command construction retained",
+    "Disabled flag plus every unknown173 pin and session unset",
+    "All eleven unknown predecessor accounting pins are explicit",
+    "Four exact workflow names match all172 membership and one original failure",
+    "Derived predecessor names retain exact reviewed173 order/all11 cases",
+    "Imported runCommand and release-evidence source pins match unchanged helpers",
+    "Current174 manifest selects only workflow test file with original4 names",
+    "Reviewed173/174 manifests, patches, independent reviews and all declared base/after bytes/modes match dated copies",
+    "Accepted171 identities and count match pinned saved source",
+    "Both predecessor173 files and current174 base are Git-clean in accepted171",
+    "173 actual session/outer0/source/owner requirements reuse focused171 settlement fields",
+    "Both original172 and output173 activity fences checked preflight/pre-output/every dispatch",
+    "All14 predecessor commands and11 exact accounting records required before source capture",
+    "Predecessor result requires zero missing/error/failure/interruption and settled command outcomes",
+    "Prior source chain admits only reviewed two-file173 delta against171",
+    "Current source admits only one numeric-mode174 delta and clean-to-M dirty entry",
+    "Execution/unknown-outcome/known101 handling byte-identical except stronger fence predicate",
+    "Final source/result/signal/actual-exit tail identical except scope limitation text",
+    "Exclusive output/wx logs and retained fence/no automatic removal preserved",
+    "No syntax/runtime/parser/sourceSnapshot executed in this preparation"
+  ],
+  "count": 21,
+  "inputs": [
+    {
+      "path": "target/completion173/runner/native173-v1.mjs",
+      "bytes": 19507,
+      "sha256": "087e4ad711e43b189c269a35e3bd58a805332502ea848bd52d6224ae91f4cc4b"
+    },
+    {
+      "path": "target/completion174/runner/native174-v1.mjs",
+      "bytes": 23145,
+      "sha256": "1136cfea45edc9e3fb5768eeb2963bd193f6fbc4a79b2c0a3b9ddafd499a9282"
+    },
+    {
+      "path": "target/completion174/runner/configuration-v1.json",
+      "bytes": 2154,
+      "sha256": "89b11ff97df8f6bad005828e823b26f5b71d65ced1771a7eb13c906b5d22b3ce"
+    },
+    {
+      "path": "target/completion174/runner/native173-to-native174-v1.diff",
+      "bytes": 22437,
+      "sha256": "538c557289763898b9e26668c61e5a05d6585e875b8a44875d6f073294b7eccd"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate172/desktop-case-outcomes.json",
+      "bytes": 437288,
+      "sha256": "231f8d2bb0e19da6fea987350d7feedde89b4796b53c65e6a2de50cd5a563a1b"
+    },
+    {
+      "path": "scripts/qualification-run.mjs",
+      "bytes": 12647,
+      "sha256": "767116623839dae2ef20f4f1508e1ce3102e1092a302d3e23cd5eda53d26489d"
+    },
+    {
+      "path": "scripts/release-evidence.mjs",
+      "bytes": 19798,
+      "sha256": "b5b2372b0c3069a37cf2dc02000176903f66f90557f2fe1b4b3483dcd1c3c959"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/manifest-v1.json",
+      "bytes": 4278,
+      "sha256": "3e5909e43a0f830f7290af5fb224096774f8cba9352bfaebcc3a7572f2750f60"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/join-fixture-v1.patch",
+      "bytes": 1471,
+      "sha256": "9d252af6937fc9086c2785fe260f94089e321a8d999a85deca078060d4101fcb"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/independent-review-v1.json",
+      "bytes": 6227,
+      "sha256": "1b4dea71af247ac4ff071a64d6fed3a4dd556cf79472674fb1c523757a42961d"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/base/apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+      "bytes": 18416,
+      "sha256": "66f46a260376288cd32067ad6a3127810dfe7785375ecffc01646681dc1ccd2b"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/source-v1/apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+      "bytes": 18690,
+      "sha256": "9830ac9ff2ad8000fe6e6c2e8fddbf1fead20ac40751d2265345c5fccb0d7bd7"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/base/apps/desktop/src-tauri/src/native_activity_external_broker_join_tests.rs",
+      "bytes": 8256,
+      "sha256": "f2584fd933cce5bf7c63c8fd9fb1037c3ad081c550a150d7ebbb02ad35085c8e"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/source-v1/apps/desktop/src-tauri/src/native_activity_external_broker_join_tests.rs",
+      "bytes": 8276,
+      "sha256": "238e2166c652a6db5faf5a1e9e7f89cca8c435bf3e578e3c5c0950285477bd72"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/manifest-v2.json",
+      "bytes": 5008,
+      "sha256": "4af95cf257dd834e3ff5c1d346f68d6884a48f0bdb987e8ab34244148d503ad3"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/workflow-fixture-v2.patch",
+      "bytes": 1652,
+      "sha256": "8a9575142b4e9ca1e2985319cbe5835181dfa7e5af0da6b8f8a58f243d570bd7"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/independent-review-v2.json",
+      "bytes": 4144,
+      "sha256": "758abeb3b162ca521d6630df8e0bcaff89f1a1adaa6c6a93149ebb78f150bdc3"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/base/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+      "bytes": 10180,
+      "sha256": "b21800d8b388330aacbdb3d2a29172d90da8bb967d8dc2a6aa8a7d111702b9cf"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/source-v2/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+      "bytes": 11176,
+      "sha256": "f83f438e68edd4325d542600bb4b3cfe330d6972d5c10aaf567c7b23e6d62bbd"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/base/apps/desktop/src-tauri/src/native_activity_github_publication_workflow.rs",
+      "bytes": 27333,
+      "sha256": "8a2e6e1c6dcca1527820efe6f60779d75c1db1317a7e0964d4f83c76834765fb"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt171/source-after.json",
+      "bytes": 550267,
+      "sha256": "4c01c3578821fc16d67fda9381332db6ffcb44a4e1025b935f6f574b2f2c86f7"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt171/settlement.json",
+      "bytes": 2627,
+      "sha256": "5b8d90e9d7558e3eeaddef9dc37e4e206e47970ce7a080699e6b961a65bc0766"
+    }
+  ],
+  "notPerformed": [
+    "Node syntax or module execution",
+    "Accounting parser evaluation",
+    "Source snapshots",
+    "Cargo/compiler/formatter/tests/native/browser/app/process/host actions",
+    "Root source or Progress edits"
+  ],
+  "limitations": [
+    "Static string/data/hash comparisons are not JavaScript syntax/runtime validation.",
+    "Actual173 source/result/session/settlement/accounting pins remain unknown and null; no future acceptance inferred.",
+    "Canonical formatting of the174 source package remains pending; changed after-images require a new reviewed package and runner preparation."
+  ]
+}

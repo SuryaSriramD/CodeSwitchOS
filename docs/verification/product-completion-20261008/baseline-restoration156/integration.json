@@ -1,0 +1,25 @@
+{
+  "integratedAt": "2026-10-15T19:13:19.441871+00:00",
+  "workItem": "BASE-03",
+  "patch": "docs/verification/product-completion-20261008/baseline-sequence-20261015/desktop-fixture-repair155/changes-v2.patch",
+  "patchSha256": "8a5ba7bf628d6423212a6b84d214f4033c125172c6c210ad301b5608c83b3e12",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs",
+      "baseSha256": "85a8684d917416bda521e9e6cb6a4fb860fa342ef2302da80b0d733112c77eff",
+      "sourceSha256": "efc0759d62b1a25af60737e91eb2267e450955b9abf1f3170ccc5e63fbe7f061"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/release_cohort_startup_tests.rs",
+      "baseSha256": "270106fc398b011acfd215d79a1e74f03a9f17e75ba08de097aa0505a8236f04",
+      "sourceSha256": "e72d3aa8a54f501d05694d4fda4bf22f277f710f4eb019d679f2f557acc97432"
+    }
+  ],
+  "checks": {
+    "exactBases": true,
+    "strictApplyCheck": true,
+    "exactIntegratedHashes": true
+  },
+  "runtime": "Not run; native156 next",
+  "scope": "Two test files only; original behavioral assertions and deadlines retained. Genuine startup metadata setup and authenticated inactive-archive assertion."
+}

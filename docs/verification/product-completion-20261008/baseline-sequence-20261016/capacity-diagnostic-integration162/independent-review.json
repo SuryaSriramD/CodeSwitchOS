@@ -1,0 +1,68 @@
+{
+  "kind": "Independent source-only capacity diagnostic v5 review",
+  "createdAtUtc": "2026-10-16T11:51:19.629294+00:00",
+  "workItem": "BASE-03",
+  "verdict": "No blocking source finding. Exact v4 diagnostics are preserved on the approved history after-images. Preparation only; accepted stable161 plus separate owner settlement must precede integration.",
+  "acceptedV4ReadFirst": [
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/capacity-diagnostic-reviewed160/independent-v4-review.json",
+      "sha256": "162a0a450d3ea4de4c5a8e3bcc005fae46e6e067e3b769b58c5578fea4dfbedd"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/capacity-diagnostic-reviewed160/diagnostic-v4-manifest.json",
+      "sha256": "00ea8d46e114d5ec7db4c87c560e6f5e4d5d72324bc456c70f5ec9ee5c11dace"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/capacity-diagnostic-reviewed160/diagnostic-v4.patch",
+      "sha256": "bc944ec9e915e4dfe3f43312cf075175ea02907aa3612f849a3a84df6a7e96c2"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/capacity-diagnostic-reviewed160/v4-checks.json",
+      "sha256": "f5e7cbbfe3dcc57aa19de86f459ffeff2d5e590aad571e071397f4de98e9534f"
+    }
+  ],
+  "v5Pins": [
+    {
+      "path": "target/completion160/capacity-recovery/diagnostic-v5-manifest.json",
+      "sha256": "1350301968922c8f8b71430a83e0e66d5e7935dacd67cc9dcf19bbfd0082c530"
+    },
+    {
+      "path": "target/completion160/capacity-recovery/diagnostic-v5.patch",
+      "sha256": "b4ed48721b84f8c1d8b2a7ded5ddb78d970876ab767a33592bc9cdfc7cfb77f8"
+    },
+    {
+      "path": "target/completion160/capacity-recovery/diagnostic-v4-to-v5.diff",
+      "sha256": "031b0efb164dc8c3566eceb379f25c0a0d05f006c4c090f1001e4f5f70907179"
+    },
+    {
+      "path": "target/completion160/capacity-recovery/v5-checks.json",
+      "sha256": "3a8a67473e80e56158a33c6fcaaca200c997fd2593f5c28da20cb32b9ead585d"
+    }
+  ],
+  "inspectionSha256": "77ca6467fc21c93cde0f0b0fad3d6ea744f738d63e751172b4539db7ccf33867",
+  "sourceFindings": [
+    "All7 diagnostic added/removed streams equal accepted v4 exactly. Four non-overlap before/after files equal v4;3overlaps preserve exactly the approved history delta. In-memory patch reconstruction and hashes authenticate every after-image. All8 history files remain directly identical or reconstruct by diagnostic inverse.",
+    "projects.rs preserves the history reader and borrowed original accessors; projects_tests.rs retains the history test module; desktop_selection.rs retains history module/export. No stale whole-file overlay replaces them.",
+    "Original64-project registration loop, invalid-directory rejection,65th over-limit rejection and final count assertion remain. No limit, retry, Stop/authentication predicate, checked arithmetic, mutation recipe or return value changes. Original120second selection and5second storage budget expressions remain.",
+    "All12 output sites are best-effort failure-only Write::write_fmt calls with ignored I/O result and newline. Service mapper/fixture diagnostics remain cfg(test); storage remains cfg(test or fault-injection). Non-test typed track_caller mapper returns unchanged persist(error).",
+    "Output fields are fixed storage error variant, compile-time source file/line, optional SQLite error code, I/O kind/raw OS integer, fixed stage, numeric progress/bytes/elapsed/ordinal and booleans. No full errors, SQL, secrets, record contents, provider/account values or runtime repository paths are formatted.",
+    "Output samples occur after an existing refusal; Stop/time values are not an atomic rejecting-condition capture, and elapsed diagnostic values cannot qualify performance. Failure-path output timing is the intended observational change."
+  ],
+  "metadataAddendum": {
+    "originalField": "diagnostic-v5-manifest.json integrationPrerequisites[0]",
+    "problem": "The retained preparation names ACK160-retry1 as accepted; retry1 failed.",
+    "supersedingRequirement": "Use accepted ACK160-retry2. V5 integration/diagnostic execution additionally requires accepted complete stable native161 and separate native-owner settlement. This addendum supersedes that stale prerequisite without altering preserved source/evidence.",
+    "sourcePatchChangeRequired": false
+  },
+  "verificationScope": [
+    "Reviewer read accepted v4 evidence before v5. Recomputed metadata/source hashes and exact edits with read-only Python; no Cargo, compiler, formatter, test, process probe, snapshot or source integration.",
+    "Retained v5 copied-format/forward/reverse checks report0. Accepted v4 isolated default/test mapper Clippy checks are shape evidence only, not workspace qualification.",
+    "Review-helper attempt1 rejected unsupported git diff metadata; attempt2 completed source comparisons then classified filesystem sidecars. Both are retained as helper limitations. Follow-up authenticates17AppleDouble headers per copy tree, excludes only those metadata files from the12Rust source count and deletes nothing."
+  ],
+  "remaining": [
+    "Lead must wait for161 acceptance/settlement, verify exact seven current bases and use one frozen source/Cargo lane with a fresh diagnostic identity.",
+    "Run format, strict Clippy, actual Rust1.88 and the unchanged original exact capacity case once; no automatic retry of failed or uncertain execution.",
+    "Original158 capacity failure retains incomplete exit/signal/time evidence after drive loss. This patch does not establish its cause or a repair, remove a cap, or qualify timing.",
+    "Whole-workspace, browser, installed and step-exit gates remain separate. Parent records this review, prerequisite correction and actual outcomes in Progress.md."
+  ]
+}

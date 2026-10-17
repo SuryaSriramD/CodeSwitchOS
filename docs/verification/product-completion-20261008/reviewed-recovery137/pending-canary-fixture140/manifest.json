@@ -1,0 +1,19 @@
+{
+  "patchSha256": "40e750dba02578a42f4e62321ad38d009ef39155508405d7bfce8007edd6bd97",
+  "files": [
+    {
+      "path": "crates/storage/src/evidence_read_budget_tests.rs",
+      "before": "3713683db47c8449ea9e2d96f86dee11106e67259d37875bb584fef5561128e2",
+      "after": "4eab12081c28eb8de2b3574a6c657434959e3f788e4bf87f8e556c7cba1aa30f"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_restricted_canary_tests.rs",
+      "before": "bf7c96dba5fd8607561b6ff3c04eddde30ff3e07b2c834bf5193570e8e4da626",
+      "after": "3574a461f66a87cbe4e40c10f897631f025fc72b1793a424071ac4cb9b1f0892"
+    }
+  ],
+  "scope": "Fixture-only mutation correction. Replace raw DELETE with real revision UPDATE, keeping original command foreign keys intact. All unchanged-stamp sticky/no-transport assertions remain. Final storage assertion now confirms actual revision mutation after dropping failed scope.",
+  "originalEvidence": "docs/verification/product-completion-20261008/integrated-native-attempt140/storage-review-queue.log",
+  "cargo": "not run by specialist",
+  "rootSourceEdits": false
+}

@@ -1,0 +1,26 @@
+{
+  "at": "2026-10-16T12:51:44.215188+00:00",
+  "command": [
+    "/usr/bin/xcrun",
+    "--sdk",
+    "macosx",
+    "clang",
+    "-std=c11",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-O2",
+    "-isysroot",
+    "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion164/endpoint-shadow-feasibility/shadow_feasibility.c",
+    "-lproc",
+    "-o",
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow164/shadow-feasibility"
+  ],
+  "exitCode": 0,
+  "sourceSha256": "fd0087ed06ae9b435c37d6092d44019f8063c269663106e68a8946f3ee49f19e",
+  "binarySha256": "dc17a5bef4f6319d839ac1df8cebe44a9d3a85323c9f71d266d2b185832fe711",
+  "toolchainReference": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow163/compile.json",
+  "runtime": "not run",
+  "predecessor": "browser163 accepted and separately settled; original shadow163 failure retained"
+}

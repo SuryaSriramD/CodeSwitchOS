@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-16T12:19:53.324523+00:00",
+  "reviewer": "browser_recovery",
+  "workItem": "BASE-03",
+  "scope": "Independent source-only review of one fixed, single-process shadow-listener feasibility preparation. No execution or activation.",
+  "inputs": [
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion163/endpoint-shadow-feasibility/shadow_feasibility.c",
+      "bytes": 11562,
+      "sha256": "2f14cf1b726670ea5a398d55d2b49a466af0bebeae011359cfc15b1bd633014b"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion163/endpoint-shadow-feasibility/experiment-plan.json",
+      "bytes": 11633,
+      "sha256": "f10a94e648c41b371d4ed1df8ee921374c1d620914c773af46fc4d01376aa37d"
+    }
+  ],
+  "verifiedReferenceFiles": [
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+      "bytes": 19723,
+      "sha256": "98fe78579724f0b8918c80ae5176e15f4891875c4fcc4d07d364ab5aa127db60"
+    },
+    {
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/share/man/man2/getsockopt.2",
+      "bytes": 13866,
+      "sha256": "8ac0b6185395e5b2988ab9b41d6dbe7ec01c73cd5ac9d66a83b364172f09aa40"
+    },
+    {
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/share/man/man2/bind.2",
+      "bytes": 5394,
+      "sha256": "f3103fd536f13e833e3b301c528c6962418cc9fc9c35248b1cf5590333fd32df"
+    },
+    {
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/share/man/man4/tcp.4",
+      "bytes": 11415,
+      "sha256": "350f29d43559c935bddbc7c04982760b21358c10fc0244157207c836181e0d5b"
+    },
+    {
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/share/man/man4/inet.4",
+      "bytes": 5664,
+      "sha256": "de3e324e4ec9fe5fab19c2ebe76f24e8eb2dbd0d8f5546f197007fcb37021dcd"
+    },
+    {
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/libproc.h",
+      "bytes": 7575,
+      "sha256": "246d87709fc6b9157ce5cf3c475656ac48e0e1ae8bbdc46cf45acd34294448cd"
+    },
+    {
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/proc_info.h",
+      "bytes": 31262,
+      "sha256": "e427fa96b348537b21552b9de71e01039410bcad2cedee5584c5e5fddafd70fc"
+    }
+  ],
+  "progressRead": {
+    "sections": [
+      "overview",
+      "sequential delivery plan",
+      "agent workflow",
+      "latest work log",
+      "current completion baseline",
+      "BASE-01 through BASE-04"
+    ],
+    "activeStep": 1,
+    "runtimeLane": "Native162 remains the sole runtime lane; no result inferred."
+  },
+  "verdict": "No blocking static finding for this disabled preparation. Compiler/runtime/owner acceptance remains mandatory before drawing any socket feasibility conclusion.",
+  "blockingFindings": [],
+  "sourceReview": [
+    {
+      "topic": "Fixed topology and selector",
+      "lines": "62-89,182-211",
+      "finding": "Selector loop is byte-identical to the original after only CS_PROBE_INTERFACE_LIMIT\u2192INTERFACE_LIMIT renaming; both limits are1024. It retains the last nonzero/non127 IPv4, refuses missing/over-bound traversal and does not add IFF_UP, fallback, alias or interface guesses. Original is one AF_INET/SOCK_STREAM/IPPROTO_TCP wildcard listener with both reuse flags0; loopback then assigned shadows use address reuse1/port reuse0 at the same actual ephemeral port. There is no retry/order/flag variant."
+    },
+    {
+      "topic": "Occupied/released predicate preservation",
+      "lines": "168-179,212-226",
+      "finding": "The occupied/released bind conditional is text-identical to the original: occupied requires result=-1 and EADDRINUSE, released requires result=0. The two nested loops enumerate reuse0 then reuse1 across wildcard,127.0.0.1 and the selected assigned address. Competitors set both reuse flags to that loop value, never listen and close exactly once. Ancillary CLOEXEC and explicit close/error evidence add no accepted bind result."
+    },
+    {
+      "topic": "Listener identity and flags",
+      "lines": "118-155,205-217",
+      "finding": "Each listener is inspected with current-process/current-FD proc_pidfdinfo and the SDK-defined socket_fdinfo layout. It verifies getsockopt values, exact getsockname address/port, family/type/protocol/kind, LISTEN, nonzero socket/PCB/generation and the masked reuse flags. Reobservations compare exact saved socket/PCB/generation and all state/endpoint/flag predicates. Kernel identity values remain in memory and are not printed. Public header symbol/signature availability was checked from source only, not by compiling."
+    },
+    {
+      "topic": "First failure and cleanup",
+      "lines": "29-46,158-179,219-237",
+      "finding": "observe records the first failed semantic/syscall stage and never replaces it with later cleanup errors. A successful syscall that fails metadata expectations retains its real result/errno rather than fabricating a syscall errno. First unexpected stage jumps to cleanup; remaining owned reservation descriptors are closed. close errors mark cleanupUnknown, clear the local FD slot, are not retried and prevent release/pass. Every reservation must close successfully before the released loop. Failed competitor close also stops later matrix work."
+    },
+    {
+      "topic": "Counters and evidence",
+      "lines": "212-237",
+      "finding": "Counters describe completed bind/close predicates, while later identity failure remains separately visible in firstFailure and passed:false. All6+6 and final budget/cleanup/report predicates are required for pass. Output failure forces exit70, and a write failure after passed:true serialization is still rejected by the required nonzero-exit acceptance check. Fixed stage/operation strings prevent uncontrolled JSON payloads; selected address/port are local experiment metadata, not kernel handles."
+    },
+    {
+      "topic": "Bounds and isolation",
+      "lines": "5-7,22-23,49-59,92-155,168-179,226-237",
+      "finding": "The program is macOS-only, takes no configuration arguments/environment and performs no connect/send/accept, subprocess, fileport or host mutation. It has a fixed3000ms cooperative budget and bounded interface traversal/finite operations. Checks cannot preempt a blocking native syscall or output flush, so the separately specified5000ms exact-child owner remains required. Cleanup runs even after budget failure. A pass cannot claim all interfaces, IPv6, address churn or custody after another process dies."
+    }
+  ],
+  "verifiedStaticComparisons": {
+    "inputHashesMatch": true,
+    "all7ReferenceHashesMatch": true,
+    "selectorLoopExactAfterConstantRename": true,
+    "bothInterfaceLimits1024": true,
+    "occupiedReleasedPredicateTextExact": true,
+    "proposedInvocationDisabled": true,
+    "noConfigurationFallback": true
+  },
+  "requiredBeforeExecution": [
+    "Native162 final result, source evidence and separate owner settlement must be available; the lead must choose this experiment as the next isolated runtime action.",
+    "Compile the exact reviewed source with the recorded SDK/strict flags into fresh evidence. A compile failure is a failed prerequisite, not authority to tune flags or logic silently.",
+    "Implement/review the proposed external exact-child owner before execution: retained handle, finite wait/TERM/KILL/terminal-observation, durable fresh logs/input/compiler/binary identities, no numeric PID adoption and no retry.",
+    "Accept only one complete final passed:true record plus exact0 exit/no signal/no interruption, every observation expected:true,6 occupied/6 released, unchanged source/binary and known terminal ownership. Missing/partial records or close/report uncertainty are incomplete/failed.",
+    "Record runtime outcome and limits in Progress.md; preserve original endpoint failures and every failed/prerequisite/not-run stage."
+  ],
+  "notPerformed": [
+    "C compiler or syntax invocation",
+    "Cargo/native/browser/socket probe",
+    "Root source or Progress edit",
+    "Source snapshot",
+    "Process/account/interface inspection or host action",
+    "Runtime gate closure"
+  ],
+  "remainingLimits": [
+    "A pass on one chosen assigned address does not establish all interfaces, interface churn, IPv6, adversarial concurrency or lifetime across child/parent death.",
+    "The original one-fileport fixture protocol does not own this proposed three-resource set. A future custody design would need its own exact resource-set identity, transfer/recovery/release proof before replacing any implementation.",
+    "This experiment cannot establish V1 positive-control availability or V2 EACCES/EPERM endpoint enforcement.",
+    "The original primary failure and all previous pure-FD/fileport evidence remain unchanged; no new outcome exists."
+  ]
+}

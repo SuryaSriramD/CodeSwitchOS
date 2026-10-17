@@ -1,0 +1,16 @@
+{
+  "date": "2026-10-15T11:46:30.572884+00:00",
+  "status": "source review clear; not compiled or runtime qualified",
+  "review": [
+    "Read actual retained native worker and observer ordering, original-only recovery, sticky Stop/Core checks, and exact acknowledged publication.",
+    "Read fixed lower transaction: protected original before fresh proof, exact companion recipe, protected same-transaction lifecycle reads, final Stop/deadline and guarded atomic apply.",
+    "Fixture conversion preserves original assertions and uses explicit source-owner progress only in tests/examples."
+  ],
+  "notRun": [
+    "native compilation",
+    "native regressions",
+    "frontend integration",
+    "installed acceptance"
+  ],
+  "patchSha256": "c175d6dbec6d1f02ef3d05cdc03d331c936cdcf3d5f3498340ba7d84baf8630b"
+}

@@ -1,0 +1,41 @@
+--- a/apps/desktop/src-tauri/src/native_activity_github_publication_grant.rs
++++ b/apps/desktop/src-tauri/src/native_activity_github_publication_grant.rs
+@@ -93,6 +93,14 @@
+     let task = retain(activity, selection)?;
+     task.start(activity, Stage::Preview, None)?;
+     Ok(task.view())
++}
++#[cfg(test)]
++pub(super) fn retain_for_workflow_test(
++    activity: &Arc<NativeActivity>,
++    selection: GrantSelection,
++) -> Result<View> {
++    // Workflow-only fixtures need retained custody without an unrelated preview worker.
++    Ok(retain(activity, selection)?.view())
+ }
+ fn retain(activity: &Arc<NativeActivity>, selection: GrantSelection) -> Result<Arc<Task>> {
+     let allocation = NativeGrantAllocation::new(selection).map_err(|_| UNAVAILABLE)?;
+--- a/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs
++++ b/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs
+@@ -16,7 +16,7 @@
+     )
+     .unwrap();
+     let project = Uuid::new_v4();
+-    let grant = github_publication_grant::prepare(
++    let grant = github_publication_grant::retain_for_workflow_test(
+         activity,
+         GrantSelection {
+             setup_original: setup.original,
+@@ -44,9 +44,9 @@
+             source_digest: "a".repeat(64),
+         },
+     };
+-    // The retained grant preview can briefly own the ledger. A refusal before
+-    // insertion has no workflow task or effect; observe that exact absence
+-    // before retrying this same source selection, under one finite bound.
++    // Grant custody is retained without starting an unrelated preview worker.
++    // Keep the existing exact-absence checks before retrying this same negative
++    // source selection, under its original finite bound.
+     let deadline = Instant::now() + Duration::from_secs(5);
+     let task = loop {
+         match retain(activity, selection.clone()) {

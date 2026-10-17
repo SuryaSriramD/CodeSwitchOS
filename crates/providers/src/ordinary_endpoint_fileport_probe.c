@@ -64,7 +64,7 @@ static int stop_group(pid_t *owned) {
 }
 
 int codeswitch_fileport_probe_parent(const char *executable, int mode) {
-    if (executable == NULL || executable[0] != '/' || mode < 0 || mode > 2) return 60;
+    if (executable == NULL || executable[0] != '/' || mode < 0 || mode > 7) return 60;
     posix_spawnattr_t attributes;
     posix_spawn_file_actions_t actions;
     if (posix_spawnattr_init(&attributes) != 0) return 61;
@@ -74,8 +74,11 @@ int codeswitch_fileport_probe_parent(const char *executable, int mode) {
     int error = posix_spawnattr_setflags(&attributes,
         POSIX_SPAWN_CLOEXEC_DEFAULT | POSIX_SPAWN_SETPGROUP);
     if (!error) error = posix_spawnattr_setpgroup(&attributes, 0);
-    for (int fd = 0; fd < 3 && !error; fd++)
+    for (int fd = 0; fd < 2 && !error; fd++)
         error = posix_spawn_file_actions_addopen(&actions, fd, "/dev/null", O_RDWR, 0);
+    /* Fixed failure-only cleanup evidence; every other inherited FD stays closed.
+     * SDK addinherit_np explicitly clears FD_CLOEXEC for this child descriptor. */
+    if (!error) error = posix_spawn_file_actions_addinherit_np(&actions, STDERR_FILENO);
     char selected[] = {(char)('0' + mode), '\0'};
     char *argv[] = {(char *)executable, selected, NULL};
     char *environment[] = {NULL};
@@ -104,7 +107,7 @@ int codeswitch_fileport_probe_parent(const char *executable, int mode) {
                 break;
             }
             result = info.si_code == CLD_EXITED && info.si_status > 0 &&
-                (info.si_status < 60 || (info.si_status >= 69 && info.si_status <= 140))
+                (info.si_status < 60 || (info.si_status >= 69 && info.si_status <= 150))
                 ? info.si_status : 67;
             break;
         }

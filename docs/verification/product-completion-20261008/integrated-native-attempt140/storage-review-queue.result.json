@@ -1,0 +1,49 @@
+{
+  "name": "storage-review-queue",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "execution_receipts::desktop_project::selection::tests::",
+    "evidence_read_budget::tests::",
+    "request_claims::reviewer_queue::settings_tests::",
+    "request_claims::reviewer_namespace::import::tests::"
+  ],
+  "startedAt": "2026-10-15T12:14:38.020Z",
+  "finishedAt": "2026-10-15T12:16:18.941Z",
+  "durationMs": 100921,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "bb655dbdeb22ae810b7ad97e35ea17ac501d03b4219b9a62ae4f3924d99986e4",
+  "filterCoverage": [
+    {
+      "filter": "execution_receipts::desktop_project::selection::tests::",
+      "selected": 7
+    },
+    {
+      "filter": "evidence_read_budget::tests::",
+      "selected": 10
+    },
+    {
+      "filter": "request_claims::reviewer_queue::settings_tests::",
+      "selected": 8
+    },
+    {
+      "filter": "request_claims::reviewer_namespace::import::tests::",
+      "selected": 18
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

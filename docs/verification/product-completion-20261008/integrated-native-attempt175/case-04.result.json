@@ -1,0 +1,27 @@
+{
+  "name": "case-04",
+  "test": "native_activity::learning_review::tests::joined_result_survives_activity_contention_and_exact_resources_are_required_for_ack",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::learning_review::tests::joined_result_survives_activity_contention_and_exact_resources_are_required_for_ack",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T12:30:52.968Z",
+  "finishedAt": "2026-10-17T12:30:54.050Z",
+  "durationMs": 1081,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 1413,
+  "logSha256": "f8e202c01aace2ea458d78e4bbe97b557ad4a026a3671e30b969afe77784ca23"
+}

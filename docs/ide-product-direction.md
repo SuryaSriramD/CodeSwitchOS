@@ -2,7 +2,7 @@
 
 25 September 2026 · Corrected application boundary · Open VSX excluded
 
-The [central tracker](../PRODUCT_TRACKER.md) records scope, decisions and progress. The [implementation plan](../IMPLEMENTATION_PLAN.md) defines delivery. This document explains the integration boundary.
+The [central tracker](../Progress.md) records scope, decisions and progress. The [implementation plan](../Progress.md#delivery-phases) defines delivery. This document explains the integration boundary.
 
 ## Application boundary
 

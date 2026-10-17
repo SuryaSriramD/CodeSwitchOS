@@ -1,0 +1,91 @@
+{
+  "status": "passed",
+  "launchPath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion161/activated-retry2/lead-launch.json",
+  "launchSha256": "407c32a02fe5e11c8411a4a7ef64554ba8919e6bdb15491cecaf60dad53b0712",
+  "launch": {
+    "kind": "native161 project-history launch prerequisites",
+    "at": "2026-10-16T11:39:23.799409+00:00",
+    "ackPredecessorSettled": true,
+    "soleNativeLane": true,
+    "noConcurrentSourceWrites": true,
+    "noConcurrentHeavyFrontend": true,
+    "historyOnlyIncrementIntegrated": true,
+    "capacityDiagnosticStillQueued": true,
+    "settlementEvidence": "docs/verification/product-completion-20261008/integrated-native-attempt160-retry2/settlement.json",
+    "settlementEvidenceSha256": "44c7f6bc59ff150f790de039721cd57a8362bba82c9f2521cd1f6c97008ff178",
+    "observedNativeOwners": [],
+    "processObservation": "ps exit0; selected exact native/qualification names absent",
+    "runnerSha256": "f5379d1ade99f2224b2f40baff095dd7e4b4d0c90544d22959a13a2602d2b8e7",
+    "integration": "docs/verification/product-completion-20261008/baseline-sequence-20261016/project-history-integration161/result.json",
+    "sourceFreeze": "Root sole source writer; all specialists constrained to isolated preparation/review."
+  },
+  "settlementPath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt160-retry2/settlement.json",
+  "settlementSha256": "44c7f6bc59ff150f790de039721cd57a8362bba82c9f2521cd1f6c97008ff178",
+  "ackPredecessorDirectory": "integrated-native-attempt160-retry2",
+  "ackPredecessorResultSha256": "658988de4bedab6334c7df56167bdeb3cf4143ddb960fe12202c8c09adb81df6",
+  "priorSourceSha256": "0a287291d71daef6b82ddc4e0cf41c8ca8d665dfa561f88f38f94f374de3673b",
+  "priorSourceIdentitySha256": "593119b855a33f2185683aff55e24e36f7b40e1712908729d1ec0d28b99ef17a",
+  "currentSourceSha256": "db2765f46a3c17b286863b6c4cf35deb20ca82400e2258716bafbb27dada21c5",
+  "currentSourceIdentitySha256": "b453b46137717a0ee54e5d0cc3f9108a54e0cdceb643ab3149c5f948917ac25b",
+  "changed": [
+    "crates/orchestrator/src/projects.rs",
+    "crates/orchestrator/src/projects_history_tests.rs",
+    "crates/orchestrator/src/projects_tests.rs",
+    "crates/storage/src/execution_receipts_desktop_selection.rs",
+    "crates/storage/src/execution_receipts_desktop_selection_history.rs",
+    "crates/storage/src/execution_receipts_desktop_selection_history_tests.rs",
+    "crates/storage/src/execution_receipts_desktop_selection_tests.rs",
+    "crates/storage/src/lib.rs"
+  ],
+  "extraGit": [
+    {
+      "path": "crates/orchestrator/src/projects_history_tests.rs",
+      "index": "?",
+      "worktree": "?"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection_history.rs",
+      "index": "?",
+      "worktree": "?"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection_history_tests.rs",
+      "index": "?",
+      "worktree": "?"
+    }
+  ],
+  "packageEvidence": [
+    {
+      "file": "changes.patch",
+      "bytes": 25193,
+      "sha256": "e7cda948baa84904f6034483580a8c71b393eecdab8132af42d15458ce330a76"
+    },
+    {
+      "file": "manifest.json",
+      "bytes": 4498,
+      "sha256": "b4d38d46079c51a640473f9fc1b1343a09d32502a6520022c7f304c5f9841426"
+    },
+    {
+      "file": "independent-review.json",
+      "bytes": 7388,
+      "sha256": "c5e839e6fbf52b2a24a89753f16f3a4ee55a0561eb4bbf4aff0c918cb6f99ec8"
+    },
+    {
+      "file": "focused-scope.json",
+      "bytes": 6482,
+      "sha256": "e411495f604b93009b86ea80a07c32d9a68fe22f05c5baadc4e039087559225b"
+    }
+  ],
+  "priorLogs": [
+    {
+      "name": "format",
+      "bytes": 175,
+      "sha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662"
+    },
+    {
+      "name": "workspace-observation",
+      "bytes": 3220,
+      "sha256": "23261f3cdeca0195db3fe2eb6c744373aed684795c8b07be6a9e974c4efd5a90"
+    }
+  ]
+}

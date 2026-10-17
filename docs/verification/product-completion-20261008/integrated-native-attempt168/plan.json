@@ -1,0 +1,35 @@
+{
+  "scope": "Step1 BASE-03 current-session fixture correction only; independent source review received. No deadline or assertion changes.",
+  "commands": [
+    [
+      "format",
+      [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ]
+    ],
+    [
+      "recovery-desktop",
+      [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "--offline",
+        "--locked",
+        "workspace_jobs::recovery_desktop::tests::",
+        "--",
+        "--test-threads=1"
+      ]
+    ]
+  ],
+  "sourceSha256": "ab82ba79ba6686803147a303dd1f9644bcc713c4f8d0d5df54b39e2942adf3f8",
+  "sourceIdentitySha256": "9c9f28598d332b98e7ff37ab5db32a58fb119010ecc11d17228dc8e1d20c4dcb"
+}

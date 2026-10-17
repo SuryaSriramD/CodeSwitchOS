@@ -237,3 +237,123 @@ fn changed_original_body_and_matching_event_cannot_replace_protected_identity() 
     assert!(f.read(1).is_err());
     assert_eq!(f.count(), before);
 }
+
+#[test]
+fn workspace_q_reuse_is_local_to_each_fresh_original_read() {
+    let f = Fixture::new();
+    let legacy = f.write(1, false);
+    let owned = f.write(2, true);
+    let before = f.count();
+    for (revision, expected) in [(1, legacy), (2, owned)] {
+        for _ in 0..2 {
+            let (result, counts) = original_companion::q_read_counts::capture(|| f.read(revision));
+            assert_eq!(result.unwrap(), Some(expected.clone()));
+            assert_eq!(
+                counts,
+                std::collections::BTreeMap::from([(receipt_command(&f.command(revision)), 1)])
+            );
+        }
+    }
+    assert_eq!(f.count(), before);
+}
+
+#[test]
+fn workspace_next_read_refuses_changed_q_or_complete_footprint() {
+    for q in [false, true] {
+        let f = Fixture::new();
+        f.write(1, true);
+        assert!(f.read(1).unwrap().is_some());
+        let target = if q {
+            receipt_command(&f.command(1))
+        } else {
+            footprint::command(&f.command(1))
+        };
+        f.corrupt(|c| {
+            assert_eq!(
+                c.execute(
+                    "UPDATE commands SET projection_json='{}' WHERE command_id=?1",
+                    [&target],
+                )
+                .unwrap(),
+                1
+            );
+        });
+        let before = f.count();
+        assert!(f.read(1).is_err());
+        assert_eq!(f.count(), before);
+    }
+}
+
+#[test]
+fn workspace_q_return_refuses_terminal_or_aggregate_budget_exhaustion() {
+    let f = Fixture::new();
+    let original = f.write(1, true);
+    let projection = Projection {
+        revision: 1,
+        value: original.projection,
+    };
+    let before = f.count();
+    let mut c = f.store.lock().unwrap();
+    let tx = c
+        .transaction_with_behavior(TransactionBehavior::Deferred)
+        .unwrap();
+    let mut charges = Vec::new();
+    let receipt = original_companion::authenticate_primary_receipt(
+        &tx,
+        &KEY,
+        &f.name(),
+        &f.command(1),
+        &projection,
+        &mut |n| {
+            charges.push(n);
+            Ok(())
+        },
+    )
+    .unwrap();
+    assert_eq!(receipt.original.command_id, f.command(1));
+    assert_eq!(charges.last(), Some(&0));
+    let mut visited = 0;
+    let terminal = original_companion::authenticate_primary_receipt(
+        &tx,
+        &KEY,
+        &f.name(),
+        &f.command(1),
+        &projection,
+        &mut |n| {
+            assert_eq!(n, charges[visited]);
+            visited += 1;
+            if visited == charges.len() {
+                Err(Error::InvalidInput)
+            } else {
+                Ok(())
+            }
+        },
+    );
+    assert!(matches!(terminal, Err(Error::InvalidInput)));
+    assert_eq!(visited, charges.len());
+    // Every individual charge fits; their aggregate must still be enforced.
+    let limit = *charges.iter().max().unwrap();
+    assert!(charges.iter().sum::<usize>() > limit);
+    let mut spent = 0usize;
+    let bounded = original_companion::authenticate_primary_receipt(
+        &tx,
+        &KEY,
+        &f.name(),
+        &f.command(1),
+        &projection,
+        &mut |n| {
+            assert!(n <= limit);
+            spent += n;
+            if spent > limit {
+                Err(Error::InvalidInput)
+            } else {
+                Ok(())
+            }
+        },
+    );
+    assert!(matches!(bounded, Err(Error::InvalidInput)));
+    assert!(spent > limit);
+    tx.commit().unwrap();
+    drop(c);
+    assert_eq!(f.count(), before);
+}

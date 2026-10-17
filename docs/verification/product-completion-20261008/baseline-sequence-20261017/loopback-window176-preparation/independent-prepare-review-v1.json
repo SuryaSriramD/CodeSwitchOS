@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-17T10:41:55.541478+00:00",
+  "workItem": "BASE-03",
+  "reviewer": "startup_recovery",
+  "scope": "Disabled compile-only176 preparation source review; no execution or activation.",
+  "verdict": "No material source blocker found in the frozen disabled helper. Actual172 evidence and a separately reviewed activation configuration remain required; preparation is not authorization to run a host command.",
+  "reviewedInputs": [
+    {
+      "path": "target/completion176/loopback-window-preparation/prepare176-v1.mjs",
+      "sha256": "40e4dfe964b0bd85d4eeaf23ee5387ea8e81ad9997860aac5e83f32a2166a004",
+      "bytes": 12872
+    },
+    {
+      "path": "target/completion176/loopback-window-preparation/configuration-v1.json",
+      "sha256": "f95fd41e0c5c6522e4e82ccabf660394d1c03b484d4890ac5ee29f9b323eb4b7",
+      "bytes": 841
+    },
+    {
+      "path": "target/completion166/activated/prepare166.mjs",
+      "sha256": "1afa7955c70a932392bad4ba5a28b6b3d84361e6d265652e9a6a41af272ddced",
+      "bytes": 7462
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/loopback-window176-preparation/reuse-review-v1.json",
+      "sha256": "85e298690031fe4397239da9f86f2a90ea5e3654c6dcd44f75aea514826b8eaa",
+      "bytes": 12575
+    },
+    {
+      "path": "crates/runner/tests/egress_canary.rs",
+      "sha256": "574e104874fb453f1259273d2b19ed815d2420594a07bcbc76d6429ef523acd6",
+      "bytes": 10145
+    },
+    {
+      "path": "scripts/native.mjs",
+      "sha256": "f05e938c6fa93f4d908987d0abfc3de79f24529ce630168ea2dd94bb9fe2cae3",
+      "bytes": 2347
+    },
+    {
+      "path": "scripts/qualification-run.mjs",
+      "sha256": "767116623839dae2ef20f4f1508e1ce3102e1092a302d3e23cd5eda53d26489d",
+      "bytes": 12647
+    },
+    {
+      "path": "scripts/release-evidence.mjs",
+      "sha256": "b5b2372b0c3069a37cf2dc02000176903f66f90557f2fe1b4b3483dcd1c3c959",
+      "bytes": 19798
+    },
+    {
+      "path": "target/completion176/loopback-window-preparation/preparation-v1.json",
+      "sha256": "39b2533326bf25c066862edc75a504dd8a79c95ddc194de166babe98df1e0503",
+      "bytes": 5464
+    },
+    {
+      "path": "target/completion172/launch.mjs",
+      "sha256": "ba6ec71c77dec0baa78eb2691d190172ec344e59719ad36c055a956cf5def522",
+      "bytes": 4199
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt171/source-after.json",
+      "sha256": "4c01c3578821fc16d67fda9381332db6ffcb44a4e1025b935f6f574b2f2c86f7",
+      "bytes": 550267
+    }
+  ],
+  "checks": [
+    {
+      "name": "script pin and size",
+      "passed": true
+    },
+    {
+      "name": "configuration pin and size",
+      "passed": true
+    },
+    {
+      "name": "base pin and size",
+      "passed": true
+    },
+    {
+      "name": "reuseReview pin and size",
+      "passed": true
+    },
+    {
+      "name": "crates/runner/tests/egress_canary.rs pin and size",
+      "passed": true
+    },
+    {
+      "name": "scripts/native.mjs pin and size",
+      "passed": true
+    },
+    {
+      "name": "scripts/qualification-run.mjs pin and size",
+      "passed": true
+    },
+    {
+      "name": "scripts/release-evidence.mjs pin and size",
+      "passed": true
+    },
+    {
+      "name": "known candidate identity",
+      "passed": true
+    },
+    {
+      "name": "disabled configuration",
+      "passed": true
+    },
+    {
+      "name": "seven final172 pins null",
+      "passed": true
+    },
+    {
+      "name": "actual launch pin null",
+      "passed": true
+    },
+    {
+      "name": "only four current input pins",
+      "passed": true
+    },
+    {
+      "name": "unchanged166 command",
+      "passed": true
+    },
+    {
+      "name": "unchanged166 expectedTests",
+      "passed": true
+    },
+    {
+      "name": "unchanged durable exclusive fsync writer",
+      "passed": true
+    },
+    {
+      "name": "unchanged166 artifact selection",
+      "passed": true
+    },
+    {
+      "name": "one compile dispatcher",
+      "passed": true
+    },
+    {
+      "name": "no host or signal dispatch",
+      "passed": true
+    },
+    {
+      "name": "known outcome includes uncertainty refusal",
+      "passed": true
+    },
+    {
+      "name": "fence checked four times",
+      "passed": true
+    },
+    {
+      "name": "new output and retained fence",
+      "passed": true
+    },
+    {
+      "name": "normal user only",
+      "passed": true
+    },
+    {
+      "name": "finalization removes listeners in finally",
+      "passed": true
+    },
+    {
+      "name": "final publication and exit synchronous",
+      "passed": true
+    },
+    {
+      "name": "two original test identities",
+      "passed": true
+    },
+    {
+      "name": "accepted171 source artifact pin",
+      "passed": true
+    },
+    {
+      "name": "no completed172 prerequisite invented",
+      "passed": true
+    }
+  ],
+  "checkCount": 28,
+  "sourceFindings": [
+    {
+      "lines": "14\u201315,43\u201344,85\u2013103",
+      "finding": "Exactly one unchanged166 ordinary-user offline single-job --no-run Cargo command. The two original test names and source hash are fixed. No administrator command, test execution, network/interface probe or process signaling occurs. Cargo must expose exactly one test and one helper artifact with canonical paths inside the fixed cache; bytes are freshly hashed."
+    },
+    {
+      "lines": "27\u201335,45\u201376",
+      "finding": "Disabled configuration contains seven null final172 pins and a null actual launch pin. Enabling its Boolean alone refuses. Completed172 may have status failed: the helper checks the original ten suite names, normal terminal evidence, no unknown/interrupted/not-run/recovery outcome, exact original native command/result, valid unchanged before/after source against accepted171 and the known original session71041 actual outer exit/independent empty-owner observation. This matches the existing qualification-run and launch172 producer shapes; no fabricated final172 result was read."
+    },
+    {
+      "lines": "42,77\u201386,104\u2013107",
+      "finding": "The prior172 fence is checked before prerequisites, exclusive output creation, build and after source capture. New window/active-native is retained. Build and source capture finish before any parent-owned alias window. Source matches valid final172/accepted171 after compile; current source freeze and later dispatch rechecks remain lead prerequisites."
+    },
+    {
+      "lines": "20\u201325,87\u201392,108\u2013123",
+      "finding": "The166 exclusive file and directory fsync writer is byte-identical. Build outcome retains raw terminal/log evidence and rejects missing/negative/noninteger exit, signal, interruption, spawn error or processOutcomeUnknown. Final result publication and exit assignment are synchronous; nested finally removes both listeners even on publication failure, which forces exit1. No retry or fence-removal path exists."
+    }
+  ],
+  "limitations": [
+    "Source-only and static file/hash comparison. No Node syntax, parser/helper execution, Cargo/compiler/tests, process/host commands, sourceSnapshot, product-source or Progress changes were performed. Parent owns syntax validation.",
+    "Actual final172 result/checks/native result/outer result/source snapshots/owner settlement and the176 launch record remain unavailable and unfilled. Parent must verify their real content, immutable identities and reviewed active configuration before dispatch. Current known test failures do not block a source-stable settled predecessor or imply candidate acceptance.",
+    "Current-input hashes and post-compile source equality rely on the documented frozen single lane; the helper is not a concurrent writer lock. Parent rechecks captured source/executables before later tests.",
+    "Direct-child close does not certify descendants. Independent actual preparation outer exit and build-owner settlement remain mandatory; prepared output alone cannot authorize address changes.",
+    "Publication/storage failure retains failed or partial evidence and the window; the activityFenceRetained field states intended custody, while parent verifies physical fence/evidence before recovery. No automatic cleanup is provided by this compile-only helper.",
+    "The reviewed native-dialog add, exact two-test run, owned-only removal and restoration are separate parent operations. This helper neither proves address absence/ownership nor grants privileged execution; original test bounds and predicates remain unchanged."
+  ]
+}

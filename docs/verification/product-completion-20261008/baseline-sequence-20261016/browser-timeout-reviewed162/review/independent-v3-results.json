@@ -1,0 +1,68 @@
+[
+  {
+    "argv": [
+      "node",
+      "--check",
+      "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion162/browser-timeout/source-v3/scripts/editor-browser-deadline.cjs"
+    ],
+    "cwd": "/private/tmp",
+    "exitCode": 0,
+    "elapsedSeconds": 0.0811,
+    "log": "independent-v3-1.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "node",
+      "--check",
+      "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion162/browser-timeout/source-v3/scripts/editor-browser-owner.cjs"
+    ],
+    "cwd": "/private/tmp",
+    "exitCode": 0,
+    "elapsedSeconds": 0.0553,
+    "log": "independent-v3-2.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "node",
+      "--check",
+      "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion162/browser-timeout/source-v3/scripts/editor-browser-smoke.cjs"
+    ],
+    "cwd": "/private/tmp",
+    "exitCode": 0,
+    "elapsedSeconds": 0.0966,
+    "log": "independent-v3-3.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "node",
+      "--check",
+      "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion162/browser-timeout/source-v3/scripts/qualification-run.mjs"
+    ],
+    "cwd": "/private/tmp",
+    "exitCode": 0,
+    "elapsedSeconds": 0.075,
+    "log": "independent-v3-4.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "node",
+      "--test",
+      "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion162/browser-timeout/source-v3/scripts/editor-browser-deadline.test.cjs",
+      "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion162/browser-timeout/source-v3/scripts/qualification-run.test.mjs"
+    ],
+    "cwd": "/private/tmp",
+    "exitCode": 0,
+    "elapsedSeconds": 0.5845,
+    "log": "independent-v3-5.log",
+    "bytes": 3643,
+    "sha256": "7c2af745e812fd6381c01fceffc811c0e7ea4256ad6adfeb7dc87b44d9881c8e"
+  }
+]

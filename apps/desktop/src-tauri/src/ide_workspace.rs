@@ -35,6 +35,8 @@ use uuid::Uuid;
 
 #[path = "ide_files.rs"]
 mod files;
+#[path = "ide_review_enqueue.rs"]
+pub(crate) mod review_enqueue;
 #[path = "ide_terminal_evidence.rs"]
 mod terminal_evidence;
 pub(crate) use files::NativeFileCompletion;
@@ -1050,6 +1052,7 @@ impl Terminal {
     }
 }
 pub struct IdeWorkspaceBroker {
+    review_enqueues: Arc<review_enqueue::Registry>,
     activity: Option<Arc<crate::native_activity::NativeActivity>>,
     sessions: Mutex<BTreeMap<Uuid, Arc<Terminal>>>,
     starts: Mutex<BTreeMap<(Uuid, Uuid), Arc<OriginalStart>>>,
@@ -1062,6 +1065,7 @@ impl IdeWorkspaceBroker {
     pub(crate) fn with_activity(activity: Arc<crate::native_activity::NativeActivity>) -> Self {
         Self {
             activity: Some(activity),
+            review_enqueues: Arc::new(review_enqueue::Registry::default()),
             sessions: Mutex::new(BTreeMap::new()),
             starts: Mutex::new(BTreeMap::new()),
             settled_failures: Mutex::new(BTreeMap::new()),
@@ -1405,6 +1409,7 @@ impl IdeWorkspaceBroker {
             // without retaining its identity. A later exact retry could then spawn.
             // Retain a separate no-launch result before rejecting the conflict.
             let mut evidence = TerminalEvidence::prepare(&backend, &descriptor)?;
+            evidence.attach_reviews(&backend, Arc::clone(&self.review_enqueues), original);
             let detail = format!(
                 "Terminal process {} is already active in this working copy; this request was not launched",
                 existing.id
@@ -1428,6 +1433,7 @@ impl IdeWorkspaceBroker {
         }
         if self.pending_start_in_copy(&request, &resolved.binding)? {
             let mut evidence = TerminalEvidence::prepare(&backend, &descriptor)?;
+            evidence.attach_reviews(&backend, Arc::clone(&self.review_enqueues), original);
             let detail = "An original terminal request in this working copy still requires recovery; this request was not launched".to_string();
             let _ = evidence.record(NativeProcessData::LaunchNotStarted {
                 detail: detail.clone(),
@@ -1447,6 +1453,7 @@ impl IdeWorkspaceBroker {
             return Err("Stop an existing terminal before opening another".into());
         }
         let mut evidence = TerminalEvidence::prepare(&backend, &descriptor)?;
+        evidence.attach_reviews(&backend, Arc::clone(&self.review_enqueues), original);
         if original.cancelled() {
             let detail = "Original terminal request was cancelled before spawn".to_string();
             let _ = evidence.record(NativeProcessData::LaunchNotStarted {
@@ -1698,6 +1705,7 @@ impl IdeWorkspaceBroker {
         terminal.view(0)
     }
     pub fn shutdown(&self) {
+        self.review_enqueues.stop_all();
         self.closing.store(true, Ordering::SeqCst);
         let originals = self
             .starts

@@ -1,6 +1,8 @@
 //! Minimal historical recipe fixtures, never a native experiment/launch owner.
 use super::*;
 use serde_json::json;
+#[path = "execution_receipts_experiment_intent_pair_tests.rs"]
+mod intent_pair_tests;
 const KEY: [u8; 32] = [205; 32];
 struct Fixture {
     dir: tempfile::TempDir,

@@ -1,0 +1,14 @@
+{
+  "at": "2026-10-17T11:23:04.072Z",
+  "pid": 68736,
+  "ppid": 2003,
+  "command": [
+    "/usr/bin/osascript",
+    "-l",
+    "AppleScript",
+    "-s",
+    "e",
+    "-e",
+    "do shell script \"/sbin/ifconfig lo0 inet 127.0.0.2 netmask 0xffffffff alias\" with administrator privileges with prompt \"CodeSwitchOS: temporarily add 127.0.0.2/32 for the approved local tests.\""
+  ]
+}

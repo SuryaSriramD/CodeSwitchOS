@@ -1,0 +1,203 @@
+{
+  "recordedUtc": "2026-10-15T19:30:02.387376+00:00",
+  "method": "At most2048 direct entries per explicitly old MSRV leaf. No recursive walk, content read or active deps listing. Allocated totals are sums of st_blocks, not certified unique/reclaimable APFS space.",
+  "oldLeafMeasurements": [
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/msrv-1.88.0/debug/deps",
+      "maxEntries": 2048,
+      "recurse": false,
+      "regularFiles": 1274,
+      "directories": 0,
+      "symlinks": 0,
+      "logicalBytes": 641658731,
+      "sumAllocatedBytes": 644349952,
+      "truncated": false,
+      "largestFiles": [
+        {
+          "name": "libtauri_utils-095568895ad1099a.rlib",
+          "bytes": 27440408,
+          "allocatedBytes": 27443200,
+          "links": 1
+        },
+        {
+          "name": "libtauri_macros-20dd3ab568b79346.dylib",
+          "bytes": 20784376,
+          "allocatedBytes": 20787200,
+          "links": 1
+        },
+        {
+          "name": "libcodeswitch_orchestrator-b1d4d9222b74eb9a.rmeta",
+          "bytes": 20308855,
+          "allocatedBytes": 20312064,
+          "links": 1
+        },
+        {
+          "name": "libobjc2_app_kit-8276a9f2291d8547.rmeta",
+          "bytes": 15267748,
+          "allocatedBytes": 15269888,
+          "links": 1
+        },
+        {
+          "name": "libobjc2_foundation-6f2f40c9d6ea2a4d.rmeta",
+          "bytes": 12652103,
+          "allocatedBytes": 12652544,
+          "links": 1
+        },
+        {
+          "name": "libzerocopy-f4d97da374e57848.rmeta",
+          "bytes": 12424132,
+          "allocatedBytes": 12427264,
+          "links": 1
+        },
+        {
+          "name": "libcodeswitch_desktop-e60bedf0ef238cde.rmeta",
+          "bytes": 10953150,
+          "allocatedBytes": 10956800,
+          "links": 1
+        },
+        {
+          "name": "libsyn-02ff03476d72990f.rlib",
+          "bytes": 9547840,
+          "allocatedBytes": 9551872,
+          "links": 1
+        }
+      ],
+      "errors": []
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/msrv-1.88.0/debug/examples",
+      "maxEntries": 2048,
+      "recurse": false,
+      "regularFiles": 10,
+      "directories": 0,
+      "symlinks": 0,
+      "logicalBytes": 4864,
+      "sumAllocatedBytes": 20480,
+      "truncated": false,
+      "largestFiles": [
+        {
+          "name": "mixed_project_performance-0482b9db4320c31d.d",
+          "bytes": 3073,
+          "allocatedBytes": 4096,
+          "links": 1
+        },
+        {
+          "name": "performance_harness-b951b6418d0fe35f.d",
+          "bytes": 486,
+          "allocatedBytes": 4096,
+          "links": 1
+        },
+        {
+          "name": "inspect_runtime-db09c2cce06e54fb.d",
+          "bytes": 457,
+          "allocatedBytes": 4096,
+          "links": 1
+        },
+        {
+          "name": "crash_harness-54ff9c3716e9119a.d",
+          "bytes": 441,
+          "allocatedBytes": 4096,
+          "links": 1
+        },
+        {
+          "name": "probe-e3bf8a9f678e2800.d",
+          "bytes": 407,
+          "allocatedBytes": 4096,
+          "links": 1
+        },
+        {
+          "name": "libinspect_runtime-db09c2cce06e54fb.rmeta",
+          "bytes": 0,
+          "allocatedBytes": 0,
+          "links": 1
+        },
+        {
+          "name": "libcrash_harness-54ff9c3716e9119a.rmeta",
+          "bytes": 0,
+          "allocatedBytes": 0,
+          "links": 1
+        },
+        {
+          "name": "libperformance_harness-b951b6418d0fe35f.rmeta",
+          "bytes": 0,
+          "allocatedBytes": 0,
+          "links": 1
+        }
+      ],
+      "errors": []
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/msrv-1.88.0/aarch64-apple-darwin/debug/deps",
+      "maxEntries": 2048,
+      "recurse": false,
+      "regularFiles": 507,
+      "directories": 0,
+      "symlinks": 0,
+      "logicalBytes": 95076527,
+      "sumAllocatedBytes": 96030720,
+      "truncated": false,
+      "largestFiles": [
+        {
+          "name": "libcodeswitch_providers-28cc20ff1477dd33.rlib",
+          "bytes": 13005768,
+          "allocatedBytes": 13008896,
+          "links": 1
+        },
+        {
+          "name": "libcodeswitch_runner-9df3502dde3d21ea.rlib",
+          "bytes": 9346240,
+          "allocatedBytes": 9347072,
+          "links": 1
+        },
+        {
+          "name": "libserde_core-e192d1609bf9c5b1.rlib",
+          "bytes": 4825200,
+          "allocatedBytes": 4829184,
+          "links": 1
+        },
+        {
+          "name": "libserde_core-e192d1609bf9c5b1.rmeta",
+          "bytes": 4631848,
+          "allocatedBytes": 4632576,
+          "links": 1
+        },
+        {
+          "name": "libchrono-8433aa61d2e3270a.rlib",
+          "bytes": 3986312,
+          "allocatedBytes": 3989504,
+          "links": 1
+        },
+        {
+          "name": "codeswitch_runner-8fc3a7097c79afd7",
+          "bytes": 3046352,
+          "allocatedBytes": 3047424,
+          "links": 1
+        },
+        {
+          "name": "libserde_json-1817a8ebfeac5dc8.rlib",
+          "bytes": 2751696,
+          "allocatedBytes": 2752512,
+          "links": 1
+        },
+        {
+          "name": "codeswitch_providers-28cc20ff1477dd33.d08tlo4zj6urk1g6yirpl2haf.0ro930v.rcgu.o",
+          "bytes": 2714944,
+          "allocatedBytes": 2715648,
+          "links": 2
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "plannedOutputMetadata": [
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/aarch64-apple-darwin/debug/bundle/macos/CodeSwitchOS.app",
+      "exists": false
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/aarch64-apple-darwin/debug/codeswitch-desktop",
+      "exists": false
+    }
+  ],
+  "availableBytesAtEnd": 3796992000
+}

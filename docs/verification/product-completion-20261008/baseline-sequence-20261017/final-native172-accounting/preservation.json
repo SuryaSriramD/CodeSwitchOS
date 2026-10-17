@@ -1,0 +1,66 @@
+{
+  "createdAt": "2026-10-17T08:53:08.433939+00:00",
+  "workItem": "BASE-03",
+  "scope": "Exact source/syntax/review artifact preservation; no execution or candidate acceptance",
+  "files": [
+    {
+      "path": "target/completion172/final-accounting/final-native-accounting-v1.mjs",
+      "bytes": 24977,
+      "sha256": "9d673e635b395f20ce015bc8484db1a8409d19f0a32678ed92879f0e99c78838",
+      "mode": 448,
+      "preservedPath": "docs/verification/product-completion-20261008/baseline-sequence-20261017/final-native172-accounting/final-native-accounting-v1.mjs"
+    },
+    {
+      "path": "target/completion172/final-accounting/manifest-v1.json",
+      "bytes": 10971,
+      "sha256": "ec2c60661eb922a2bf21b8ab61d78dd1b5586839b225e58317f3dff025b0dcf6",
+      "mode": 448,
+      "preservedPath": "docs/verification/product-completion-20261008/baseline-sequence-20261017/final-native172-accounting/manifest-v1.json"
+    },
+    {
+      "path": "target/completion172/final-accounting/syntax-v1.json",
+      "bytes": 449,
+      "sha256": "bc72b28bfcae729cd7b52a326ffbe6c894a09866022d439e915192c432b86fe6",
+      "mode": 448,
+      "preservedPath": "docs/verification/product-completion-20261008/baseline-sequence-20261017/final-native172-accounting/syntax-v1.json"
+    },
+    {
+      "path": "target/completion172/final-accounting/observed-build-prelude.txt",
+      "bytes": 1314,
+      "sha256": "2d83312489d2afab34324bbf658c091133792cd2c1b43aa6473d5c8334cf966a",
+      "mode": 448,
+      "preservedPath": "docs/verification/product-completion-20261008/baseline-sequence-20261017/final-native172-accounting/observed-build-prelude.txt"
+    },
+    {
+      "path": "target/completion172/final-accounting/account167-to-account172.diff",
+      "bytes": 4228,
+      "sha256": "a605646a053e4fa4ec36be9c4e57bae5a1ef7294bc91408d52423e3545918c67",
+      "mode": 448,
+      "preservedPath": "docs/verification/product-completion-20261008/baseline-sequence-20261017/final-native172-accounting/account167-to-account172.diff"
+    },
+    {
+      "path": "target/completion172/final-accounting/initial-draft.mjs.txt",
+      "bytes": 24661,
+      "sha256": "0e5bf35b29d4c2590364f19e0f05fe59b6b3ccc118acaf9673e00779c89e0519",
+      "mode": 448,
+      "preservedPath": "docs/verification/product-completion-20261008/baseline-sequence-20261017/final-native172-accounting/initial-draft.mjs.txt"
+    },
+    {
+      "path": "target/completion172/final-accounting/initial-draft-to-v1.diff",
+      "bytes": 7196,
+      "sha256": "8b56030d5367d9b1ba97836e4fdfdc0cefebb1f1f2f6abcb3331d8b54225eb3d",
+      "mode": 448,
+      "preservedPath": "docs/verification/product-completion-20261008/baseline-sequence-20261017/final-native172-accounting/initial-draft-to-v1.diff"
+    },
+    {
+      "path": "target/completion172/final-accounting/independent-review-v1.json",
+      "bytes": 4449,
+      "sha256": "b3a01fd3e7b9bcbbddac5f046b09d4817d31532a25689ee7299287525e68440a",
+      "mode": 448,
+      "preservedPath": "docs/verification/product-completion-20261008/baseline-sequence-20261017/final-native172-accounting/independent-review-v1.json"
+    }
+  ],
+  "allCopiesByteModeVerified": true,
+  "qualificationAccepted": false,
+  "runtimeAccountingExecuted": false
+}

@@ -1,0 +1,56 @@
+{
+  "scope": "Step1 BASE-03 first-ACK fixture. Formatting and the whole27-test workspace_observation target only.",
+  "status": "failed",
+  "preflightPassed": false,
+  "sourceStable": false,
+  "interrupted": false,
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "status": "not-run",
+      "reason": "Prerequisite or evidence failure prevented a completed result.",
+      "sourceStable": null,
+      "sourceVerification": "Source captured before first command and after last; root must preserve the sole native lane and no concurrent source writes."
+    },
+    {
+      "name": "workspace-observation",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--test",
+        "workspace_observation",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "status": "not-run",
+      "reason": "Prerequisite or evidence failure prevented a completed result.",
+      "sourceStable": null,
+      "sourceVerification": "Source captured before first command and after last; root must preserve the sole native lane and no concurrent source writes."
+    }
+  ],
+  "notRun": [
+    "format",
+    "workspace-observation"
+  ],
+  "fatalError": "ENOENT: no such file or directory, realpath '/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-validation-preparation/lead-launch-record.json'",
+  "limitations": [
+    "No full workspace Clippy/MSRV/native qualification on this source.",
+    "Interrupted command descendants are not certified settled; retain original evidence and reconcile owners before another run."
+  ]
+}

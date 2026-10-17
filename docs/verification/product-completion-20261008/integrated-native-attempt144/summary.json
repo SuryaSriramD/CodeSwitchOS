@@ -1,0 +1,49 @@
+{
+  "sourceStable": true,
+  "checks": [
+    {
+      "name": "format",
+      "status": "passed",
+      "testSummaries": []
+    },
+    {
+      "name": "clippy",
+      "status": "passed",
+      "testSummaries": []
+    },
+    {
+      "name": "minimum-rust",
+      "status": "passed",
+      "testSummaries": []
+    },
+    {
+      "name": "storage-historical-authentication",
+      "status": "passed",
+      "testSummaries": [
+        [
+          159,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "orchestrator-source-controls",
+      "status": "failed",
+      "testSummaries": [
+        [
+          8,
+          1,
+          0
+        ]
+      ],
+      "failedCases": [
+        "experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof"
+      ]
+    }
+  ],
+  "passed": 167,
+  "failed": 1,
+  "ignored": 0,
+  "limits": "Focused verification only; no full candidate/installed result. Original deadline still fails; historical11 and endpoint5 not rerun."
+}

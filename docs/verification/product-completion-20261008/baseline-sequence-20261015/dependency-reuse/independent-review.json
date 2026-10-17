@@ -1,0 +1,56 @@
+{
+  "kind": "independent source review",
+  "reviewer": "/root/review_recovery",
+  "date": "2026-10-15",
+  "activeScope": "Step 1 / BASE-03",
+  "patch": "target/completion143/storage-dependency-reuse/changes.patch",
+  "patchSha256": "b740017dc442dd56b7a13f3af71a3cf3611ea842a10ae94c7b3d8fba69957efa",
+  "result": "source review clear",
+  "blockers": [],
+  "verification": {
+    "patchHash": "matched frozen package",
+    "fiveSourceHashes": "matched manifest",
+    "fourBaseHashes": "matched manifest and current root source before integration",
+    "originalPositiveBody": "byte-identical except returning its already authenticated intent alongside evidence",
+    "gitApplyCheck": "passed against current root; no mutation",
+    "cargo": "not run",
+    "tests": "not run",
+    "performance": "unmeasured"
+  },
+  "findings": [
+    {
+      "area": "closed transaction custody",
+      "evidence": "positive.rs: read_restricted_dependencies accepts &rusqlite::Transaction, fixes revision 2 and calls the private complete reader. It accepts no caller proof, skip flag, retained evidence, callback other than the existing aggregate charge, or current-head substitution. The same transaction and key flow into every dependency read."
+    },
+    {
+      "area": "standalone positive reader",
+      "evidence": "read_original always calls the private complete reader and discards intent only after success. Existing original-absence checks, positive primary/companion/receipt authentication, intent1 authentication, fixed recipe/inventory guards and final charge(0) remain in the same body and order."
+    },
+    {
+      "area": "restricted original proof",
+      "evidence": "All original restricted/intent and restricted/positive identity, revision, command, event, sequence, digest, phase, request distinctness and observed-state comparisons remain. Its existing primary receipt, fixed recipe/inventory authentication, aggregate budget and final charge remain. No partial pair is returned on a failed nested read."
+    },
+    {
+      "area": "failure ordering",
+      "evidence": "Documented change: full positive authentication now precedes restricted-vs-intent comparisons. A multi-invalid source can produce a different first error or consume more work before rejection. No acceptance predicate is removed; the same aggregate bounds and fail-closed error propagation apply. This is not a claim of identical diagnostic precedence."
+    },
+    {
+      "area": "freshness and authority",
+      "evidence": "Every call performs a fresh read. No cache, source stamp, durable record, mutation, execution grant, Stop token, heartbeat or deadline setting changes. Returned CommandEvidence remains historical evidence only."
+    },
+    {
+      "area": "fixtures",
+      "evidence": "Exact per-command Q count becomes intent2 rather than intent4 only for restricted reads; repeated standalone and recursive calls still require fresh reads. Changed Q cases now cover both restricted dependencies. Missing-original tests delete exactly one public row through the existing disposable FK-off connection and preserve protected proof. Authentic restricted link mismatch cases leave standalone positive readable and require rejection/zero writes."
+    },
+    {
+      "area": "budget regressions",
+      "evidence": "The closed helper charge sequence is captured under one transaction; the final zero charge is deliberately rejected and no pair returns. A separate shared limit allows either intent or remaining portion alone but rejects their combined cost. Original helper final/byte-budget regressions remain. Tests use actual fixed historical recipe fixture and valid nested module paths."
+    }
+  ],
+  "limits": [
+    "No Rust compilation or runtime/performance qualification by this reviewer.",
+    "Native142 deadline failure remains evidence until parent runs the new exact candidate.",
+    "No full candidate, live provider, installed journey or later-phase gate is closed.",
+    "Parent owns Progress.md integration entry."
+  ]
+}

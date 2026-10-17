@@ -1,0 +1,24 @@
+{
+  "at": "2026-10-16T12:49:43.942Z",
+  "outerSession": {
+    "id": 11485,
+    "exitCode": 0
+  },
+  "exactOwnersAbsent": [
+    81125,
+    81126
+  ],
+  "matchingOwnedProcesses": [],
+  "queryScopes": [
+    "baseline-browser163",
+    "codeswitch-editor-webkit-6PUOMv",
+    "/ms-playwright/webkit-2336/"
+  ],
+  "signalsSent": [],
+  "knownInterruptions": [],
+  "observation": "Separate approved ps query after outer completion returned no matching processes; system WebKit untouched",
+  "verificationSha256": "333ce7b58e5839c2a54611fc03a534243e0d9e50c4ad858859655c1e17a70faa",
+  "resultSha256": "0c729766d6968e39951dc85b2f3d5108eb0d409a88670b26c1c9cb9b3033071d",
+  "sourceSha256": "c56487ac36b598d1487b579175f789210589d6bbf482ff4d991cf61d364182a6",
+  "sourceIdentitySha256": "8206f53ac1f83e17926b0bd4faaf4d0cfeeb5188dfcd148c47f6a12355095048"
+}

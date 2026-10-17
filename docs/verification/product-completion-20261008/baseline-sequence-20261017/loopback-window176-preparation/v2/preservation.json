@@ -1,0 +1,64 @@
+{
+  "at": "2026-10-17T11:19:02.693845+00:00",
+  "files": [
+    {
+      "source": "target/completion176/loopback-window-preparation/prepare176-v2.mjs",
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/loopback-window176-preparation/v2/prepare176-v2.mjs",
+      "bytes": 16190,
+      "sha256": "3d43bb3c688f086c3562e8803208483ad56a371bdc97a816f1625ed9a147974f",
+      "mode": 448
+    },
+    {
+      "source": "target/completion176/loopback-window-preparation/configuration-v2.json",
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/loopback-window176-preparation/v2/configuration-v2.json",
+      "bytes": 1617,
+      "sha256": "820ef0353b215abd802dd2b8ab4f1f21961d6cb11477f8028ccc8e7a72868233",
+      "mode": 448
+    },
+    {
+      "source": "target/completion176/loopback-window-preparation/prepare176-v1-to-v2.diff",
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/loopback-window176-preparation/v2/prepare176-v1-to-v2.diff",
+      "bytes": 9870,
+      "sha256": "d6174f662a94ef39ed79e11d9be4d1312c03af12802699b22ed2bd307bbfd22e",
+      "mode": 448
+    },
+    {
+      "source": "target/completion176/loopback-window-preparation/preparation-v2.json",
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/loopback-window176-preparation/v2/preparation-v2.json",
+      "bytes": 3821,
+      "sha256": "cd5033d73f3c45862f9d8c4c9b7831515a02fcf96ca13e9816a2994652645da4",
+      "mode": 448
+    },
+    {
+      "source": "target/completion176/loopback-window-preparation/independent-prepare-review-v2.json",
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/loopback-window176-preparation/v2/independent-prepare-review-v2.json",
+      "bytes": 9160,
+      "sha256": "615bc5dda752d63e86aeb18398a385f2f1007fc01aa35a758ded10f82c49319a",
+      "mode": 448
+    },
+    {
+      "source": "target/completion176/loopback-window-preparation/lead-activation-review-v2.json",
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/loopback-window176-preparation/v2/lead-activation-review-v2.json",
+      "bytes": 2199,
+      "sha256": "1f8b94e81125f09cf5391aa4539e0ca63f3ddd962b5e6c634cf58dc631624255",
+      "mode": 448
+    },
+    {
+      "source": "target/completion176/loopback-window-preparation/configuration-active-v2.json",
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/loopback-window176-preparation/v2/configuration-active-v2.json",
+      "bytes": 1740,
+      "sha256": "700b94d5972b648a6f732588bfb94d67ca6e5b0c51eeeef040c1ce063544e986",
+      "mode": 448
+    },
+    {
+      "source": "target/completion176/launch.json",
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/loopback-window176-preparation/v2/launch.json",
+      "bytes": 1006,
+      "sha256": "efec3771da85cb27df253cb99f0a8c294a6f223fb6fca302bad596d5e2ef7f66",
+      "mode": 448
+    }
+  ],
+  "allBytesSizesModesVerified": true,
+  "helperExecuted": false,
+  "hostWindowStarted": false
+}

@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "scope": "source-only diagnostic validation",
+  "manifestSha256": "d652187bdf0c3421ac5184c3fdc573d0d52c825703ea20e7eceacf3d29dfa8a4",
+  "checks": [
+    "Both isolated starting files exactly matched preserved root bases and checkout manifest; root unchanged at packaging.",
+    "Only admission.rs and supervisor_instructions_tests.rs are included in the incremental patch.",
+    "Normalizing the inline clock-capture block and removing test-only diagnostic writes exactly reconstructs both original rejection expressions, including predicate order and original return errors.",
+    "Each cfg retains exactly one now_ms call at the original short-circuit expiry operand; diagnostic timestamp is the sample actually compared, or clock_compared=false/compared_now_ms=0 when an earlier predicate refused.",
+    "Other logged pure predicate flags are evaluated only after refusal and cannot affect that original decision; expired=false is unevaluated when clock_compared=false.",
+    "All new stderr writes ignore I/O failures; output consists of fixed labels, timestamps, durations and Boolean flags, with no IDs, paths, hashes, account data, content or credentials.",
+    "The fixture adds only local start timestamps and three Result::inspect_err observations before original unwraps: registration, prepare_turn and submit_once.",
+    "All original assertion/unwrap/expect calls are unchanged;600000ms default lifetime and the original per-profile expiry expression are unchanged.",
+    "Two exact inverse substitutions reconstruct every v1 admission byte; fixture after-image unchanged. Test cfg retains one clock call and records it; non-test cfg directly calls now_ms at the original operand, avoiding the let-and-return lint shape. No compiler or formatter claim."
+  ],
+  "diagnosticStages": {
+    "admission1": "record_profile rejection",
+    "admission2": "eligible_profile rejection",
+    "fixture1": "record_profile Result failure",
+    "fixture2": "prepare_turn Result failure",
+    "fixture3": "submit_once Result failure"
+  },
+  "limits": [
+    "No test, compiler, native, formatting or source snapshot command executed.",
+    "Fixture module is already test-only. Admission capture/writes exist only in cfg(test); cfg(not(test)) evaluates its original now_ms directly at the original operand.",
+    "Raw best-effort stderr may interleave with libtest progress; later evidence accounting must preserve raw diagnostics.",
+    "No diagnosis of the historical missing timestamp is inferred. Reproduction may pass and leave original167 failures unattributed."
+  ],
+  "rootSourceEdited": false,
+  "ProgressEdited": false
+}

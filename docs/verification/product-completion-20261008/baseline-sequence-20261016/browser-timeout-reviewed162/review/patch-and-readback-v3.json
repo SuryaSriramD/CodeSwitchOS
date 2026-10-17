@@ -1,0 +1,96 @@
+{
+  "kind": "Independent exact v3 patch reconstruction and post-helper-test readback",
+  "status": "passed",
+  "sevenFiles": [
+    {
+      "file": "package.json",
+      "hunks": 1,
+      "exactReconstruction": true,
+      "afterSha256": "816e8a4b7177087824a7640f3dcb58abd56139eb266fb1ee635d461f6a7bfca4",
+      "rootState": "unchanged original base"
+    },
+    {
+      "file": "scripts/editor-browser-deadline.cjs",
+      "hunks": 1,
+      "exactReconstruction": true,
+      "afterSha256": "6cce4c0511417aa76764f52ad92a4ee1f6f2876bffab4ddbebd3ccc968495101",
+      "rootState": "new file absent from root"
+    },
+    {
+      "file": "scripts/editor-browser-deadline.test.cjs",
+      "hunks": 1,
+      "exactReconstruction": true,
+      "afterSha256": "d5d21b1ddc665d22a78ce5066ba941325d4a7ddd0104bf7635ac8b20f5dcee89",
+      "rootState": "new file absent from root"
+    },
+    {
+      "file": "scripts/editor-browser-owner.cjs",
+      "hunks": 1,
+      "exactReconstruction": true,
+      "afterSha256": "7d357cd3152275ac37faaa1a18831d60336118503a9e30c930c84d1071933c12",
+      "rootState": "new file absent from root"
+    },
+    {
+      "file": "scripts/editor-browser-smoke.cjs",
+      "hunks": 11,
+      "exactReconstruction": true,
+      "afterSha256": "cb3c5bed24c6694826cc8009f1bb177e44075b36b1a03a085ade6baa546fc70a",
+      "rootState": "unchanged original base"
+    },
+    {
+      "file": "scripts/qualification-run.mjs",
+      "hunks": 2,
+      "exactReconstruction": true,
+      "afterSha256": "767116623839dae2ef20f4f1508e1ce3102e1092a302d3e23cd5eda53d26489d",
+      "rootState": "unchanged original base"
+    },
+    {
+      "file": "scripts/qualification-run.test.mjs",
+      "hunks": 1,
+      "exactReconstruction": true,
+      "afterSha256": "cad2a0c68898d232d6e24f456d11ed004900dd39b05a52f89fe4b78ad570b944",
+      "rootState": "unchanged original base"
+    }
+  ],
+  "exactTestCount": 36,
+  "testNames": [
+    "never-settling optimizer_scan retains failure and admits no later navigation",
+    "never-settling optimizer_processing retains failure and admits no later navigation",
+    "a delayed timer cannot admit work or accept a late successful resolution",
+    "late optimizer rejection stays observed after timeout",
+    "timely stages retain real ordering and the page facade refuses work after a caught timeout",
+    "late acquired resources remain owned and close exactly once",
+    "expiry before the acquisition microtask prevents creation altogether",
+    "never-settling and rejected cleanup stay explicit instead of becoming closed",
+    "failure checkpoints persist independently and refuse replacement",
+    "checkpoint rejection and pending final capture do not hide timeout or leak a rejection",
+    "owner preserves successful finalization but requires actual child close",
+    "deadline cannot be reset by stage or duplicate begin; stop requests never certify settlement",
+    "wrong-token messages cannot disarm startup and clean child exit cannot imply descendant settlement",
+    "owner retains failure when checkpoint storage rejects and rejects late zero exit",
+    "unresponsive checkpoint storage is bounded before exact-child stop attempts",
+    "finalization has a separate bound and cannot reopen acceptance after finish",
+    "known scenario failures are checkpointed before a never-settling closer",
+    "pre-cleanup failures cover the existing acceptance conditions without accepting or changing them",
+    "late acquisition waits for the bounded checkpoint barrier before close",
+    "owner interruption remains unresolved even when finalization and child exit finish cleanly",
+    "owner retains uncertainty for missing and negative terminal exit status",
+    "only known, distinct suites are selected; serial native includes desktop and retains all failures",
+    "minimum-compiler compilation is an explicit locked suite with no inferred test pass",
+    "native selection requires completed passing cases; empty, missing and ignored-only output fail",
+    "mixed Rust targets retain all passed and ignored counts without treating empty targets as acceptance",
+    "failed native summaries or unsafe counts cannot pass even when the child claims success",
+    "a genuine passing native summary never overrides process failure or interruption",
+    "records all independent results, hashes logs, and refuses to overwrite a prior attempt",
+    "source drift stops subsequent commands and prevents passing qualification",
+    "interruption cannot become success even if the child reports exit zero",
+    "signal before startup runs no command and records explicit not-run results",
+    "preserves in-progress evidence if recorder fails before a completed result",
+    "rejects source paths and parent symlink redirection before executing",
+    "actual child records stdout/stderr, nonzero exit and startup failure without a shell",
+    "unsettled editor browser ownership stops later suites without changing failure or source evidence",
+    "settled ordinary editor browser assertion failure remains failed while independent suites can run"
+  ],
+  "rootScope": "Only seven named paths read; no edits, snapshots or Git commands. No source freeze claim beyond these named reads.",
+  "patchMetadataNote": "Author reverse apply check warns new-file mode100644 versus copied mode100755 on this volume. Contents reconstruct exactly; lead must record actual file modes during integration/source capture. No new executable authority or source mode change is inferred."
+}

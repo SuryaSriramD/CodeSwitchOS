@@ -1,0 +1,53 @@
+{
+  "kind": "BASE-03 copied overlay checks only",
+  "createdAtUtc": "2026-10-16T10:22:44.167Z",
+  "checks": [
+    {
+      "command": "/Users/suryasriramduvvuri/.cargo/bin/rustfmt --edition 2021 --config skip_children=true --check target/completion160/capacity-recovery/source-v4/crates/orchestrator/src/projects.rs target/completion160/capacity-recovery/source-v4/crates/orchestrator/src/projects_selection.rs target/completion160/capacity-recovery/source-v4/crates/orchestrator/src/projects_tests.rs target/completion160/capacity-recovery/source-v4/crates/storage/src/namespace_initialization.rs target/completion160/capacity-recovery/source-v4/crates/storage/src/execution_receipts_desktop_project.rs target/completion160/capacity-recovery/source-v4/crates/storage/src/inventory.rs target/completion160/capacity-recovery/source-v4/crates/storage/src/execution_receipts_desktop_selection.rs",
+      "result": {
+        "status": "fulfilled",
+        "value": {
+          "chunk_id": "3fb863",
+          "wall_time_seconds": 1.00175475,
+          "session_id": 38230,
+          "original_token_count": 0,
+          "output": ""
+        }
+      },
+      "completion": {
+        "status": "fulfilled",
+        "value": {
+          "chunk_id": "f397e2",
+          "wall_time_seconds": 0.000003375,
+          "exit_code": 0,
+          "original_token_count": 0,
+          "output": ""
+        }
+      }
+    },
+    {
+      "command": "git apply --check target/completion160/capacity-recovery/diagnostic-v4.patch",
+      "result": {
+        "status": "fulfilled",
+        "value": {
+          "chunk_id": "c97171",
+          "wall_time_seconds": 1.001810459,
+          "session_id": 83963,
+          "original_token_count": 0,
+          "output": ""
+        }
+      },
+      "completion": {
+        "status": "fulfilled",
+        "value": {
+          "chunk_id": "26b3e4",
+          "wall_time_seconds": 0.000010791,
+          "exit_code": 0,
+          "original_token_count": 0,
+          "output": ""
+        }
+      }
+    }
+  ],
+  "scope": "rustfmt --check applies only to source-v4 copies with skip_children=true. git apply --check reads the root but does not apply the patch. No Cargo/native tests/root source edits."
+}

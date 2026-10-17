@@ -1,0 +1,53 @@
+{
+  "name": "history-04",
+  "exactTest": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_honors_the_original_evidence_read_scope",
+  "crate": "codeswitch-storage",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_honors_the_original_evidence_read_scope",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--exact",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-16T11:47:16.272Z",
+  "finishedAt": "2026-10-16T11:47:16.557Z",
+  "durationMs": 285,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logBytes": 973,
+  "logSha256": "a0762ae4bfb2e5b231ffefb4adb5ce0b346ea0497bc7b99d85f164ee0c71db6e",
+  "nativeResults": {
+    "expected": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_honors_the_original_evidence_read_scope",
+    "announced": [
+      1
+    ],
+    "selected": [
+      "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_honors_the_original_evidence_read_scope"
+    ],
+    "summaries": [
+      {
+        "outcome": "ok",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0,
+        "measured": 0,
+        "filtered": 1124,
+        "duration": "0.03s"
+      }
+    ],
+    "passed": true
+  },
+  "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+}

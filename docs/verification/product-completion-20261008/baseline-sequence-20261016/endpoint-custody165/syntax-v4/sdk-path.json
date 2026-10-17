@@ -1,0 +1,19 @@
+{
+  "name": "sdk-path",
+  "argv": [
+    "/usr/bin/xcrun",
+    "--sdk",
+    "macosx",
+    "--show-sdk-path"
+  ],
+  "startedAt": "2026-10-16T13:27:17.850777+00:00",
+  "finishedAt": "2026-10-16T13:27:17.859765+00:00",
+  "exitCode": 0,
+  "signal": null,
+  "timeout": false,
+  "stdoutBytes": 99,
+  "stdoutSha256": "7da0fd6d11521838939c36a6c45bfaeb893ecd0f8db281f9093f2c93af465ed1",
+  "stderrBytes": 0,
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": "passed"
+}

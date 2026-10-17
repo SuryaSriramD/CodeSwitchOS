@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-15T17:15:53.443993+00:00",
+  "scope": "Step1 BASE-02 read-only installed-input preparation while baseline155 runs; repository evidence plus lstat of only exact grounded disposable/candidate paths.",
+  "answer": "A concrete previously used disposable profile, its database file, and exact historical process lookup identities are known. The profile/database and three preserved candidate bundle/executable paths exist. The old disposable source repositories are missing. Current record authentication and new-candidate installed acceptance are unknown; existence is not a smoke pass.",
+  "latestRecordedSmoke": {
+    "record": "docs/verification/product-completion-20261006/candidate-cf624af/installed-evidence-attempt1.json",
+    "recordedAt": "2026-10-06T11:07:50.767026+00:00",
+    "candidateCommit": "cf624af38e6e421bc39513199cdcb3a44d006cd4",
+    "profile": "core-beta-20261005-0c05941-workbench",
+    "method": "Observed native CUA accessibility controls, official app IPC, no injected app state",
+    "passedScope": [
+      "Reopen same disposable workbench profile without recovery error",
+      "Historical launch and exit search with exact native reads",
+      "Role filter/query invalidation",
+      "Subsequent native disposable-folder opening"
+    ],
+    "failedScope": [
+      "Ordinary chat Context showed notes only; Shared context under Settings supplied the history UI. Later Context route repair requires a new candidate."
+    ],
+    "inferenceCallsStarted": 0,
+    "qualification": "Latest installed smoke identified by current Progress.md. Not a complete provider journey, current candidate result, or raw automated trace."
+  },
+  "disposableProfile": {
+    "name": "core-beta-20261005-0c05941-workbench",
+    "launchArgument": "--verification-profile=core-beta-20261005-0c05941-workbench",
+    "pathDerivation": "Profile name and explicit launch argument are recorded in candidate0c05941/candidate67b2d67 launch evidence and candidatecf624af smoke. Current application_profile.rs:79-84 appends verification-profiles/<name> to Tauri app_data_dir; tauri.conf.json identifies dev.codeswitchos.desktop. The exact macOS path below is derived from that layout, not obtained by enumerating user application data. projects.db is the fixed database leaf used by storage backup readers.",
+    "directory": {
+      "path": "/Users/suryasriramduvvuri/Library/Application Support/dev.codeswitchos.desktop/verification-profiles/core-beta-20261005-0c05941-workbench",
+      "exists": true,
+      "kind": "directory",
+      "bytes": 320,
+      "mode": "0o700"
+    },
+    "databaseMetadataOnly": {
+      "path": "/Users/suryasriramduvvuri/Library/Application Support/dev.codeswitchos.desktop/verification-profiles/core-beta-20261005-0c05941-workbench/projects.db",
+      "exists": true,
+      "kind": "regularFile",
+      "bytes": 10399744,
+      "mode": "0o600"
+    },
+    "contentsRead": false,
+    "recordsCurrentlyAuthenticated": false,
+    "launchConstraint": "Current application_profile.rs:17-18 rejects verification profiles outside debug builds. A new baseline smoke candidate must support this exact isolated launch; no normal-profile fallback is authorized.",
+    "safetyState": "The same profile later contains an original permission turn with an unobserved outcome; it is historical test data, not a clean provider fixture."
+  },
+  "historicalProcessRecords": {
+    "source": "docs/verification/product-completion-20261006/candidate-cf624af/installed-evidence-attempt1.json",
+    "originalRepository": "/private/tmp/codeswitch-acceptance-20261005-8ba72de/workbench",
+    "records": [
+      {
+        "status": "passed",
+        "name": "Historical launch search and exact read",
+        "query": "zsh",
+        "role": null,
+        "matches": 2,
+        "processRunId": "524355d0-bef0-4089-8bf1-3b9ad0af836d",
+        "originalCommandId": "5a87c052-1f8d-4c98-8c05-47990da146f8",
+        "projectSequence": 5,
+        "revision": 1,
+        "requestDigest": "fa78b7a6be4b8829e656c43d050297695d1f15a34a89ffa6477068de679ff983",
+        "details": "Exact launch remains revision 1 despite later exit. Program /bin/zsh and original workbench cwd shown."
+      },
+      {
+        "status": "passed",
+        "name": "Historical exit search and exact read",
+        "query": "leaderExited",
+        "role": "observation",
+        "matches": 2,
+        "processRunId": "524355d0-bef0-4089-8bf1-3b9ad0af836d",
+        "originalCommandId": "7b1c485c-dbe0-4b7f-a33f-176e254f0868",
+        "originalEventId": "7b1c485c-dbe0-4b7f-a33f-176e254f0868",
+        "projectSequence": 8,
+        "revision": 4,
+        "requestDigest": "d316456b12024352ed57a254ac78886e89efa72e5abc8056699cce22b163ddb2",
+        "exitCode": 1,
+        "durationMs": 286164,
+        "source": "Native process wait",
+        "details": "Historical omissions and unverified descendants shown. No rerun controls."
+      }
+    ],
+    "lookupPurpose": "Known exact read-only targets for the new candidate history smoke. The original launch stays revision1 and the original exit stays revision4; neither is authority to start a process.",
+    "currentAvailability": "Not verified: no SQL/Store/IPC read was performed. A database file existing does not prove individual records, their authentication or migration success.",
+    "olderHistory": {
+      "source": "docs/verification/product-completion-20261005/candidate-67b2d67/workbench-attempt1.json",
+      "requestId": "16daace6-496c-45ae-9d1a-ec5493276a55",
+      "runId": "adb9b373-641d-4c54-9683-781a5f9e72d7",
+      "lastObserved": "Historical app session, revision4, exit1, duration2036.33s visible on first history expansion."
+    }
+  },
+  "preservedCandidates": [
+    {
+      "manifest": "docs/verification/product-completion-20261006/candidate-cf624af/artifact.json",
+      "commit": "cf624af38e6e421bc39513199cdcb3a44d006cd4",
+      "recordedApplicationSha256": "579c4227f528094d3f5e900eefd52ca2f9c6b82e373f54c798b6cf09cc1885f3",
+      "recordedSourceSha256": "e724261e4401d21f30a3ed6aac381bf94a7e9cdfb63af331dc70c7a3e057bfd5",
+      "recordedSignatureVerification": "passed",
+      "currentBundle": {
+        "path": "/Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20261006-cf624af/CodeSwitchOS.app",
+        "exists": true,
+        "kind": "directory",
+        "bytes": 96,
+        "mode": "0o755"
+      },
+      "currentExecutable": {
+        "path": "/Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20261006-cf624af/CodeSwitchOS.app/Contents/MacOS/codeswitch-desktop",
+        "exists": true,
+        "kind": "regularFile",
+        "bytes": 204693344,
+        "mode": "0o755"
+      },
+      "currentBytesOrSignatureReverified": false
+    },
+    {
+      "manifest": "docs/verification/product-completion-20261005/candidate-67b2d67/artifact.json",
+      "commit": "67b2d67f8c7a82f4f3cf5e47f847cd1a69918e99",
+      "recordedApplicationSha256": "963b21606c41b68d6782fec60af3beb9d27d6fe56d5c3fd702e76b026b3b7169",
+      "recordedSourceSha256": "ea82291bc37c7941d13fadf56c277269afa39711d36cadc2acd889a43355c313",
+      "recordedSignatureVerification": "passed",
+      "currentBundle": {
+        "path": "/Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20261006-67b2d67/CodeSwitchOS.app",
+        "exists": true,
+        "kind": "directory",
+        "bytes": 96,
+        "mode": "0o755"
+      },
+      "currentExecutable": {
+        "path": "/Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20261006-67b2d67/CodeSwitchOS.app/Contents/MacOS/codeswitch-desktop",
+        "exists": true,
+        "kind": "regularFile",
+        "bytes": 203790160,
+        "mode": "0o755"
+      },
+      "currentBytesOrSignatureReverified": false
+    },
+    {
+      "manifest": "docs/verification/product-completion-20261005/candidate-0c05941/artifact.json",
+      "commit": "0c05941a60d555c991f0882912badb19c98440c3",
+      "recordedApplicationSha256": "937db65f4391192a5489ae00796d8d03c125566eef0e86231ec78e86053fa132",
+      "recordedSourceSha256": "e492e8f3b1094a5ec749f4c49ad4e006bf79d0f8f91a32a16ebb62adcec6557d",
+      "recordedSignatureVerification": "passed",
+      "currentBundle": {
+        "path": "/Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20261005-0c05941/CodeSwitchOS.app",
+        "exists": true,
+        "kind": "directory",
+        "bytes": 96,
+        "mode": "0o755"
+      },
+      "currentExecutable": {
+        "path": "/Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20261005-0c05941/CodeSwitchOS.app/Contents/MacOS/codeswitch-desktop",
+        "exists": true,
+        "kind": "regularFile",
+        "bytes": 203105840,
+        "mode": "0o755"
+      },
+      "currentBytesOrSignatureReverified": false
+    }
+  ],
+  "disposableRepositories": [
+    {
+      "path": "/private/tmp/codeswitch-acceptance-20261005-8ba72de/workbench",
+      "exists": false,
+      "error": "FileNotFoundError",
+      "errno": 2,
+      "source": "docs/verification/product-completion-20261005/candidate-67b2d67/workbench-attempt1.json"
+    },
+    {
+      "path": "/private/tmp/codeswitch-acceptance-20261006/codex",
+      "exists": false,
+      "error": "FileNotFoundError",
+      "errno": 2,
+      "source": "docs/verification/product-completion-20261006/candidate-cf624af/codex-workflow-attempt1.json"
+    },
+    {
+      "path": "/private/tmp/codeswitch-acceptance-20261006/claude",
+      "exists": false,
+      "error": "FileNotFoundError",
+      "errno": 2,
+      "source": "docs/verification/product-completion-20261006/candidate-cf624af/installed-evidence-attempt1.json"
+    }
+  ],
+  "unresolvedOriginal": {
+    "source": "docs/verification/product-completion-20261006/candidate-cf624af/codex-workflow-attempt1.json",
+    "recordedAt": "2026-10-06T11:15:22.170599+00:00",
+    "state": "interrupted-unknown after one-time permission request; CUA reported Mac locked",
+    "identity": "Native conversation identity was not exported; do not infer it from a title or historical PID.",
+    "restriction": "Read-only baseline smoke must not resubmit the marker, resume inference, approve it or recreate the missing repository as a way to settle the original."
+  },
+  "verifiedVersusUnknown": {
+    "verifiedNow": [
+      "Exact disposable profile directory and projects.db are present and not themselves symlinks. Database was only lstat-ed; no content/key access.",
+      "Exact cf624af/67b2d67/0c05941 app directories and named desktop executable files are present.",
+      "All three exact /private/tmp repository paths named above are absent."
+    ],
+    "historicalOnly": [
+      "Recorded bundle digests/development signatures and native installed observations are Oct5/Oct6 evidence.",
+      "Historical launch PIDs are not current process handles or ownership evidence.",
+      "The previous successful historical read identifies a useful target but cannot qualify a newly built candidate."
+    ],
+    "unknown": [
+      "Current byte-for-byte bundle identity/signature: no rehash or codesign run.",
+      "Current encrypted record integrity, migration compatibility and actual startup/history behavior.",
+      "Current app process, desktop lock/foreground state and pending permission outcome.",
+      "A new baseline155 staged app identity: not supplied by these historical records."
+    ]
+  },
+  "nextUse": "Lead can preserve these exact prior candidates and use the named profile plus read-only exact history targets when a newly identified debug candidate is ready. Missing repositories prevent assuming the old folder/provider journey is available. An installed pass requires new actual startup/Context/exact-history observations and remains separate from full qualification155.",
+  "checks": {
+    "performed": [
+      "Read repository evidence/current profile-layout source",
+      "lstat exact grounded paths only",
+      "Hash repository evidence/source files for this review"
+    ],
+    "notPerformed": [
+      "Normal user application-data enumeration or content read",
+      "Disposable database content read or credential/Keychain access",
+      "Process inventory, UI interaction or application launch",
+      "Build/Cargo or native tests",
+      "Provider/inference/network actions",
+      "Any root-source/Progress/host/data mutation"
+    ]
+  },
+  "sourceEvidence": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "5dd31c5223accebb3c1b6e6adb3346607d811d0b26b8fbc81e29f32f785688f4"
+    },
+    {
+      "path": "Progress.md",
+      "sha256": "6e647f4c975cb48b5a8d2464a0fc085908712059535798d1fd17841d9d95ae4c"
+    },
+    {
+      "path": "docs/verification/product-completion-20261006/candidate-cf624af/artifact.json",
+      "sha256": "93d17f755cb4f213b087807f9caf955831d2281f859b32e34b52531b4cbece6f"
+    },
+    {
+      "path": "docs/verification/product-completion-20261006/candidate-cf624af/staging-attempt1.json",
+      "sha256": "64bb464260bfc303259a70c886c8e3a2a864d7cfe06c8630c50e6eecffce9ffb"
+    },
+    {
+      "path": "docs/verification/product-completion-20261006/candidate-cf624af/build-attempt1.json",
+      "sha256": "d696693e51853edf9ae02ad2ea42577f7618b0055893a9f5f83b7665b762170e"
+    },
+    {
+      "path": "docs/verification/product-completion-20261006/candidate-cf624af/installed-evidence-attempt1.json",
+      "sha256": "ed988cf0742ab326b5eb8450830eae3f8e551046a6655b53b7061a2ca7316574"
+    },
+    {
+      "path": "docs/verification/product-completion-20261006/candidate-cf624af/codex-workflow-attempt1.json",
+      "sha256": "b5e9423789ebe211ec6d54345c2c2538f5026f9cbf747af3ff6422fa03a2ef95"
+    },
+    {
+      "path": "docs/verification/product-completion-20261005/candidate-67b2d67/artifact.json",
+      "sha256": "8643070cd9cfcfc112d070573294c1ae539ac5b87547e58065dbcae390e44739"
+    },
+    {
+      "path": "docs/verification/product-completion-20261005/candidate-67b2d67/workbench-launch-attempt1.json",
+      "sha256": "0ef6211e29027760619a29d967c26349dcb29f682bd71303993f5f40067cd27d"
+    },
+    {
+      "path": "docs/verification/product-completion-20261005/candidate-67b2d67/workbench-attempt1.json",
+      "sha256": "952212bdcda585f2abb0274e3a538814397e2797f257b65c4ba48b226ec0ca7d"
+    },
+    {
+      "path": "docs/verification/product-completion-20261005/candidate-0c05941/artifact.json",
+      "sha256": "25261fe3af34be777d16ad71230aeadbdd5f659d191ae15a593bca3d11c9059a"
+    },
+    {
+      "path": "docs/verification/product-completion-20261005/candidate-0c05941/workbench-launch-attempt1.json",
+      "sha256": "e760f28bfa0f1eff2736ed44d796c75befd4f921d862f721b8e43a8c2fab63c4"
+    },
+    {
+      "path": "docs/verification/product-completion-20261005/candidate-0c05941/workbench-attempt2.json",
+      "sha256": "232284f0727cbaf19e2abd60eecff0a28a5cabc1b1b07ded6b85a8a8c861ea5e"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/application_profile.rs",
+      "sha256": "200bf40153ddeef32e46eeb3ee4eefee8d0ea3df02c2b1bc2b6f3c42ca8a851b"
+    },
+    {
+      "path": "apps/desktop/src-tauri/tauri.conf.json",
+      "sha256": "71936450915b52311f824caf5947d40405220deccd65ef2b23eefd726f118415"
+    },
+    {
+      "path": "crates/storage/src/backup.rs",
+      "sha256": "80982e29a25b0594afad5b8a416b0e2b8288a204529b2771e47b7a9db0dbdd12"
+    }
+  ],
+  "parentRecording": "Parent records this bounded input review and remaining limitations in Progress.md."
+}

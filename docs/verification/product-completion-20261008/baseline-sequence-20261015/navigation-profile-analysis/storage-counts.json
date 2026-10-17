@@ -1,0 +1,475 @@
+{
+  "format": 1,
+  "source": "docs/verification/product-completion-20261008/navigation-profile153/sample.txt",
+  "sourceSha256": "cb1a2e99150f597033d9f987146ccadd4db31309b5e70ebd2c571232942afaa7",
+  "parser": "Tree before Total number in stack only; residual=count-sum(immediate children); count each residual once under actual anchored symbol paths. No nested inclusive sums, no conversion to time.",
+  "nodes": 58570,
+  "roots": [
+    {
+      "line": 20,
+      "name": "Thread_936909   DispatchQueue_1: com.apple.main-thread  (serial)",
+      "weight": 4167
+    },
+    {
+      "line": 37,
+      "name": "Thread_936916: tool_approvals::desktop_navigation_and_conversation_rename_do_n",
+      "weight": 4167
+    }
+  ],
+  "patterns": {
+    "fixed": "^_R(?:I)?Nv(?:Nt)+C[A-Za-z0-9]+_18codeswitch_storage13commit_engine18execution_receipts5fixed$",
+    "inventory_proof": "^_R(?:I)?Nv(?:Nt)+C[A-Za-z0-9]+_18codeswitch_storage9inventory28authenticate_inventory_proof$",
+    "latest_inventory": "^_R(?:I)?Nv(?:Nt)+C[A-Za-z0-9]+_18codeswitch_storage9inventory42authenticated_latest_projection_bounded_in$",
+    "projection_ownership": "^_R(?:I)?Nv(?:Nt)+C[A-Za-z0-9]+_18codeswitch_storage9inventory37projection_revision_with_ownership_in$",
+    "command_inventory": "^_R(?:I)?Nv(?:Nt)+C[A-Za-z0-9]+_18codeswitch_storage9inventory43authenticated_command_projection_bounded_in$",
+    "read_page": "^_R(?:I)?Nv(?:Nt)+C[A-Za-z0-9]+_18codeswitch_storage13commit_engine18execution_receipts12census_range9read_page",
+    "physical": "^_R(?:I)?Nv(?:Nt)+C[A-Za-z0-9]+_18codeswitch_storage13commit_engine18execution_receipts12census_range9namespace8physical",
+    "namespace_original": "^_R(?:I)?Nv(?:Nt)+C[A-Za-z0-9]+_18codeswitch_storage13commit_engine18execution_receipts12census_range9namespace8original",
+    "inventory_origin": "^_R(?:I)?Nv(?:Nt)+C[A-Za-z0-9]+_18codeswitch_storage13commit_engine18execution_receipts12census_range9namespace16inventory_origin",
+    "controls": "^_R(?:I)?Nv(?:Nt)+C[A-Za-z0-9]+_18codeswitch_storage13commit_engine18execution_receipts12census_range8controls12authenticate",
+    "event_relation": "^_R(?:I)?Nv(?:Nt)+C[A-Za-z0-9]+_18codeswitch_storage13commit_engine18execution_receipts12census_range15event_relations",
+    "original_companion": "^_R(?:I)?Nv(?:Nt)+C[A-Za-z0-9]+_18codeswitch_storage13commit_engine18execution_receipts18original_companion",
+    "footprint_read": "^_R(?:I)?Nv(?:Nt)+C[A-Za-z0-9]+_18codeswitch_storage13commit_engine18execution_receipts9footprint4read$",
+    "anchor": "^_R(?:I)?Nv(?:Nt)+C[A-Za-z0-9]+_18codeswitch_storage13commit_engine18execution_receipts6anchor$",
+    "receipt_charged": "^_R(?:I)?Nv(?:Nt)+C[A-Za-z0-9]+_18codeswitch_storage13commit_engine18execution_receipts12census_range15receipt_charged",
+    "command_at": "^_R(?:I)?Nv(?:Nt)+C[A-Za-z0-9]+_18codeswitch_storage13commit_engine18execution_receipts12census_range10command_at",
+    "related_original": "^_R(?:I)?Nv(?:Nt)+C[A-Za-z0-9]+_18codeswitch_storage13commit_engine18execution_receipts12census_range9namespace29authenticate_related_original",
+    "scan": "^_RINvM(?:Nt)+C[A-Za-z0-9]+_18codeswitch_storage13commit_engine18execution_receipts12census_range9namespaceNtB[0-9A-Za-z]+_4Scan7advance",
+    "project_open": "^_RNvXNtC[A-Za-z0-9]+_9admission25project_selection_fixture.*20open_project_fixture$"
+  },
+  "roles": {
+    "fixed": {
+      "nodes": 199,
+      "symbols": [
+        "_RNvNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts5fixed"
+      ]
+    },
+    "inventory_proof": {
+      "nodes": 398,
+      "symbols": [
+        "_RNvNtCsgmG88kiH5fa_18codeswitch_storage9inventory28authenticate_inventory_proof"
+      ]
+    },
+    "latest_inventory": {
+      "nodes": 203,
+      "symbols": [
+        "_RNvNtCsgmG88kiH5fa_18codeswitch_storage9inventory42authenticated_latest_projection_bounded_in"
+      ]
+    },
+    "projection_ownership": {
+      "nodes": 121,
+      "symbols": [
+        "_RNvNtCsgmG88kiH5fa_18codeswitch_storage9inventory37projection_revision_with_ownership_in"
+      ]
+    },
+    "command_inventory": {
+      "nodes": 424,
+      "symbols": [
+        "_RNvNtCsgmG88kiH5fa_18codeswitch_storage9inventory43authenticated_command_projection_bounded_in"
+      ]
+    },
+    "read_page": {
+      "nodes": 50,
+      "symbols": [
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range9read_pageNCNCNvMs0_NtNtB8_24namespace_initialization7currentNtB8_5Store42advance_namespace_cache_after_native_batch0s_0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range9read_pageNCNvMs0_NtNtB8_24namespace_initialization7currentNtB8_5Store46advance_native_namespace_current_with_dispatch0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range9read_pageNCNvMs0_NtNtNtB8_24namespace_initialization7current9lifecycleNtB8_5Store57advance_native_project_lifecycle_inspection_with_dispatch0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range9read_pageNCNvMs_NtNtNtB8_24namespace_initialization7current17desktop_selectionNtB8_5Store57advance_native_desktop_selection_inspection_with_dispatch0EB8_"
+      ]
+    },
+    "physical": {
+      "nodes": 51,
+      "symbols": [
+        "_RINvNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range9namespace8physicalNCNvMs0_NtNtBa_24namespace_initialization7currentNtBa_5Store46advance_native_namespace_current_with_dispatch0EBa_",
+        "_RINvNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range9namespace8physicalNCNvMs0_NtNtNtBa_24namespace_initialization7current9lifecycleNtBa_5Store57advance_native_project_lifecycle_inspection_with_dispatch0EBa_",
+        "_RINvNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range9namespace8physicalNCNvMs_NtNtNtBa_24namespace_initialization7current17desktop_selectionNtBa_5Store57advance_native_desktop_selection_inspection_with_dispatch0EBa_"
+      ]
+    },
+    "namespace_original": {
+      "nodes": 33,
+      "symbols": [
+        "_RINvNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range9namespace8originalNCNvMs0_NtNtBa_24namespace_initialization7currentNtBa_5Store46advance_native_namespace_current_with_dispatch0EBa_",
+        "_RINvNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range9namespace8originalNCNvMs0_NtNtNtBa_24namespace_initialization7current9lifecycleNtBa_5Store57advance_native_project_lifecycle_inspection_with_dispatch0EBa_",
+        "_RINvNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range9namespace8originalNCNvMs_NtNtNtBa_24namespace_initialization7current17desktop_selectionNtBa_5Store57advance_native_desktop_selection_inspection_with_dispatch0EBa_"
+      ]
+    },
+    "inventory_origin": {
+      "nodes": 14,
+      "symbols": [
+        "_RINvNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range9namespace16inventory_originNCNvMs0_NtNtBa_24namespace_initialization7currentNtBa_5Store46advance_native_namespace_current_with_dispatch0EBa_",
+        "_RINvNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range9namespace16inventory_originNCNvMs0_NtNtNtBa_24namespace_initialization7current9lifecycleNtBa_5Store57advance_native_project_lifecycle_inspection_with_dispatch0EBa_",
+        "_RINvNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range9namespace16inventory_originNCNvMs_NtNtNtBa_24namespace_initialization7current17desktop_selectionNtBa_5Store57advance_native_desktop_selection_inspection_with_dispatch0EBa_"
+      ]
+    },
+    "controls": {
+      "nodes": 36,
+      "symbols": [
+        "_RINvNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range8controls12authenticateNCNvMs0_NtNtBa_24namespace_initialization7currentNtBa_5Store46advance_native_namespace_current_with_dispatch0EBa_",
+        "_RINvNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range8controls12authenticateNCNvMs0_NtNtNtBa_24namespace_initialization7current9lifecycleNtBa_5Store57advance_native_project_lifecycle_inspection_with_dispatch0EBa_",
+        "_RINvNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range8controls12authenticateNCNvMs_NtNtNtBa_24namespace_initialization7current17desktop_selectionNtBa_5Store57advance_native_desktop_selection_inspection_with_dispatch0EBa_"
+      ]
+    },
+    "event_relation": {
+      "nodes": 70,
+      "symbols": [
+        "_RINvNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range15event_relations12public_eventNCNvMs0_NtNtBa_24namespace_initialization7currentNtBa_5Store46advance_native_namespace_current_with_dispatch0EBa_",
+        "_RINvNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range15event_relations12public_eventNCNvMs0_NtNtNtBa_24namespace_initialization7current9lifecycleNtBa_5Store57advance_native_project_lifecycle_inspection_with_dispatch0EBa_",
+        "_RINvNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range15event_relations12public_eventNCNvMs_NtNtNtBa_24namespace_initialization7current17desktop_selectionNtBa_5Store57advance_native_desktop_selection_inspection_with_dispatch0EBa_",
+        "_RINvNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range15event_relations21authenticate_sequenceNCNvMs0_NtNtBa_24namespace_initialization7currentNtBa_5Store46advance_native_namespace_current_with_dispatch0EBa_",
+        "_RINvNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range15event_relations21authenticate_sequenceNCNvMs0_NtNtNtBa_24namespace_initialization7current9lifecycleNtBa_5Store57advance_native_project_lifecycle_inspection_with_dispatch0EBa_",
+        "_RINvNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range15event_relations21authenticate_sequenceNCNvMs_NtNtNtBa_24namespace_initialization7current17desktop_selectionNtBa_5Store57advance_native_desktop_selection_inspection_with_dispatch0EBa_",
+        "_RINvNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range15event_relations3rowNCNvMs0_NtNtBa_24namespace_initialization7currentNtBa_5Store46advance_native_namespace_current_with_dispatch0EBa_",
+        "_RINvNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range15event_relations3rowNCNvMs_NtNtNtBa_24namespace_initialization7current17desktop_selectionNtBa_5Store57advance_native_desktop_selection_inspection_with_dispatch0EBa_",
+        "_RINvNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range15event_relations8relationNCNvMs0_NtNtBa_24namespace_initialization7currentNtBa_5Store46advance_native_namespace_current_with_dispatch0EBa_",
+        "_RINvNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range15event_relations8relationNCNvMs0_NtNtNtBa_24namespace_initialization7current9lifecycleNtBa_5Store57advance_native_project_lifecycle_inspection_with_dispatch0EBa_",
+        "_RINvNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range15event_relations8relationNCNvMs_NtNtNtBa_24namespace_initialization7current17desktop_selectionNtBa_5Store57advance_native_desktop_selection_inspection_with_dispatch0EBa_"
+      ]
+    },
+    "original_companion": {
+      "nodes": 234,
+      "symbols": [
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion12authenticateNCNvMs0_NtNtB8_24namespace_initialization7currentNtB8_5Store46advance_native_namespace_current_with_dispatch0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion12authenticateNCNvMs0_NtNtNtB8_24namespace_initialization7current9lifecycleNtB8_5Store57advance_native_project_lifecycle_inspection_with_dispatch0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion12authenticateNCNvMs_NtNtNtB8_24namespace_initialization7current17desktop_selectionNtB8_5Store57advance_native_desktop_selection_inspection_with_dispatch0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion15charge_originalNCNvMs_NtNtNtB8_24namespace_initialization7current17desktop_selectionNtB8_5Store57advance_native_desktop_selection_inspection_with_dispatch0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion18authenticate_writeNCINvMs0_NtNtB8_24namespace_initialization20provider_connectionsNtB8_5Store42read_provider_connections_current_observedNCNvB1Y_33read_provider_connections_current0E0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion18authenticate_writeNCNCNvMs_NtNtNtB8_24namespace_initialization7current17desktop_selectionNtB8_5Store57prepare_native_desktop_selection_inspection_with_dispatch00EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion18authenticate_writeNCNvMNtB4_9lifecycleNtB8_5Store43read_workspace_lifecycle_original_inventory0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion18authenticate_writeNCNvMNtNtB4_15desktop_project9selectionNtB8_5Store45commit_native_desktop_selection_with_dispatchs1_0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion18authenticate_writeNCNvMs0_NtNtB8_24namespace_initialization7currentNtB8_5Store29read_native_namespace_current0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion18authenticate_writeNCNvMs0_NtNtB8_24namespace_initialization7currentNtB8_5Store46advance_native_namespace_current_with_dispatch0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion18authenticate_writeNCNvMs0_NtNtB8_24namespace_initialization7currentNtB8_5Store46advance_native_namespace_current_with_dispatchs_0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion18authenticate_writeNCNvMs0_NtNtNtB8_24namespace_initialization7current9lifecycleNtB8_5Store57advance_native_project_lifecycle_inspection_with_dispatch0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion18authenticate_writeNCNvMs_NtB4_13tool_approvalNtB8_5Store27read_tool_approval_original0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion18authenticate_writeNCNvMs_NtNtNtB8_24namespace_initialization7current17desktop_selectionNtB8_5Store57advance_native_desktop_selection_inspection_with_dispatch0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion18authenticate_writeNCNvMs_NtNtNtB8_24namespace_initialization7current17desktop_selectionNtB8_5Store57advance_native_desktop_selection_inspection_with_dispatchs_0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion18authenticate_writeNCNvNtNtB8_24namespace_initialization20provider_connections6verifys3_0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion20authenticate_primaryNCINvMs0_NtNtB8_24namespace_initialization20provider_connectionsNtB8_5Store42read_provider_connections_current_observedNCNvB20_33read_provider_connections_current0E0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion20authenticate_primaryNCNCNvMs_NtNtNtB8_24namespace_initialization7current17desktop_selectionNtB8_5Store57prepare_native_desktop_selection_inspection_with_dispatch00EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion20authenticate_primaryNCNvMNtB4_9lifecycleNtB8_5Store43read_workspace_lifecycle_original_inventory0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion20authenticate_primaryNCNvMNtNtB4_15desktop_project9selectionNtB8_5Store45commit_native_desktop_selection_with_dispatchs1_0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion20authenticate_primaryNCNvMs0_NtNtB8_24namespace_initialization7currentNtB8_5Store29read_native_namespace_current0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion20authenticate_primaryNCNvMs0_NtNtB8_24namespace_initialization7currentNtB8_5Store46advance_native_namespace_current_with_dispatch0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion20authenticate_primaryNCNvMs0_NtNtB8_24namespace_initialization7currentNtB8_5Store46advance_native_namespace_current_with_dispatchs_0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion20authenticate_primaryNCNvMs0_NtNtNtB8_24namespace_initialization7current9lifecycleNtB8_5Store57advance_native_project_lifecycle_inspection_with_dispatch0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion20authenticate_primaryNCNvMs_NtB4_13tool_approvalNtB8_5Store27read_tool_approval_original0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion20authenticate_primaryNCNvMs_NtNtNtB8_24namespace_initialization7current17desktop_selectionNtB8_5Store57advance_native_desktop_selection_inspection_with_dispatch0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion20authenticate_primaryNCNvMs_NtNtNtB8_24namespace_initialization7current17desktop_selectionNtB8_5Store57advance_native_desktop_selection_inspection_with_dispatchs_0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion20authenticate_primaryNCNvNtNtB8_24namespace_initialization20provider_connections6verifys3_0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion21finish_original_proofNCNvMs0_NtNtB8_24namespace_initialization7currentNtB8_5Store46advance_native_namespace_current_with_dispatch0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion21finish_original_proofNCNvMs0_NtNtNtB8_24namespace_initialization7current9lifecycleNtB8_5Store57advance_native_project_lifecycle_inspection_with_dispatch0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion21finish_original_proofNCNvMs_NtNtNtB8_24namespace_initialization7current17desktop_selectionNtB8_5Store57advance_native_desktop_selection_inspection_with_dispatch0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion27authenticate_original_proofNCINvMs0_NtNtB8_24namespace_initialization20provider_connectionsNtB8_5Store42read_provider_connections_current_observedNCNvB27_33read_provider_connections_current0E0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion27authenticate_original_proofNCNCNvMs_NtNtNtB8_24namespace_initialization7current17desktop_selectionNtB8_5Store57prepare_native_desktop_selection_inspection_with_dispatch00EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion27authenticate_original_proofNCNvMNtB4_9lifecycleNtB8_5Store43read_workspace_lifecycle_original_inventory0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion27authenticate_original_proofNCNvMNtNtB4_15desktop_project9selectionNtB8_5Store45commit_native_desktop_selection_with_dispatchs1_0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion27authenticate_original_proofNCNvMs0_NtNtB8_24namespace_initialization7currentNtB8_5Store29read_native_namespace_current0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion27authenticate_original_proofNCNvMs0_NtNtB8_24namespace_initialization7currentNtB8_5Store46advance_native_namespace_current_with_dispatch0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion27authenticate_original_proofNCNvMs0_NtNtB8_24namespace_initialization7currentNtB8_5Store46advance_native_namespace_current_with_dispatchs_0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion27authenticate_original_proofNCNvMs0_NtNtNtB8_24namespace_initialization7current9lifecycleNtB8_5Store57advance_native_project_lifecycle_inspection_with_dispatch0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion27authenticate_original_proofNCNvMs_NtNtNtB8_24namespace_initialization7current17desktop_selectionNtB8_5Store57advance_native_desktop_selection_inspection_with_dispatch0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion27authenticate_original_proofNCNvMs_NtNtNtB8_24namespace_initialization7current17desktop_selectionNtB8_5Store57advance_native_desktop_selection_inspection_with_dispatchs_0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion27authenticate_original_proofNCNvNtNtB8_24namespace_initialization20provider_connections6verifys3_0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion28authenticate_primary_receiptNCINvMs0_NtNtB8_24namespace_initialization20provider_connectionsNtB8_5Store42read_provider_connections_current_observedNCNvB28_33read_provider_connections_current0E0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion28authenticate_primary_receiptNCNCNvMs_NtNtNtB8_24namespace_initialization7current17desktop_selectionNtB8_5Store57prepare_native_desktop_selection_inspection_with_dispatch00EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion28authenticate_primary_receiptNCNvMNtB4_9lifecycleNtB8_5Store43read_workspace_lifecycle_original_inventory0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion28authenticate_primary_receiptNCNvMNtNtB4_15desktop_project9selectionNtB8_5Store45commit_native_desktop_selection_with_dispatchs1_0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion28authenticate_primary_receiptNCNvMs0_NtNtB8_24namespace_initialization7currentNtB8_5Store29read_native_namespace_current0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion28authenticate_primary_receiptNCNvMs0_NtNtB8_24namespace_initialization7currentNtB8_5Store46advance_native_namespace_current_with_dispatch0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion28authenticate_primary_receiptNCNvMs0_NtNtB8_24namespace_initialization7currentNtB8_5Store46advance_native_namespace_current_with_dispatchs_0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion28authenticate_primary_receiptNCNvMs0_NtNtNtB8_24namespace_initialization7current9lifecycleNtB8_5Store57advance_native_project_lifecycle_inspection_with_dispatch0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion28authenticate_primary_receiptNCNvMs_NtB4_13tool_approvalNtB8_5Store27read_tool_approval_original0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion28authenticate_primary_receiptNCNvMs_NtNtNtB8_24namespace_initialization7current17desktop_selectionNtB8_5Store57advance_native_desktop_selection_inspection_with_dispatch0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion28authenticate_primary_receiptNCNvMs_NtNtNtB8_24namespace_initialization7current17desktop_selectionNtB8_5Store57advance_native_desktop_selection_inspection_with_dispatchs_0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion28authenticate_primary_receiptNCNvNtNtB8_24namespace_initialization20provider_connections6verifys3_0EB8_",
+        "_RNvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts18original_companion21authenticate_selected"
+      ]
+    },
+    "footprint_read": {
+      "nodes": 144,
+      "symbols": [
+        "_RNvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts9footprint4read"
+      ]
+    },
+    "anchor": {
+      "nodes": 43,
+      "symbols": [
+        "_RNvNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts6anchor"
+      ]
+    },
+    "receipt_charged": {
+      "nodes": 128,
+      "symbols": [
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range15receipt_chargedNCINvMs0_NtNtB8_24namespace_initialization20provider_connectionsNtB8_5Store42read_provider_connections_current_observedNCNvB1P_33read_provider_connections_current0E0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range15receipt_chargedNCNvMs0_NtNtB8_24namespace_initialization7currentNtB8_5Store29read_native_namespace_current0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range15receipt_chargedNCNvMs0_NtNtB8_24namespace_initialization7currentNtB8_5Store46advance_native_namespace_current_with_dispatch0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range15receipt_chargedNCNvMs0_NtNtB8_24namespace_initialization7currentNtB8_5Store46prepare_native_namespace_current_with_dispatch0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range15receipt_chargedNCNvMs0_NtNtNtB8_24namespace_initialization7current9lifecycleNtB8_5Store57advance_native_project_lifecycle_inspection_with_dispatch0EB8_",
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range15receipt_chargedNCNvMs_NtNtNtB8_24namespace_initialization7current17desktop_selectionNtB8_5Store57advance_native_desktop_selection_inspection_with_dispatch0EB8_"
+      ]
+    },
+    "command_at": {
+      "nodes": 6,
+      "symbols": [
+        "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range10command_atNCNvMs0_NtNtB8_24namespace_initialization7currentNtB8_5Store46advance_native_namespace_current_with_dispatch0EB8_"
+      ]
+    },
+    "related_original": {
+      "nodes": 0,
+      "symbols": []
+    },
+    "scan": {
+      "nodes": 54,
+      "symbols": [
+        "_RINvMNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range9namespaceNtB3_4Scan7advanceNCNvMs0_NtNtBb_24namespace_initialization7currentNtBb_5Store46advance_native_namespace_current_with_dispatch0EBb_",
+        "_RINvMNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range9namespaceNtB3_4Scan7advanceNCNvMs0_NtNtNtBb_24namespace_initialization7current9lifecycleNtBb_5Store57advance_native_project_lifecycle_inspection_with_dispatch0EBb_",
+        "_RINvMNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range9namespaceNtB3_4Scan7advanceNCNvMs_NtNtNtBb_24namespace_initialization7current17desktop_selectionNtBb_5Store57advance_native_desktop_selection_inspection_with_dispatch0EBb_"
+      ]
+    },
+    "project_open": {
+      "nodes": 3,
+      "symbols": [
+        "_RNvXNtCsu3LmCb4BJW_9admission25project_selection_fixtureNtNtCs4kR005BuaTd_23codeswitch_orchestrator7service18CoordinatorServiceNtB2_23ProjectSelectionFixture20open_project_fixture"
+      ]
+    }
+  },
+  "scopes": {
+    "worker": {
+      "total": 4167,
+      "physical": 3102,
+      "scan_total": 3459,
+      "fixed_total": 875,
+      "inventory_proof_total": 555,
+      "inventory_under_fixed_total": 342,
+      "scan_fixed_total": 863,
+      "scan_inventory_total": 549,
+      "scan_inventory_under_fixed_total": 338,
+      "original_page_read_page": 239,
+      "scan_other": 65,
+      "original_page_post_read": 53,
+      "outside_scan": 708
+    },
+    "project_open": {
+      "total": 1993,
+      "physical": 1338,
+      "scan_total": 1488,
+      "fixed_total": 363,
+      "inventory_proof_total": 246,
+      "inventory_under_fixed_total": 152,
+      "scan_fixed_total": 363,
+      "scan_inventory_total": 246,
+      "scan_inventory_under_fixed_total": 152,
+      "original_page_read_page": 94,
+      "scan_other": 30,
+      "original_page_post_read": 26,
+      "outside_scan": 505
+    },
+    "outside_project_open": {
+      "total": 2174,
+      "physical": 1764,
+      "scan_total": 1971,
+      "fixed_total": 512,
+      "scan_fixed_total": 500,
+      "inventory_proof_total": 309,
+      "inventory_under_fixed_total": 190,
+      "scan_inventory_total": 303,
+      "scan_inventory_under_fixed_total": 186,
+      "original_page_read_page": 145,
+      "scan_other": 35,
+      "original_page_post_read": 27,
+      "outside_scan": 203
+    }
+  },
+  "disjointBranches": {
+    "worker": {
+      "physical_private_control": 1113,
+      "physical_ordinary_original": 1029,
+      "physical_event_relation": 382,
+      "physical_public_inventory": 293,
+      "physical_projection_second_proof": 273,
+      "physical_other": 12,
+      "original_page_read_page": 239,
+      "scan_other": 65,
+      "original_page_post_read": 53,
+      "outside_scan": 708
+    },
+    "project_open": {
+      "physical_private_control": 465,
+      "physical_ordinary_original": 444,
+      "physical_event_relation": 163,
+      "physical_public_inventory": 131,
+      "physical_projection_second_proof": 129,
+      "physical_other": 6,
+      "original_page_read_page": 94,
+      "scan_other": 30,
+      "original_page_post_read": 26,
+      "outside_scan": 505
+    },
+    "outside_project_open": {
+      "physical_private_control": 648,
+      "physical_ordinary_original": 585,
+      "physical_public_inventory": 162,
+      "physical_event_relation": 219,
+      "physical_projection_second_proof": 144,
+      "original_page_read_page": 145,
+      "scan_other": 35,
+      "original_page_post_read": 27,
+      "outside_scan": 203,
+      "physical_other": 6
+    }
+  },
+  "disjointScanFixedBranches": {
+    "worker": {
+      "physical_private_control / footprint": 193,
+      "physical_private_control / other_private_content": 45,
+      "physical_ordinary_original / footprint": 276,
+      "physical_ordinary_original / other_private_content": 35,
+      "physical_event_relation / footprint": 77,
+      "physical_event_relation / other_private_content": 21,
+      "physical_projection_second_proof / footprint": 47,
+      "physical_projection_second_proof / anchor": 60,
+      "physical_projection_second_proof / other_private_content": 2,
+      "original_page_read_page / footprint": 55,
+      "original_page_read_page / other_private_content": 4,
+      "original_page_read_page / anchor": 22,
+      "original_page_post_read / footprint": 24,
+      "physical_private_control / anchor": 2
+    },
+    "project_open": {
+      "physical_private_control / footprint": 70,
+      "physical_private_control / other_private_content": 18,
+      "physical_ordinary_original / footprint": 123,
+      "physical_ordinary_original / other_private_content": 17,
+      "physical_event_relation / footprint": 32,
+      "physical_event_relation / other_private_content": 10,
+      "physical_projection_second_proof / footprint": 26,
+      "physical_projection_second_proof / anchor": 21,
+      "physical_projection_second_proof / other_private_content": 1,
+      "original_page_read_page / footprint": 21,
+      "original_page_read_page / other_private_content": 1,
+      "original_page_read_page / anchor": 11,
+      "original_page_post_read / footprint": 11,
+      "physical_private_control / anchor": 1
+    },
+    "outside_project_open": {
+      "physical_private_control / footprint": 123,
+      "physical_private_control / other_private_content": 27,
+      "physical_ordinary_original / footprint": 153,
+      "physical_ordinary_original / other_private_content": 18,
+      "physical_event_relation / footprint": 45,
+      "physical_projection_second_proof / anchor": 39,
+      "original_page_read_page / footprint": 34,
+      "original_page_read_page / anchor": 11,
+      "original_page_post_read / footprint": 13,
+      "physical_event_relation / other_private_content": 11,
+      "physical_projection_second_proof / footprint": 21,
+      "physical_private_control / anchor": 1,
+      "original_page_read_page / other_private_content": 3,
+      "physical_projection_second_proof / other_private_content": 1
+    }
+  },
+  "disjointScanFixedInventoryStages": {
+    "worker": {
+      "physical_private_control / C_projection": 31,
+      "physical_private_control / B_latest_command": 34,
+      "physical_private_control / A_original_command": 33,
+      "physical_ordinary_original / B_latest_command": 50,
+      "physical_ordinary_original / C_projection": 34,
+      "physical_ordinary_original / A_original_command": 34,
+      "physical_event_relation / A_original_command": 18,
+      "physical_event_relation / B_latest_command": 12,
+      "physical_projection_second_proof / B_latest_command": 16,
+      "physical_projection_second_proof / C_projection": 16,
+      "physical_projection_second_proof / A_original_command": 8,
+      "original_page_read_page / C_projection": 7,
+      "original_page_read_page / B_latest_command": 13,
+      "original_page_read_page / A_original_command": 12,
+      "original_page_post_read / B_latest_command": 4,
+      "original_page_post_read / C_projection": 4,
+      "physical_event_relation / C_projection": 9,
+      "original_page_post_read / A_original_command": 3
+    },
+    "project_open": {
+      "physical_private_control / C_projection": 13,
+      "physical_private_control / B_latest_command": 14,
+      "physical_private_control / A_original_command": 16,
+      "physical_ordinary_original / B_latest_command": 20,
+      "physical_ordinary_original / C_projection": 17,
+      "physical_ordinary_original / A_original_command": 17,
+      "physical_event_relation / A_original_command": 11,
+      "physical_event_relation / B_latest_command": 4,
+      "physical_projection_second_proof / B_latest_command": 7,
+      "physical_projection_second_proof / C_projection": 8,
+      "physical_projection_second_proof / A_original_command": 2,
+      "original_page_read_page / C_projection": 6,
+      "original_page_read_page / B_latest_command": 8,
+      "original_page_read_page / A_original_command": 5,
+      "original_page_post_read / B_latest_command": 2,
+      "original_page_post_read / C_projection": 1,
+      "physical_event_relation / C_projection": 1
+    },
+    "outside_project_open": {
+      "physical_private_control / B_latest_command": 20,
+      "physical_private_control / A_original_command": 17,
+      "physical_ordinary_original / C_projection": 17,
+      "physical_ordinary_original / B_latest_command": 30,
+      "physical_ordinary_original / A_original_command": 17,
+      "physical_event_relation / C_projection": 8,
+      "physical_event_relation / B_latest_command": 8,
+      "physical_projection_second_proof / B_latest_command": 9,
+      "physical_projection_second_proof / C_projection": 8,
+      "physical_projection_second_proof / A_original_command": 6,
+      "original_page_read_page / A_original_command": 7,
+      "original_page_post_read / B_latest_command": 2,
+      "original_page_post_read / C_projection": 3,
+      "physical_private_control / C_projection": 18,
+      "original_page_read_page / B_latest_command": 5,
+      "physical_event_relation / A_original_command": 7,
+      "original_page_read_page / C_projection": 1,
+      "original_page_post_read / A_original_command": 3
+    }
+  },
+  "immediateScanChildren": {
+    "worker": {
+      "physical": 3102,
+      "read_page": 239,
+      "_RNvMNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_rangeNtB2_8RangeCut8complete": 25,
+      "_RINvNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts6digestTRNtNtCshxvaOLs88l5_5alloc6string6StringjxTB1m_B1m_EEEB6_": 24,
+      "footprint_read": 29,
+      "receipt_charged": 23,
+      "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts17archive_exclusion14charge_privateNCNvMs_NtNtNtB8_24namespace_initialization7current17desktop_selectionNtB8_5Store57advance_native_desktop_selection_inspection_with_dispatch0EB8_": 1,
+      "_RINvNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts6digestTRNtNtCshxvaOLs88l5_5alloc6string6StringRINtNtB1q_3vec3VecNtNtB2_12census_range9RangeFactEIB20_NtNtB2_9footprint5WriteEEEB6_": 3,
+      "_RINvMs1_CsfYuybZtz2xU_8rusqliteNtB6_10Connection9query_rowxRSRDNtNtNtB6_5types6to_sql5ToSqlEL_NCINvMNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range9namespaceNtB1A_4Scan7advanceNCNvMs_NtNtNtB1I_24namespace_initialization7current17desktop_selectionNtB1I_5Store57advance_native_desktop_selection_inspection_with_dispatch0Es0_0EB1I_": 1,
+      "_RINvMs1_CsfYuybZtz2xU_8rusqliteNtB6_10Connection9query_rowxRSRDNtNtNtB6_5types6to_sql5ToSqlEL_NCINvMNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range9namespaceNtB1A_4Scan7advanceNCNvMs0_NtNtNtB1I_24namespace_initialization7current9lifecycleNtB1I_5Store57advance_native_project_lifecycle_inspection_with_dispatch0Es0_0EB1I_": 1,
+      "_RINvMs1_CsfYuybZtz2xU_8rusqliteNtB6_10Connection9query_rowxRSRDNtNtNtB6_5types6to_sql5ToSqlEL_NCINvMNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range9namespaceNtB1A_4Scan7advanceNCNvMs0_NtNtB1I_24namespace_initialization7currentNtB1I_5Store46advance_native_namespace_current_with_dispatch0Es0_0EB1I_": 8,
+      "_RNvXsp_NtCs8Mbv00yxnRz_4core6resultINtB5_6ResultyNtCsgmG88kiH5fa_18codeswitch_storage5ErrorENtNtNtB7_3ops9try_trait3Try6branchBN_": 1,
+      "command_at": 1,
+      "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts17archive_exclusion14charge_privateNCNvMs0_NtNtB8_24namespace_initialization7currentNtB8_5Store46advance_native_namespace_current_with_dispatch0EB8_": 1
+    },
+    "project_open": {
+      "physical": 1338,
+      "read_page": 94,
+      "_RNvMNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_rangeNtB2_8RangeCut8complete": 13,
+      "_RINvNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts6digestTRNtNtCshxvaOLs88l5_5alloc6string6StringjxTB1m_B1m_EEEB6_": 13,
+      "footprint_read": 14,
+      "receipt_charged": 12,
+      "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts17archive_exclusion14charge_privateNCNvMs_NtNtNtB8_24namespace_initialization7current17desktop_selectionNtB8_5Store57advance_native_desktop_selection_inspection_with_dispatch0EB8_": 1,
+      "_RINvNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts6digestTRNtNtCshxvaOLs88l5_5alloc6string6StringRINtNtB1q_3vec3VecNtNtB2_12census_range9RangeFactEIB20_NtNtB2_9footprint5WriteEEEB6_": 1,
+      "_RINvMs1_CsfYuybZtz2xU_8rusqliteNtB6_10Connection9query_rowxRSRDNtNtNtB6_5types6to_sql5ToSqlEL_NCINvMNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range9namespaceNtB1A_4Scan7advanceNCNvMs_NtNtNtB1I_24namespace_initialization7current17desktop_selectionNtB1I_5Store57advance_native_desktop_selection_inspection_with_dispatch0Es0_0EB1I_": 1,
+      "_RINvMs1_CsfYuybZtz2xU_8rusqliteNtB6_10Connection9query_rowxRSRDNtNtNtB6_5types6to_sql5ToSqlEL_NCINvMNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range9namespaceNtB1A_4Scan7advanceNCNvMs0_NtNtNtB1I_24namespace_initialization7current9lifecycleNtB1I_5Store57advance_native_project_lifecycle_inspection_with_dispatch0Es0_0EB1I_": 1
+    },
+    "outside_project_open": {
+      "physical": 1764,
+      "read_page": 145,
+      "_RINvNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts6digestTRNtNtCshxvaOLs88l5_5alloc6string6StringjxTB1m_B1m_EEEB6_": 11,
+      "footprint_read": 15,
+      "_RNvMNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_rangeNtB2_8RangeCut8complete": 12,
+      "receipt_charged": 11,
+      "_RINvMs1_CsfYuybZtz2xU_8rusqliteNtB6_10Connection9query_rowxRSRDNtNtNtB6_5types6to_sql5ToSqlEL_NCINvMNtNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts12census_range9namespaceNtB1A_4Scan7advanceNCNvMs0_NtNtB1I_24namespace_initialization7currentNtB1I_5Store46advance_native_namespace_current_with_dispatch0Es0_0EB1I_": 8,
+      "_RNvXsp_NtCs8Mbv00yxnRz_4core6resultINtB5_6ResultyNtCsgmG88kiH5fa_18codeswitch_storage5ErrorENtNtNtB7_3ops9try_trait3Try6branchBN_": 1,
+      "_RINvNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts6digestTRNtNtCshxvaOLs88l5_5alloc6string6StringRINtNtB1q_3vec3VecNtNtB2_12census_range9RangeFactEIB20_NtNtB2_9footprint5WriteEEEB6_": 2,
+      "command_at": 1,
+      "_RINvNtNtNtCsgmG88kiH5fa_18codeswitch_storage13commit_engine18execution_receipts17archive_exclusion14charge_privateNCNvMs0_NtNtB8_24namespace_initialization7currentNtB8_5Store46advance_native_namespace_current_with_dispatch0EB8_": 1
+    }
+  }
+}

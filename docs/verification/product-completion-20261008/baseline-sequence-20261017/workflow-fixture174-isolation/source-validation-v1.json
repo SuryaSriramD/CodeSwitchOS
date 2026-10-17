@@ -1,0 +1,77 @@
+{
+  "at": "2026-10-17T11:56:17.009796+00:00",
+  "checks": [
+    {
+      "name": "grant exact helper removal inverse",
+      "passed": true
+    },
+    {
+      "name": "workflow exact call/comment inverse",
+      "passed": true
+    },
+    {
+      "name": "all four entire test bodies byte-identical",
+      "passed": true
+    },
+    {
+      "name": "helper test-only sibling visibility",
+      "passed": true
+    },
+    {
+      "name": "helper uses original retained view only",
+      "passed": true
+    },
+    {
+      "name": "production prepare byte-identical",
+      "passed": true
+    },
+    {
+      "name": "apps/desktop/src-tauri/src/native_activity_github_publication_grant.rs clone matches candidate",
+      "passed": true
+    },
+    {
+      "name": "apps/desktop/src-tauri/src/native_activity_github_publication_grant.rs root unchanged",
+      "passed": true
+    },
+    {
+      "name": "apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs clone matches candidate",
+      "passed": true
+    },
+    {
+      "name": "apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs root unchanged",
+      "passed": true
+    },
+    {
+      "name": "exact original172 unique1516 membership",
+      "passed": true
+    },
+    {
+      "name": "affected scope11grant plus4workflow",
+      "passed": true
+    },
+    {
+      "name": "two nested grant regression cases",
+      "passed": true
+    }
+  ],
+  "checkCount": 13,
+  "cloneClassification": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_github_publication_grant.rs",
+      "cloneBefore": "absent",
+      "metadata": null
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+      "cloneBefore": "identical-to-current-root-and-preserved174v2",
+      "metadata": {
+        "sha256": "f83f438e68edd4325d542600bb4b3cfe330d6972d5c10aaf567c7b23e6d62bbd",
+        "bytes": 11176,
+        "mode": 448
+      }
+    }
+  ],
+  "noConcurrentWriter": "browser_recovery confirmed it is not writing this checkout; parent assigned only these two files",
+  "noRuntimeOrFormatter": true,
+  "rootSourceUnchanged": true
+}

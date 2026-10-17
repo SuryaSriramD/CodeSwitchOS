@@ -1,0 +1,12 @@
+{
+  "status": "failed",
+  "observedOn": "2026-10-15",
+  "packaging": {"passed": 113, "failed": 0},
+  "typecheck": "passed",
+  "ui": {"filesPassed": 223, "testsPassed": 2943, "testsSkipped": 1, "workerStartupErrors": 4, "filesNotStarted": ["ProjectHistory.test.tsx", "OfflineBackup.test.tsx", "IntegrationCandidates.test.tsx", "ContextPreview.test.tsx"]},
+  "notRun": ["editor-services", "production-build", "packaged-themes"],
+  "sourceStable": false,
+  "sourceError": "Concurrent scripts/progress.mjs edit observed; final source capture threw Git checkout changed during source capture. No unchanged candidate qualification claimed.",
+  "originalAssertionsAndDeadlines": "unchanged",
+  "testLog": "application.log"
+}

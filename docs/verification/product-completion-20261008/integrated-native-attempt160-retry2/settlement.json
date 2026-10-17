@@ -1,0 +1,23 @@
+{
+  "observedAt": "2026-10-16T11:25:40.923305+00:00",
+  "parentSession": 87821,
+  "parentToolExitCode": 0,
+  "allCommandsClosedWithoutSignal": true,
+  "matchingNativeBuildOrTestProcesses": [],
+  "signalsSent": false,
+  "resultSha256": "658988de4bedab6334c7df56167bdeb3cf4143ddb960fe12202c8c09adb81df6",
+  "sourceStable": true,
+  "sourceSha256": "0a287291d71daef6b82ddc4e0cf41c8ca8d665dfa561f88f38f94f374de3673b",
+  "sourceIdentitySha256": "593119b855a33f2185683aff55e24e36f7b40e1712908729d1ec0d28b99ef17a",
+  "sourceEntries": 2308,
+  "onlyChangedFileFrom159": [
+    "crates/orchestrator/tests/workspace_observation/inventory.rs"
+  ],
+  "commandLogDigestsVerified": 2,
+  "exactTestsPassed": 27,
+  "exactTestsFailed": 0,
+  "exactTestsIgnored": 0,
+  "duration": "17.45s",
+  "sourceAndIdentityDigestsIndependentlyRecomputed": true,
+  "scope": "Local SQLCipher/Git/blob tests with synthetic mount. No provider/live/installed/fullworkspace acceptance. Named native/process observations are bounded."
+}

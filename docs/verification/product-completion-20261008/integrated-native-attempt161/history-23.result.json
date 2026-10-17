@@ -1,0 +1,53 @@
+{
+  "name": "history-23",
+  "exactTest": "service::projects::selection::tests::actual_lifecycle_deletion_before_selection_publisher_blocks_write",
+  "crate": "codeswitch-orchestrator",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "service::projects::selection::tests::actual_lifecycle_deletion_before_selection_publisher_blocks_write",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--exact",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-16T11:49:10.985Z",
+  "finishedAt": "2026-10-16T11:49:11.678Z",
+  "durationMs": 693,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logBytes": 1017,
+  "logSha256": "6ffa17b8260fe27767b1f8367f796a3489009a33dec0ab80181b8e96f667c57b",
+  "nativeResults": {
+    "expected": "service::projects::selection::tests::actual_lifecycle_deletion_before_selection_publisher_blocks_write",
+    "announced": [
+      1
+    ],
+    "selected": [
+      "service::projects::selection::tests::actual_lifecycle_deletion_before_selection_publisher_blocks_write"
+    ],
+    "summaries": [
+      {
+        "outcome": "ok",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0,
+        "measured": 0,
+        "filtered": 2466,
+        "duration": "0.24s"
+      }
+    ],
+    "passed": true
+  },
+  "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+}

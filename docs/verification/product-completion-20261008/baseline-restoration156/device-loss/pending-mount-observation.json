@@ -1,0 +1,9 @@
+{
+  "observedAt": "2026-10-15T18:50:34.540913+00:00",
+  "processNames": [
+    "77872 77857    02:50 S    /usr/sbin/diskutil"
+  ],
+  "matchingMounts": [],
+  "projectPathPresent": false,
+  "scope": "Read-only observation while the original read-only diskutil mount remains pending. No process signal or second mount/repair request."
+}

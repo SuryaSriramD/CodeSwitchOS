@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "finishedAt": "2026-10-17T12:41:17.600Z",
+  "status": "passed",
+  "sourceStable": true,
+  "interrupted": false,
+  "checksPath": "docs/verification/product-completion-20261008/baseline-browser-build177/checks.json"
+}

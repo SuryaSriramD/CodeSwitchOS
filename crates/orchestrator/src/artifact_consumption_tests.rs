@@ -9,6 +9,12 @@ use crate::workspace_jobs::WorkspacePreparationStatus;
 use codeswitch_workspace::VolumeCancellation;
 use std::time::Duration;
 
+#[path = "artifact_consumption_census_diagnostic.rs"]
+mod census_diagnostic;
+
+#[path = "artifact_dependencies_inventory_tests.rs"]
+mod dependency_inventory;
+
 fn producer(f: &Fixture, versions: usize) -> Vec<WorkerArtifactRecord> {
     let job = f.create(0);
     let fake = f.fake(job.job_id);
@@ -1426,9 +1432,18 @@ fn interrupted_setup(case: SetupInterruption) {
                     if inspection.progress().complete {
                         break;
                     }
-                    store
+                    let before = inspection.progress();
+                    if let Err(error) = store
                         .advance_native_namespace_current_with_dispatch(&gate, &mut inspection)
-                        .unwrap();
+                    {
+                        // Read-only fixture metadata locates the failed page;
+                        // it cannot replace the real inspection or its error.
+                        panic!(
+                            "Admission reinspection failed: {error:?}; before={before:?}; after={:?}; rawDiagnostic={}",
+                            inspection.progress(),
+                            census_diagnostic::describe(&f.database, &before),
+                        );
+                    }
                 }
                 assert!(inspection.progress().complete);
                 assert!(!inspection.progress().interrupted);

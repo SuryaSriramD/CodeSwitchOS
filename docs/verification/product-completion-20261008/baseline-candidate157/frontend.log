@@ -1,0 +1,21 @@
+{
+  "command": [
+    "pnpm",
+    "test"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+$ pnpm --filter @codeswitchos/desktop test
+$ vitest run
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+
+ Test Files  231 passed (231)
+      Tests  3075 passed | 1 skipped (3076)
+   Start at  12:30:11
+   Duration  174.35s (transform 16.59s, setup 27.96s, import 41.63s, tests 140.03s, environment 103.45s)
+

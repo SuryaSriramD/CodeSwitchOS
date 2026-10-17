@@ -1,0 +1,29 @@
+{
+  "observedAt": "2026-10-16T07:59:34.731635+00:00",
+  "case": "startup-bookkeeping",
+  "processObservation": {
+    "schema": 1,
+    "caseId": "startup-bookkeeping",
+    "observedAt": "2026-10-16T07:59:34.630Z",
+    "status": "observed",
+    "originalTest": null,
+    "groupMembers": [],
+    "descendants": [],
+    "fixtureCandidates": [],
+    "markerOnlyCandidates": 0,
+    "limits": [
+      "Single read-only process-table observation, not a stable lifetime or universal descendant-settlement proof.",
+      "No signals were sent. Matching script text or a numeric PID is never cleanup authority.",
+      "Separately grouped/reparented fixtures are included by source markers, but unmarked escaped processes cannot be excluded.",
+      "Any marker-only candidate or interpreter mismatch prevents a clean exact-fixture absence claim until reviewed.",
+      "No process argv, inherited environment, file contents, keys, or credentials are emitted."
+    ]
+  },
+  "logStable": true,
+  "logSha256": "c5af41cd2f2c0ebc336594129791ca9b66a9cf62158c78961df8856118ad75ee",
+  "processObservationSha256": "f28b8cc7b9078029cd75ba01085217d0e0e08e71075b381b5d9c437747aa7795",
+  "signalsSent": false,
+  "scope": "Exact test process/group and source-marked local Python protocol fixtures absent. Source fixture performs no OS descendant spawn; output-children is JSON output only. Not a universal host process or unmarked escaped-descendant attestation.",
+  "sourceMap": "target/completion160/startup-settlement-map",
+  "originalResultUnchanged": true
+}

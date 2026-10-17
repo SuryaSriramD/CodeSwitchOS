@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-10-15T13:49:26.917000+00:00",
+  "repository": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS",
+  "scope": "Step1 / BASE-03 source-only pure-FD differential; no root modification or execution.",
+  "modes": [
+    0,
+    2
+  ],
+  "notPerformed": [
+    "compilation",
+    "Cargo",
+    "probe execution",
+    "network/host configuration",
+    "downloads",
+    "production activation"
+  ],
+  "files": [
+    {
+      "path": "fd-control-fixture.c",
+      "sha256": "9290d5f1cfcf86b13385770fd40587ff51fa238e5df2696c743b582b663b72ce",
+      "bytes": 18910
+    },
+    {
+      "path": "fd-control-probe.c",
+      "sha256": "f9f80e3bea8367a8a8fde9c4415cb106debe672e420e2a7bf32740b996f58ba7",
+      "bytes": 5355
+    },
+    {
+      "path": "fd-control-launcher.c",
+      "sha256": "cf8b1bac4bbccbd6a9d76d9648173b01b85b25dd1929137d8f5795f5d7c663b0",
+      "bytes": 745
+    },
+    {
+      "path": "source-differential.patch",
+      "sha256": "ccf5114abdaaea4fc0181e371c4bb1bc542c97103133e2d409fae2ada8bbe91d",
+      "bytes": 9419
+    },
+    {
+      "path": "README.md",
+      "sha256": "224a30a1d73adab72030e159678ccc85363ce73b37e3560fe58ea9b135255514",
+      "bytes": 8558
+    },
+    {
+      "path": "verify-source.py",
+      "sha256": "757f3f961ecf1efedd6867879c00d1c4029dd8a6efdb1b820f974a756a25d640",
+      "bytes": 3348
+    },
+    {
+      "path": "source-check-initial-failure.json",
+      "sha256": "5cff1b919044c1cd6d103df806d1935d45709a06e8eb134f68f54a83abbb90fd",
+      "bytes": 366
+    }
+  ],
+  "inputs": [
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+      "sha256": "98fe78579724f0b8918c80ae5176e15f4891875c4fcc4d07d364ab5aa127db60",
+      "bytes": 19723
+    },
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_probe.c",
+      "sha256": "8c515049cdcb06dd5a507e76ba03691c6d30b9226a717dc05de7e8605e9b5f65",
+      "bytes": 5353
+    },
+    {
+      "path": "target/completion143/endpoint-audit/audit-v3.md",
+      "sha256": "75afcac4613e8fabe719c3b819368a074998f5069dd2e21139bf0fa338a07ffa",
+      "bytes": 13067
+    },
+    {
+      "path": "target/completion143/endpoint-audit/independent-review-v3.json",
+      "sha256": "11acc922cfd67ad63e83887573353b5a44002421bb04a909b93cbc2ee5e3f20e",
+      "bytes": 4599
+    },
+    {
+      "path": "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/libproc.h",
+      "sha256": "246d87709fc6b9157ce5cf3c475656ac48e0e1ae8bbdc46cf45acd34294448cd",
+      "bytes": 7575
+    },
+    {
+      "path": "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/proc_info.h",
+      "sha256": "e427fa96b348537b21552b9de71e01039410bcad2cedee5584c5e5fddafd70fc",
+      "bytes": 31262
+    }
+  ]
+}

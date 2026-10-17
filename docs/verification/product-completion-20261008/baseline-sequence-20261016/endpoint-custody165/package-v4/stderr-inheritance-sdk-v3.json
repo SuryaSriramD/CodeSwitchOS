@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/share/man/man3/posix_spawn_file_actions_addinherit_np.3",
+    "bytes": 7014,
+    "sha256": "6ef6b3dd0b138a0fcaecfb3f2c3263c4cf7ff6bb81fa5b0348740905f25a929f",
+    "mode": "0o444"
+  },
+  "lineStart": 134,
+  "lineEnd": 169,
+  "excerpt": "The\n.Fn posix_spawn_file_actions_addinherit_np\nfunction adds an abstract inheritance operation to the\nlist of operations associated with the object referenced by\n.Em file_actions ,\nfor subsequent use in a call to\n.Xr posix_spawn 2\nor\n.Xr posix_spawnp 2 .\nThe pre-existing descriptor referred to by\n.Em filedes\nis marked for inheritance into the new process image, and the\n.Em FD_CLOEXEC\nflag is cleared from the file descriptor in the new process image.\n.Pp\nNormally, for\n.Xr posix_spawn 2\nand\n.Xr posix_spawnp 2 ,\nall file descriptors are inherited from the parent process\ninto the spawned process, except for those explicitly\nmarked as close-on-exec.  However if the flag\n.Em POSIX_SPAWN_CLOEXEC_DEFAULT\nis set, then during the spawn operation, all pre-existing\nfile descriptors in the parent process are treated as if they\nhad been marked close-on-exec i.e. none of them are automatically\ninherited.  See\n.Xr posix_spawnattr_setflags 3 .\nOnly file descriptors explicitly manipulated via \n.Em file_actions\nare made available in the spawned process. In that case,\n.Fn posix_spawn_file_actions_addinherit_np\ncan be used to make specific pre-existing file\ndescriptors from the parent process be\navailable in the spawned process.\n.Pp",
+  "conclusion": "The local SDK explicitly documents addinherit_np clearing FD_CLOEXEC in the child and selecting specific pre-existing descriptors under POSIX_SPAWN_CLOEXEC_DEFAULT. Only STDERR_FILENO is inherited; stdin/stdout remain /dev/null. Inner helper all standard descriptors remain /dev/null."
+}

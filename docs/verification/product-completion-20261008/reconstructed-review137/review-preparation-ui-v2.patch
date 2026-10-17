@@ -1,0 +1,404 @@
+--- a/apps/desktop/src/LearningReviewQueue.tsx
++++ b/apps/desktop/src/LearningReviewQueue.tsx
+@@ -1,3 +1,4 @@
++import { ReviewEnqueueMetadata } from "./ReviewEnqueueMetadata";
+ import { useSyncExternalStore } from "react";
+ import type { LearningApiOwner, LearningProject } from "./learning-owner";
+ import { reviewOwner } from "./learning-review-owner";
+@@ -43,5 +44,6 @@
+       </li>)}</ol>}
+       <button disabled={!project || !owner.canStart || !page.hasMore} onClick={() => project && owner.history(project, page.after, page.upperBound)}>Next review page</button>
+     </>}
++    <ReviewEnqueueMetadata api={api} project={project}/>
+   </section>;
+ }
+--- /dev/null
++++ b/apps/desktop/src/ReviewEnqueueMetadata.tsx
+@@ -0,0 +1,41 @@
++import { useEffect, useSyncExternalStore } from "react";
++import type { LearningApiOwner, LearningProject } from "./learning-owner";
++import { reviewEnqueueOwner, type PreparationRow, type ReviewEnqueueOwner } from "./review-enqueue-owner";
++function Preparation({ owner, project, row, rowKey }: { owner: ReviewEnqueueOwner; project: string; row: PreparationRow; rowKey: string }) {
++  const v = row.item.view;
++  useEffect(() => {
++    if ((v.joined || v.noWorkerStarted) && v.receipt && v.publication && !v.recoveryRequired) owner.incorporate(project, rowKey, v.publication);
++  }, [owner, project, rowKey, v.joined, v.noWorkerStarted, v.receipt, v.publication, v.recoveryRequired]);
++  return <li>
++    <p>{row.item.owner.kind === "terminal" ? "Terminal" : "Task service"} preparation for process {v.reference.processRunId}.</p>
++    <p>Original observation: {v.reference.eventId}.</p>
++    {v.recoveryRequired ? <p>The original preparation is unresolved. Its retained owner requires recovery.</p>
++      : v.receipt?.original ? <p>Review job {v.receipt.original}: {v.receipt.phase}{v.receipt.duplicate ? " (existing job)" : ""}.</p>
++      : v.receipt?.omitted ? <p>Preparation omitted: {v.receipt.omitted}</p>
++      : <p>Preparation is pending. No completed result has been received.</p>}
++    {v.noWorkerStarted && <p>The native worker did not start. This omission does not assert a thread join.</p>}
++    {v.stopped && <p>Preparation Stop was requested. A queue write that already completed remains recorded.</p>}
++    {v.historyOnly && <p>Acknowledged preparation history.</p>}
++    {row.missing && <p>Absent from the latest listing. The earlier observation remains retained; absence does not prove completion.</p>}
++    {row.error && <p role="alert">{row.error}</p>}
++    {v.error && <p role="alert">{v.error}</p>}
++    {!v.acknowledged && <div className="learning-actions">
++      {!v.joined && !v.noWorkerStarted && <button disabled={row.stopping} onClick={() => void owner.stop(project, rowKey)}>Stop preparation {v.reference.eventId}</button>}
++      {(v.joined || v.noWorkerStarted) && v.receipt && !v.recoveryRequired && <button disabled={!owner.canAcknowledge(row)} onClick={() => void owner.acknowledge(project, rowKey)}>Acknowledge preparation result {v.reference.eventId}</button>}
++    </div>}
++  </li>;
++}
++export function ReviewEnqueueMetadata({ api, project }: { api: LearningApiOwner; project: LearningProject | null }) {
++  const owner = reviewEnqueueOwner(api);
++  useSyncExternalStore(owner.subscribe, owner.snapshot);
++  const state = project ? owner.project(project.id) : null;
++  return <section aria-label="Review preparation">
++    <h4>Review preparation</h4>
++    <p>Inspect optional review queue preparation from saved process observations. These controls do not run a reviewer or stop the original process. Process output is omitted and descendant completion remains unverified.</p>
++    <button disabled={!project || !owner.available || state?.loading} onClick={() => project && void owner.inspect(project.id)}>Inspect review preparations</button>
++    {!owner.available && <p>Preparation controls require the current native desktop app.</p>}
++    {state?.error && <p role="alert">{state.error}</p>}
++    {state?.inspected && state.rows.size === 0 && <p>No retained preparations were returned. This does not establish whether earlier preparation completed.</p>}
++    {project && state && state.rows.size > 0 && <ul aria-label="Retained review preparations">{[...state.rows].map(([key, row]) => <Preparation key={key} rowKey={key} owner={owner} project={project.id} row={row}/>)}</ul>}
++  </section>;
++}
+--- a/apps/desktop/src/learning-api.ts
++++ b/apps/desktop/src/learning-api.ts
+@@ -1,13 +1,15 @@
++import { createReviewEnqueueApi, type ReviewEnqueueApi } from "./review-enqueue-api";
+ import { createLearningReviewApi } from "./learning-review-api";
+ import { createLearningMemoryApi } from "./learning-memory-api";
+ import type { LearningApi, LearningReviewApi, LearningMemoryApi } from "@codeswitchos/shared";
+ type Invoke = <T>(command: string, args?: Record<string, unknown>) => Promise<T>;
+-export function createLearningApi(invoke: Invoke | null): LearningApi & LearningReviewApi & LearningMemoryApi {
++export function createLearningApi(invoke: Invoke | null): LearningApi & LearningReviewApi & LearningMemoryApi & ReviewEnqueueApi {
+     const call = <T>(command: string, request: unknown): Promise<T> => invoke
+         ? invoke<T>(command, { request })
+         : Promise.reject(new Error("Staged learning proposals require the native desktop app."));
+     return {
+         ...createLearningReviewApi(invoke),
++        ...createReviewEnqueueApi(invoke),
+         ...createLearningMemoryApi(invoke),
+         reserveLearningRead: r => call("reserve_learning_read", r),
+         getLearningReadReservation: r => call("get_learning_read_reservation", r),
+--- a/apps/desktop/src/learning-owner.ts
++++ b/apps/desktop/src/learning-owner.ts
+@@ -1,6 +1,7 @@
++import type { ReviewEnqueueApi } from "./review-enqueue-api";
+ import type { ChatExportApi, CheckpointSearchApi, LearningReviewApi, LearningMemoryApi, ChatArchiveApi, FileEvidenceApi, NativeCheckEvidenceApi, NativeProcessEvidenceApi, LearningApi, LearningDraft, LearningPreview, LearningReadIdentity, LearningReadToken, LearningReadView, LearningReceipt, LearningStageView, SkillPreview, StageLearningRequest } from "@codeswitchos/shared";
+ import { learningReadDigest, sameLearning, sameLearningReceipt, validateLearningDraft, validateLearningLookup, validateLearningRead, validateLearningStage, validateLearningToken, type LearningReadPlan } from "./learning-validation";
+-export type LearningApiOwner = LearningApi & Partial<ChatExportApi & CheckpointSearchApi & LearningReviewApi & LearningMemoryApi & ChatArchiveApi & FileEvidenceApi & NativeCheckEvidenceApi & NativeProcessEvidenceApi> & {
++export type LearningApiOwner = LearningApi & Partial<ReviewEnqueueApi & ChatExportApi & CheckpointSearchApi & LearningReviewApi & LearningMemoryApi & ChatArchiveApi & FileEvidenceApi & NativeCheckEvidenceApi & NativeProcessEvidenceApi> & {
+     transport: "native" | "browser-preview";
+ };
+ export interface LearningProject {
+--- /dev/null
++++ b/apps/desktop/src/review-enqueue-api.ts
+@@ -0,0 +1,29 @@
++import type { NativeProcessEvidenceRef, ReviewPhase } from "@codeswitchos/shared";
++export type ReviewEnqueueScope = { kind: "terminal" } | { kind: "service"; sessionId: string };
++export interface ReviewEnqueueReceipt {
++  original: string | null; phase: ReviewPhase | null; duplicate: boolean;
++  omitted: string | null; executionAvailable: false;
++}
++export interface ReviewEnqueueView {
++  reference: NativeProcessEvidenceRef & { eventId: string }; returned: boolean; joined: boolean; noWorkerStarted: boolean;
++  stopped: boolean; recoveryRequired: boolean; receipt: ReviewEnqueueReceipt | null;
++  error: string | null; publication: string | null; acknowledged: boolean; historyOnly: boolean;
++  executionAvailable: false;
++}
++export interface ReviewEnqueueItem { owner: ReviewEnqueueScope; view: ReviewEnqueueView }
++export interface ReviewEnqueueApi {
++  listReviewPreparations(projectId: string): Promise<unknown>;
++  stopReviewPreparation(owner: ReviewEnqueueScope, projectId: string, eventId: string): Promise<unknown>;
++  acknowledgeReviewPreparation(owner: ReviewEnqueueScope, projectId: string, eventId: string, publication: string): Promise<unknown>;
++}
++type Invoke = <T>(command: string, args?: Record<string, unknown>) => Promise<T>;
++export function createReviewEnqueueApi(invoke: Invoke | null): ReviewEnqueueApi {
++  const call = (command: string, request: unknown) => invoke
++    ? invoke<unknown>(command, { request: structuredClone(request) })
++    : Promise.reject(new Error("Review preparation controls require the native desktop app."));
++  return {
++    listReviewPreparations: projectId => call("ide_review_enqueue_project", { projectId }),
++    stopReviewPreparation: (owner, projectId, eventId) => call("ide_review_enqueue_stop", { owner, projectId, eventId }),
++    acknowledgeReviewPreparation: (owner, projectId, eventId, publication) => call("ide_review_enqueue_acknowledge", { owner, projectId, eventId, publication }),
++  };
++}
+--- /dev/null
++++ b/apps/desktop/src/review-enqueue-owner.ts
+@@ -0,0 +1,96 @@
++import type { LearningApiOwner } from "./learning-owner";
++import type { ReviewEnqueueItem, ReviewEnqueueView } from "./review-enqueue-api";
++import { preparationKey, samePreparation, validatePreparation, validatePreparations } from "./review-enqueue-validation";
++export interface PreparationRow {
++  item: ReviewEnqueueItem; missing: boolean; stopping: boolean; acknowledging: boolean;
++  incorporatedPublication: string | null; error: string | null;
++}
++export interface PreparationProject { rows: Map<string, PreparationRow>; loading: boolean; inspected: boolean; error: string | null }
++const owners = new WeakMap<LearningApiOwner, ReviewEnqueueOwner>();
++const unavailable = "The original preparation reply is unavailable. Inspect the retained preparation again; no replacement is started.";
++export function reviewEnqueueOwner(api: LearningApiOwner): ReviewEnqueueOwner {
++  let owner = owners.get(api);
++  if (!owner) { owner = new ReviewEnqueueOwner(api); owners.set(api, owner); }
++  return owner;
++}
++export class ReviewEnqueueOwner {
++  private listeners = new Set<() => void>();
++  private revision = 0;
++  private projects = new Map<string, PreparationProject>();
++  constructor(readonly api: LearningApiOwner) {}
++  subscribe = (fn: () => void) => { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; };
++  snapshot = () => this.revision;
++  private changed() { this.revision++; this.listeners.forEach(fn => fn()); }
++  get available() { return this.api.transport === "native" && !!this.api.listReviewPreparations && !!this.api.stopReviewPreparation && !!this.api.acknowledgeReviewPreparation; }
++  project(id: string): PreparationProject {
++    let state = this.projects.get(id);
++    if (!state) { state = { rows: new Map(), loading: false, inspected: false, error: null }; this.projects.set(id, state); }
++    return state;
++  }
++  private compatible(row: PreparationRow, next: ReviewEnqueueView) {
++    const old = row.item.view;
++    if (!samePreparation(old.reference, next.reference) || (old.publication && next.publication && (old.publication !== next.publication || !samePreparation(old.receipt, next.receipt)))) throw new Error(unavailable);
++  }
++  private accept(row: PreparationRow, next: ReviewEnqueueView) {
++    this.compatible(row, next);
++    const old = row.item.view;
++    // A late pending/list response cannot undo a joined result or exact ACK.
++    if ((old.publication && !next.publication) || (old.joined && !next.joined) || (old.recoveryRequired && !next.recoveryRequired) || (old.acknowledged && !next.acknowledged)) return;
++    row.item.view = { ...next, stopped: old.stopped || next.stopped };
++    row.missing = false; row.error = null;
++  }
++  async inspect(project: string) {
++    const state = this.project(project);
++    if (!this.available || state.loading) return;
++    state.loading = true; state.error = null; this.changed();
++    try {
++      const items = validatePreparations(await this.api.listReviewPreparations!(project), project);
++      // Validate the complete response against every retained original before mutation.
++      for (const item of items) {
++        const old = state.rows.get(preparationKey(item.owner, item.view.reference.eventId));
++        if (old) this.compatible(old, item.view);
++      }
++      for (const row of state.rows.values()) row.missing = true;
++      for (const item of items) {
++        const key = preparationKey(item.owner, item.view.reference.eventId), old = state.rows.get(key);
++        if (old) { this.accept(old, item.view); old.missing = false; }
++        else state.rows.set(key, { item, missing: false, stopping: false, acknowledging: false, incorporatedPublication: null, error: null });
++      }
++      state.inspected = true;
++    } catch { state.error = unavailable; }
++    finally { state.loading = false; this.changed(); }
++  }
++  incorporate(project: string, key: string, publication: string) {
++    const row = this.project(project).rows.get(key), v = row?.item.view;
++    if (!row || (!v || (!v.joined && !v.noWorkerStarted)) || !v.receipt || v.publication !== publication || v.recoveryRequired || row.incorporatedPublication === publication) return;
++    row.incorporatedPublication = publication; this.changed();
++  }
++  async stop(project: string, key: string) {
++    const row = this.project(project).rows.get(key);
++    if (!this.available || !row || row.stopping || row.item.view.acknowledged || row.item.view.joined || row.item.view.noWorkerStarted) return;
++    const original = structuredClone(row.item);
++    row.stopping = true; row.error = null; this.changed();
++    try {
++      const reply = validatePreparation(await this.api.stopReviewPreparation!(original.owner, project, original.view.reference.eventId), project, original.view.reference);
++      if (!reply.stopped) throw new Error(unavailable);
++      this.accept(row, reply);
++    } catch { row.error = unavailable; }
++    finally { row.stopping = false; this.changed(); }
++  }
++  canAcknowledge(row: PreparationRow) {
++    const v = row.item.view;
++    return this.available && !row.acknowledging && !v.acknowledged && (v.joined || v.noWorkerStarted) && !!v.receipt && !v.recoveryRequired && !!v.publication && row.incorporatedPublication === v.publication;
++  }
++  async acknowledge(project: string, key: string) {
++    const row = this.project(project).rows.get(key);
++    if (!row || !this.canAcknowledge(row)) return;
++    const original = structuredClone(row.item), publication = original.view.publication!;
++    row.acknowledging = true; row.error = null; this.changed();
++    try {
++      const reply = validatePreparation(await this.api.acknowledgeReviewPreparation!(original.owner, project, original.view.reference.eventId, publication), project, original.view.reference);
++      if (!reply.acknowledged || reply.publication !== publication || !samePreparation(reply.receipt, original.view.receipt)) throw new Error(unavailable);
++      this.accept(row, reply);
++    } catch { row.error = unavailable; }
++    finally { row.acknowledging = false; this.changed(); }
++  }
++}
+--- /dev/null
++++ b/apps/desktop/src/review-enqueue-validation.ts
+@@ -0,0 +1,56 @@
++import type { NativeProcessEvidenceRef } from "@codeswitchos/shared";
++import type { ReviewEnqueueItem, ReviewEnqueueScope, ReviewEnqueueView } from "./review-enqueue-api";
++const unavailable = "The original preparation reply could not be verified. Its earlier state remains retained.";
++const fail = (): never => { throw new Error(unavailable); };
++const uuid = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v) && v !== "00000000-0000-0000-0000-000000000000";
++function object(value: unknown, keys: string[]): Record<string, unknown> {
++  if (!value || typeof value !== "object" || Array.isArray(value)) return fail();
++  const out = value as Record<string, unknown>;
++  if (Object.keys(out).length !== keys.length || keys.some(key => !Object.hasOwn(out, key))) return fail();
++  return out;
++}
++const text = (v: unknown): boolean => typeof v === "string" && v.length > 0 && v.length <= 4096;
++export function samePreparation(a: unknown, b: unknown): boolean {
++  if (a === b) return true;
++  if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
++  const x = a as Record<string, unknown>, y = b as Record<string, unknown>;
++  return Object.keys(x).length === Object.keys(y).length && Object.keys(x).every(k => Object.hasOwn(y, k) && samePreparation(x[k], y[k]));
++}
++export function preparationKey(owner: ReviewEnqueueScope, event: string): string {
++  return `${owner.kind === "terminal" ? "terminal" : `service:${owner.sessionId}`}:${event}`;
++}
++function scope(value: unknown): ReviewEnqueueScope {
++  if (!value || typeof value !== "object") return fail();
++  const kind = (value as { kind?: unknown }).kind;
++  const o = object(value, kind === "terminal" ? ["kind"] : ["kind", "sessionId"]);
++  if (kind !== "terminal" && (kind !== "service" || !uuid(o.sessionId))) return fail();
++  return structuredClone(value) as ReviewEnqueueScope;
++}
++export function validatePreparation(value: unknown, project: string, expected?: NativeProcessEvidenceRef): ReviewEnqueueView {
++  const v = object(value, ["reference", "returned", "joined", "noWorkerStarted", "stopped", "recoveryRequired", "receipt", "error", "publication", "acknowledged", "historyOnly", "executionAvailable"]);
++  const r = object(v.reference, ["projectId", "processRunId", "commandId", "projectSequence", "revision", "eventId", "requestDigest"]);
++  if (!uuid(project) || r.projectId !== project || !uuid(r.processRunId) || !uuid(r.commandId) || !uuid(r.eventId) || r.commandId !== r.eventId || !Number.isSafeInteger(r.projectSequence) || (r.projectSequence as number) < 1 || !Number.isSafeInteger(r.revision) || (r.revision as number) < 2 || typeof r.requestDigest !== "string" || !/^[0-9a-f]{64}$/.test(r.requestDigest) || (expected && !samePreparation(r, expected))) return fail();
++  for (const k of ["returned", "joined", "noWorkerStarted", "stopped", "recoveryRequired", "acknowledged", "historyOnly"]) if (typeof v[k] !== "boolean") return fail();
++  if (v.executionAvailable !== false || (v.error !== null && !text(v.error)) || (v.publication !== null && !uuid(v.publication))) return fail();
++  const known = v.returned && (v.joined || v.noWorkerStarted) && !v.recoveryRequired;
++  if ((v.receipt !== null) !== (v.publication !== null) || (v.publication !== null && !known) || (v.recoveryRequired && (v.receipt !== null || v.error === null)) || (v.noWorkerStarted && (v.joined || !v.returned)) || v.historyOnly !== v.acknowledged || (v.acknowledged && v.publication === null)) return fail();
++  if (v.receipt !== null) {
++    const receipt = object(v.receipt, ["original", "phase", "duplicate", "omitted", "executionAvailable"]);
++    if (receipt.executionAvailable !== false || typeof receipt.duplicate !== "boolean") return fail();
++    if (receipt.original === null) {
++      if (receipt.phase !== null || receipt.duplicate || !text(receipt.omitted)) return fail();
++    } else if (!uuid(receipt.original) || typeof receipt.phase !== "string" || !["queued", "cancelled", "attemptReserved", "submissionUnknown", "proposalAvailable", "rejected", "expired"].includes(String(receipt.phase)) || receipt.omitted !== null || v.noWorkerStarted) return fail();
++  }
++  return structuredClone(value) as ReviewEnqueueView;
++}
++export function validatePreparations(value: unknown, project: string): ReviewEnqueueItem[] {
++  if (!Array.isArray(value) || value.length > 512) return fail();
++  const seen = new Set<string>();
++  return value.map(item => {
++    const v = object(item, ["owner", "view"]), owner = scope(v.owner), view = validatePreparation(v.view, project);
++    const key = preparationKey(owner, view.reference.eventId);
++    if (seen.has(key)) return fail();
++    seen.add(key);
++    return { owner, view };
++  });
++}
+--- /dev/null
++++ b/apps/desktop/src/review-enqueue.test.tsx
+@@ -0,0 +1,123 @@
++import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
++import { describe, expect, it, vi } from "vitest";
++import type { LearningApiOwner } from "./learning-owner";
++import { ReviewEnqueueMetadata } from "./ReviewEnqueueMetadata";
++import { createReviewEnqueueApi, type ReviewEnqueueApi, type ReviewEnqueueItem, type ReviewEnqueueView } from "./review-enqueue-api";
++import { ReviewEnqueueOwner, reviewEnqueueOwner } from "./review-enqueue-owner";
++import { preparationKey, validatePreparation, validatePreparations } from "./review-enqueue-validation";
++const project = { id: "11111111-1111-4111-8111-111111111111", revision: 1, name: "Original" };
++const other = { id: "22222222-2222-4222-8222-222222222222", revision: 2, name: "Other" };
++const event = "33333333-3333-4333-8333-333333333333", publication = "44444444-4444-4444-8444-444444444444";
++const run = "55555555-5555-4555-8555-555555555555", job = "66666666-6666-4666-8666-666666666666";
++function pending(): ReviewEnqueueView { return { reference: { projectId: project.id, processRunId: run, commandId: event, projectSequence: 1, revision: 2, eventId: event, requestDigest: "a".repeat(64) }, returned: false, joined: false, noWorkerStarted: false, stopped: false, recoveryRequired: false, receipt: null, error: null, publication: null, acknowledged: false, historyOnly: false, executionAvailable: false }; }
++function done(): ReviewEnqueueView { return { ...pending(), returned: true, joined: true, receipt: { original: job, phase: "queued", duplicate: false, omitted: null, executionAvailable: false }, publication }; }
++const item = (view = pending()): ReviewEnqueueItem => ({ owner: { kind: "terminal" }, view });
++const key = preparationKey(item().owner, event);
++function fixture() { return { transport: "native", listReviewPreparations: vi.fn(async () => [item()]), stopReviewPreparation: vi.fn(async () => ({ ...pending(), stopped: true })), acknowledgeReviewPreparation: vi.fn(async () => ({ ...done(), acknowledged: true, historyOnly: true })) } as unknown as LearningApiOwner & ReviewEnqueueApi; }
++function deferred<T>() { let resolve!: (v: T) => void, reject!: (e: Error) => void; const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; }
++describe("review preparation boundary", () => {
++  it("routes only exact metadata reads and negative controls with copied requests", async () => {
++    const invoke = vi.fn(async () => null), api = createReviewEnqueueApi(invoke as Parameters<typeof createReviewEnqueueApi>[0]);
++    const scope = { kind: "service" as const, sessionId: run };
++    await api.listReviewPreparations(project.id); await api.stopReviewPreparation(scope, project.id, event);
++    await api.acknowledgeReviewPreparation(scope, project.id, event, publication); scope.sessionId = other.id;
++    expect(invoke.mock.calls).toEqual([
++      ["ide_review_enqueue_project", { request: { projectId: project.id } }],
++      ["ide_review_enqueue_stop", { request: { owner: { kind: "service", sessionId: run }, projectId: project.id, eventId: event } }],
++      ["ide_review_enqueue_acknowledge", { request: { owner: { kind: "service", sessionId: run }, projectId: project.id, eventId: event, publication } }],
++    ]);
++    await expect(createReviewEnqueueApi(null).listReviewPreparations(project.id)).rejects.toThrow(/native desktop/);
++  });
++  it("accepts only joined results, retained uncertainty and proven spawn omissions", () => {
++    for (const view of [pending(), { ...pending(), returned: true }, done(), { ...pending(), joined: true, recoveryRequired: true, error: "Original panicked" }, { ...done(), joined: false, noWorkerStarted: true, receipt: { original: null, phase: null, duplicate: false, omitted: "Spawn unavailable", executionAvailable: false } }]) expect(validatePreparation(view, project.id)).toEqual(view);
++  });
++  it.each([
++    ["foreign project", () => ({ ...done(), reference: { ...done().reference, projectId: other.id } })],
++    ["early publication", () => ({ ...done(), joined: false })],
++    ["execution authority", () => ({ ...done(), executionAvailable: true })],
++    ["changed event", () => ({ ...done(), reference: { ...done().reference, eventId: run } })],
++    ["missing source", () => ({ ...done(), reference: { ...done().reference, eventId: null } })],
++    ["unsafe sequence", () => ({ ...done(), reference: { ...done().reference, projectSequence: Infinity } })],
++    ["unjoined job", () => ({ ...done(), noWorkerStarted: true, joined: false })],
++    ["uncertain receipt", () => ({ ...done(), recoveryRequired: true, error: "unknown" })],
++    ["history authority", () => ({ ...pending(), historyOnly: true })],
++  ])("rejects %s", (_name, invalid) => { expect(() => validatePreparation(invalid(), project.id)).toThrow(); });
++  it("rejects oversized, duplicate and invalid owner catalogues", () => {
++    for (const value of [[item(), item()], Array(513).fill(item()), [{ ...item(), owner: { kind: "service", sessionId: "invalid" } }], [{ ...item(), owner: { kind: "terminal", sessionId: run } }]]) expect(() => validatePreparations(value, project.id)).toThrow();
++  });
++  it("retains a missing original and never infers completion or acknowledgment", async () => {
++    const api = fixture(), owner = new ReviewEnqueueOwner(api);
++    await owner.inspect(project.id); vi.mocked(api.listReviewPreparations).mockResolvedValue([]); await owner.inspect(project.id);
++    const row = owner.project(project.id).rows.get(key)!;
++    expect(row.missing).toBe(true); expect(row.item.view.joined).toBe(false);
++    owner.incorporate(project.id, key, publication); await owner.acknowledge(project.id, key);
++    expect(api.acknowledgeReviewPreparation).not.toHaveBeenCalled(); expect(owner.project(project.id).rows.size).toBe(1);
++  });
++  it("keeps Stop independent of a pending listing and binds its original source", async () => {
++    const api = fixture(), owner = new ReviewEnqueueOwner(api), listing = deferred<unknown>();
++    await owner.inspect(project.id); vi.mocked(api.listReviewPreparations).mockReturnValueOnce(listing.promise);
++    const inspect = owner.inspect(project.id); await owner.stop(project.id, key);
++    expect(api.stopReviewPreparation).toHaveBeenCalledWith({ kind: "terminal" }, project.id, event);
++    expect(owner.project(project.id).rows.get(key)?.item.view.stopped).toBe(true);
++    listing.resolve([item()]); await inspect;
++    expect(owner.project(project.id).rows.get(key)?.item.view.stopped).toBe(true);
++  });
++  it("retains unknown Stop and ACK replies without replacement or invented completion", async () => {
++    const api = fixture(), owner = new ReviewEnqueueOwner(api); await owner.inspect(project.id);
++    vi.mocked(api.stopReviewPreparation).mockRejectedValue(new Error("lost")); await owner.stop(project.id, key);
++    expect(owner.project(project.id).rows.get(key)?.item.view).toEqual(pending());
++    vi.mocked(api.listReviewPreparations).mockResolvedValue([item(done())]); await owner.inspect(project.id);
++    await owner.acknowledge(project.id, key); expect(api.acknowledgeReviewPreparation).not.toHaveBeenCalled();
++    owner.incorporate(project.id, key, publication);
++    vi.mocked(api.acknowledgeReviewPreparation).mockRejectedValue(new Error("lost")); await owner.acknowledge(project.id, key);
++    expect(owner.project(project.id).rows.get(key)?.item.view.acknowledged).toBe(false);
++    expect(api.acknowledgeReviewPreparation).toHaveBeenCalledWith({ kind: "terminal" }, project.id, event, publication);
++  });
++  it("rejects changed originals/publications and malformed ACK, retaining exact known receipt", async () => {
++    const api = fixture(), owner = new ReviewEnqueueOwner(api); vi.mocked(api.listReviewPreparations).mockResolvedValue([item(done())]); await owner.inspect(project.id);
++    for (const bad of [{ ...done(), publication: other.id }, { ...done(), reference: { ...done().reference, requestDigest: "b".repeat(64) } }, { ...done(), receipt: { ...done().receipt!, original: other.id } }]) {
++      vi.mocked(api.listReviewPreparations).mockResolvedValue([item(bad)]); await owner.inspect(project.id);
++      expect(owner.project(project.id).rows.get(key)?.item.view).toEqual(done()); expect(owner.project(project.id).error).toMatch(/unavailable/);
++    }
++    owner.incorporate(project.id, key, publication); vi.mocked(api.acknowledgeReviewPreparation).mockResolvedValue({ ...done(), publication: other.id, acknowledged: true, historyOnly: true });
++    await owner.acknowledge(project.id, key); expect(owner.project(project.id).rows.get(key)?.item.view).toEqual(done());
++  });
++  it("ignores an older pending listing after exact acknowledged result", async () => {
++    const api = fixture(), owner = new ReviewEnqueueOwner(api), listing = deferred<unknown>(); vi.mocked(api.listReviewPreparations).mockResolvedValue([item(done())]); await owner.inspect(project.id);
++    owner.incorporate(project.id, key, publication); vi.mocked(api.listReviewPreparations).mockReturnValueOnce(listing.promise); const inspect = owner.inspect(project.id);
++    await owner.acknowledge(project.id, key); listing.resolve([item()]); await inspect;
++    expect(owner.project(project.id).rows.get(key)?.item.view.acknowledged).toBe(true);
++  });
++  it("requires rendering the joined result before manual exact ACK", async () => {
++    const api = fixture(); vi.mocked(api.listReviewPreparations).mockResolvedValue([item(done())]);
++    render(<ReviewEnqueueMetadata api={api} project={project}/>); fireEvent.click(screen.getByRole("button", { name: "Inspect review preparations" }));
++    expect(await screen.findByText(`Review job ${job}: queued.`)).toBeInTheDocument();
++    const ack = screen.getByRole("button", { name: `Acknowledge preparation result ${event}` }); await waitFor(() => expect(ack).toBeEnabled());
++    expect(api.acknowledgeReviewPreparation).not.toHaveBeenCalled(); fireEvent.click(ack);
++    await screen.findByText("Acknowledged preparation history."); expect(api.acknowledgeReviewPreparation).toHaveBeenCalledWith({ kind: "terminal" }, project.id, event, publication);
++  });
++  it("allows exact ACK of a rendered native-proven spawn omission without claiming a join", async () => {
++    const api = fixture();
++    const omitted: ReviewEnqueueView = { ...pending(), returned: true, noWorkerStarted: true, receipt: { original: null, phase: null, duplicate: false, omitted: "Worker could not start", executionAvailable: false }, publication };
++    vi.mocked(api.listReviewPreparations).mockResolvedValue([item(omitted)]);
++    vi.mocked(api.acknowledgeReviewPreparation).mockResolvedValue({ ...omitted, acknowledged: true, historyOnly: true });
++    render(<ReviewEnqueueMetadata api={api} project={project}/>); fireEvent.click(screen.getByRole("button", { name: "Inspect review preparations" }));
++    await screen.findByText("The native worker did not start. This omission does not assert a thread join.");
++    const ack = screen.getByRole("button", { name: `Acknowledge preparation result ${event}` }); await waitFor(() => expect(ack).toBeEnabled());
++    expect(api.acknowledgeReviewPreparation).not.toHaveBeenCalled(); fireEvent.click(ack); await screen.findByText("Acknowledged preparation history.");
++    expect(reviewEnqueueOwner(api).project(project.id).rows.get(key)?.item.view.joined).toBe(false);
++    expect(api.acknowledgeReviewPreparation).toHaveBeenCalledWith({ kind: "terminal" }, project.id, event, publication);
++  });
++  it("retains original pending work through project changes and remount", async () => {
++    const api = fixture(), listing = deferred<unknown>(); vi.mocked(api.listReviewPreparations).mockReturnValueOnce(listing.promise);
++    const mounted = render(<ReviewEnqueueMetadata api={api} project={project}/>); fireEvent.click(screen.getByRole("button", { name: "Inspect review preparations" }));
++    mounted.rerender(<ReviewEnqueueMetadata api={api} project={other}/>); await act(async () => listing.resolve([item()]));
++    expect(screen.queryByText(`Original observation: ${event}.`)).not.toBeInTheDocument(); mounted.unmount(); render(<ReviewEnqueueMetadata api={api} project={project}/>);
++    expect(screen.getByText(`Original observation: ${event}.`)).toBeInTheDocument(); fireEvent.click(screen.getByRole("button", { name: `Stop preparation ${event}` }));
++    await waitFor(() => expect(reviewEnqueueOwner(api).project(project.id).rows.get(key)?.item.view.stopped).toBe(true)); expect(api.listReviewPreparations).toHaveBeenCalledTimes(1);
++  });
++  it("disables browser preview without creating any metadata or inference call", () => {
++    const api = fixture(); api.transport = "browser-preview"; render(<ReviewEnqueueMetadata api={api} project={project}/>);
++    expect(screen.getByRole("button", { name: "Inspect review preparations" })).toBeDisabled(); expect(api.listReviewPreparations).not.toHaveBeenCalled(); expect(api.stopReviewPreparation).not.toHaveBeenCalled();
++  });
++});

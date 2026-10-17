@@ -1,0 +1,31 @@
+{
+  "scope": "Integrated one BASE-03 physical-only cohort increment,11 files including2 new private modules. No schema/dependency/deadline changes. Runtime verification pending.",
+  "integratedAt": "2026-10-15T16:43:47.225659+00:00",
+  "manifestSha256": "a715131da060e147eeb6bbb8b162fe2bd8cdb9dcad4d73d56f68465e8d254129",
+  "combinedPatchSha256": "db6d1e5a1bfa0f3e63583ded3b706f3ebecd0a52eb29262f7ce756e51f851c84",
+  "reviews": [
+    {
+      "path": "target/completion154/storage-cohort/independent-production-review-git-v2.json",
+      "sha256": "e8c9022a9f662732917f51b36bc8b60cca302894907b7d065033f182dccea227"
+    },
+    {
+      "path": "target/completion154/desktop-cohort/independent-review-git-v2.json",
+      "sha256": "6391c3c7835e084cc5ee167942dffca8b9d348486f293c530ecf7e52e5409a23"
+    },
+    {
+      "path": "target/completion154/admission-pair/independent-review-git.json",
+      "sha256": "d0b587c8e646d0568e7e656c16e469559c988f26b79bc75ecbb6d598406aedd6"
+    }
+  ],
+  "checks": [
+    "all reviewed patch/source and current base hashes",
+    "strict combined apply check",
+    "git apply completed without index/commit changes",
+    "all11 integrated final file hashes"
+  ],
+  "remaining": [
+    "separate final test-review artifact",
+    "native154 format/Clippy/Rust1.88/focused tests",
+    "existing endpoint and full candidate/installed gates"
+  ]
+}

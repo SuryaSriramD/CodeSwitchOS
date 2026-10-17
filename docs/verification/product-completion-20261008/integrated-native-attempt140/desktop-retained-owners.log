@@ -1,0 +1,89 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "native_activity::project_selection::tests::",
+    "native_activity::direct_chat_preparation::tests::",
+    "ide_workspace::review_enqueue::tests::",
+    "native_activity::simulation_command::tests::"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.33s
+Private runner staged: 7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `codeswitch-desktop` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 11s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 34 tests
+test ide_workspace::review_enqueue::tests::blocked_store_never_blocks_foreground_delivery_and_stop_only_cancels_metadata ... ok
+test ide_workspace::review_enqueue::tests::changed_original_source_or_control_never_rebinds_metadata ... ok
+test ide_workspace::review_enqueue::tests::four_pending_originals_omit_new_optional_work_then_known_joins_restore_capacity ... ok
+test ide_workspace::review_enqueue::tests::genuine_worker_panic_preserves_unknown_original_and_cannot_be_acknowledged ... 
+thread 'review-enqueue-metadata' (353689) panicked at apps/desktop/src-tauri/src/ide_review_enqueue.rs:459:9:
+actual optional metadata worker panic fixture
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+test ide_workspace::review_enqueue::tests::original_tls_teardown_does_not_block_list_stop_acknowledge_or_foreground_submit ... ok
+test native_activity::direct_chat_preparation::tests::actual_cold_inspection_precedes_project_read_and_exact_result_is_consumed_once ... ok
+test native_activity::direct_chat_preparation::tests::actual_thread_teardown_must_join_before_result_or_ack_publication ... ok
+test native_activity::direct_chat_preparation::tests::broker_from_another_activity_cannot_create_an_original ... ok
+test native_activity::direct_chat_preparation::tests::canonical_request_codec_has_a_fixed_renderer_fixture ... ok
+test native_activity::direct_chat_preparation::tests::changed_lifecycle_before_service_open_refuses_before_any_project_or_history_read ... ok
+test native_activity::direct_chat_preparation::tests::exact_original_reuses_both_native_identities_and_rejects_every_changed_payload ... ok
+test native_activity::direct_chat_preparation::tests::malformed_request_and_oversized_metadata_create_no_original ... ok
+test native_activity::direct_chat_preparation::tests::panicked_original_is_retained_without_result_ack_or_retry_authority ... 
+thread 'direct-chat-prepare-135200c4-cbe6-4a9e-94ce-77af7ca248f9' (353714) panicked at apps/desktop/src-tauri/src/native_activity_direct_chat_preparation_tests.rs:109:9:
+intentional original preparation panic
+ok
+test native_activity::direct_chat_preparation::tests::selected_lifecycle_write_and_runtime_replacement_reject_consumption ... ok
+test native_activity::direct_chat_preparation::tests::stale_session_cannot_create_read_stop_or_ack_a_new_preparation ... ok
+test native_activity::direct_chat_preparation::tests::stop_during_preparation_keeps_one_original_and_retires_only_joined_metadata ... ok
+test native_activity::project_selection::tests::canonical_selection_codec_matches_the_renderer_unicode_fixture ... ok
+test native_activity::project_selection::tests::original_selection_joins_one_worker_and_ack_preserves_durable_receipt ... ok
+test native_activity::project_selection::tests::selection_changed_source_before_fixed_commit_is_retained_uncertain ... ok
+test native_activity::project_selection::tests::selection_legacy_adapter_awaits_actual_observer_and_retains_recovery_entry ... ok
+test native_activity::project_selection::tests::selection_list_refuses_missing_registry_pair_instead_of_false_absence ... ok
+test native_activity::project_selection::tests::selection_panic_retains_original_without_publication_or_ack ... 
+thread 'project-selection-3719be63-282a-4eab-97c7-305effe7930d' (353781) panicked at apps/desktop/src-tauri/src/native_activity_project_selection_tests.rs:76:9:
+intentional selection panic
+ok
+test native_activity::project_selection::tests::selection_publication_waits_for_actual_tls_cleanup_and_observer_join ... ok
+test native_activity::project_selection::tests::selection_rejects_changed_runtime_and_noncanonical_request_identity ... ok
+test native_activity::project_selection::tests::selection_stop_sets_negative_control_while_activity_lock_is_held ... ok
+test native_activity::simulation_command::tests::actual_tls_join_keeps_status_and_stop_responsive_before_metadata_ack ... ok
+test native_activity::simulation_command::tests::actual_transition_and_lost_reply_recover_one_original_without_second_write ... ok
+test native_activity::simulation_command::tests::independent_stop_during_known_boundary_contention_never_enters_transition ... ok
+test native_activity::simulation_command::tests::joined_unknown_effect_cannot_acknowledge_or_release_the_original_scope ... ok
+test native_activity::simulation_command::tests::partial_original_and_replaced_control_cannot_be_rebound_or_acknowledged ... ok
+test native_activity::simulation_command::tests::poisoned_or_replaced_control_is_invalid_not_retryable_contention ... 
+thread 'native_activity::simulation_command::tests::poisoned_or_replaced_control_is_invalid_not_retryable_contention' (353982) panicked at apps/desktop/src-tauri/src/native_activity_simulation_command_tests.rs:362:17:
+fixed negative control poison fixture
+ok
+test native_activity::simulation_command::tests::same_original_status_contention_waits_before_one_fixed_transition ... ok
+test native_activity::simulation_command::tests::stopped_before_release_and_replaced_source_never_apply_a_new_transition ... ok
+test native_activity::simulation_command::tests::stopped_historical_original_survives_status_contention_without_new_write ... ok
+
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 1482 filtered out; finished in 18.92s
+

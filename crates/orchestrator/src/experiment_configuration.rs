@@ -108,6 +108,28 @@ impl ConfigurationState {
         Ok(saved)
     }
 
+    /// Fresh authenticated values from this one live dispatch boundary only.
+    pub(super) fn check_live_source<P: Platform>(
+        &self,
+        owner: &ExperimentWorkspaceOwner<'_, NativeBackend<P>>,
+        saved: &ExperimentConfigurationHistory,
+        workspace: &ExperimentWorkspaceHistory,
+    ) -> Result<()> {
+        if self.pending.is_some()
+            || self.committed.as_ref() != Some(saved)
+            || saved.record.phase != ExperimentConfigurationPhase::StagedEvidence
+            || saved.record.stop_requested
+            || owner.stop.is_cancelled()
+            || owner.pending.is_some()
+            || owner.committed.as_ref() != Some(&self.prepared)
+            || workspace != &self.prepared
+            || self.stager.is_none()
+        {
+            return Err(invalid_configuration());
+        }
+        Ok(())
+    }
+
     pub(super) fn verify_for_execution<P: Platform>(
         &self,
         owner: &ExperimentWorkspaceOwner<'_, NativeBackend<P>>,
@@ -493,8 +515,19 @@ fn authenticate_preparation(
     reserved: &ExperimentReservationHistory,
     source: &ExperimentPreparationSource,
 ) -> Result<ExperimentWorkspaceHistory> {
+    authenticate_preparation_in(store, reserved, source, None)
+}
+fn authenticate_preparation_in(
+    store: &Store,
+    reserved: &ExperimentReservationHistory,
+    source: &ExperimentPreparationSource,
+    workspace: Option<&ExperimentWorkspaceHistory>,
+) -> Result<ExperimentWorkspaceHistory> {
     let id = reserved.record.identity.experiment_id;
-    let latest = super::super::read_history(store, reserved)?.ok_or_else(invalid_configuration)?;
+    let latest = match workspace {
+        Some(saved) => saved.clone(),
+        None => super::super::read_history(store, reserved)?.ok_or_else(invalid_configuration)?,
+    };
     if source.revision == 0
         || source.revision > super::super::MAX_REVISION
         || source.command_id != super::super::command(id, source.revision)
@@ -534,6 +567,21 @@ fn authenticate_preparation(
 pub(super) fn read_configuration_history(
     store: &Store,
     reserved: &ExperimentReservationHistory,
+) -> Result<Option<ExperimentConfigurationHistory>> {
+    read_configuration_history_in(store, reserved, None)
+}
+/// Only the live boundary supplies an already authenticated current workspace.
+pub(super) fn read_live_configuration(
+    store: &Store,
+    reserved: &ExperimentReservationHistory,
+    workspace: &ExperimentWorkspaceHistory,
+) -> Result<Option<ExperimentConfigurationHistory>> {
+    read_configuration_history_in(store, reserved, Some(workspace))
+}
+fn read_configuration_history_in(
+    store: &Store,
+    reserved: &ExperimentReservationHistory,
+    workspace: Option<&ExperimentWorkspaceHistory>,
 ) -> Result<Option<ExperimentConfigurationHistory>> {
     let id = reserved.record.identity.experiment_id;
     let key = configuration_key(id);
@@ -587,7 +635,7 @@ pub(super) fn read_configuration_history(
     {
         return Err(invalid_configuration());
     }
-    authenticate_preparation(store, reserved, &record.preparation_source)?;
+    authenticate_preparation_in(store, reserved, &record.preparation_source, workspace)?;
     let mut previous = None;
     let mut last = None;
     let mut sequence = record.preparation_source.event_sequence;

@@ -1,0 +1,387 @@
+{
+  "kind": "Independent static review of native161 retry2-pinned preparation and activation procedure",
+  "createdAtUtc": "2026-10-16T11:30:35.620579+00:00",
+  "reviewer": "/root/capacity_recovery",
+  "workItem": "BASE-03",
+  "verdict": "One bounded runner finalization correction required before clear activation; source package and selection/activation/predecessor guards otherwise match reviewed scope.",
+  "reviewedRunner": {
+    "path": "target/completion161/predecessor-retry2/native161.mjs",
+    "sha256": "81e3d01ef308c6fef51bdf34fab6aa278e6becf615c1be541dcf442b3b2627e2"
+  },
+  "reviewedConfiguration": {
+    "path": "target/completion161/predecessor-retry2/configuration.json",
+    "sha256": "fa4dc79e19f1cc05e0c4c00c3a5a1774cebdec0da08d3a609492f5f1545dd50f"
+  },
+  "reviewedActivation": {
+    "path": "target/completion161/predecessor-retry2/activation-procedure.json",
+    "sha256": "3c3a2fb5ed7c6bc00a6bc614b1a81b076e83d8458f5e58516e3f816be37fae63"
+  },
+  "findings": [
+    {
+      "id": "R1",
+      "priority": "P2",
+      "path": "target/completion161/predecessor-retry2/native161.mjs",
+      "lines": [
+        377,
+        385
+      ],
+      "title": "Signal during final result write can leave a passed result and exit0",
+      "sourceTrace": [
+        "SIGINT/SIGTERM handler mutates controller.signal.aborted.",
+        "Final result.status and result.interrupted are evaluated before await writeNew(result.json).",
+        "The awaited write yields to the event loop while those handlers remain installed.",
+        "A signal during that write changes the controller but not the frozen result object.",
+        "After the write, process.exitCode is derived from the frozen passed status; handlers are then removed."
+      ],
+      "impact": "A narrow late interruption can be absent from the final evidence despite an abort having been observed by the runner. Earlier command/final-source interruption checks are correct.",
+      "requestedCorrection": "Preserve this preparation and produce a bounded runner-only version that rechecks sticky abortion after the final write and before assigning success, retaining failed/interrupted evidence if a signal arrived. Alternatively define final evidence publication as a non-intercepted signal boundary so the owning wrapper necessarily receives a nonzero/signal outcome. Do not change source/tests/config scope or repeat runtime qualification for this static correction."
+    }
+  ],
+  "verified": {
+    "configurationDeltaOnly": [
+      "previousDirectory",
+      "previousHarnessSha256"
+    ],
+    "nonConfigurationRunnerBytesUnchanged": true,
+    "inlineConfigurationExact": true,
+    "launchDisabledBeforeOutputCreationOrSnapshot": true,
+    "activationAllowedDelta": "A separately preserved activated runner/config may change only launchEnabled:false to true; because R1 requires correction, review/pin the corrected runner first and retain both versions.",
+    "actualHistoryFiles": 8,
+    "actualUniqueCases": 23,
+    "storageCases": 11,
+    "orchestratorCases": 12,
+    "commands": 26,
+    "selection": "One exact enabled lib test per command, one announced test, matching name and one1pass0fail0ignored0measured summary. Other tests filtered is expected and retained.",
+    "commandsPolicy": "Existing native wrapper; format, strict workspace/all-target Clippy, actual Rust1.88 workspace/all-target check, then23 serialized offline/locked exact tests.",
+    "sourceGuard": "Exact8path source delta, pinned old/new content and byte counts, preserved existing modes and fixed0700 modes for3new files; same commit/branch, only3new??Git entries, all other dirty entries/dependencies/toolchain exact.",
+    "sourceCapture": "No new source capture performed by reviewer; saved predecessor before/after JSON digests independently recomputed.",
+    "failureSemantics": "First failed/incomplete command stops later execution. Missing attempted outcome remains incomplete/processOutcomeUnknown; untouched commands are not-run. Source drift invalidates earlier passes. Active-native fence is retained for lead settlement.",
+    "earlyInterruptionSemantics": "Aborts before dispatch prevent further commands; runCommand propagates abort; final status includes sticky abort after final source capture. R1 covers the later asynchronous write window only."
+  },
+  "manifestFileChecks": [
+    {
+      "path": "target/completion161/predecessor-retry2/configuration.json",
+      "sha256": "fa4dc79e19f1cc05e0c4c00c3a5a1774cebdec0da08d3a609492f5f1545dd50f"
+    },
+    {
+      "path": "target/completion161/predecessor-retry2/native161.mjs",
+      "sha256": "81e3d01ef308c6fef51bdf34fab6aa278e6becf615c1be541dcf442b3b2627e2"
+    },
+    {
+      "path": "target/completion161/predecessor-retry2/lead-launch-example.json",
+      "sha256": "f933469526cc1adc572333ba46ec8d21941220cd5200766ac541c312349035eb"
+    },
+    {
+      "path": "target/completion161/predecessor-retry2/activation-procedure.json",
+      "sha256": "3c3a2fb5ed7c6bc00a6bc614b1a81b076e83d8458f5e58516e3f816be37fae63"
+    },
+    {
+      "path": "target/completion161/native161.mjs",
+      "sha256": "89cbf60a63c0e08afc92c0d11f751ec06de73f651424d59043b962df6cdf05b5"
+    },
+    {
+      "path": "target/completion161/configuration.json",
+      "sha256": "6bfd6114b5b7c0efaace8df5582c2237ceadfd087a656eaeecc0c16b48592c11"
+    },
+    {
+      "path": "target/completion161/lead-launch-example.json",
+      "sha256": "f933469526cc1adc572333ba46ec8d21941220cd5200766ac541c312349035eb"
+    },
+    {
+      "path": "target/completion161/source-scope-inspection.json",
+      "sha256": "6c7f4dd458e68dd26af543f3e980b48ec12a9ec0ea7e114128a8a8ac37affd4b"
+    },
+    {
+      "path": "target/completion161/preparation-review.json",
+      "sha256": "b8ae6c53f2ad13ea9b535037e82207f8aa64b76e3a6d39d7172825f7f3ba9271"
+    }
+  ],
+  "testDefinitions": [
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_does_not_classify_damaged_public_inventory",
+      "source": "target/completion159/project-legacy/implementation/source/crates/storage/src/execution_receipts_desktop_selection_history_tests.rs",
+      "sourceSha256": "6fcaac0007946fbceaeae89164604ccc29d28aa03f7086d5bf06b06ff97f9795",
+      "oneEnabledTestFunction": true,
+      "line": 16
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_requires_intact_original_and_protected_witnesses",
+      "source": "target/completion159/project-legacy/implementation/source/crates/storage/src/execution_receipts_desktop_selection_history_tests.rs",
+      "sourceSha256": "6fcaac0007946fbceaeae89164604ccc29d28aa03f7086d5bf06b06ff97f9795",
+      "oneEnabledTestFunction": true,
+      "line": 84
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_rejects_foreign_original_and_effectful_receipt",
+      "source": "target/completion159/project-legacy/implementation/source/crates/storage/src/execution_receipts_desktop_selection_history_tests.rs",
+      "sourceSha256": "6fcaac0007946fbceaeae89164604ccc29d28aa03f7086d5bf06b06ff97f9795",
+      "oneEnabledTestFunction": true,
+      "line": 123
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_honors_the_original_evidence_read_scope",
+      "source": "target/completion159/project-legacy/implementation/source/crates/storage/src/execution_receipts_desktop_selection_history_tests.rs",
+      "sourceSha256": "6fcaac0007946fbceaeae89164604ccc29d28aa03f7086d5bf06b06ff97f9795",
+      "oneEnabledTestFunction": true,
+      "line": 155
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::tests::history_tests::legacy_history_ack_survives_overwritten_companions_and_reopened_store",
+      "source": "target/completion159/project-legacy/implementation/source/crates/orchestrator/src/projects_history_tests.rs",
+      "sourceSha256": "38e19ffb694af8247048c85cb54b00b6548277e4c8aea08a0f6f8478a5eec1f8",
+      "oneEnabledTestFunction": true,
+      "line": 133
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::selection::tests::fixed_birth_requires_archive_phase_and_actual_lifecycle_absence",
+      "source": "crates/storage/src/execution_receipts_desktop_selection_tests.rs",
+      "sourceSha256": "878a1cce6aee6241330236ca3ded78b8841d49485ec11abf49446457c58410f2",
+      "oneEnabledTestFunction": true,
+      "line": 215
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::selection::tests::stopped_or_expired_fresh_write_has_no_effect_but_original_survives_cold_store",
+      "source": "crates/storage/src/execution_receipts_desktop_selection_tests.rs",
+      "sourceSha256": "878a1cce6aee6241330236ca3ded78b8841d49485ec11abf49446457c58410f2",
+      "oneEnabledTestFunction": true,
+      "line": 246
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::selection::tests::modified_companion_and_foreign_owner_never_publish",
+      "source": "crates/storage/src/execution_receipts_desktop_selection_tests.rs",
+      "sourceSha256": "878a1cce6aee6241330236ca3ded78b8841d49485ec11abf49446457c58410f2",
+      "oneEnabledTestFunction": true,
+      "line": 283
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::selection::tests::actual_lifecycle_write_invalidates_frozen_source_before_selection",
+      "source": "crates/storage/src/execution_receipts_desktop_selection_tests.rs",
+      "sourceSha256": "878a1cce6aee6241330236ca3ded78b8841d49485ec11abf49446457c58410f2",
+      "oneEnabledTestFunction": true,
+      "line": 315
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::selection::tests::missing_original_never_becomes_an_unused_selection",
+      "source": "crates/storage/src/execution_receipts_desktop_selection_tests.rs",
+      "sourceSha256": "878a1cce6aee6241330236ca3ded78b8841d49485ec11abf49446457c58410f2",
+      "oneEnabledTestFunction": true,
+      "line": 336
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::tests::legacy_exact_response_is_readable_without_retrofit_but_cannot_supply_fresh_currentness",
+      "source": "crates/storage/src/execution_receipts_desktop_project_tests.rs",
+      "sourceSha256": "0a1db45457b6654e5bb142499aefc5406f0604a2664c73542c65872eb25347db",
+      "oneEnabledTestFunction": true,
+      "line": 237
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::tests::erased_inventory_missing_private_and_forged_primary_never_become_legacy_originals",
+      "source": "crates/storage/src/execution_receipts_desktop_project_tests.rs",
+      "sourceSha256": "0a1db45457b6654e5bb142499aefc5406f0604a2664c73542c65872eb25347db",
+      "oneEnabledTestFunction": true,
+      "line": 276
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+      "source": "crates/orchestrator/src/projects_tests.rs",
+      "sourceSha256": "ded0f187b3af6bd0bbd5c849d9689758d619b1849b11e021f7bec09006c344f6",
+      "oneEnabledTestFunction": true,
+      "line": 793
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::tests::saved_command_reconciliation_never_reselects_or_rereads_an_old_directory",
+      "source": "crates/orchestrator/src/projects_tests.rs",
+      "sourceSha256": "ded0f187b3af6bd0bbd5c849d9689758d619b1849b11e021f7bec09006c344f6",
+      "oneEnabledTestFunction": true,
+      "line": 410
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::tests::encrypted_reopen_preserves_catalog_and_saved_project_without_replaying_selection",
+      "source": "crates/orchestrator/src/projects_tests.rs",
+      "sourceSha256": "ded0f187b3af6bd0bbd5c849d9689758d619b1849b11e021f7bec09006c344f6",
+      "oneEnabledTestFunction": true,
+      "line": 529
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::tests::changed_archived_metadata_is_not_restored_from_an_unauthenticated_projection",
+      "source": "crates/orchestrator/src/projects_tests.rs",
+      "sourceSha256": "ded0f187b3af6bd0bbd5c849d9689758d619b1849b11e021f7bec09006c344f6",
+      "oneEnabledTestFunction": true,
+      "line": 573
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::tests::an_intact_older_archive_cannot_replace_newer_authenticated_project_history",
+      "source": "crates/orchestrator/src/projects_tests.rs",
+      "sourceSha256": "ded0f187b3af6bd0bbd5c849d9689758d619b1849b11e021f7bec09006c344f6",
+      "oneEnabledTestFunction": true,
+      "line": 602
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::selection::tests::fresh_selection_requires_actual_source_archive_lifecycle_pages",
+      "source": "crates/orchestrator/src/projects_selection_tests.rs",
+      "sourceSha256": "31a545c86b7578dc9ac3c757c86fa2e0d0f03229c08f711dd2855db69ee982eb",
+      "oneEnabledTestFunction": true,
+      "line": 50
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::selection::tests::lost_fixed_commit_result_recovers_original_without_another_write",
+      "source": "crates/orchestrator/src/projects_selection_tests.rs",
+      "sourceSha256": "31a545c86b7578dc9ac3c757c86fa2e0d0f03229c08f711dd2855db69ee982eb",
+      "oneEnabledTestFunction": true,
+      "line": 81
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::selection::tests::original_recovery_precedes_stopped_expired_owner_checks",
+      "source": "crates/orchestrator/src/projects_selection_tests.rs",
+      "sourceSha256": "31a545c86b7578dc9ac3c757c86fa2e0d0f03229c08f711dd2855db69ee982eb",
+      "oneEnabledTestFunction": true,
+      "line": 105
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::selection::tests::stopped_selection_does_not_publish_or_reopen_same_owner",
+      "source": "crates/orchestrator/src/projects_selection_tests.rs",
+      "sourceSha256": "31a545c86b7578dc9ac3c757c86fa2e0d0f03229c08f711dd2855db69ee982eb",
+      "oneEnabledTestFunction": true,
+      "line": 131
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::selection::tests::changed_source_rejects_original_owner_without_rebuilding_it",
+      "source": "crates/orchestrator/src/projects_selection_tests.rs",
+      "sourceSha256": "31a545c86b7578dc9ac3c757c86fa2e0d0f03229c08f711dd2855db69ee982eb",
+      "oneEnabledTestFunction": true,
+      "line": 155
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::selection::tests::actual_lifecycle_deletion_before_selection_publisher_blocks_write",
+      "source": "crates/orchestrator/src/projects_selection_tests.rs",
+      "sourceSha256": "31a545c86b7578dc9ac3c757c86fa2e0d0f03229c08f711dd2855db69ee982eb",
+      "oneEnabledTestFunction": true,
+      "line": 185
+    }
+  ],
+  "priorBaseGitChecks": [
+    {
+      "path": "crates/orchestrator/src/projects.rs",
+      "priorBaseMatches": true,
+      "newFile": false,
+      "priorGitRecord": {
+        "path": "crates/orchestrator/src/projects.rs",
+        "index": " ",
+        "worktree": "M"
+      }
+    },
+    {
+      "path": "crates/orchestrator/src/projects_history_tests.rs",
+      "priorBaseMatches": true,
+      "newFile": true,
+      "priorGitRecord": null
+    },
+    {
+      "path": "crates/orchestrator/src/projects_tests.rs",
+      "priorBaseMatches": true,
+      "newFile": false,
+      "priorGitRecord": {
+        "path": "crates/orchestrator/src/projects_tests.rs",
+        "index": " ",
+        "worktree": "M"
+      }
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+      "priorBaseMatches": true,
+      "newFile": false,
+      "priorGitRecord": {
+        "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+        "index": "?",
+        "worktree": "?"
+      }
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection_history.rs",
+      "priorBaseMatches": true,
+      "newFile": true,
+      "priorGitRecord": null
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection_history_tests.rs",
+      "priorBaseMatches": true,
+      "newFile": true,
+      "priorGitRecord": null
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection_tests.rs",
+      "priorBaseMatches": true,
+      "newFile": false,
+      "priorGitRecord": {
+        "path": "crates/storage/src/execution_receipts_desktop_selection_tests.rs",
+        "index": "?",
+        "worktree": "?"
+      }
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "priorBaseMatches": true,
+      "newFile": false,
+      "priorGitRecord": {
+        "path": "crates/storage/src/lib.rs",
+        "index": " ",
+        "worktree": "M"
+      }
+    }
+  ],
+  "predecessor": {
+    "directory": "integrated-native-attempt160-retry2",
+    "harnessSha256": "21a485f694133b86c93491b7cf75760b8f57564a9ed5fd828f95c1dc7e6809c4",
+    "resultSha256": "658988de4bedab6334c7df56167bdeb3cf4143ddb960fe12202c8c09adb81df6",
+    "settlementSha256": "44c7f6bc59ff150f790de039721cd57a8362bba82c9f2521cd1f6c97008ff178",
+    "sourceSha256": "0a287291d71daef6b82ddc4e0cf41c8ca8d665dfa561f88f38f94f374de3673b",
+    "identitySha256": "593119b855a33f2185683aff55e24e36f7b40e1712908729d1ec0d28b99ef17a",
+    "sourceEntries": 2308,
+    "commands": [
+      {
+        "name": "format",
+        "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+        "actualLogBytes": 175,
+        "exactIndividualResultMatches": true
+      },
+      {
+        "name": "workspace-observation",
+        "logSha256": "23261f3cdeca0195db3fe2eb6c744373aed684795c8b07be6a9e974c4efd5a90",
+        "actualLogBytes": 3220,
+        "exactIndividualResultMatches": true
+      }
+    ],
+    "actualUniqueSelectedTests": 27,
+    "status": "passed; actual saved records verified"
+  },
+  "limits": [
+    "No root/source/Progress edits, source snapshot invocation, Cargo, native/browser execution, process probe or activation.",
+    "Static test-definition/module-path review does not replace compiled test discovery; runtime exact-name selection remains required.",
+    "The launch-record settlement digest is checked but semantic owner settlement remains lead-owned; this review verifies the actual accepted retry2 record independently.",
+    "Source snapshots/final evidence writes have no runtime deadline here; a stalled write remains incomplete until lead recovery and must never imply a pass.",
+    "Focused161 acceptance does not qualify whole native workspace, browser, provider, installed baseline or later delivery steps."
+  ]
+}

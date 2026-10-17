@@ -43,7 +43,7 @@ The terminal reserves its working copy against agent and Git mutations. Conflict
 
 Unsaved editor buffers survive layout and project navigation; acknowledged draft recovery and external-change conflict controls are implemented. Complete installed crash/quit/reopen acceptance remains open. Saving continues to require exact disk-version and copy ownership checks.
 
-Independent agents, shared project context, dependencies and reviewed integration are implemented alongside Git branches/remotes/worktrees, JS/TS and supported Rust language services, Node/TypeScript debugging, tasks and a defined local VSIX cohort. The new debugger ownership/selected-frame and all-changed-files Source Control fixes have focused test evidence; native and installed lifecycle acceptance remains separately tracked in [PRODUCT_TRACKER.md](../PRODUCT_TRACKER.md). Supported extension behavior is limited to the documented cohort; Monaco itself is not a general VS Code extension host. Open VSX remains excluded.
+Independent agents, shared project context, dependencies and reviewed integration are implemented alongside Git branches/remotes/worktrees, JS/TS and supported Rust language services, Node/TypeScript debugging, tasks and a defined local VSIX cohort. The new debugger ownership/selected-frame and all-changed-files Source Control fixes have focused test evidence; native and installed lifecycle acceptance remains separately tracked in [Progress.md](../Progress.md). Supported extension behavior is limited to the documented cohort; Monaco itself is not a general VS Code extension host. Open VSX remains excluded.
 
 ## Removed prototype
 

@@ -1,0 +1,8 @@
+$ pnpm --filter @codeswitchos/desktop typecheck
+$ tsc --noEmit
+src/direct-chat-retained-preparation.test.ts(35,105): error TS7032: Property 'receipt' implicitly has type 'any', because its set accessor lacks a parameter type annotation.
+src/direct-chat-retained-preparation.test.ts(35,113): error TS7006: Parameter 'value' implicitly has an 'any' type.
+/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @codeswitchos/desktop@0.1.0 typecheck: `tsc --noEmit`
+Exit status 2
+[ELIFECYCLE] Command failed with exit code 2.

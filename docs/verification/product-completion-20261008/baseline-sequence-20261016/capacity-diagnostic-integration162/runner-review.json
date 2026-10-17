@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-16T11:59:25.184774+00:00",
+  "status": "clear-for-lead-activation-source-review-only",
+  "scope": "Independent native162 v2 source review; no runner, source snapshot, test, compiler, process probe or root edit",
+  "supersedes": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion162/independent-runner-review/review-v1.json",
+    "sha256": "f87b1ed3de62e3f363e0a705626bf32c2415cf0cf9a8e16fc0d6733b32fb9f47",
+    "resolved": "R1 strict Git equality. Exact affected old line326; original review line329 was approximate. All other prior review checks remain applicable because inverse reconstruction is exact."
+  },
+  "artifacts": [
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion162/runner-preparation/native162.mjs",
+      "sha256": "2771ea20be89f476c53fc57969e42ca5048fd93c9554ee23d1f4deb0ea5b8fe1",
+      "bytes": 27025
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion162/runner-preparation/native162-v2.mjs",
+      "sha256": "4725c88ee15130c7d9257120c8c127f2aef04365244e52d1132cccd3ebd4415c",
+      "bytes": 27535
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion162/runner-preparation/configuration.json",
+      "sha256": "3f5146bbd155068ac9e3c61c8201770f1428f1099a4e0dd969c2658d60f331ed",
+      "bytes": 10594
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion162/runner-preparation/runner-v1-to-v2.patch",
+      "sha256": "7799b969644f1bb3a05f39732ae264a8fd067681581d5037aebf4c53027a9d34",
+      "bytes": 1509
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion162/runner-preparation/lead-launch-example.json",
+      "sha256": "a158a165fa5a3b4f428653090f29d481e19ee7dba78a6f62da7cd7d921b6fd6b",
+      "bytes": 401
+    }
+  ],
+  "checks": {
+    "exactOneBlockReplacement": true,
+    "independentUnifiedDiffEqualsProvidedPatch": true,
+    "inverseEqualsPreservedV1": true,
+    "configurationUnchangedAndDisabled": true,
+    "embeddedConfigurationMatches": true,
+    "priorInventoryWasGitClean": true,
+    "expectedGitAddsOnlyExactInventoryWorktreeModifiedEntry": true,
+    "preservesCommitBranchAndAllOtherDirtyEntries": true,
+    "preservesSevenExactBaseAfterHashesBytesAndModes": true,
+    "preserves23UniquePredecessorCasesAnd26Outcomes": true,
+    "preservesOneCapacityCaseAndFourCommands": true,
+    "preservesNoExtraFeatureFlagsOrDeadlineChanges": true,
+    "preservesFinalSyncExclusiveWriteAbortPredicateAndOwnerFence": true,
+    "output162CurrentlyAbsent": true
+  },
+  "findings": [],
+  "activationRequirements": [
+    "Lead must enable only launchEnabled:false to true in a fresh copy of this exact v2 runner and record the resulting digest; do not reuse v1.",
+    "Supply a real native161 settlement record and matching digest plus true sole-lane/source-freeze/no-heavy-frontend/fresh-attempt attestations. The prepared example remains false/disabled.",
+    "Retain fresh integrated-native-attempt162 output. Run only the four-command plan on frozen source; an attempted but missing outcome is incomplete, never a pass.",
+    "Acceptance additionally requires successful actual outer terminal completion, no known late interruption and separately recorded native-owner settlement. A result file alone cannot certify descendant settlement.",
+    "Preserve any capacity failure and use its exact diagnostics to choose the next repair. A pass is a focused diagnostic outcome, not an attributed fix or whole-baseline acceptance."
+  ],
+  "remainingLimitations": [
+    "Original assertions/deadlines/storage bounds unchanged. No capacity cause inferred.",
+    "No full current source snapshot was generated during this review; the runtime preflight must still enforce the exact delta and provenance.",
+    "No native runtime or syntax command was executed by this reviewer; author-reported node --check is separate.",
+    "Evidence-write failure can leave an incomplete attempt without final result; retained fence and outer settlement remain mandatory."
+  ]
+}

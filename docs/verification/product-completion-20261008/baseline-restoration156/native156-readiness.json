@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-15T19:15:23.034123+00:00",
+  "scope": "BASE-03 source-only post-restoration runner readiness; no execution or global sourceSnapshot",
+  "verdict": "Source readiness clear for the configured focused selection. Lead retains exclusive launch/source-integrity and result-acceptance responsibility.",
+  "harnessSha256": "218c9aba016f0582b37b8d2c2f667658a04bd80912ebd41776918b39485157bd",
+  "harnessUnchangedFromPrepared156": true,
+  "reviewedFixtureIntegrationAtRecord": [
+    {
+      "path": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs",
+      "currentSha256": "efc0759d62b1a25af60737e91eb2267e450955b9abf1f3170ccc5e63fbe7f061",
+      "matchesReviewedFinal": true,
+      "matchesRecordedBase": false
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/release_cohort_startup_tests.rs",
+      "currentSha256": "e72d3aa8a54f501d05694d4fda4bf22f277f710f4eb019d679f2f557acc97432",
+      "matchesReviewedFinal": true,
+      "matchesRecordedBase": false
+    }
+  ],
+  "focusedSelection": {
+    "package": "codeswitch-desktop",
+    "target": "--lib",
+    "workerFilter": "worker_tool_scope::tests::",
+    "workerCountInCurrentSource": 17,
+    "workerNames": [
+      "worker_tool_scope::tests::native_wire_bounds_count_escaped_utf8_and_reject_unsafe_integer_tokens",
+      "worker_tool_scope::tests::renderer_cannot_supply_actor_qualification_or_executable_authority",
+      "worker_tool_scope::tests::abandoned_mutation_keeps_lock_and_permit_while_status_and_exact_lookup_remain_independent",
+      "worker_tool_scope::tests::durable_ack_can_be_recovered_while_original_worker_still_retains_its_permit",
+      "worker_tool_scope::tests::queued_shutdown_prevents_service_entry_and_keeps_exact_uncertain_status",
+      "worker_tool_scope::tests::failed_worker_redacts_errors_and_requires_exact_absence_before_another_save",
+      "worker_tool_scope::tests::panic_unwind_releases_original_lock_and_permit_without_claiming_absence",
+      "worker_tool_scope::tests::abandoned_read_retains_lock_and_read_permit_without_excluding_recovery",
+      "worker_tool_scope::tests::absence_sampled_before_any_operation_cannot_settle_a_new_same_command_attempt",
+      "worker_tool_scope::tests::stale_absence_cannot_settle_a_new_completed_exact_retry",
+      "worker_tool_scope::tests::replaced_core_refuses_original_queued_mutation_without_a_scope_record",
+      "worker_tool_scope::tests::receipt_from_different_original_request_is_refused_by_native_boundary",
+      "worker_tool_scope::tests::oversized_read_response_is_refused_and_releases_its_original_permit",
+      "worker_tool_scope::tests::same_command_changed_payload_cannot_recover_or_replace_original_scope",
+      "worker_tool_scope::tests::encrypted_scope_journey_exports_actual_native_wire",
+      "worker_tool_scope::tests::restart_conflict_is_authenticated_rejection_and_does_not_block_a_later_valid_save",
+      "worker_tool_scope::tests::malformed_scope_is_refused_before_native_mutation_retention"
+    ],
+    "startupExactFilter": "startup::release_cohort::tests::actual_startup_creation_cohort_and_blob_join_prepares_without_freezing_consumers",
+    "startupExactFlag": true,
+    "expectedTotal": 18,
+    "runtimeCountVerified": false
+  },
+  "focusedConfiguration": {
+    "checks": [
+      "cargo fmt --all -- --check",
+      "cargo clippy --keep-going --workspace --all-targets --offline --locked -- -D warnings",
+      "cargo +1.88.0 check --workspace --all-targets --offline --locked"
+    ],
+    "wrapper": "node scripts/native.mjs cargo",
+    "serialBuildJobs": "runCommand forces CARGO_BUILD_JOBS=1",
+    "serialTestThreads": "--test-threads=1 on both selected scopes",
+    "offlineAndLocked": "Explicit on focused compile/check/test commands; formatting has no dependency resolution.",
+    "target": "nativeEnvironment defaults on Darwin to internal HOME/Library/Caches/CodeSwitchOS/cargo-targets/<first24 SHA256(canonical checkout)> when CARGO_TARGET_DIR is unset. Existing explicit override is honored, so clear it or supply the already reviewed internal target at launch.",
+    "defaultTargetForCanonicalRoot": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f",
+    "deadlines": "No added timeout/retry in native156 or runCommand. Original test deadlines retained; current worker source has six ordered Duration::from_secs(10) expressions. Reviewed fixture manifest certifies original test bodies/ordered durations preserved.",
+    "freshOutput": "Only integrated-native-attempt156 accepted; mkdir without recursive refuses an existing output.",
+    "resultHandling": [
+      "Each command retains argv, timing, log SHA256 and exit result.",
+      "Format/Clippy/MSRV failure stops subsequent scopes; test failure remains failed while independent next test scope can still run.",
+      "Both native scopes require a completed nonempty summary and required-filter coverage; counts are reported, not hardcoded to 17/1.",
+      "Batch before/after source snapshots must match; mismatch fails every outcome. A missing final result or source-after file is incomplete, never a pass.",
+      "Final pass requires all five commands completed and passed. No automatic retry."
+    ],
+    "launcherNote": "Recorded launch text says caffeinate -i, but harness does not itself start caffeinate; lead must actually wrap invocation if retaining that evidence label."
+  },
+  "fullQualification": {
+    "supportedCommandArgv": [
+      "/usr/bin/env",
+      "-u",
+      "CARGO_TARGET_DIR",
+      "CARGO_NET_OFFLINE=true",
+      "PLAYWRIGHT_BROWSER=webkit",
+      "PLAYWRIGHT_MODULE_PATH=/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright",
+      "/usr/bin/caffeinate",
+      "-i",
+      "pnpm",
+      "qualify",
+      "--output",
+      "docs/verification/product-completion-20261008/baseline-candidate-post156-20261016",
+      "--suites",
+      "format,clippy,msrv,native,packaging,typecheck,frontend,ide-services,editor-browser,build"
+    ],
+    "cwd": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS",
+    "outputExampleAbsentAtReview": true,
+    "outputRule": "Example only: lead must choose/recheck a fresh output at execution; never reuse155 evidence.",
+    "suiteCount": 10,
+    "explicitMsrvRequired": true,
+    "nativeCommand": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "--workspace",
+      "--no-fail-fast",
+      "--locked",
+      "--",
+      "--test-threads=1"
+    ],
+    "offline": "Full runner native commands do not spell --offline; CARGO_NET_OFFLINE=true preserves offline resolution through inherited environment.",
+    "nativeScope": "No --exclude, --skip, test filter, --ignored or capability override; all enabled workspace cases include the five endpoint controls on macOS. Existing ignored live cases remain separately unqualified.",
+    "enabledEndpointCases": [
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::helper_exit_keeps_original_port_reserved_without_desktop_descriptor",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::ordinary_fileport_is_socket_capability_not_inert_provider_custody",
+      "egress_canary::distinct_loopback_guard_requires_successful_positive_controls_before_route_denials",
+      "egress_canary::genuine_local_positive_controls_repeat_every_route_after_self_exec",
+      "egress_canary_v2::coordinator_guard_requires_reachable_same_port_ipv4_before_restricting_every_epoch"
+    ],
+    "outcomes": "Existing qualification-run records all independent suite outcomes, validates nonempty native summaries, stops further work on source drift/interruption, and requires every check plus source integrity to pass.",
+    "browser": "WebKit/module path reuse the existing recorded source-browser scope; module/runtime availability was not probed by this review. Original editor-browser180000ms deadline remains unchanged.",
+    "limits": "pnpm build produces frontend assets, not the identified Tauri app. Installed startup/Context/history smoke and actual app build remain separate. Endpoint failures remain failures; no settings/policies changed."
+  },
+  "actionsNotPerformed": [
+    "Cargo",
+    "dependency commands",
+    "sourceSnapshot",
+    "tests or syntax rerun",
+    "process/profile/credential inspection",
+    "endpoint or host-policy changes",
+    "root source or Progress edits"
+  ],
+  "sourceManifest": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "5dd31c5223accebb3c1b6e6adb3346607d811d0b26b8fbc81e29f32f785688f4"
+    },
+    {
+      "path": "Progress.md",
+      "sha256": "c7992c0d00251bd5aa4ae61affd0869d271bfe5e575bd2eb7109c94f0ee1a84f"
+    },
+    {
+      "path": "target/completion156/lead/native156.mjs",
+      "sha256": "218c9aba016f0582b37b8d2c2f667658a04bd80912ebd41776918b39485157bd"
+    },
+    {
+      "path": "scripts/qualification-run.mjs",
+      "sha256": "b2af19d7630ab26d14e3b268b4aa43e0016127092291711189ae4ccb33fb8ba4"
+    },
+    {
+      "path": "scripts/native.mjs",
+      "sha256": "f05e938c6fa93f4d908987d0abfc3de79f24529ce630168ea2dd94bb9fe2cae3"
+    },
+    {
+      "path": "scripts/native-environment.mjs",
+      "sha256": "15944216f19c9630eaaeef4715ac65dcf42821259d1ee7fd2f58e11c27dc8eae"
+    },
+    {
+      "path": "scripts/editor-browser-smoke.cjs",
+      "sha256": "09099268e2243e73704423807fbc775adbd7241daccb8e2fb212ae5e4a6eb946"
+    },
+    {
+      "path": "package.json",
+      "sha256": "72c9acc556760e542798affe813a2c5e0dfb1a41f684262244947fafd1a41571"
+    },
+    {
+      "path": "apps/desktop/src-tauri/Cargo.toml",
+      "sha256": "a2ee8eb2225a549575c2937b56fd34d0f30457ad63d7d6d60b31d8c40b4586f1"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/worker_tool_scope.rs",
+      "sha256": "4198b3726a5e597d2404c176b10def7b57225e29f261cadb43c36579006fb683"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs",
+      "sha256": "efc0759d62b1a25af60737e91eb2267e450955b9abf1f3170ccc5e63fbe7f061"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/startup.rs",
+      "sha256": "5d2979c06dd1df723bf30236402f92b1289ca3beee802a301981200261278c7d"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/release_cohort_startup.rs",
+      "sha256": "597fb9072730da5632159eb9838f0c3e6f1f8a17d18442eacf92bc96a8178016"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/release_cohort_startup_tests.rs",
+      "sha256": "e72d3aa8a54f501d05694d4fda4bf22f277f710f4eb019d679f2f557acc97432"
+    },
+    {
+      "path": "crates/providers/src/ordinary_runtime_owner.rs",
+      "sha256": "f5330bed1e2012d648633c5da59ddd4a886c1006fa2976b0ef9f7a929db318b7"
+    },
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_probe.rs",
+      "sha256": "22c109db2857a6ce5f93e29bba3a40cd87246ebc630cfaa6bc7f0bb015263ccc"
+    },
+    {
+      "path": "crates/runner/tests/egress_canary.rs",
+      "sha256": "574e104874fb453f1259273d2b19ed815d2420594a07bcbc76d6429ef523acd6"
+    },
+    {
+      "path": "crates/runner/tests/egress_canary_v2.rs",
+      "sha256": "ee34968e6bbbb735da242b92811da67906f0be1abcd077a46f9f6eec5c23c55b"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261015/desktop-fixture-repair155/manifest-v2.json",
+      "sha256": "435c8f43ce1d5a5b567f6029769a49a198b39d3e1aef2b228d4d65c11065cfde"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261015/qualification-command-audit.json",
+      "sha256": "7594a813fc6efb038291d3a4177a88ad83f207b2455565f1b344af91165fa208"
+    }
+  ]
+}

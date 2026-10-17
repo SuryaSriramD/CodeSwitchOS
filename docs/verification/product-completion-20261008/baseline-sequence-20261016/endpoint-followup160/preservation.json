@@ -1,0 +1,15 @@
+{
+  "files": [
+    {
+      "file": "review.json",
+      "sha256": "9d7835df9ff4c1b08b6daafe00905a521ca5e185ea421e0a02106f0016e2a3a8",
+      "bytes": 13476
+    },
+    {
+      "file": "source-manifest.json",
+      "sha256": "0d381b602997d52c9963067491b22055ea7953ddc9fc3e4b6d56f64f0f54c738",
+      "bytes": 4079
+    }
+  ],
+  "rootSourceEdited": false
+}

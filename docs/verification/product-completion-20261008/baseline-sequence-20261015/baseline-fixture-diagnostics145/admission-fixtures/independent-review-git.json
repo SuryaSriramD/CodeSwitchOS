@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-10-15T14:12:09.356626+00:00",
+  "reviewer": "/root/git_recovery",
+  "scope": "Step1 BASE-03 test-only admission fixture correction",
+  "patchSha256": "2eb08e5081899d6e09507fd2e09a3cd59e9ac19dec33fd725dd6b7215e7551f8",
+  "manifestSha256": "2fdd631acdca376e3de0319a889b5311ec749269f3ee3f33d0baaf3fb53b4f26",
+  "result": "source review clear",
+  "blockingFindings": [],
+  "correctionsRequested": [],
+  "findings": [
+    {
+      "area": "Prerequisites before timed actual pipe",
+      "assessment": "Only ApproveOnce qualification moves between prepared profile creation and native_session. Deny remains unqualified. The same qualification operation, prepared profile, command, admission/dispatch, live approval4s and transport5s predicates remain. Native session creation and submit still use actual original owners; no runtime action or heartbeat is inserted to extend the bound."
+    },
+    {
+      "area": "Cold positive scope prerequisites",
+      "assessment": "The extracted Provider/Admission inspection body is byte-equivalent after replacing &service with its already-borrowed service. It advances actual retained owners at most1000 pages; no cache injection or historical substitute. save_scope keeps existing-receipt recovery before positive setup. Positive change_scope replacement uses the exact newly opened service; revoke still uses only the original saved binding and does not perform positive refresh. Narrower scope set uses real current inspection on its exact coordinator."
+    },
+    {
+      "area": "Independent-write recovery",
+      "assessment": "After actual independent rename/navigation/narrowing, the original Store must first reject both ProviderConnections and Admission current reads with RequestClaimArchiveUnavailable. Existing warm_store then performs genuine current inspections before the same ToolApprovalService/live token is used. No new approval deadline/token, user decision pin, request identity or dispatch is created by refresh. This proves explicit test-side recovery, not automatic desktop refresh availability."
+    },
+    {
+      "area": "Corrupted current evidence oracle",
+      "assessment": "The deliberate generic malformed current write is unchanged. Exact prepare/claim refusal and original decision evidence/decision-receipt equality remain. snapshot must now refuse with the same integrity error observed in native143, rather than returning trusted current state. Unchanged command/event/outbox counts, exact damaged projection equality and absent attempted-claim command are checked across refusal and original receipt recovery. Parsing damaged bytes only verifies unchanged Intent/no-claim test data and grants no authority."
+    },
+    {
+      "area": "Raw test DB read safety",
+      "assessment": "The added connection opens only the disposable fixture database using its existing fixed KEY97 (hex61 repeated32); it performs count reads only. Statements finish before service actions and no mutation, fake witness, FK relaxation or currentness proof comes from this connection. commands/events/outbox are actual schema tables."
+    },
+    {
+      "area": "Scope and unresolved failures",
+      "assessment": "Production files and shared support helper remain untouched. Queue/write revocation runtime test bodies remain byte-identical; the native FinishTimeout is not swallowed or accepted. The1000-page cases and dependency-invalidation IntegrityFailed remain separate. Real inspections can still fail or consume the unchanged live deadline; no passing runtime claim is made."
+    }
+  ],
+  "verification": {
+    "sourceAndRootBaseHashes": "verified",
+    "gitApplyCheckWhitespaceErrorAll": "passed",
+    "durationExpressions": "identical in original order (independently checked)",
+    "extractedInspectionBody": "identical modulo reference syntax (independently checked)",
+    "queueAndWriteRevocationBodies": "byte-identical (independently checked)",
+    "rustfmt": "author validation only, not rerun by reviewer",
+    "cargo": "not run",
+    "compilation": "not run",
+    "runtime": "not run",
+    "rootEdits": false
+  },
+  "files": [
+    {
+      "path": "crates/orchestrator/tests/admission/tool_approvals.rs",
+      "baseSha256": "65e366ab3e5abcef2f2e7387f71e72f7f001535a401987928d829e31dfd87254",
+      "sourceSha256": "36bf193177ded7ff84d82898a9eb7af590dc9dbb0c8ee05dc0591206de274909"
+    }
+  ],
+  "limits": [
+    "Fixture changes do not constitute a production admission fix, installed acceptance or completion of BASE-03.",
+    "Parent should run the corrected families under their original deadlines, preserving any newly exposed real census/source failures.",
+    "Parent owns Progress.md recording and integration; prior native143 failures remain retained."
+  ]
+}

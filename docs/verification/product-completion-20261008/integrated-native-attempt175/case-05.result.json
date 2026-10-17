@@ -1,0 +1,27 @@
+{
+  "name": "case-05",
+  "test": "native_activity::learning_review::tests::lifecycle_and_capture_fences_reject_original_queued_metadata_writes",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::learning_review::tests::lifecycle_and_capture_fences_reject_original_queued_metadata_writes",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T12:30:54.059Z",
+  "finishedAt": "2026-10-17T12:30:55.118Z",
+  "durationMs": 1059,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 1381,
+  "logSha256": "2197059b51fe9f82bfe43334af304fa51a2e5bddebf5aa05917627c06ed99a67"
+}

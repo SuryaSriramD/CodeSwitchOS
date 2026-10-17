@@ -1,0 +1,36 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--exact",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.46s
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 57.23s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 1 test
+test service::projects::tests::registration_validates_directory_and_capacity_without_creating_files ... project selection fixture failed: stage=advance target_phase=false originals=2 physical_rows=29 complete=true interrupted=false deadline_elapsed=false
+project selection fixture failed: stage=advance target_phase=false originals=130 physical_rows=3903 complete=true interrupted=false deadline_elapsed=false
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2466 filtered out; finished in 1172.72s
+

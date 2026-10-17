@@ -1,0 +1,28 @@
+{
+  "name": "native",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "--workspace",
+    "--no-fail-fast",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "scope": "Serial Rust workspace tests, including desktop; ignored live tests remain unqualified",
+  "startedAt": "2026-10-17T07:27:22.661Z",
+  "host": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      2.365234375,
+      2.455078125,
+      2.9169921875
+    ],
+    "freeMemoryBytes": 1125875712,
+    "totalMemoryBytes": 25769803776
+  }
+}

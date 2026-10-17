@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-17T11:18:04.225654+00:00",
+  "workItem": "BASE-03",
+  "scope": "Independent source-only review of disabled compile-only176v2, narrow predecessor guard/default-config adaptation.",
+  "verdict": "No material source blocker found in reviewed scope. Activation and runtime remain parent-owned.",
+  "package": [
+    {
+      "path": "target/completion176/loopback-window-preparation/prepare176-v1.mjs",
+      "bytes": 12872,
+      "sha256": "40e4dfe964b0bd85d4eeaf23ee5387ea8e81ad9997860aac5e83f32a2166a004",
+      "expectedSha256Matched": true
+    },
+    {
+      "path": "target/completion176/loopback-window-preparation/prepare176-v2.mjs",
+      "bytes": 16190,
+      "sha256": "3d43bb3c688f086c3562e8803208483ad56a371bdc97a816f1625ed9a147974f",
+      "expectedSha256Matched": true
+    },
+    {
+      "path": "target/completion176/loopback-window-preparation/configuration-v2.json",
+      "bytes": 1617,
+      "sha256": "820ef0353b215abd802dd2b8ab4f1f21961d6cb11477f8028ccc8e7a72868233",
+      "expectedSha256Matched": true
+    },
+    {
+      "path": "target/completion176/loopback-window-preparation/prepare176-v1-to-v2.diff",
+      "bytes": 9870,
+      "sha256": "d6174f662a94ef39ed79e11d9be4d1312c03af12802699b22ed2bd307bbfd22e",
+      "expectedSha256Matched": true
+    },
+    {
+      "path": "target/completion176/loopback-window-preparation/preparation-v2.json",
+      "bytes": 3821,
+      "sha256": "cd5033d73f3c45862f9d8c4c9b7831515a02fcf96ca13e9816a2994652645da4",
+      "expectedSha256Matched": true
+    }
+  ],
+  "actualKnownInputsReadAndHashed": [
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate172/source-before.json",
+      "bytes": 550267,
+      "sha256": "7ccd4e9435d526b6b6f37d46c0214a83cf914f50e892b7f73167d3d818f0d1d0",
+      "expectedSha256Matched": true
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate172/source-after.json",
+      "bytes": 550267,
+      "sha256": "036cd152a8157af2856e7048c3a6b57ab2dfc290c18e5da9d69f516753735610",
+      "expectedSha256Matched": true
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate172/result.json",
+      "bytes": 259,
+      "sha256": "c323fa81127437393347bfb8a36a5d8e8ee52ef17e502cb92284c87bfaffe932",
+      "expectedSha256Matched": true
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate172/checks.json",
+      "bytes": 12834,
+      "sha256": "13112f467692d310387c57041d28a226731e188eeaf30d2af590f56e47095d8a",
+      "expectedSha256Matched": true
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate172/native.result.json",
+      "bytes": 1493,
+      "sha256": "5c645bf73a3d187c2a35bb71d33bd05aaa1ae5970f4b128b4e2d896cf81faf25",
+      "expectedSha256Matched": true
+    },
+    {
+      "path": "target/completion172/outer-result.json",
+      "bytes": 601,
+      "sha256": "f236cb4181d0e896e558099e3eefb96c73cf94700ab55c2f4f8dd3ab1a9dc510",
+      "expectedSha256Matched": true
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate172/native.log",
+      "bytes": 806490,
+      "sha256": "e5d2742593a4d26ad106570d8fbbba5adcd601fe70edbed8b17ba68007e4c476",
+      "expectedSha256Matched": true
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate172/final-process-observation.json",
+      "bytes": 952,
+      "sha256": "f3fcf391641c8725df3466331e01d95936aed300176c16d0fb5fe66048dadee2",
+      "expectedSha256Matched": true
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate172/browser-failure/report.json",
+      "bytes": 27717,
+      "sha256": "f12d7cabf4cde7d65770aa366e902c8610cf0f4ceb130652bb8455ce7ea198d5",
+      "expectedSha256Matched": true
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate172/browser-failure/owner-result.json",
+      "bytes": 491,
+      "sha256": "70670e73accb241b545348b30ecbcd022ab330724dfc934a496dde02f22d9950",
+      "expectedSha256Matched": true
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt171/source-after.json",
+      "bytes": 550267,
+      "sha256": "4c01c3578821fc16d67fda9381332db6ffcb44a4e1025b935f6f574b2f2c86f7",
+      "expectedSha256Matched": true
+    },
+    {
+      "path": "crates/runner/tests/egress_canary.rs",
+      "bytes": 10145,
+      "sha256": "574e104874fb453f1259273d2b19ed815d2420594a07bcbc76d6429ef523acd6",
+      "expectedSha256Matched": true
+    },
+    {
+      "path": "scripts/native.mjs",
+      "bytes": 2347,
+      "sha256": "f05e938c6fa93f4d908987d0abfc3de79f24529ce630168ea2dd94bb9fe2cae3",
+      "expectedSha256Matched": true
+    },
+    {
+      "path": "scripts/qualification-run.mjs",
+      "bytes": 12647,
+      "sha256": "767116623839dae2ef20f4f1508e1ce3102e1092a302d3e23cd5eda53d26489d",
+      "expectedSha256Matched": true
+    },
+    {
+      "path": "scripts/release-evidence.mjs",
+      "bytes": 19798,
+      "sha256": "b5b2372b0c3069a37cf2dc02000176903f66f90557f2fe1b4b3483dcd1c3c959",
+      "expectedSha256Matched": true
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate172/settlement.json",
+      "bytes": 2654,
+      "sha256": "f5f6b2eb8f713521aed4c13081e4fb09a236eb6b5b6116a8cc78d8c6ebb19694",
+      "expectedSha256Matched": true
+    }
+  ],
+  "staticChecks": [
+    "All five package pins match and preservedv1 is unchanged.",
+    "Exact unified diff independently reconstructed fromv1/v2; no unspecified source delta.",
+    "Entire prefix before configuration selection and entire pre-output/execution/finalization tail byte-identical.",
+    "Disabled flag remains false; settlement and launch pins remain null and pinned() rejects missing/non-SHA values before output or dispatch.",
+    "All known actual172/accepted171/helper/test-source configuration pins match existing named bytes.",
+    "Predecessor requires exact failed172, sourceStable:true, interrupted:false and recoveryRequired:true without rewriting or promoting original evidence.",
+    "Nine completed suite statuses/exits are exact0/0/0/101/0/0/0/0/70 with no signal, interruption, spawn error or unknown process outcome.",
+    "Original build object remains exactly not-run; original browser command retained.",
+    "Original native result matches checks[3], exact unfiltered workspace command, retained log digest and50/6199/7/23/3 failed summaries.",
+    "Actual outer result is pinned and compared to result; separate settlement requires original session71041/exit1 and matching stable source identity.",
+    "Pinned independent process observation requires psExit0, no matches/no signals, original group63650 and recorded child62667.",
+    "Actual immutable settlement schema matches the browserRecovery guard: settled custody, retained recoveryRequired/build not-run, exact62666/62667 and report/owner pins.",
+    "Actual browser report matches missing-module error, failed/incomplete, empty resource/phases arrays, zero pending and exact source/bootstrap fields.",
+    "Actual original owner matches failed/incomplete, childClosed:true, normal exit1/no signal/no interruption; this alone is not treated as descendant settlement.",
+    "Accepted171 and original172 snapshots are validated/equality-compared by existing imported helpers; one unchanged source capture follows compilation before any host window.",
+    "Original172 fence checked before output, build and after capture; fresh exclusive output and retained activity fence cannot be automatically reused or cleared.",
+    "Only existing normal-user/offline/one-job exact no-run command is dispatchable. No test, privileged, address-add/remove or generalized host harness path exists.",
+    "Compile outcome still rejects missing/negative/signal/interrupted/spawnError/processOutcomeUnknown; only known0 proceeds to exact executable capture.",
+    "Existing synchronous final result/fsync and nested finally signal-listener removal remain exact, including publication failure handling.",
+    "Parent remains responsible for genuine activation, actual outer/build-owner settlement and fresh source/executable readback before later host/test dispatch."
+  ],
+  "staticCheckCount": 20,
+  "findings": [],
+  "limitations": [
+    "No helper, parser, syntax, compiler, test, browser, sourceSnapshot or process/host action executed.",
+    "The reviewed disabled configuration deliberately retains null settlement/launch pins although actual settlement now exists; parent must preserve a separately reviewed genuine active configuration.",
+    "Original172 remains a failed candidate with recoveryRequired:true and build not-run; settled custody only permits separate compile preparation.",
+    "No runtime correctness, current process settlement or future host cleanup is established by this source review. Parent records Progress and actual subsequent outcomes."
+  ],
+  "notModified": [
+    "v1",
+    "v2",
+    "configuration",
+    "application source",
+    "Progress.md",
+    "original172 evidence"
+  ]
+}

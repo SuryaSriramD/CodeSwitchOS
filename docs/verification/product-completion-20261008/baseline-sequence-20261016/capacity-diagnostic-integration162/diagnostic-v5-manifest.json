@@ -1,0 +1,222 @@
+{
+  "kind": "BASE-03 capacity diagnostics rebased after reviewed history repair; preparation only",
+  "createdAtUtc": "2026-10-16T10:56:08.406287+00:00",
+  "inputs": [
+    {
+      "path": "target/completion159/project-legacy/implementation/manifest.json",
+      "sha256": "b4d38d46079c51a640473f9fc1b1343a09d32502a6520022c7f304c5f9841426"
+    },
+    {
+      "path": "target/completion159/project-legacy/implementation/changes.patch",
+      "sha256": "e7cda948baa84904f6034483580a8c71b393eecdab8132af42d15458ce330a76"
+    },
+    {
+      "path": "target/completion159/project-legacy/implementation/independent-review.json",
+      "sha256": "c5e839e6fbf52b2a24a89753f16f3a4ee55a0561eb4bbf4aff0c918cb6f99ec8"
+    },
+    {
+      "path": "target/completion160/capacity-recovery/diagnostic-v4-manifest.json",
+      "sha256": "00ea8d46e114d5ec7db4c87c560e6f5e4d5d72324bc456c70f5ec9ee5c11dace"
+    },
+    {
+      "path": "target/completion160/capacity-recovery/diagnostic-v4.patch",
+      "sha256": "bc944ec9e915e4dfe3f43312cf075175ea02907aa3612f849a3a84df6a7e96c2"
+    },
+    {
+      "path": "target/completion160/capacity-diagnostic-review/independent-v4-review.json",
+      "sha256": "162a0a450d3ea4de4c5a8e3bcc005fae46e6e067e3b769b58c5578fea4dfbedd"
+    }
+  ],
+  "paths": [
+    {
+      "path": "crates/orchestrator/src/projects.rs",
+      "baseSha256": "207bc099487ea475e759864a7dc487517a049a0d5e3627ba0ac99dd55574414a",
+      "baseBytes": 29633,
+      "proposedSha256": "03eadfb439f9e9ac82bcd20f30fd018dc5f3473de356df688ff732de6e96a84b",
+      "proposedBytes": 32581,
+      "baseOrigin": "preserved-history-repair-after-image"
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection.rs",
+      "baseSha256": "9a060e5209af014c8883323eca16690730dcc93df578a6691b8b846f2b4cba78",
+      "baseBytes": 26182,
+      "proposedSha256": "26de97003aa212f9bab641c72664bc3bd7d107f2ca5c9febc47cd2c487ba70d5",
+      "proposedBytes": 28035,
+      "baseOrigin": "preserved-v4-base"
+    },
+    {
+      "path": "crates/orchestrator/src/projects_tests.rs",
+      "baseSha256": "c2d8e2b361a8dd371493309647ec1bfe1e354e9b277ba5012b30bcf48d95a76d",
+      "baseBytes": 29351,
+      "proposedSha256": "45a78a5bcaed32679326f5984220b1e03b98766bbd2ec11455f2055d125299d5",
+      "proposedBytes": 29606,
+      "baseOrigin": "preserved-history-repair-after-image"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_project.rs",
+      "baseSha256": "0deed00d0824f735f13616b4b00ced6109ce9df1b87c5777e8abddc9aabb7c4d",
+      "baseBytes": 24722,
+      "proposedSha256": "c50e7036e86948ac8b347a13f880dd29585f17636a475799e4a3730ce3642aee",
+      "proposedBytes": 25120,
+      "baseOrigin": "preserved-v4-base"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+      "baseSha256": "b57c966f27bf1b974a5047a7493d89705ebbce9691ac99f097e34a625cef9429",
+      "baseBytes": 23248,
+      "proposedSha256": "878f4f0a2230a945b61b2a5df63de293a3c77e027920900fc93b40875626f2c2",
+      "proposedBytes": 23615,
+      "baseOrigin": "preserved-history-repair-after-image"
+    },
+    {
+      "path": "crates/storage/src/inventory.rs",
+      "baseSha256": "5abab2feac24377dc310eb71fc99faa9b0ddba5295d45a0a3c3a75366e6dc3c1",
+      "baseBytes": 50101,
+      "proposedSha256": "701a5f32f615d731bafcfc9193d6699417793c7139c484a1238e7940224654cd",
+      "proposedBytes": 50505,
+      "baseOrigin": "preserved-v4-base"
+    },
+    {
+      "path": "crates/storage/src/namespace_initialization.rs",
+      "baseSha256": "e598c118a0ff3ed6cb8c5be6faaa6e209dde2a29fef41900996925898ac4910b",
+      "baseBytes": 37021,
+      "proposedSha256": "0cf35b328c4fcb58cea6ab3b2de75d855e61e554c488f301dbb67417e02ed49a",
+      "proposedBytes": 37416,
+      "baseOrigin": "preserved-v4-base"
+    }
+  ],
+  "patchSha256": "b4ed48721b84f8c1d8b2a7ded5ddb78d970876ab767a33592bc9cdfc7cfb77f8",
+  "patchBytes": 14681,
+  "v4ToV5Sha256": "031b0efb164dc8c3566eceb379f25c0a0d05f006c4c090f1001e4f5f70907179",
+  "baseDirectory": "base-v5",
+  "sourceDirectory": "source-v5",
+  "historyPreservation": [
+    {
+      "path": "crates/orchestrator/src/projects.rs",
+      "historyAfterSha256": "207bc099487ea475e759864a7dc487517a049a0d5e3627ba0ac99dd55574414a",
+      "diagnosticsModifyThisFile": true,
+      "v5Sha256": "03eadfb439f9e9ac82bcd20f30fd018dc5f3473de356df688ff732de6e96a84b",
+      "historyAfterImagePreservedDirectlyOrByExactInverse": true
+    },
+    {
+      "path": "crates/orchestrator/src/projects_history_tests.rs",
+      "historyAfterSha256": "38e19ffb694af8247048c85cb54b00b6548277e4c8aea08a0f6f8478a5eec1f8",
+      "diagnosticsModifyThisFile": false,
+      "v5Sha256": "38e19ffb694af8247048c85cb54b00b6548277e4c8aea08a0f6f8478a5eec1f8",
+      "historyAfterImagePreservedDirectlyOrByExactInverse": true
+    },
+    {
+      "path": "crates/orchestrator/src/projects_tests.rs",
+      "historyAfterSha256": "c2d8e2b361a8dd371493309647ec1bfe1e354e9b277ba5012b30bcf48d95a76d",
+      "diagnosticsModifyThisFile": true,
+      "v5Sha256": "45a78a5bcaed32679326f5984220b1e03b98766bbd2ec11455f2055d125299d5",
+      "historyAfterImagePreservedDirectlyOrByExactInverse": true
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+      "historyAfterSha256": "b57c966f27bf1b974a5047a7493d89705ebbce9691ac99f097e34a625cef9429",
+      "diagnosticsModifyThisFile": true,
+      "v5Sha256": "878f4f0a2230a945b61b2a5df63de293a3c77e027920900fc93b40875626f2c2",
+      "historyAfterImagePreservedDirectlyOrByExactInverse": true
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection_history.rs",
+      "historyAfterSha256": "ea1ec66cef875994261a3dcf14971f9dd9c599fd2dddd1ce78f9eaadfb66649d",
+      "diagnosticsModifyThisFile": false,
+      "v5Sha256": "ea1ec66cef875994261a3dcf14971f9dd9c599fd2dddd1ce78f9eaadfb66649d",
+      "historyAfterImagePreservedDirectlyOrByExactInverse": true
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection_history_tests.rs",
+      "historyAfterSha256": "6fcaac0007946fbceaeae89164604ccc29d28aa03f7086d5bf06b06ff97f9795",
+      "diagnosticsModifyThisFile": false,
+      "v5Sha256": "6fcaac0007946fbceaeae89164604ccc29d28aa03f7086d5bf06b06ff97f9795",
+      "historyAfterImagePreservedDirectlyOrByExactInverse": true
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection_tests.rs",
+      "historyAfterSha256": "36556df8e8c82e443cbd6ca343a92615b8ec4908ca3e0945a2b4209f90fbdede",
+      "diagnosticsModifyThisFile": false,
+      "v5Sha256": "36556df8e8c82e443cbd6ca343a92615b8ec4908ca3e0945a2b4209f90fbdede",
+      "historyAfterImagePreservedDirectlyOrByExactInverse": true
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "historyAfterSha256": "61d188e8bbca455c8e0f6286c78efa974ab87ee44f218019efae4d8b9dba0133",
+      "diagnosticsModifyThisFile": false,
+      "v5Sha256": "61d188e8bbca455c8e0f6286c78efa974ab87ee44f218019efae4d8b9dba0133",
+      "historyAfterImagePreservedDirectlyOrByExactInverse": true
+    }
+  ],
+  "integrationPrerequisites": [
+    "ACK160-retry1 and history161 completed with accepted stable-source evidence.",
+    "Lead verifies all seven root source files exactly match v5 base identities, plus the full eight-file approved history repair after-images with overlap accounted for.",
+    "Independent v5 source review and lead-owned exact patch apply preflight pass.",
+    "One Cargo lane, source freeze and fresh diagnostic output directory are established before the original capacity case is run."
+  ],
+  "scope": "Same v4 diagnostics only on preserved history-repair after-images. No bounds, predicates, assertions, retries, dependencies, returned errors or storage mutation changed by v5.",
+  "notPerformed": [
+    "Root source or Progress edits",
+    "Current working-source reads/snapshots",
+    "Cargo/test/compiler runs",
+    "Capacity behavior repair",
+    "Database/provider/browser/process inspection"
+  ],
+  "version": 5,
+  "sourceOfBase": "Only immutable preserved package files; no current root source used",
+  "priorVersionsPreserved": [
+    "diagnostic-v4.patch",
+    "diagnostic-v4-manifest.json",
+    "source-v4",
+    "base",
+    "all previous variants and original158 failure evidence"
+  ],
+  "checks": {
+    "copiedRustfmt": "passed",
+    "strictIsolatedBaseApplyCheck": "passed",
+    "strictIsolatedAfterReverseApplyCheck": "passed",
+    "projectCompilation": "not run",
+    "nativeTests": "not run",
+    "currentRootIntegrationCheck": "not run; requires settled history161 integration"
+  },
+  "diagnosticSemantics": "Exactly the reviewed v4 edit stream: twelve best-effort failure-only diagnostic writes, typed track_caller mapper, fixed classifications and bounded numeric metadata; unchanged original return values, assertions, timing/bounds, Stop/authentication predicates and publication recipes. Only the approved history reader call/accessors/module additions differ from v4.",
+  "limitations": [
+    "No cause of the original capacity failure is inferred.",
+    "No performance acceptance is claimed from diagnostic timing values.",
+    "Final Stop/time diagnostic values remain sampled after the unchanged refusal condition.",
+    "New history reader and diagnostic integration each require lead-owned runtime acceptance; this package is preparation only."
+  ],
+  "artifacts": [
+    {
+      "path": "prepare-v5.py",
+      "sha256": "ccf126e24caa83d46c9631a23fee7c8e9e9418530221de24fe1288a2df483b23",
+      "bytes": 10134
+    },
+    {
+      "path": "diagnostic-v5-preparation.json",
+      "sha256": "8d13c85a5eb506de521bff836627fa260348a44c57bd4159e1f85aa861d5863f",
+      "bytes": 7972
+    },
+    {
+      "path": "diagnostic-v5-comparison.json",
+      "sha256": "3e84f4d3ee1a2c4c11845db20b365725390540ae9a589da0f35e7d949eec92ee",
+      "bytes": 18442
+    },
+    {
+      "path": "diagnostic-v5.patch",
+      "sha256": "b4ed48721b84f8c1d8b2a7ded5ddb78d970876ab767a33592bc9cdfc7cfb77f8",
+      "bytes": 14681
+    },
+    {
+      "path": "diagnostic-v4-to-v5.diff",
+      "sha256": "031b0efb164dc8c3566eceb379f25c0a0d05f006c4c090f1001e4f5f70907179",
+      "bytes": 2585
+    },
+    {
+      "path": "v5-checks.json",
+      "sha256": "3a8a67473e80e56158a33c6fcaaca200c997fd2593f5c28da20cb32b9ead585d",
+      "bytes": 4011
+    }
+  ],
+  "originalInputFilesStillMatchPreservedIdentities": true
+}

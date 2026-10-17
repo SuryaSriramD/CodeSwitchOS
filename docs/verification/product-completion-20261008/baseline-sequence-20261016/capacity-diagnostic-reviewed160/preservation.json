@@ -1,0 +1,32 @@
+{
+  "files": [
+    {
+      "file": "diagnostic-v4.patch",
+      "bytes": 14682,
+      "sha256": "bc944ec9e915e4dfe3f43312cf075175ea02907aa3612f849a3a84df6a7e96c2"
+    },
+    {
+      "file": "diagnostic-v4-manifest.json",
+      "bytes": 5070,
+      "sha256": "00ea8d46e114d5ec7db4c87c560e6f5e4d5d72324bc456c70f5ec9ee5c11dace"
+    },
+    {
+      "file": "v4-checks.json",
+      "bytes": 2219,
+      "sha256": "f5e7cbbfe3dcc57aa19de86f459ffeff2d5e590aad571e071397f4de98e9534f"
+    },
+    {
+      "file": "independent-v4-review.json",
+      "bytes": 10118,
+      "sha256": "162a0a450d3ea4de4c5a8e3bcc005fae46e6e067e3b769b58c5578fea4dfbedd"
+    },
+    {
+      "file": "review-v2.json",
+      "bytes": 8999,
+      "sha256": "d57c83214d33879ba77ea163967ba5916116881335b7ee078361d6d92fab7907"
+    }
+  ],
+  "rootSourceChanged": false,
+  "fullCompilation": false,
+  "runtimeTests": false
+}

@@ -1,0 +1,21 @@
+{
+  "name": "build",
+  "command": [
+    "pnpm",
+    "build"
+  ],
+  "scope": "Desktop frontend production build; no signed application is produced",
+  "startedAt": "2026-10-16T07:03:37.091Z",
+  "host": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      3.29541015625,
+      3.63037109375,
+      3.89404296875
+    ],
+    "freeMemoryBytes": 905216000,
+    "totalMemoryBytes": 25769803776
+  }
+}

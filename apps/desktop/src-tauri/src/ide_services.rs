@@ -1,5 +1,7 @@
 //! Packaged language/task/debug services hosted inside the existing native app.
 use super::*;
+#[cfg(test)]
+use crate::projects::ProjectSelectionFixture as _;
 use codeswitch_orchestrator::working_copy::WorkingCopyBinding;
 use std::{
     io::{BufRead, BufReader},
@@ -232,6 +234,7 @@ impl Drop for IdeServiceBroker {
         let controls = self.controls.get_mut().unwrap_or_else(|p| p.into_inner());
         for original in controls.values() {
             original.stop.store(true, Ordering::SeqCst);
+            original.review_enqueues.stop_all();
         }
     }
 }
@@ -271,6 +274,28 @@ impl IdeServiceBroker {
         controls.insert(original.id, Arc::clone(original));
         Ok(())
     }
+    pub(super) fn review_registry_entries(
+        &self,
+    ) -> Result<Vec<(Uuid, Arc<super::review_enqueue::Registry>)>, String> {
+        Ok(self
+            .controls
+            .lock()
+            .map_err(err)?
+            .iter()
+            .map(|(id, owner)| (*id, Arc::clone(&owner.review_enqueues)))
+            .collect())
+    }
+    pub(super) fn review_registry(
+        &self,
+        session: Uuid,
+    ) -> Result<Arc<super::review_enqueue::Registry>, String> {
+        self.controls
+            .lock()
+            .map_err(err)?
+            .get(&session)
+            .map(|owner| Arc::clone(&owner.review_enqueues))
+            .ok_or("Original IDE review metadata registry is unavailable".into())
+    }
     fn stop_original(&self, request: ServiceStop) -> Result<ServiceView, String> {
         let original = {
             // Negative-only access survives poison and does not acquire the
@@ -283,6 +308,7 @@ impl IdeServiceBroker {
                 return Err("Original IDE control scope changed".into());
             }
             original.stop.store(true, Ordering::SeqCst);
+            original.review_enqueues.stop_all();
             Arc::clone(original)
         };
         let error = original
@@ -406,6 +432,7 @@ impl IdeServiceBroker {
             Ok(pipes) => pipes,
             Err(error) => {
                 original.stop.store(true, Ordering::SeqCst);
+                original.review_enqueues.stop_all();
                 let _ = original.cleanup();
                 return Err(error);
             }
@@ -459,6 +486,7 @@ impl IdeServiceBroker {
             });
         if let Err(error) = cleanup {
             original.stop.store(true, Ordering::SeqCst);
+            original.review_enqueues.stop_all();
             let _ = original.cleanup();
             return Err(error);
         }
@@ -561,6 +589,7 @@ impl IdeServiceBroker {
         })();
         if let Err(error) = workers {
             original.stop.store(true, Ordering::SeqCst);
+            original.review_enqueues.stop_all();
             return Err(error);
         }
         let view = service.view();
@@ -587,6 +616,7 @@ impl IdeServiceBroker {
             .collect::<Vec<_>>();
         for original in &all {
             original.stop.store(true, Ordering::SeqCst);
+            original.review_enqueues.stop_all();
         }
         let start = Instant::now();
         while all.iter().any(|o| {
@@ -1099,7 +1129,7 @@ mod tests {
         fixture
             .backend
             .service
-            .open_project(
+            .open_project_fixture(
                 &fixture.backend.session,
                 &codeswitch_orchestrator::service::projects::OpenProjectRequest {
                     command_id: Uuid::new_v4().to_string(),

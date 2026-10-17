@@ -1,0 +1,40 @@
+{
+  "launchPath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/loopback-prerequisite166/prepare-launch.json",
+  "launchSha256": "177fc50103ec08cbfe37b9ed6b0c302d776ad1a07945cb4e6c35550d3087594c",
+  "launch": {
+    "kind": "loopback166 preparation prerequisites",
+    "at": "2026-10-16T13:53:33.745Z",
+    "native165AcceptedAndSettled": true,
+    "soleNativeLane": true,
+    "sourceFrozen": true,
+    "noConcurrentHeavyFrontend": true,
+    "matchingNativeProcesses": [],
+    "prepareOriginalSha256": "cc4d573b0fc2848f53eaf249e27b5f1b52274dcefcf99a4d1914857250bb224c",
+    "activatedSha256": "1afa7955c70a932392bad4ba5a28b6b3d84361e6d265652e9a6a41af272ddced",
+    "activation": "exact prepareEnabled false to true; inverse and syntax verified",
+    "hostMutations": false
+  },
+  "predecessorPins": {
+    "result.json": "c2875469ef105e8fa1035ee8d5479da3a1f5353d4adcaf0a91f702dbda1f039f",
+    "settlement.json": "dfe4150bd5c3860c9a08534e648c8bbc60534e29ca385d95f1260a85817cc61b",
+    "source-after.json": "6768150c8833836e86978227b9c09df04f54060aa2eeb2acd1bfefc3c4b6db21"
+  },
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-runner",
+    "--test",
+    "egress_canary",
+    "--no-run",
+    "--offline",
+    "--locked",
+    "--message-format=json-render-diagnostics"
+  ],
+  "expectedTests": [
+    "genuine_local_positive_controls_repeat_every_route_after_self_exec",
+    "distinct_loopback_guard_requires_successful_positive_controls_before_route_denials"
+  ]
+}

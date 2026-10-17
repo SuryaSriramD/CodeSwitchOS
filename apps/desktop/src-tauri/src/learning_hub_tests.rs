@@ -1,4 +1,6 @@
 use super::*;
+#[cfg(test)]
+use crate::projects::ProjectSelectionFixture as _;
 use codeswitch_orchestrator::{
     project_history::*,
     service::projects::{OpenProjectRequest, ProjectOpenOperation},
@@ -80,7 +82,7 @@ impl Fixture {
         std::fs::create_dir_all(&path).unwrap();
         let c = self.service.project_catalog(&self.session).unwrap();
         self.service
-            .open_project(
+            .open_project_fixture(
                 &self.session,
                 &OpenProjectRequest {
                     command_id: Uuid::new_v4().to_string(),

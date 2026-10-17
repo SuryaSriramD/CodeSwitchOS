@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-15T15:52:18.218076+00:00",
+  "scope": "BASE-03; read-only diagnosis of native152 project-open25.489971s. No production/test edits, new diagnostic patch, Cargo or runtime/probes.",
+  "sourceManifest": "source-manifest.json",
+  "sourceManifestSha256": "a4aa6b4a387b7e965d1b07c609118f75d8167fe007584bd11c8c7105896bccbf",
+  "measurements": {
+    "source": "navigation-excerpt.log:42-64",
+    "originalApprovalSeconds": 20,
+    "firstRefreshUs": 5717639,
+    "projectOpenUs": 25489971,
+    "secondRefreshUs": 8680164,
+    "secondAvailabilityStartedUs": 40056310,
+    "firstRefreshPerNamespace": {
+      "originals": 52,
+      "physicalRows": 976,
+      "advances": 1029
+    },
+    "secondRefreshPerNamespace": {
+      "originals": 53,
+      "physicalRows": 1009,
+      "advances": 1063
+    },
+    "interpretation": "Project open alone exceeds the entire original approval lifetime. Both refreshes complete. No project-selection subphase or Core/authentication timing is present, so these outer timings cannot allocate the25.49s among those internals."
+  },
+  "actualCallGraph": [
+    {
+      "step": "fixture driver",
+      "source": "crates/orchestrator/tests/support/project_selection.rs:17-31",
+      "fact": "Freezes one original120s deadline and Stop Arc, prepares once, advances the same owner until complete, and commits once. No reprepare or fixed-page bypass."
+    },
+    {
+      "step": "prepare",
+      "source": "crates/orchestrator/src/projects_selection.rs:104-157; crates/storage/src/namespace_desktop_selection.rs:37-79",
+      "fact": "Checks current Core and exact historical original first. Fresh path captures active-project and catalog candidate/binding plus independent selected Scan owners under one actual Deferred transaction and unchanged Store stamp/cut. Outer current Core checked again before return."
+    },
+    {
+      "step": "first two scans",
+      "source": "crates/orchestrator/src/projects_selection.rs:160-201; crates/storage/src/namespace_desktop_selection.rs:145-183",
+      "fact": "Each outer advance checks original Stop/deadline and Core, takes dispatch guard, advances one source page in a fresh Deferred transaction, then repeats Core and Stop/deadline. Lower source stamps are checked before/after transaction; failure is sticky. Active and catalog each own a full selected namespace census."
+    },
+    {
+      "step": "resolve and archive capture",
+      "source": "crates/orchestrator/src/projects_selection.rs:195-209,361-438; crates/storage/src/namespace_desktop_selection.rs:82-142",
+      "fact": "After active/catalog completion, point-reads completed heads, releases the guard while resolving the actual absolute directory, then captures archives for original selected project and newly generated distinct destination. At most two exact archive sources; same protected cut required. These are two additional full selected scans, including proof of absent archive where appropriate."
+    },
+    {
+      "step": "two lifecycle sources",
+      "source": "crates/orchestrator/src/projects_selection.rs:26-35,210-247; crates/orchestrator/src/project_lifecycle_current.rs:115-156,179-253; crates/storage/src/namespace_project_lifecycle.rs:118-249",
+      "fact": "The old and new projects form an exact2-element set in this Register case. Each gets its own actual lifecycle owner. The coordinator was opened cold before rename; catalog/conversation reads do not seed lifecycle proof, and the first Provider/Admission refresh runs on f.store, a different Store allocation. Each lifecycle therefore requires a full selected scan rather than inferring Active from a missing row. A completed proof for one project cannot certify absence for the other."
+    },
+    {
+      "step": "recipe and publication",
+      "source": "crates/orchestrator/src/projects_selection.rs:237-334,479-575; crates/storage/src/execution_receipts_desktop_selection.rs:520-614",
+      "fact": "After lifecycle finishes, point-reads completed selection sources and constructs fixed recipe. Commit resolves exact original before fresh checks. One Immediate transaction rechecks exact completed selection heads, both consumed lifecycle observations, fixed recipe/ownership/guards and original Stop/deadline before apply. Publisher does not rebuild a full census or old journal. Its post-commit cache extension authenticates exact appended command only."
+    }
+  ],
+  "sourceDerivedWorkCounts": {
+    "status": "Static expected counts for this successful cold preparation path; not emitted by native152 and not timing measurements.",
+    "selectedScans": {
+      "active": 1,
+      "catalog": 1,
+      "archives": 2,
+      "lifecycles": 2,
+      "total": 6
+    },
+    "condition": "Same precommit52-original/976-physical-row cut; original and destination distinct; no precompleted matching lifecycle cache in the separately opened coordinator Store. Scans and source stamps prohibit accepting intervening drift.",
+    "perFullScan": "52+976+1=1029 lower advances, including terminal physical-table exhaustion.",
+    "lowerAdvances": 6174,
+    "outerSelectionAdvances": "6174 lower-page calls +1 resolve/archive-capture transition +2 lifecycle preparations +2 lifecycle finishes +1 recipe transition =6180.",
+    "coreSnapshots": "2 outer Core checks per outer advance =12360 full ExecutionAuthority snapshots. Lifecycle calls add2 per lower lifecycle page (4116),2 per lifecycle preparation (4) and2 per lifecycle finish (4), total16484 inside outer advances. Preparation adds2 and fresh commit adds1, giving expected16487 project/lifecycle Core snapshots, excluding internal store SQL guard checks and unrelated operations.",
+    "limits": "No count has been used to attribute a fraction of25.49s or predict a speedup. The measured first/second refresh per-page costs are different invocations and cannot be multiplied into a claimed selection duration."
+  },
+  "checksThatMustRemain": [
+    "Each upper Core check is a full stable ExecutionAuthority snapshot, not just a projection revision or two scalar identity fields. snapshot_observing loads before/after and validates check/application/SCM/direct-chat reservation relations; retry is only for changed content, at most4. See execution.rs:635-691 and projects.rs:271-279 / working_copy.rs:835-845.",
+    "Outer and lifecycle Core checks bracket lower Store calls and transactions. They are not currently inside one shared read transaction. Do not remove nested/before/after checks or reuse a prior snapshot on the strength of a dispatch guard/source stamp; separate connections and corruption remain possible.",
+    "Each selected Scan authenticates the full protected original chain and all eight reverse physical tables. Selected-key absence is proven by that completed scan. Combining all6 scans, reusing a prior selected proof across keys/pages or seeding a new lifecycle cache from a global cut is a broader design, not a minimal duplicate-read fix.",
+    "Original identity, Store allocation, cut, current candidate, exact lifecycle generation/state, frozen source stamp, aggregate/final budgets, sticky interruption and original Stop/deadline checks remain mandatory. No larger page size or relaxed approval/selection deadline."
+  ],
+  "actualTransactionDuplicates": [
+    {
+      "candidate": "Private fixed-record inventory proof reuse",
+      "owner": "storage_recovery, separate bounded design already assigned",
+      "fact": "The repeated exact same-origin inventory proof inside fixed() is beneath the Scan chains used by all6 selections and the4 external refresh scans. Its common use is relevant to this measured path, but no sufficient timing saving is established. No implementation duplication by this audit."
+    },
+    {
+      "candidate": "Original selected-page Q/footprint reread",
+      "source": "crates/storage/src/execution_receipts_namespace_census.rs:151-165; crates/storage/src/execution_receipts_census_range.rs:364-439,240-279",
+      "fact": "read_page(limit1) fully authenticates frozen terminal and current selected original including Q/whole footprint/content. Scan.advance immediately repeats selected command locator, Q and footprint under the same actual Deferred transaction, then filters selected routing writes. This is the same candidate already identified in Storage census audit, not a new optimization. All terminal/current/original/content/revision/event continuity and related-original checks must remain; no proof may escape to another page."
+    },
+    {
+      "candidate": "Lifecycle completed-owner candidate reread",
+      "source": "crates/storage/src/namespace_project_lifecycle.rs:312-363 and254-299",
+      "fact": "read_project_lifecycle(expected=Some) calls candidate inside its Deferred transaction to compare the retained exact owner Binding, then require_native_project_lifecycle_in calls candidate again inside that same transaction before checking selected cache/cut/stamp and decoding lifecycle. The selection path finishes two lifecycle owners, so this is a low-frequency duplicate, not a measured explanation for25.49s.",
+      "boundedPossibleDesign": "If separately selected, a private actual-Transaction owner-read implementation can authenticate candidate once, compare the exact expected Binding including proven absence, then execute all existing selected cache/cut/stamp/decoded lifecycle checks and final charge. Existing generic current reads must keep their full checks. No caller-supplied proof, skipped cache validation, or returned reusable authority.",
+      "notSelected": "This audit does not authorize or implement the change; no material timing contribution is known."
+    },
+    {
+      "candidate": "Candidate current/typed-domain proof overlap",
+      "source": "crates/storage/src/namespace_current.rs:85-180; crates/storage/src/execution_receipts_namespace_census.rs:484-512",
+      "fact": "candidate\u2192authenticate_selected authenticates Q/P/footprint then calls original_companion over the same original; active/catalog/archive domain adapters add typed fixed recipe checks. These proofs overlap but add distinct selected-write, anchor and domain/inventory relations. They occur at preparation/completion/point-read boundaries. A combined reader would be broader than removing one scalar read and is not selected here."
+    }
+  ],
+  "minimumNextAction": {
+    "recommendation": "Continue independent review of the already scoped actual-transaction fixed-private proof design. Re-run the unchanged navigation diagnostic after any reviewed implementation. No second diagnostic patch is indispensable merely to establish that six actual cold scans occur.",
+    "ifSelectionStillMissesDeadline": "Before choosing a Core/read-boundary change, add only a fixture-side fixed report around the existing prepare, all advance calls and commit: count, total/max elapsed for advances, preparation elapsed and publication elapsed, output after completion/unwind. No extra advance, status/source query, operation reorder or120s/20s change. This partitions setup/page loop/publication but cannot attribute Core versus lower proof time.",
+    "ifCoreAttributionIsRequired": "The relevant methods are private and integration tests do not see cfg(test) library instrumentation. Any narrower internal timing hook would require a separately scoped test/fixture build interface; do not silently add a production read bypass or attribute Core cost from static counts."
+  },
+  "verification": {
+    "performed": [
+      "Read-only exact source/call-order/transaction-boundary inspection",
+      "Copied completed navigation output only; rest of native152 remains independent",
+      "Source SHA256 manifest"
+    ],
+    "notPerformed": [
+      "Cargo/format/tests",
+      "New diagnostic implementation",
+      "Root source or Progress edits",
+      "Platform/provider probes"
+    ],
+    "gate": "No failure, runtime bound or baseline gate closed by this audit."
+  }
+}

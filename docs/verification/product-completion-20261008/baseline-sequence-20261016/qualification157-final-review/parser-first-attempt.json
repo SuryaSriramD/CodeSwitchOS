@@ -1,0 +1,7 @@
+{
+  "script": "analyze-v1.py",
+  "sha256": "2d673101bc5ee2c7390c85c5fdcb186b76fc3b800fdb5f868b6a0e65ac24a3c3",
+  "result": "assertion failed before writing final review",
+  "reason": "Workspace test emits child Git stdout between libtest test-name and its final standalone ok; anchored same-line status parser found402 of403 outcomes. Target summary already reports401pass+2ignored.",
+  "scope": "Evidence parser correction only; no product/test/result mutation."
+}

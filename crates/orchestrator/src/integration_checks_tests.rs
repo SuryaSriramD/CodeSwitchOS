@@ -818,6 +818,137 @@ fn immutable_claim_history_rejects_rolled_back_batch_projection() {
     assert!(!checks.progress().process_retained);
 }
 #[test]
+fn current_batch_reuses_one_journal_read_and_reauthenticates_each_guard() {
+    let f = Fixture::new();
+    let c = command(&input(&f));
+    let (v, _) = destination(&f);
+    let program = script(&f, "exit 0");
+    let pin = approve(&f, &program, 10000, vec![], vec![]);
+    let runtime = QualifiedCheckRuntime::fixture(&helper(), &[&program], BTreeMap::new());
+    let mut prepared = owner(&f, &c, &v, VolumeOperationOptions::default());
+    prepared.advance().unwrap();
+    let workspace = prepared.progress().record.unwrap().workspace_id;
+    let journal_key = format!("integration.workspace.v1.{workspace}");
+    let early = f.service.store.load_projection(&journal_key).unwrap();
+    let r = finish_integration(&mut prepared);
+    let request = check_request(&r, vec![pin]);
+    let mut checks = prepared.begin_checks_user(&request, &runtime).unwrap();
+    checks.advance().unwrap();
+    assert_eq!(
+        checks.progress().record.unwrap().phase,
+        IntegrationCheckPhase::Reserved
+    );
+
+    let companion_key = format!(
+        "integration.workspace.candidate.v1.{}.{}",
+        c.selection.expected_project_id, c.candidate_id
+    );
+    let mut conflicting = f
+        .service
+        .store
+        .load_projection(&companion_key)
+        .unwrap()
+        .unwrap();
+    conflicting.value["commandId"] = serde_json::json!(Uuid::new_v4());
+    let expected_guards = {
+        let gate = f.service.store.dispatch_guard().unwrap();
+        let reads = JournalReads::begin();
+        let guards = checks.current_for_test(&gate).unwrap();
+        assert_eq!(reads.count(), 1);
+        guards
+    };
+    {
+        let gate = f.service.store.dispatch_guard().unwrap();
+        let reads = JournalReads::begin();
+        let (reused, full) = checks
+            .ledger_reads_for_test(&gate, &f.service.store, &gate)
+            .unwrap();
+        assert_eq!(
+            reads.count(),
+            2,
+            "one preparation read plus the standalone history read"
+        );
+        assert!(full.is_some());
+        assert_eq!(
+            serde_json::to_value(reused).unwrap(),
+            serde_json::to_value(full).unwrap()
+        );
+    }
+    // Every later gate authenticates current history again. An earlier valid
+    // pass cannot hide a missing companion, lost head, rollback or substitution.
+    for (key, replacement) in [
+        (companion_key.clone(), None),
+        (journal_key.clone(), None),
+        (journal_key, early),
+        (companion_key, Some(conflicting)),
+    ] {
+        {
+            let _changed = ProjectionOverride::set(key, replacement);
+            let gate = f.service.store.dispatch_guard().unwrap();
+            assert!(checks.current_for_test(&gate).is_err());
+        }
+        let gate = f.service.store.dispatch_guard().unwrap();
+        let reads = JournalReads::begin();
+        let guards = checks.current_for_test(&gate).unwrap();
+        assert_eq!(reads.count(), 1);
+        assert_eq!(guards, expected_guards);
+    }
+    assert!(!checks.progress().process_retained);
+}
+
+#[test]
+fn prepared_journal_rejects_foreign_store_and_guard_before_batch_lookup() {
+    let f = Fixture::new();
+    let c = command(&input(&f));
+    let (v, _) = destination(&f);
+    let program = script(&f, "exit 0");
+    let pin = approve(&f, &program, 10000, vec![], vec![]);
+    let runtime = QualifiedCheckRuntime::fixture(&helper(), &[&program], BTreeMap::new());
+    let mut prepared = owner(&f, &c, &v, VolumeOperationOptions::default());
+    let r = finish_integration(&mut prepared);
+    let request = check_request(&r, vec![pin]);
+    let checks = prepared.begin_checks_user(&request, &runtime).unwrap();
+    let reopened = Store::open(&f.database, &KEY).unwrap();
+    let other = Store::open(f._temp.path().join("other-check-store.sqlite"), &KEY).unwrap();
+    let gate = f.service.store.dispatch_guard().unwrap();
+    let foreign_gate = other.dispatch_guard().unwrap();
+    assert!(checks.current_for_test(&foreign_gate).is_err());
+    assert!(checks
+        .ledger_reads_for_test(&gate, &reopened, &gate)
+        .is_err());
+    assert!(checks
+        .ledger_reads_for_test(&gate, &other, &foreign_gate)
+        .is_err());
+    let scope = (
+        c.selection.expected_project_id,
+        c.candidate_id,
+        r.workspace_id,
+    );
+    for wrong in [
+        (Uuid::new_v4(), scope.1, scope.2),
+        (scope.0, Uuid::new_v4(), scope.2),
+        (scope.0, scope.1, Uuid::new_v4()),
+    ] {
+        let reads = JournalReads::begin();
+        assert!(checks.prepared_scope_for_test(&gate, wrong).is_err());
+        assert_eq!(
+            reads.count(),
+            1,
+            "a mismatched proof cannot fall back to another read"
+        );
+    }
+    checks.prepared_scope_for_test(&gate, scope).unwrap();
+    // The batch is deliberately absent: even that fast path cannot accept a
+    // proof from another Store or guard, and the valid path remains read-only.
+    let (reused, full) = checks
+        .ledger_reads_for_test(&gate, &f.service.store, &gate)
+        .unwrap();
+    assert!(reused.is_none() && full.is_none());
+    assert!(checks.progress().record.is_none());
+    assert!(!checks.progress().process_retained);
+}
+
+#[test]
 fn actual_execution_timeout_records_interruption_without_rearming() {
     let f = Fixture::new();
     let input = input(&f);

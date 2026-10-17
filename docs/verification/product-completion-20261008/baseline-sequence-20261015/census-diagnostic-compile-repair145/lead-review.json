@@ -1,0 +1,8 @@
+{
+  "scope": "BASE-03 two diagnostic formatting expressions only",
+  "patchSha256": "6f0819a2c1066df61785d72655635f1a7486ed92742a1d3c0f7bf61748271806",
+  "sourceReview": "Both replacements preserve lowercase hexadecimal and exact fixture-key bytes using existing crate patterns. No dependency/query/assertion/deadline changes.",
+  "beforeAfterHashes": "passed",
+  "applyCheck": "passed",
+  "runtime": "pending fresh native146"
+}

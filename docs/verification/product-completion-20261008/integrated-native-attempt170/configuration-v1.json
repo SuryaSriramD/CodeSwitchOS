@@ -1,0 +1,24 @@
+{
+  "enabled": false,
+  "predecessor": {
+    "runnerSha256": "693ed9d12ec9b22026e6ff1e5ea006075d96d66df3a62d75683cd482d8bd844d",
+    "sourceSha256": "0867095707a3f3e161a5e4c5118f1847ffe9a1ba855b620f1bdc0c1b11ea7900",
+    "sourceIdentitySha256": "01515624532d7bc7ce4077c5517d1247a895337dbe2ff7ed6cd420b75dda2cb8",
+    "sourceAfterSha256": null,
+    "resultSha256": null,
+    "settlementSha256": null,
+    "verificationPath": null,
+    "verificationSha256": null
+  },
+  "helpers": {
+    "runCommandSha256": "767116623839dae2ef20f4f1508e1ce3102e1092a302d3e23cd5eda53d26489d",
+    "releaseEvidenceSha256": "b5b2372b0c3069a37cf2dc02000176903f66f90557f2fe1b4b3483dcd1c3c959"
+  },
+  "originalSelectionSha256": "782b77f9d1182db34ce09d1df3c3826109be11950c5792863c617e08ea5bb62b",
+  "patch": {
+    "manifestSha256": "d652187bdf0c3421ac5184c3fdc573d0d52c825703ea20e7eceacf3d29dfa8a4",
+    "patchSha256": "dbef6d687339b9eb2058708e07ebcc4e815720c0c9d631adff730801aff68c9e",
+    "reviewPath": "target/completion170/profile-diagnostics/independent-review-v2.json",
+    "reviewSha256": "69b196e848a5867b15170f2fbc67ab2426ede1e1fc3f0e584cb74a531d232812"
+  }
+}

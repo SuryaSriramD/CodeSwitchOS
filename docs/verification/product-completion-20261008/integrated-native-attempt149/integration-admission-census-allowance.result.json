@@ -1,0 +1,85 @@
+{
+  "name": "integration-admission-census-allowance",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "admission",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "census_allowance::tests::",
+    "tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts",
+    "tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision",
+    "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+    "tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect",
+    "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+    "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+    "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+    "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+    "tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once",
+    "tool_approvals::user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply"
+  ],
+  "startedAt": "2026-10-15T15:05:05.113Z",
+  "finishedAt": "2026-10-15T15:11:46.279Z",
+  "durationMs": 401164,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "b0c7be30b40f356932ab61bc4689024d0f83f39a006edd17e23f38bc2b20be5a",
+  "filterCoverage": [
+    {
+      "filter": "census_allowance::tests::",
+      "selected": 3
+    },
+    {
+      "filter": "tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply",
+      "selected": 1
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

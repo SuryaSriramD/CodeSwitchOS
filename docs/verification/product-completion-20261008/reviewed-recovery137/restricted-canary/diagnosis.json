@@ -1,0 +1,42 @@
+{
+  "sourceEvidence": "docs/verification/product-completion-20261008/integrated-native-attempt136/orchestrator-new-originals.log:139-174",
+  "observed": {
+    "case": "actual_runner_mirror_can_truncate_while_full_duplex_parser_coverage_is_complete",
+    "currentLiveCalls": 3,
+    "currentLiveTotalSeconds": 4.386818541,
+    "currentLiveMaxSeconds": 1.570073833,
+    "activePollMaxSeconds": 7.0291e-05,
+    "transportGapTotalSeconds": 2.975674542,
+    "transportGapMaxSeconds": 1.570332292,
+    "terminal": "HeartbeatExpired, signal 15",
+    "actual": "ReconciliationRequired",
+    "expected": "Observed"
+  },
+  "inference": "Repeated upper current-history authentication dominates the measured transport gap. Three other protocol-dependent failures are consistent with starvation but require fresh runtime evidence to establish their cause. The stopped cold-history Option unwrap is a separate fixture/recovery investigation; the interrupted original-owner sequence remains unsettled.",
+  "change": "Authenticate each upper source once in dependency order inside one original guarded read scope; reuse only private typed local references. End with an actual Store stamp consistency check, scope restoration, and original Stop/deadline check. All lower protected-original authentication remains unchanged.",
+  "limits": [
+    "The unchanged stamp is only a negative consistency check, not authenticated latestness, a snapshot or dispatch authority.",
+    "No source bundle survives current_live or is persisted.",
+    "No background heartbeat, timeout change, assertion weakening, endpoint activation or schema change.",
+    "Lower protected readers still repeat some witness authentication, so sufficient latency improvement must be measured."
+  ],
+  "includes": [
+    "experiment_restricted_canary.rs includes experiment_restricted_owner.rs; the observer source digest hashes both source files.",
+    "experiment_positive_control.rs embeds its own source digest; fresh observations naturally record the new digest.",
+    "experiment_restricted_stream.rs and its embedded digest are unchanged.",
+    "Historical digest checks retain the original binding rather than requiring current compiled source equality."
+  ],
+  "newRegressionNames": [
+    "unchanged_read_scope_detects_same_connection_and_external_writes_stickily",
+    "live_source_reuse_refuses_raw_write_after_last_read_before_transport",
+    "live_source_reuse_keeps_last_stop_check_before_transport",
+    "live_source_bundle_is_fresh_at_every_boundary"
+  ],
+  "requiredNextVerification": [
+    "Strict native compilation, including Rust 1.88 compatibility.",
+    "Focused storage evidence-budget cases and all four added regressions.",
+    "All restricted-canary tests with existing deadlines and diagnostic timings, preserving original failed cases.",
+    "Inspect the stopped cold-history fixture independently if it still fails.",
+    "Full candidate checks and exact installed/provider qualification remain separate."
+  ]
+}

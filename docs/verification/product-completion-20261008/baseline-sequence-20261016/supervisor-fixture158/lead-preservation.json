@@ -1,0 +1,28 @@
+{
+  "entries": [
+    {
+      "path": "changes.patch",
+      "bytes": 1345,
+      "sha256": "1fbd85447f0872bec985a2956123eda417f33abd57de51f356053e3f157c9b91"
+    },
+    {
+      "path": "manifest.json",
+      "bytes": 3971,
+      "sha256": "bbc0a77d9abd0ad18647a1078c669d93d3cc453cadd8c6a10b553b39280401df"
+    },
+    {
+      "path": "independent-review.json",
+      "bytes": 3091,
+      "sha256": "3d4b856f9af33441589cf840e4016568189e3b6396993023590ee4638d623961"
+    },
+    {
+      "path": "focused-scope.json",
+      "bytes": 2355,
+      "sha256": "13e61b0ba5a0e4fa648d0d18b2445b76edac57596dc24962e60aaa8df19baa73"
+    }
+  ],
+  "leadVerifiedRootBaseAndPatchAndSourceHashes": true,
+  "integrated": false,
+  "runtimeValidated": false,
+  "sequence": "Original diagnostic158 on frozen157 source first; patch integration after full157 closes and diagnostic158 settles."
+}

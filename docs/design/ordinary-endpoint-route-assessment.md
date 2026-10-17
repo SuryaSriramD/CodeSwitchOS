@@ -68,7 +68,7 @@ claim can be derived from a CA environment variable.
 
 ## Existing product boundary and next decision
 
-[PRODUCT_TRACKER](../../PRODUCT_TRACKER.md) D09 and PR-064–066 preserve official
+[PRODUCT_TRACKER](../../Progress.md) D09 and PR-064–066 preserve official
 runtime-owned sign-in and no credential brokerage. FUTURE-07 / PR-067 puts
 API/cloud modes behind a separate scope decision and forbids using them as a
 subscription failure fallback. A direct coordinator Responses client supplied
@@ -76,7 +76,7 @@ with copied consumer credentials or a new API key is not an available
 replacement within the current scope. Denying CLI networking while supplying no
 supported request transport would only disable execution.
 
-[IMPLEMENTATION_PLAN](../../IMPLEMENTATION_PLAN.md) A1.2 permits investigating
+[IMPLEMENTATION_PLAN](../../Progress.md#delivery-phases) A1.2 permits investigating
 stronger isolation when a required native boundary cannot qualify. The next
 complete candidate must therefore establish either an actually supported
 official-runtime local transport/exclusive pin, or a separately designed

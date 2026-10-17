@@ -1,0 +1,260 @@
+{
+  "scope": "BASE-03 source preparation only; stateless offline final172 native accounting",
+  "scriptSha256": "9d673e635b395f20ce015bc8484db1a8409d19f0a32678ed92879f0e99c78838",
+  "baseAccounting": {
+    "path": "target/completion167/interleaved-accounting-v2.mjs",
+    "sha256": "12ef768dfcf901bb8ab002e1187e935a203567e31bf86c48e5a99bd9bdda82e0"
+  },
+  "prelude": {
+    "path": "observed-build-prelude.txt",
+    "bytes": 1314,
+    "sha256": "2d83312489d2afab34324bbf658c091133792cd2c1b43aa6473d5c8334cf966a"
+  },
+  "expectedTargets": [
+    {
+      "key": "unit:codeswitch_desktop:src/lib.rs",
+      "rerun": "-p codeswitch-desktop --lib"
+    },
+    {
+      "key": "unit:codeswitch_desktop:src/main.rs",
+      "rerun": "-p codeswitch-desktop --bin codeswitch-desktop"
+    },
+    {
+      "key": "unit:codeswitch_orchestrator:src/lib.rs",
+      "rerun": "-p codeswitch-orchestrator --lib"
+    },
+    {
+      "key": "integration:admission:tests/admission.rs",
+      "rerun": "-p codeswitch-orchestrator --test admission"
+    },
+    {
+      "key": "integration:backup_recovery:tests/backup_recovery.rs",
+      "rerun": "-p codeswitch-orchestrator --test backup_recovery"
+    },
+    {
+      "key": "integration:capture_archive:tests/capture_archive.rs",
+      "rerun": "-p codeswitch-orchestrator --test capture_archive"
+    },
+    {
+      "key": "integration:capture_desktop:tests/capture_desktop.rs",
+      "rerun": "-p codeswitch-orchestrator --test capture_desktop"
+    },
+    {
+      "key": "integration:connections:tests/connections.rs",
+      "rerun": "-p codeswitch-orchestrator --test connections"
+    },
+    {
+      "key": "integration:context:tests/context.rs",
+      "rerun": "-p codeswitch-orchestrator --test context"
+    },
+    {
+      "key": "integration:context_delivery:tests/context_delivery.rs",
+      "rerun": "-p codeswitch-orchestrator --test context_delivery"
+    },
+    {
+      "key": "integration:coordination:tests/coordination.rs",
+      "rerun": "-p codeswitch-orchestrator --test coordination"
+    },
+    {
+      "key": "integration:execution:tests/execution.rs",
+      "rerun": "-p codeswitch-orchestrator --test execution"
+    },
+    {
+      "key": "integration:managed_workspace:tests/managed_workspace.rs",
+      "rerun": "-p codeswitch-orchestrator --test managed_workspace"
+    },
+    {
+      "key": "integration:native_transport:tests/native_transport.rs",
+      "rerun": "-p codeswitch-orchestrator --test native_transport"
+    },
+    {
+      "key": "integration:persistence:tests/persistence.rs",
+      "rerun": "-p codeswitch-orchestrator --test persistence"
+    },
+    {
+      "key": "integration:plans:tests/plans.rs",
+      "rerun": "-p codeswitch-orchestrator --test plans"
+    },
+    {
+      "key": "integration:project_diff_desktop:tests/project_diff_desktop.rs",
+      "rerun": "-p codeswitch-orchestrator --test project_diff_desktop"
+    },
+    {
+      "key": "integration:qualification_canary_contract:tests/qualification_canary_contract.rs",
+      "rerun": "-p codeswitch-orchestrator --test qualification_canary_contract"
+    },
+    {
+      "key": "integration:qualification_fixture_contract:tests/qualification_fixture_contract.rs",
+      "rerun": "-p codeswitch-orchestrator --test qualification_fixture_contract"
+    },
+    {
+      "key": "integration:supervisor_context_delivery:tests/supervisor_context_delivery.rs",
+      "rerun": "-p codeswitch-orchestrator --test supervisor_context_delivery"
+    },
+    {
+      "key": "integration:supervisor_execution:tests/supervisor_execution.rs",
+      "rerun": "-p codeswitch-orchestrator --test supervisor_execution"
+    },
+    {
+      "key": "integration:workspace_observation:tests/workspace_observation.rs",
+      "rerun": "-p codeswitch-orchestrator --test workspace_observation"
+    },
+    {
+      "key": "integration:workspace_storage:tests/workspace_storage.rs",
+      "rerun": "-p codeswitch-orchestrator --test workspace_storage"
+    },
+    {
+      "key": "unit:codeswitch_providers:src/lib.rs",
+      "rerun": "-p codeswitch-providers --lib"
+    },
+    {
+      "key": "integration:codex_named_permissions:tests/codex_named_permissions.rs",
+      "rerun": "-p codeswitch-providers --test codex_named_permissions"
+    },
+    {
+      "key": "integration:codex_supervisor_reads:tests/codex_supervisor_reads.rs",
+      "rerun": "-p codeswitch-providers --test codex_supervisor_reads"
+    },
+    {
+      "key": "integration:codex_worker_context_reads:tests/codex_worker_context_reads.rs",
+      "rerun": "-p codeswitch-providers --test codex_worker_context_reads"
+    },
+    {
+      "key": "integration:session_input_answers:tests/session_input_answers.rs",
+      "rerun": "-p codeswitch-providers --test session_input_answers"
+    },
+    {
+      "key": "integration:session_questions:tests/session_questions.rs",
+      "rerun": "-p codeswitch-providers --test session_questions"
+    },
+    {
+      "key": "integration:sessions:tests/sessions.rs",
+      "rerun": "-p codeswitch-providers --test sessions"
+    },
+    {
+      "key": "unit:codeswitch_runner:src/lib.rs",
+      "rerun": "-p codeswitch-runner --lib"
+    },
+    {
+      "key": "unit:codeswitch_runner:src/main.rs",
+      "rerun": "-p codeswitch-runner --bin codeswitch-runner"
+    },
+    {
+      "key": "integration:anchored:tests/anchored.rs",
+      "rerun": "-p codeswitch-runner --test anchored"
+    },
+    {
+      "key": "integration:client:tests/client.rs",
+      "rerun": "-p codeswitch-runner --test client"
+    },
+    {
+      "key": "integration:duplex:tests/duplex.rs",
+      "rerun": "-p codeswitch-runner --test duplex"
+    },
+    {
+      "key": "integration:egress_canary:tests/egress_canary.rs",
+      "rerun": "-p codeswitch-runner --test egress_canary"
+    },
+    {
+      "key": "integration:egress_canary_v2:tests/egress_canary_v2.rs",
+      "rerun": "-p codeswitch-runner --test egress_canary_v2"
+    },
+    {
+      "key": "integration:qualification_canary:tests/qualification_canary.rs",
+      "rerun": "-p codeswitch-runner --test qualification_canary"
+    },
+    {
+      "key": "integration:qualification_experiment_protocol:tests/qualification_experiment_protocol.rs",
+      "rerun": "-p codeswitch-runner --test qualification_experiment_protocol"
+    },
+    {
+      "key": "integration:runtime_probe_protocol:tests/runtime_probe_protocol.rs",
+      "rerun": "-p codeswitch-runner --test runtime_probe_protocol"
+    },
+    {
+      "key": "integration:startup_canary:tests/startup_canary.rs",
+      "rerun": "-p codeswitch-runner --test startup_canary"
+    },
+    {
+      "key": "integration:watchdog:tests/watchdog.rs",
+      "rerun": "-p codeswitch-runner --test watchdog"
+    },
+    {
+      "key": "unit:codeswitch_storage:src/lib.rs",
+      "rerun": "-p codeswitch-storage --lib"
+    },
+    {
+      "key": "unit:codeswitch_workspace:src/lib.rs",
+      "rerun": "-p codeswitch-workspace --lib"
+    },
+    {
+      "key": "doc:codeswitch_desktop",
+      "rerun": "-p codeswitch-desktop --doc"
+    },
+    {
+      "key": "doc:codeswitch_orchestrator",
+      "rerun": "-p codeswitch-orchestrator --doc"
+    },
+    {
+      "key": "doc:codeswitch_providers",
+      "rerun": "-p codeswitch-providers --doc"
+    },
+    {
+      "key": "doc:codeswitch_runner",
+      "rerun": "-p codeswitch-runner --doc"
+    },
+    {
+      "key": "doc:codeswitch_storage",
+      "rerun": "-p codeswitch-storage --doc"
+    },
+    {
+      "key": "doc:codeswitch_workspace",
+      "rerun": "-p codeswitch-workspace --doc"
+    }
+  ],
+  "expectedTargetCount": 50,
+  "catalogueEvidence": {
+    "path": "docs/verification/product-completion-20261008/baseline-candidate157/native.log",
+    "sha256": "9c24a7d0afe17c67c2328a59e53d90a8d28e2bfd762195a88f81841f9972e715",
+    "note": "49 completed targets plus interrupted orchestrator. Cargo manifests and direct test-entrypoint paths unchanged between retained157 source-before and accepted171 source-after; expected171 source is pinned in script."
+  },
+  "adaptations": [
+    "Reuse167 diagnostic patterns and accountCapturedTarget body with explicit zero/singular/doctest support and fatal UTF-8 decoding; add only reviewed170 and171 numeric/Boolean diagnostics.",
+    "Require exact failed case headers/footer and exact Cargo failed-target trailers. Require50 known ordered targets and zero filtered/measured cases.",
+    "Read final result/checks/source-before/source-after/outer-result/native.result before native.log; verify command/log/source identities and reread all evidence digests before reporting.",
+    "Unknown leading target output refuses; only empty lines before the single announcement are allowed. No literal backslash-n replacement occurs."
+  ],
+  "requiredFinalInputs": [
+    "docs/verification/product-completion-20261008/baseline-candidate172/result.json",
+    "docs/verification/product-completion-20261008/baseline-candidate172/checks.json",
+    "docs/verification/product-completion-20261008/baseline-candidate172/source-before.json",
+    "docs/verification/product-completion-20261008/baseline-candidate172/source-after.json",
+    "docs/verification/product-completion-20261008/baseline-candidate172/native.result.json",
+    "docs/verification/product-completion-20261008/baseline-candidate172/native.log",
+    "target/completion172/outer-result.json"
+  ],
+  "limitations": [
+    "Not executed against any current or historical test log; syntax check only is allowed.",
+    "Exit0 means complete native accounting even when native tests failed. qualificationAccepted always false. Actual outer exit/process settlement and non-native suite interpretation remain lead-owned.",
+    "No fresh enumeration is launched. Unknown/missing/duplicate/malformed case or target output refuses complete accounting; opaque captured panic text is retained inside exactly matched failure headers/footer only.",
+    "The frozen172 build prelude is byte-pinned; changed or newly discovered output needs bounded review rather than a generic skip rule.",
+    "Incomplete case count is null when any expected target or authenticated announcement is missing; otherwise it is the announced-minus-observed deficit. Parse-ambiguous targets remain separately incomplete even if their observed count has no deficit."
+  ],
+  "originalQualificationEntrypoint": "package.json qualify is node scripts/qualification-run.mjs; scripts/qualify.mjs does not exist.",
+  "scriptBytes": 24977,
+  "initialDraft": {
+    "path": "initial-draft.mjs.txt",
+    "sha256": "0e5bf35b29d4c2590364f19e0f05fe59b6b3ccc118acaf9673e00779c89e0519",
+    "note": "Unexecuted draft with escaped target-header and literal-backslash-n defects. Corrected before syntax validation."
+  },
+  "correctionDiff": {
+    "path": "initial-draft-to-v1.diff",
+    "sha256": "8b56030d5367d9b1ba97836e4fdfdc0cefebb1f1f2f6abcb3331d8b54225eb3d"
+  },
+  "syntaxCheck": {
+    "path": "syntax-v1.json",
+    "exitCode": 0,
+    "output": "",
+    "sha256": "bc72b28bfcae729cd7b52a326ffbe6c894a09866022d439e915192c432b86fe6"
+  }
+}

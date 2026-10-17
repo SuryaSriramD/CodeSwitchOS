@@ -1,0 +1,284 @@
+{
+  "at": "2026-10-17T11:16:26.139838+00:00",
+  "kind": "Independent lead final172 evidence and source verification",
+  "actualOuterSession": 71041,
+  "actualOuterExit": 1,
+  "actualOuterToolChunk": "efc96d",
+  "qualificationAccepted": false,
+  "suiteOutcomes": {
+    "passed": [
+      "format",
+      "clippy",
+      "msrv",
+      "packaging",
+      "typecheck",
+      "frontend",
+      "ide-services"
+    ],
+    "failed": [
+      "native",
+      "editor-browser"
+    ],
+    "notRun": [
+      "build"
+    ]
+  },
+  "native": {
+    "counts": {
+      "passed": 6199,
+      "failed": 7,
+      "ignored": 23,
+      "incomplete": 0
+    },
+    "targetCounts": {
+      "passed": 47,
+      "failed": 3,
+      "incomplete": 0
+    },
+    "independentAuditsAgree": true,
+    "ignoredUnchangedFrom157": true
+  },
+  "nonNative": {
+    "packagingPassed": 136,
+    "frontendPassed": 3075,
+    "frontendSkipped": 1,
+    "frontendFilesPassed": 231,
+    "ideServicesPassed": 20
+  },
+  "source": {
+    "entries": 2314,
+    "sha256": "7cc573269367f58f9549a79ede9073b7c9466e2a0361ce445e7b2167bb2971ab",
+    "identitySha256": "8abe41dce73ceb4035350cb413bbffa82473665d941a7008485562c311647394",
+    "beforeAfterFreshSettlementUnchanged": true,
+    "freshSnapshotOuterSession": 65339,
+    "freshSnapshotExit": 0
+  },
+  "browserFailure": "Missing bare playwright runtime binding; no scenario, Vite server or browser acquired. Original failed/incomplete records and build not-run retained.",
+  "processObservation": {
+    "at": "2026-10-17T11:10:55.116341+00:00",
+    "psExit": 0,
+    "command": [
+      "/bin/ps",
+      "-axo",
+      "pid=,ppid=,pgid=,lstart=,stat=,command="
+    ],
+    "originalGroup": 63650,
+    "recordedOwnerIds": [
+      63650,
+      63651,
+      65367,
+      65376,
+      62667,
+      59713,
+      59734,
+      59757,
+      61081,
+      61094
+    ],
+    "scopes": [
+      "target/completion172/launch.mjs",
+      "baseline-candidate172",
+      "codeswitch-editor-chromium-4XSMuU",
+      "/cargo-targets/bb476ba44205babd5604df5f/debug/deps/",
+      "scripts/editor-browser-smoke.cjs",
+      "scripts/editor-browser-owner.cjs",
+      "scripts/native.mjs",
+      "CodeSwitchOS/apps/desktop/node_modules/.bin/../vitest/vitest.mjs",
+      "CodeSwitchOS/node_modules/.pnpm/vitest@"
+    ],
+    "matches": [],
+    "signalsSent": [],
+    "limitation": "Read-only original-group, recorded-owner and bounded exact-command scope observation after actual outer session71041 exit1; unrelated process rows are not retained."
+  },
+  "inputs": {
+    "docs/verification/product-completion-20261008/baseline-candidate172/result.json": {
+      "bytes": 259,
+      "sha256": "c323fa81127437393347bfb8a36a5d8e8ee52ef17e502cb92284c87bfaffe932"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/checks.json": {
+      "bytes": 12834,
+      "sha256": "13112f467692d310387c57041d28a226731e188eeaf30d2af590f56e47095d8a"
+    },
+    "target/completion172/outer-result.json": {
+      "bytes": 601,
+      "sha256": "f236cb4181d0e896e558099e3eefb96c73cf94700ab55c2f4f8dd3ab1a9dc510"
+    },
+    "target/completion172/owner.json": {
+      "bytes": 960,
+      "sha256": "763ed43b9348624a29797ef38c5aad830b378638523579602c127724365d7623"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/format.result.json": {
+      "bytes": 1170,
+      "sha256": "2417988838ae194d3181874d315cb49a0a1a3ac3ff5ab3a2d4e1b0e9b30978d4"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/format.log": {
+      "bytes": 175,
+      "sha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/clippy.result.json": {
+      "bytes": 1223,
+      "sha256": "ca2070eefcb5b135afdce5d23e0b8b3a7e335e69846ba6c7c6606881fc3ff274"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/clippy.log": {
+      "bytes": 627,
+      "sha256": "b07946aee3860d12f5029458e264b2747b3ae4db9b22aac005fdacb13c35933e"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/msrv.result.json": {
+      "bytes": 1275,
+      "sha256": "dfb20149b56c412241600560859ace45e7bb5cba7d95f392150319bc4c5e688e"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/msrv.log": {
+      "bytes": 604,
+      "sha256": "7d5d60298ec6284def7416fce08c9812abf78975692c60d6201e46b1a6d67ee5"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/native.result.json": {
+      "bytes": 1493,
+      "sha256": "5c645bf73a3d187c2a35bb71d33bd05aaa1ae5970f4b128b4e2d896cf81faf25"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/native.log": {
+      "bytes": 806490,
+      "sha256": "e5d2742593a4d26ad106570d8fbbba5adcd601fe70edbed8b17ba68007e4c476"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/packaging.result.json": {
+      "bytes": 1111,
+      "sha256": "aaa0ca43b51bce41fefe1c626dff4e1989629990dc7d08adf5a22808697bb5e3"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/packaging.log": {
+      "bytes": 14236,
+      "sha256": "831e5ea61f714a753bd74b8eac54464639691602879ba1d73e8a306d595778ab"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/typecheck.result.json": {
+      "bytes": 1097,
+      "sha256": "339b3c0c5c000c5536cd2bfc26432fe78080d7238bda32a0dc551c499811957d"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/typecheck.log": {
+      "bytes": 167,
+      "sha256": "c09e7739018600831d38422d003d533c5a2aee69902956cf3ba5722d88152ae3"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/frontend.result.json": {
+      "bytes": 1113,
+      "sha256": "2885f8450f03e7a904e75ffde7fca7f23bd1653d05b7e6b9423bb79902eb12ec"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/frontend.log": {
+      "bytes": 427,
+      "sha256": "74b1d35e60633a4967245064ccc790ea649ee7f619d20e2fb3a31f6d80b0d94d"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/ide-services.result.json": {
+      "bytes": 1132,
+      "sha256": "994660f20a2cecf3d0483042ac298719fc2530449f53b142f6f7a95582f373da"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/ide-services.log": {
+      "bytes": 2252,
+      "sha256": "c72cbfa95f8b7c4f26d1c952cc78fd5a2afc0bb35beaa8d8cedb1dac01c81378"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/editor-browser.result.json": {
+      "bytes": 1230,
+      "sha256": "64731a985f8c3c2c5451aeee32ec7595baa1fb1165993f222c68bcf798c9297f"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/editor-browser.log": {
+      "bytes": 1902,
+      "sha256": "a62d3aba0308c5e15adbda9c9f4d15594c140b9a1672c7c273b265f7ab117057"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/build.result.json": {
+      "bytes": 284,
+      "sha256": "342a589facc6375de98588fdda7a43e90aa4d2ef4ad84d1d41c1be19fb5377e3"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/source-before.json": {
+      "bytes": 550267,
+      "sha256": "7ccd4e9435d526b6b6f37d46c0214a83cf914f50e892b7f73167d3d818f0d1d0"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/source-after.json": {
+      "bytes": 550267,
+      "sha256": "036cd152a8157af2856e7048c3a6b57ab2dfc290c18e5da9d69f516753735610"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/source-settlement.json": {
+      "bytes": 550267,
+      "sha256": "906a6063d12ebe09a5fc228fa3b064e326812d15543bc6d5e51bc4e70914715a"
+    },
+    "target/completion172/native-terminal-review/review-v1.json": {
+      "bytes": 49014,
+      "sha256": "95d3a6ccab561a18a6a86492aba6f9f19de40634a12ce40a511106d52a929c75"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/final-native-accounting.json": {
+      "bytes": 1769604,
+      "sha256": "d21d831be58882f788bc67f4e175615a2b823207cbc274b40c468ee032c77b76"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/final-native-accounting.result.json": {
+      "bytes": 345,
+      "sha256": "b1b10d51ad5619c8b3066503bff631efb33f358d2d11b91d2fff762ea35b53da"
+    },
+    "target/completion172/final-accounting/final-native-accounting-v1.mjs": {
+      "bytes": 24977,
+      "sha256": "9d673e635b395f20ce015bc8484db1a8409d19f0a32678ed92879f0e99c78838"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/orchestrator-target-accounting.json": {
+      "bytes": 15723,
+      "sha256": "501ccde6c669f248439789789e5d5edc134b184059ed5b815a7ecf30a952e7e4"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/orchestrator-target-section.log": {
+      "bytes": 337942,
+      "sha256": "65d1001ca57657658fb325a6cfe1e6eee6367a88a26365b730168b66c4527635"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/orchestrator-target-outcomes.json": {
+      "bytes": 719375,
+      "sha256": "fb96521772841eee0b509bf1faf3fb8e2b457ce47805e16ee3e2b871994d7291"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/orchestrator-target-diagnostics.json": {
+      "bytes": 105772,
+      "sha256": "1924007e52fe52e5f4e0238d4ec6605506190bcb4001b6f91a1e39454140be7b"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/desktop-case-outcomes.json": {
+      "bytes": 437288,
+      "sha256": "231f8d2bb0e19da6fea987350d7feedde89b4796b53c65e6a2de50cd5a563a1b"
+    },
+    "docs/verification/product-completion-20261008/integrated-native-attempt167/selected-tests.json": {
+      "bytes": 289824,
+      "sha256": "782b77f9d1182db34ce09d1df3c3826109be11950c5792863c617e08ea5bb62b"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/original167-controls-observation-v4.json": {
+      "bytes": 9061,
+      "sha256": "2d956d48d9f7fd66f2e64672419fe0e73ce30e314c5bc418b2883f26a2311acf"
+    },
+    "docs/verification/product-completion-20261008/integrated-native-attempt167/independent-review.json": {
+      "bytes": 35981,
+      "sha256": "172cebec39e6800402b93b21258abd4307e38b6ad24e8678b121a197d02727b1"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate157/native.result.json": {
+      "bytes": 1499,
+      "sha256": "c6fcfcf5cd66372b2c94b4a0a06e079c596233b93f81cd892ee117b6a2ec9dfb"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate157/native.log": {
+      "bytes": 694915,
+      "sha256": "9c24a7d0afe17c67c2328a59e53d90a8d28e2bfd762195a88f81841f9972e715"
+    },
+    "crates/workspace/src/agent_copy.rs": {
+      "bytes": 10547,
+      "sha256": "6cbf7aa0a5ce1361a74c69db0f366201a39e853788e507a5d5d345799fb32a35"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/browser-failure/report.json": {
+      "bytes": 27717,
+      "sha256": "f12d7cabf4cde7d65770aa366e902c8610cf0f4ceb130652bb8455ce7ea198d5"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/browser-failure/owner-result.json": {
+      "bytes": 491,
+      "sha256": "70670e73accb241b545348b30ecbcd022ab330724dfc934a496dde02f22d9950"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/browser-failure/owner-start.json": {
+      "bytes": 399,
+      "sha256": "3a7b53e20edc535923de36308ae60fe050167896fd5fb83397395d6f90494ab4"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/browser-failure/source-before.json": {
+      "bytes": 550267,
+      "sha256": "c936b9a34c0d8541641ba023a04571b9d5c17ba5a4bbd7dae0ae18cf70e42b96"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/final-process-observation.json": {
+      "bytes": 952,
+      "sha256": "f3fcf391641c8725df3466331e01d95936aed300176c16d0fb5fe66048dadee2"
+    }
+  },
+  "limits": [
+    "Complete failed native accounting is not a passing candidate.",
+    "Original browser cleanup acknowledgment is false; parent separately verifies terminal child, no acquired server/browser and empty independent process observation.",
+    "Seven native failures, browser qualification, frontend build and installed acceptance remain open."
+  ]
+}

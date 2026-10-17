@@ -398,7 +398,7 @@ fn ordinary_project_revision_and_catalog_navigation_both_supply_authenticated_so
     let catalog = f.service.project_catalog(&f.session).unwrap();
     let opened = f
         .service
-        .open_project(
+        .open_project_fixture(
             &f.session,
             &OpenProjectRequest {
                 command_id: "catalog-other".into(),
@@ -414,7 +414,7 @@ fn ordinary_project_revision_and_catalog_navigation_both_supply_authenticated_so
         .unwrap();
     let selected = f
         .service
-        .open_project(
+        .open_project_fixture(
             &f.session,
             &OpenProjectRequest {
                 command_id: "catalog-return".into(),

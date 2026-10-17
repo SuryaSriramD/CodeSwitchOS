@@ -271,7 +271,7 @@ impl RestrictedCanaryState {
             let gate = owner.store.dispatch_guard().map_err(storage)?;
             #[cfg(test)]
             drop(gate_diagnostic);
-            if let Err(e) = self.current_live(owner, config, intent, positive) {
+            if let Err(e) = self.current_live(owner, config, intent, positive, &gate) {
                 drop(gate);
                 self.fence(owner, ExperimentRestrictedCanaryFailure::AuthorityLost);
                 return Err(e);
@@ -323,7 +323,10 @@ impl RestrictedCanaryState {
             let gate = owner.store.dispatch_guard().map_err(storage)?;
             #[cfg(test)]
             drop(gate_diagnostic);
-            if self.current_live(owner, config, intent, positive).is_err() {
+            if self
+                .current_live(owner, config, intent, positive, &gate)
+                .is_err()
+            {
                 drop(gate);
                 self.fence(owner, ExperimentRestrictedCanaryFailure::AuthorityLost);
             } else {
@@ -607,26 +610,74 @@ impl RestrictedCanaryState {
         config: &configuration::ConfigurationState,
         intent: &execution_intent::ExecutionIntentState,
         positive: &positive_control::PositiveControlState,
+        gate: &DispatchGuard<'_>,
     ) -> Result<()> {
         #[cfg(test)]
         let _diagnostic = tests::diagnostic_span("currentLive", false);
-        let (reserved, _) = owner
-            .permit
-            .validate_workspace_owner(owner.store, &owner.session)?;
-        if Some(&intent.control_source(owner)?) != self.source.as_ref()
-            || Some(&positive.restricted_source(owner, intent)?) != self.positive.as_ref()
-            || read_history(owner.store, &reserved)? != self.committed
-            || config.execution_source(owner)?.record.binding
-                != self
-                    .source
-                    .as_ref()
-                    .ok_or_else(invalid)?
-                    .record
-                    .binding
-                    .configuration
+        self.budget.remaining(&owner.stop).map_err(|_| invalid())?;
+        let scope = owner.store.evidence_read_budget(gate).map_err(storage)?;
+        let (reserved, _) = {
+            #[cfg(test)]
+            let _diagnostic = tests::diagnostic_span("sourcePermit", false);
+            owner
+                .permit
+                .validate_workspace_owner(owner.store, &owner.session)?
+        };
+        // Each current/protected history is authenticated once in dependency
+        // order. These stack values never survive a transport boundary.
+        let workspace = {
+            #[cfg(test)]
+            let _diagnostic = tests::diagnostic_span("sourceWorkspace", false);
+            super::super::read_history(owner.store, &reserved)?.ok_or_else(invalid)?
+        };
+        let configuration = {
+            #[cfg(test)]
+            let _diagnostic = tests::diagnostic_span("sourceConfig", false);
+            let configuration =
+                configuration::read_live_configuration(owner.store, &reserved, &workspace)?
+                    .ok_or_else(invalid)?;
+            config.check_live_source(owner, &configuration, &workspace)?;
+            configuration
+        };
+        let source = {
+            #[cfg(test)]
+            let _diagnostic = tests::diagnostic_span("sourceIntent", false);
+            let source = execution_intent::read_live_history(
+                owner.store,
+                &reserved,
+                &workspace,
+                &configuration,
+            )?
+            .ok_or_else(invalid)?;
+            intent.check_live_source(&source)?;
+            source
+        };
+        let control = {
+            #[cfg(test)]
+            let _diagnostic = tests::diagnostic_span("sourcePositive", false);
+            let control = positive_control::read_live_history(owner.store, &reserved, &source)?
+                .ok_or_else(invalid)?;
+            positive.check_live_source(&control, &source)?;
+            control
+        };
+        let selected = {
+            #[cfg(test)]
+            let _diagnostic = tests::diagnostic_span("sourceRestricted", false);
+            read_history_in(owner.store, &reserved, Some((&source, &control)))?
+        };
+        if Some(&source) != self.source.as_ref()
+            || Some(&control) != self.positive.as_ref()
+            || selected != self.committed
+            || configuration.record.binding != source.record.binding.configuration
         {
             return Err(invalid());
         }
+        #[cfg(test)]
+        tests::after_live_read();
+        // Includes raw/second-connection writes; a mixed source cut cannot be
+        // used even when each individual original is authentic.
+        scope.check_unchanged().map_err(storage)?;
+        drop(scope);
         self.budget.remaining(&owner.stop).map_err(|_| invalid())?;
         Ok(())
     }
@@ -875,7 +926,8 @@ impl RestrictedCanaryState {
         if self.accept_saved(owner.store, &reserved, &record)? {
             return Ok(());
         }
-        let (original, original_positive) = authenticate_source(owner.store, &reserved, &record)?;
+        let (original, original_positive) =
+            authenticate_source(owner.store, &reserved, &record, None)?;
         if self.source.as_ref() != Some(&original)
             || self.positive.as_ref() != Some(&original_positive)
         {

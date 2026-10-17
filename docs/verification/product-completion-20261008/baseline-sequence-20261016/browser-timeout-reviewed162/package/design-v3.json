@@ -1,0 +1,70 @@
+{
+  "scope": "Step1 BASE-03 browser timeout handling only; isolated copied implementation. No cold-optimization/performance change.",
+  "architecture": [
+    "Existing editor-browser command now owns one exact forked fixture child. The child runs the original fixture body with one monotonic180000ms acceptance clock starting before source capture.",
+    "Stage waits race one sticky abort, check monotonic expiry before dispatch and after resolution, and observe late promise outcomes. Existing page methods are guarded without changing their arguments or evaluation bodies.",
+    "Browser/server acquisitions are retained through late completion; close requests are memoized. Pending original operations and pending/rejected cleanup are never treated as stopped.",
+    "Timeout/failure first persists an exclusive fsynced checkpoint with bounded metadata, source identity, attempted/completed/not-run distinctions and explicit omissions; final report is separate.",
+    "The owner retains direct child identity until actual close. Bounded checkpoint attempt precedes IPC stop, then TERM/KILL targets only that ChildProcess. No process-group or process-name kill, retry, replacement child or claim of descendant census.",
+    "An unsettled exact-child close, missing report/cleanup, signal or unavailable final evidence yields reserved exit70. Qualification records later suites not-run for editor-browser70/signal/spawn failure while retaining source snapshots. Settled ordinary assertion failure still uses1 and preserves existing independent-suite behavior."
+  ],
+  "bounds": {
+    "acceptanceMs": 180000,
+    "acceptanceScope": "Cold source capture, actual fixture extraction, fresh Vite preparation and unchanged browser scenarios. No reset per stage.",
+    "failureCheckpointAttemptMs": 2000,
+    "cleanupAttemptMs": 5000,
+    "successfulFinalSourceCaptureMs": 110000,
+    "ownerStartupMs": 30000,
+    "ownerFinalizationMs": 120000,
+    "ownerRecoveryGraceMs": 10000,
+    "ownerTERMtoKILLms": 2000,
+    "ownerPostKILLObservationMs": 2000,
+    "interpretation": "All non-acceptance bounds govern failed/incomplete evidence or cleanup. They never admit additional browser scenarios. An unclosed child remains owned after stop attempts with an explicit unsettled record; OS-level termination is not guaranteed."
+  },
+  "unchanged": [
+    "Pinned VSIXs and extraction content",
+    "Playwright module/engine/launch options",
+    "Fresh per-run Vite cache/config",
+    "All12evaluate callback bodies",
+    "Four waitForFunction arguments and navigation timeout",
+    "Final Boolean scenario/source/error pass predicate"
+  ],
+  "knownLimits": [
+    "Underlying browser160 preparation delay remains unattributed: source capture89997ms, browser launch104800ms, optimizer stage126680ms. A future cold run can still fail within the same180000ms.",
+    "Separate browser descendants cannot be certified by Node child exit. Forced/missing cleanup stays unverified and blocks later suites pending lead settlement.",
+    "Normal cleanup acknowledgment is library evidence, not an independent OS process census.",
+    "Promises cannot preempt synchronous work or native threads; external stop attempts retain ownership rather than falsely declaring settlement.",
+    "A filesystem that does not complete or accept fsync can leave a partial/omitted checkpoint; owner records the bounded write outcome and fails qualification.",
+    "Only lightweight helper/qualification unit tests and static parsing ran; no browser, Vite optimizer, provider, native suite or installed scenario was launched."
+  ],
+  "validation": {
+    "syntax": "Four modified/new runtime scripts pass node --check.",
+    "unitLog": {
+      "path": "target/completion162/browser-timeout/validation-first-5.log",
+      "bytes": 3146,
+      "sha256": "bfd8dae2bdadce99b2b063e0d89e065702d0cd3b93959951ff08cbbaa23b4a7c"
+    },
+    "preservation": {
+      "path": "target/completion162/browser-timeout/assertion-preservation.json",
+      "bytes": 620,
+      "sha256": "df5278b94bdab67e30aefaf52220503337bdce3082aef2a4476f51c09a92d827"
+    },
+    "patchChecks": {
+      "path": "target/completion162/browser-timeout/patch-checks-v1.json",
+      "bytes": 704,
+      "sha256": "4e5a932f5b8a70b1c7a832b1049438cce300f17b7dc1c496b50a4ddb80970ea5"
+    }
+  },
+  "integration": "Lead only after history161 acceptance, independent source review, exact-base reconciliation and source freeze release. Runtime browser validation remains a fresh separate sole-lane cold run.",
+  "revision": "v3",
+  "reviewCorrections": [
+    "All already-decidable final acceptance failures checkpoint before cleanup. Production knownFailureChecks/checkpointBeforeCleanup helpers use the same scenario requirements, page/request and error checks. Original final Boolean predicate remains byte-identical.",
+    "Scenario failure remains separate from interrupted/harness failure: its bounded checkpoint precedes cleanup, and timely cleanup/source capture may finish with ordinary failed exit1.",
+    "Editor qualification treats missing, noninteger, negative, signalled, startup-error and explicitly unknown terminal outcomes as unresolved; later suites remain not-run. Ordinary settled exit1 behavior preserved.",
+    "Owner interruption is sticky and incomplete even if final cleanup and close finish without an escalation signal. Missing/negative owner child close status is uncertain.",
+    "Late acquired resources remain owned and wait until cleaning=true; finalization only opens cleanup after the bounded checkpoint attempt. Existing cleanup waits on the original acquisition and closes it exactly once.",
+    "Only positively ordinary editor-browser process statuses0/1 may proceed to the next suite. Every other/missing exit status, signal, spawn error or explicitly unknown outcome is unresolved; regression includes numeric143 and2. This also fences termination while the owner is writing final evidence after its exact child already closed. Inner owner-result alone cannot establish completed qualification; terminal outer suite evidence remains required."
+  ],
+  "verification": "36 isolated helper/qualification tests passed; four syntax checks passed; exact AST scenario argument/pass predicate/extraction preservation passed; copied-overlay forward/reverse patch checks passed. No browser, Vite, Cargo, heavy frontend or installed test.",
+  "launcherEvidence": "Reviewer traced installed pnpm lifecycle numeric errno propagation and self-signalling path. Final independent review pins local source; no pnpm or browser probe is claimed."
+}

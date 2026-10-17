@@ -1,0 +1,46 @@
+{
+  "date": "2026-10-15",
+  "kind": "technical-design-source-audit",
+  "implementation": "not-performed",
+  "activation": "none",
+  "validation": "static source inspection only; no Cargo, tests or provider inference",
+  "head": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+  "workingTree": "Existing integrated and concurrent changes; HEAD alone does not identify inspected source",
+  "artifact": "target/completion137/review/direct-preparation-restart-design-v2.md",
+  "artifactSha256": "d2f65dad97714889ee351456b793cc7db45716d24e30911a260a32518ba8cfcb",
+  "sources": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity.rs",
+      "sha256": "d305b3fd783aca9fd1f5a7baf66810a9d06c610688aa22c78789122ba2b9fdc2"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_direct_chat_preparation.rs",
+      "sha256": "9e797b14c895af763f8f2452531750cc231e42ef704653fbfe643f9eb57ce22b"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_preparation.rs",
+      "sha256": "cf9bd658ecc9716c58aa18090e0f08f2cac66820a67b0b1618b784a82b17ee55"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat.rs",
+      "sha256": "a99ca2de6b9729694f9f9fa37133aca6f9f02d9faaa150e1b18bf2408e572b09"
+    },
+    {
+      "path": "apps/desktop/src/direct-chat-owner.ts",
+      "sha256": "d5fe0bcf65a1e35dbf2563cb3c7aa36426ffc3b969c7b3d9e3c282c941d034b5"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+      "sha256": "ca46df5b0533262da69a73510baeccfa266fb1036872a9283dfa1ca2828c12f9"
+    },
+    {
+      "path": "crates/orchestrator/src/working_copy.rs",
+      "sha256": "d8a36024d71324f0d81a2500321701f4e3665c3821cbe0975e7258ea4807adab"
+    }
+  ],
+  "integrationOwner": "Parent /root; Progress.md entry and shared storage recipe scoping remain with integration lead",
+  "previousArtifact": "target/completion137/review/direct-preparation-restart-design.md",
+  "previousArtifactSha256": "24f0aa2495349a71ac5e392b5be2be50c2c93be25ecd616d144e82c1dd2843f1",
+  "revision": "2: explicit pre-submit persisted digest/version and legacy identity-only recovery; asynchronous retained durable ACK publisher outside activity locks",
+  "review": "Git independent source review requested; prior two contract gaps corrected, no implementation"
+}

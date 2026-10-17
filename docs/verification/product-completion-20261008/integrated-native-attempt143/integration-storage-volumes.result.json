@@ -1,0 +1,35 @@
+{
+  "name": "integration-storage-volumes",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "workspace_storage",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "all_volume_originals_are_application_owned_without_claiming_physical_cleanup"
+  ],
+  "startedAt": "2026-10-15T13:53:16.028Z",
+  "finishedAt": "2026-10-15T13:53:27.758Z",
+  "durationMs": 11729,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "b692b9749db2d9ae11bb38fc6eaf63c3b53bf0c9ddeaedbd4952662ae10a224f",
+  "filterCoverage": [
+    {
+      "filter": "all_volume_originals_are_application_owned_without_claiming_physical_cleanup",
+      "selected": 1
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

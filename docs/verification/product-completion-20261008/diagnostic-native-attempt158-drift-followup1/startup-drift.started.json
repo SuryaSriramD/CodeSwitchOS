@@ -1,0 +1,23 @@
+{
+  "id": "startup-drift",
+  "name": "ordinary_history::append::send_origin::startup::tests::same_process_account_or_configuration_drift_retains_stage_and_sends_no_frame",
+  "externalCeilingMs": 600000,
+  "startedAt": "2026-10-16T10:31:19.685Z",
+  "phase": "prelaunch verification; no child yet",
+  "cwd": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator",
+  "command": [
+    "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-215471f29cbe98bd",
+    "ordinary_history::append::send_origin::startup::tests::same_process_account_or_configuration_drift_retains_stage_and_sends_no_frame",
+    "--exact",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "host": {
+    "loadAverage": [
+      9.25634765625,
+      8.12255859375,
+      5.65771484375
+    ],
+    "freeMemoryBytes": 81952768
+  }
+}

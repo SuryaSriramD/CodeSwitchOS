@@ -1,0 +1,6 @@
+{
+  "scope": "source-only verifier",
+  "result": "failed before native execution",
+  "cause": "Path.glob(\"*.c\") included an AppleDouble ._ sidecar which is binary, causing UnicodeDecodeError. This did not compile or run a probe.",
+  "repair": "Enumerate only the three exact C source entries already frozen in manifest.json; verify their hashes before reading."
+}

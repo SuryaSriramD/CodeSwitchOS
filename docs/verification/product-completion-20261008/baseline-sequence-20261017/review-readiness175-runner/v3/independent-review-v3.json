@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-17T12:27:03.388990+00:00",
+  "scope": "Step1 BASE-03; independent source-only native175-v3 runner review",
+  "verdict": "No blocking source finding",
+  "artifacts": {
+    "target/completion175/runner/native175-v3.mjs": {
+      "sha256": "b11da43470deeea93c0abf7e285ef1195647d7eaacf4d54ca9b15e73e4fe8354",
+      "bytes": 24169
+    },
+    "target/completion175/runner/native175-v2.mjs": {
+      "sha256": "ef7efc73cd9210e6c9941a65d3c3adb69c8eb36ddded6598bc3fd4e6b4e4654d",
+      "bytes": 22314
+    },
+    "target/completion175/runner/native175-v2-to-v3.patch": {
+      "sha256": "c122f1afa20d13c698cff57fff333349b9d44fdbe816991e49de86075390d123",
+      "bytes": 12835
+    },
+    "target/completion175/runner/configuration-v3.json": {
+      "sha256": "03ba9f63f5af3352bc432a31e5f6ffddd94c2f54db4005458831c1e24af11927",
+      "bytes": 2949
+    },
+    "target/completion175/runner/configuration-v1.json": {
+      "sha256": "bc33abe0f4ae03dded130b1619e672fb81cd6553e22beffcebd81587b7bdd915",
+      "bytes": 1321
+    },
+    "target/completion175/runner/configuration-v1-to-v3.patch": {
+      "sha256": "0c21ad9aafbe55561ed639e27cc1d7d2c937f1fb2454d4027b151a506e653224",
+      "bytes": 2505
+    },
+    "target/completion175/runner/source-validation-v3.json": {
+      "sha256": "a0ca9f289f1ae1e6acf068b5ec05381a599b3efb7552bef9343a905ef70fc7d7",
+      "bytes": 9683
+    },
+    "docs/verification/product-completion-20261008/integrated-native-attempt174-isolation1/source-before.json": {
+      "sha256": "7b4260744e2b3b5e80c6a2282015d88ee99a53fbdcc27a9b1b177d6d505d30ea",
+      "bytes": 550880
+    },
+    "docs/verification/product-completion-20261008/integrated-native-attempt174-isolation1/source-after.json": {
+      "sha256": "fcd158070db382926381bc89a5f8add03bd1c2efb7b01db3a77a88419518fb98",
+      "bytes": 550880
+    },
+    "docs/verification/product-completion-20261008/integrated-native-attempt174-isolation1/result.json": {
+      "sha256": "6cff83ae06e7890257087cd835ad50033875749781b2600161e7f0228154dace",
+      "bytes": 15501
+    },
+    "docs/verification/product-completion-20261008/integrated-native-attempt174-isolation1/plan.json": {
+      "sha256": "572380a393ee43b42922ea784e3aba8e27b252c3489b2db88595b7a8829b6600",
+      "bytes": 11907
+    },
+    "docs/verification/product-completion-20261008/integrated-native-attempt174-isolation1/settlement.json": {
+      "sha256": "efad89960448c8347b96f6f12118178536dd271336d75f1872edbe055339c1e0",
+      "bytes": 2388
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/desktop-case-outcomes.json": {
+      "sha256": "231f8d2bb0e19da6fea987350d7feedde89b4796b53c65e6a2de50cd5a563a1b",
+      "bytes": 437288
+    },
+    "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175/manifest-v2.json": {
+      "sha256": "3ee9ec5457742860d253bf61418646b53bc8135db6bcd31e35f80ce04eb2b091",
+      "bytes": 3404
+    },
+    "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175/review-readiness-v2.patch": {
+      "sha256": "48cbac6aa4ac97e22bb6d6ac982ef00b069f2ad5876a3a80d57cef943862861e",
+      "bytes": 2245
+    },
+    "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175/independent-review-v2.json": {
+      "sha256": "cb0d1a786441c1e603426e515112a5c644c7ee214f86921e95ceefa5453456f9",
+      "bytes": 5314
+    },
+    "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175/base/apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs": {
+      "sha256": "7b0bdd618888b8c7b8c6ddce1fe63cf86c7cc8ba441285f956553b8b154abc10",
+      "bytes": 19611
+    },
+    "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175/source-v2/apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs": {
+      "sha256": "f6a4f0d224665579780639cfca3a412fdb59fb3be4a9907ad1e9bcdb864af936",
+      "bytes": 20360
+    },
+    "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175/base/apps/desktop/src-tauri/src/native_activity_learning_review.rs": {
+      "sha256": "569ec96ba0b292e82cd91d61a2308a08c889e67b0ba91fcdebfc259165f27d84",
+      "bytes": 17619
+    }
+  },
+  "checks": [
+    "Exact retained runner diff reconstructs v3",
+    "Exact retained config diff reconstructs v3",
+    "Configuration remains disabled with actual predecessor pins",
+    "Eleven target test names unchanged",
+    "Commands, exact accounting parser and interrupt setup unchanged",
+    "Entire candidate package, source guards, dispatch and finalization tail unchanged",
+    "Only new predecessor fence added; old172/173/174 retained",
+    "Fence checks still cover preflight, output and dispatch",
+    "Exact actual settlement pin matches root acceptance",
+    "Saved snapshots and all source/provenance components unchanged",
+    "Actual2314-input predecessor source identity",
+    "Actual18-command original pass, no error/failure/interruption/not-run",
+    "Actual outer and separate owner acceptance",
+    "Settlement binds actual result/source evidence",
+    "Original1516 unique membership; predecessor exact15 including nested grant cases",
+    "All11 learning cases retained, one original172 failure",
+    "Actual prior plan exact18-command/15-case selection",
+    "All15 actual accounting pins, no extras or missing cases",
+    "Original terminal identity: format",
+    "Original terminal identity: clippy",
+    "Original terminal identity: minimum-rust",
+    "Original terminal identity: case-01",
+    "Original terminal identity: case-02",
+    "Original terminal identity: case-03",
+    "Original terminal identity: case-04",
+    "Original terminal identity: case-05",
+    "Original terminal identity: case-06",
+    "Original terminal identity: case-07",
+    "Original terminal identity: case-08",
+    "Original terminal identity: case-09",
+    "Original terminal identity: case-10",
+    "Original terminal identity: case-11",
+    "Original terminal identity: case-12",
+    "Original terminal identity: case-13",
+    "Original terminal identity: case-14",
+    "Original terminal identity: case-15",
+    "All18 retained command logs/results and15 explicit accounting status references match",
+    "Exact reviewed single-file175 source package retained",
+    "Readiness base exactly matches accepted174-isolation1 and is clean",
+    "Reviewed175 base/after bytes and modes match exact review",
+    "Preserved production support exactly matches accepted predecessor",
+    "Helper binding to accepted source: scripts/qualification-run.mjs",
+    "Helper binding to accepted source: scripts/release-evidence.mjs",
+    "Helper binding to accepted source: scripts/native.mjs",
+    "No retry or fence removal; source/unknown outcome and exclusive publication controls unchanged"
+  ],
+  "checkCount": 45,
+  "runnerDiffHunks": 4,
+  "configDiffHunks": 1,
+  "selection": {
+    "commands": 14,
+    "tests": 11,
+    "predecessorCommands": 18,
+    "predecessorTests": 15,
+    "originalDesktopTotal": 1516,
+    "filteredPerExactCase": 1515
+  },
+  "predecessorCommandEvidence": {
+    "count": 18,
+    "accountingCount": 15,
+    "allPassed": true,
+    "auditProjectionSha256": "8c87fc3b274c6e353c94b9375e82927d644eee7eab11c640939c7db00009ba93",
+    "basis": "Exact pinned final result binds every log; configured fifteen accounting hashes and each per-command result were recomputed and compared. Saved explicit status/summary line references checked without executing account()."
+  },
+  "findings": [],
+  "activation": "Preserve disabled v3; after parent source integration and syntax check, create a separately reviewed active configuration changing enabled only. Actual predecessor and source-package pins are already known.",
+  "limits": [
+    "No runner, parser/helper, sourceSnapshot, syntax check, compiler, formatter, native/test/process/host action or root source edit performed.",
+    "No runtime, complete-candidate, feature or installed acceptance is inferred. Failed original174 and full172 remain preserved.",
+    "Actual175 outer exit and independent descendant settlement/fence release remain lead-owned.",
+    "Historical172 lock-holder causation remains inferred. This review accepts only exact source/runner preparation; original test assertions and deadlines are unchanged except previously reviewed stricter same-deadline checks."
+  ],
+  "qualificationAccepted": false
+}

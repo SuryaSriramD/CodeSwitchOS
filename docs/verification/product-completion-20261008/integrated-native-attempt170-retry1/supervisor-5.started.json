@@ -1,0 +1,20 @@
+{
+  "name": "supervisor-5",
+  "test": "supervisor_instructions_desktop::tests::pagination_authenticates_fixed_bounds_target_and_current_progress",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "supervisor_instructions_desktop::tests::pagination_authenticates_fixed_bounds_target_and_current_progress",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T07:01:14.450Z"
+}

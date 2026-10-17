@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-15T15:21:50.094239+00:00",
+  "scope": "Read-only BASE-03 source diagnosis of the three remaining native149 admission failures. No implementation, tests, Cargo, probes, root source or Progress edits.",
+  "evidence": {
+    "sourceManifest": "source-manifest.json",
+    "native149": {
+      "sourceStable": true,
+      "passed": 10,
+      "failed": 3,
+      "ignored": 0,
+      "testSeconds": 371.75,
+      "reference": "native149-summary and native149-log"
+    },
+    "classification": "These are three remaining cases in this selected cohort, not the full workspace baseline."
+  },
+  "policyAccountCase": {
+    "test": "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+    "observed": "Default Provider inspection exhausted 1000 advances, incomplete and uninterrupted, with 52 original records and 948 physical rows. No completion or corruption was reported.",
+    "callChain": [
+      "approval-tests:1021 account branch calls f.disconnect()",
+      "fixture:591-606 disconnect opens another Store, calls default warm_provider at593, performs the actual Disconnect, then calls default warm_store at606",
+      "default-inspection:88-109 warm_provider has the unchanged1000 bound"
+    ],
+    "inference": "Source order and the unique remaining warm_provider call in this path identify the account branch. The log does not print the loop branch. The end-of-disconnect warm_store has the same fixed bound and has not yet been reached in this failed iteration.",
+    "minimumProposedChange": "Add an explicitly named fixture-only finite disconnect variant, preserve the exact update_connection body and both real current-inspection phases, and use it only at this affected account branch. Replace its initial warm_provider and final warm_store with the already reviewed finite fixture variants using this exact f.path()/KEY. Leave Fixture::disconnect and default helper implementations and unrelated callers unchanged.",
+    "preserve": [
+      "N protected HEAD originals + eight physical-table counts + one terminal advance, counted once for each original native inspection",
+      "Actual Disconnect operation, expected connection revision, User actor, provider Codex",
+      "Fresh current-owner identity, source-stamp interruption, errors and final complete/noninterrupted requirement",
+      "Original20-second approval and all current claim-refusal/Intent assertions; no synthetic currentness or archive activation"
+    ],
+    "verificationAfterAuthorization": [
+      "Rerun this exact historical case; an observed pass is still required.",
+      "Keep all three finite-census regressions in the focused cohort.",
+      "Do not infer unrelated default1000 callers are qualified."
+    ]
+  },
+  "replacementRecoveryCase": {
+    "test": "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+    "observed": "At approval-tests:1953, the same old decision command passed to decide fails with RequestClaimArchiveUnavailable rendered as ordinary-request archive has not completed its authenticated cutover.",
+    "cause": [
+      "change_scope uses an independent Store; replacing/revoking writes invalidate the original Store private current proofs. This helper intentionally does not refresh the original Store afterward.",
+      "approval-service:844 obtains claimed_owner_guard before853 original lookup. managed-admission:587-636 performs current Admission snapshot and current run/profile/policy/workspace checks. admission-current:48-54 reads the protected current Admission namespace; a stale source witness therefore refuses before historical receipt recovery.",
+      "The first reached combination is inferred from loop order to be replacement plus prepare; later combinations did not complete and must not be claimed tested."
+    ],
+    "existingHistoricalPath": {
+      "entry": "approval-service:806-824 decision_receipt",
+      "ordering": "dispatch gate -> current Core instance/generation -> digest of decide/session instance/expected revision/live approval ID/expected identity digest/choice -> exact protected original lookup",
+      "sourceAuthentication": "protected-tool-reader:28-256 fixes the dispatch family, authenticates the original companion/whole recipe and event, joins attempt dispatch and project to the event, checks owned inventory when present, applies cumulative/time/final charges, and returns only historical CommandEvidence. Missing public original with retained witnesses is corruption, not unused identity.",
+      "identity": "The original decision digest includes the retained live ID plus expected identity digest; that identity was derived from original native binding/session/turn/item/callback/profile/effect fields (approval-service:1901-1921). Wrong dispatch routes to a different exact key and refuses the original. Current Core is explicitly retained; generation changes cannot be bypassed by moving the lookup ahead of all validation.",
+      "limits": "decision_receipt does not validate current physical workspace, policy, connection or lifecycle authority, and must not be described as current project-access validation. It reads authenticated historical attribution under the existing current-Core read contract. The private LiveToolApproval is still required. No frame, callback, claim, permit or inference is recreated.",
+      "productionEvidence": "native-broker:143-176 already performs User actor and retained owner lookup, then decision_receipt before stopping/live dispatch checks. On None it continues the original normal decision path. Thus the production broker already has original-first historical recovery; the direct decide method is a live-operation entry point."
+    },
+    "minimumProposedChange": "Use the existing decision_receipt API for the exact old-result assertion in this test, after the original negative prepare/claim assertion, with the unchanged command/revision/live/digest/choice. Do not warm the original Store after scope replacement/revocation and do not reorder production decide guards. Require Some and exact serialized equality. This matches the native broker recovery path and separates historical observation from new authority.",
+    "additionalOracles": [
+      "Before/after exact recovery, preserve original command evidence and current stored original scope pin; compare command/event/outbox counts and absence of any refused claim identity.",
+      "Assert stale current Admission remains unavailable before and after recovery, so the test cannot silently warm execution authority.",
+      "Add explicit historical receipt negative cases for wrong dispatch, changed expected identity/revision/choice, old Core and a different current session. Keep the original live owner; no reconstructed callback.",
+      "Retain fresh decision, response preparation and claim refusals after drift, original20-second deadlines, and unchanged ResponseState::Intent/no claim assertions."
+    ],
+    "existingCoverageAndGap": [
+      "protected-tool-tests:99-139 covers wrong family/dispatch, exact legacy/owned originals and no new commands. Its subsequent corruption group covers forged public original, missing protected witness and event-project corruption.",
+      "approval-tests:1038-1117 covers old-Core response claim and fresh-Core inability to prepare/claim. It does not directly test decision_receipt for old/new Core, so that specific negative oracle is a proposed addition.",
+      "approval-tests:2433-2510 already recovers immutable decisions through decision_receipt after deliberately corrupt current snapshots and proves unchanged counts/bytes/Intent/no claim. Native149 passes those cases.",
+      "native-approval-tests:88-190 uses the production broker for duplicate original decisions and rejects new decisions after settlement; it was not rerun by this read-only audit."
+    ],
+    "disposition": "A narrowly scoped fixture recovery API correction is supported by current source. This does not establish that every public caller of decide has a correct recovery contract or close any general restart/access gate."
+  },
+  "navigationCase": {
+    "test": "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+    "observed": "First post-rename refresh and availability assertion pass. After the actual project registration and second complete current refresh, approval-tests:2034 fails the second availability check with Tool approval expired. The native149 log has no per-stage timing for this case.",
+    "deadline": "inspect keeps the original minimum of MAX_WAIT60s, supplied20s runtime and profile/acknowledgment expiry. It stores both a wall-clock deadline and a monotonic deadline. live/deadline tests refuse when either expires (approval-service:710-760 and1244-1255). No reinspection or deadline reset is permitted.",
+    "notAnActualProcessTimingResult": "This case uses pending(), which performs synthetic session events and a no-op submission callback (approval-tests:21-54), not native_session/NativeTransport. It has a real approval deadline and real storage/UI operations; no runner heartbeat timing should be invented for it.",
+    "workInsideOriginalLifetime": [
+      "Observe original approval; open separate coordinator Store; read project and conversation catalogs; actual conversation Rename",
+      "First stale-proof assertions and complete Provider and Admission current censuses",
+      "First live availability assertion",
+      "Create another repository; read project catalog; actual retained project-selection prepare/page/commit via open_project_fixture",
+      "Second stale-proof assertions and complete Provider and Admission current censuses",
+      "Second availability check, then decide/prepare/Stop controls if reached"
+    ],
+    "whyTimingIsRequired": "The separate project-selection helper drives actual current, archive and lifecycle sources under its original120-second owner deadline. Either UI work or one/both two-namespace refreshes may dominate. The current log cannot attribute the20-second overrun or distinguish those components. Full scans cannot be moved before the independent writes without invalidating their source proofs.",
+    "boundedDiagnosticProposal": {
+      "form": "Test-only fixed-capacity stack trace, modelled on existing queue PhaseTrace; at most32 stage entries and four fixed census reports. Emit only in Drop after normal completion or unwinding. Store only enum/static stage, elapsed microseconds, original wall-deadline remaining milliseconds, namespace, fixed allowance/actual advances, progress counts and complete/interrupted flags. No prompt/project/path/command/user payloads, no printing in page loops.",
+      "stages": [
+        "inspect start/end and observation end",
+        "independent Store open and project/conversation catalog reads",
+        "rename start/end",
+        "first refresh start/end, with Provider and Admission separate reports",
+        "first availability start/end",
+        "repository initialization start/end",
+        "second project catalog read",
+        "open_project_fixture start/end",
+        "second refresh start/end, with Provider and Admission separate reports",
+        "second availability start/end",
+        "decision, prepare-response, Stop and post-Stop check if reached"
+      ],
+      "censusReport": "For an explicitly traced fixture variant only, time original prepare, read-only allowance count and actual original advances separately; retain final actual progress, original bound and total advances. Reuse the exact implementation without another census/count/currentness read. No rebudget/reprepare/retry on error, and no source-stamp change.",
+      "clockQualification": "Capture original live.deadline_ms() as metadata. Wall remaining is the actual wall-deadline component only, not monotonic remaining or runner time. Elapsed since inspect boundaries attributes work; it must not claim access to the private monotonic deadline. Saturating arithmetic is diagnostic only.",
+      "preserved": "All existing operation order, calls, expected revisions, errors, assertions, qualification durations, approval20s and selection120s deadlines remain unchanged. No product instrumentation or timing repair is selected until the single focused diagnostic run supplies evidence."
+    },
+    "minimumNextRun": "After source review and lead integration, run only this diagnostic case (plus compile/lint as appropriate) to measure the components; do not weaken the failed predicate or declare refresh completion a successful approval."
+  },
+  "recommendedSequence": [
+    "One isolated test-only package for the exact affected disconnect variant and existing historical-receipt recovery with negative/no-write oracles; independent review first.",
+    "A separate bounded navigation diagnostic package, with the existing exact expiry case as its runtime oracle.",
+    "Lead integrates sequentially and runs affected cases. Preserve native149 unchanged. No broad baseline rerun until causes are repaired."
+  ],
+  "validation": {
+    "performed": [
+      "Read-only source/call-order inspection",
+      "Completed native149 log and summary inspection",
+      "Exact local source/evidence SHA256 manifest"
+    ],
+    "notRun": [
+      "Cargo or rustfmt",
+      "Any test or benchmark",
+      "Live provider or installed app",
+      "Root source changes or Progress changes"
+    ],
+    "runtimeOutcome": "Unverified proposed changes; no failure declared repaired by this audit."
+  }
+}

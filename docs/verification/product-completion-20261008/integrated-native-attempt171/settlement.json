@@ -1,0 +1,72 @@
+{
+  "at": "2026-10-17T07:14:10.738447+00:00",
+  "status": "accepted-focused-initialization-diagnostics",
+  "actualOuterSession": 3372,
+  "actualOuterExit": 0,
+  "outerCompletionChunk": "76c557",
+  "sourceSha256": "7cc573269367f58f9549a79ede9073b7c9466e2a0361ce445e7b2167bb2971ab",
+  "sourceIdentitySha256": "8abe41dce73ceb4035350cb413bbffa82473665d941a7008485562c311647394",
+  "sourceInputs": 2314,
+  "sourceStable": true,
+  "formatPassed": true,
+  "strictClippyPassed": true,
+  "actualRust188Passed": true,
+  "counts": {
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0
+  },
+  "selectedTest": "worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation",
+  "testDuration": "12.14s",
+  "diagnostics": [],
+  "processObservation": {
+    "at": "2026-10-17T07:13:19.344438+00:00",
+    "psExit": 0,
+    "matches": [],
+    "scope": "Original171 PID/PGID57103, exact runner and matching native/Cargo commands; observer excluded",
+    "toolChunk": "fc6a34"
+  },
+  "evidence": [
+    {
+      "path": "result.json",
+      "sha256": "0ee505353ff90cef8298deaed7c6c79515f3a55d934f511ce5b34139bdba81d8"
+    },
+    {
+      "path": "source-before.json",
+      "sha256": "ab663254ba366c9ca1fdf8f5183292ea05c42bb95220c2a407e79a49616b222f"
+    },
+    {
+      "path": "source-after.json",
+      "sha256": "4c01c3578821fc16d67fda9381332db6ffcb44a4e1025b935f6f574b2f2c86f7"
+    },
+    {
+      "path": "lead-verification.json",
+      "sha256": "559dc34cd8970aac000877e1508ab01cc2da325a18ca9672ca99ea1c1e536a9e"
+    },
+    {
+      "path": "process-settlement-observation.json",
+      "sha256": "873251295e10609afac28c47baa34796b192885024ca6b073e656e81d9714dcd"
+    },
+    {
+      "path": "initialization.log",
+      "sha256": "83193671e809b28c0fe41e038d92b5d445fb82b1a0a52d7d65d75aa1581c09ab"
+    },
+    {
+      "path": "manifest-v2.json",
+      "sha256": "649ff294fc8b54ff37773e7048e0244b7f51f185afebc830ff858496e0ff9139"
+    },
+    {
+      "path": "initialization-diagnostics-v2.patch",
+      "sha256": "16c17e1119b729f075974012d1f995c9426f70edbc21acb4bf6d9a6ff0e5461c"
+    },
+    {
+      "path": "configuration-active.json",
+      "sha256": "4b5798ecdcd1059857ca34957f26ebb8cf7fd1549ef058c241db1ae4c07604ae"
+    },
+    {
+      "path": "native171-v1.mjs",
+      "sha256": "f101456869866efbd16da03d58522959892013694a4d1d2eed9b97d69fd17868"
+    }
+  ],
+  "limits": "Current original initialization/invalidation/Stop/drain test passes without timeout diagnostic. Original167 cause remains unattributed; no demonstrated timing repair, full baseline, endpoint or installed acceptance."
+}

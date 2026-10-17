@@ -718,7 +718,7 @@ fn later_settlement_uses_original_project_after_real_navigation() {
         let catalog = f.service.project_catalog(&f.session)?;
         let next = f._temp.path().join("other-project");
         fs::create_dir(&next).unwrap();
-        let selected = f.service.open_project(
+        let selected = f.service.open_project_fixture(
             &f.session,
             &crate::service::projects::OpenProjectRequest {
                 command_id: "inventory-navigation-other".into(),

@@ -1,0 +1,43 @@
+{
+  "enabled": false,
+  "accepted174Isolation1": {
+    "actualOuterSession": 76322,
+    "sourceSha256": "140f7cfc09772aaee528b897b04b56299f09b9dddffdec96c76af854a88e355a",
+    "sourceIdentitySha256": "c25459f945e64702bdbd4ff54044e07742d37d420962da7e427db1dc0b475527",
+    "sourceBeforeSha256": "7b4260744e2b3b5e80c6a2282015d88ee99a53fbdcc27a9b1b177d6d505d30ea",
+    "sourceAfterSha256": "fcd158070db382926381bc89a5f8add03bd1c2efb7b01db3a77a88419518fb98",
+    "resultSha256": "6cff83ae06e7890257087cd835ad50033875749781b2600161e7f0228154dace",
+    "planSha256": "572380a393ee43b42922ea784e3aba8e27b252c3489b2db88595b7a8829b6600",
+    "settlementSha256": "efad89960448c8347b96f6f12118178536dd271336d75f1872edbe055339c1e0",
+    "accountingSha256": {
+      "case-01": "ced6802545635b1ec7100b187c6d8a92d227807db78acbd69a1c9f759be8fd98",
+      "case-02": "c472fe60218cb94c66d53ec2f03d70f0f17b00c9b6877597b1376da4eb615f06",
+      "case-03": "78b8e86d41b76078c1be23feba057e65bb19072897a7f96e95c410068b25eaf4",
+      "case-04": "706025e2a7580dd269d048befe4753d01be716981ce2a29203eeeecb7c53df16",
+      "case-05": "581f680a7cf92675d73483693f1d1842eaf49e895bb28c50b947d768d0f20dfb",
+      "case-06": "f7bef2a7f85e843274d88f42e876dd43ded2ef67e6bf879f179b83e9c88f43d7",
+      "case-07": "fb0266163fb4a5b6257d3667586893cf09f00e79c8f15deacb695b4ddc596b5c",
+      "case-08": "157a18ec9d2bf0dd1f00236be629ebfe669e1337fb612f70e37556d74a525d3e",
+      "case-09": "1fdd0edf91c3f210e26e9a7fb912a5fcb0dd82a79838d928c300d55e25cb320e",
+      "case-10": "9b48bf2b1b6f4b23710e6422ecbc3f11f0347e592b86da2550e5c502047f252d",
+      "case-11": "7e37b8be832a4e52190fe25897e48806bdc5a5dcd0385c1ea1abcd1a947d04de",
+      "case-12": "fc77311de5b264d7f6568f20b64f914e98067d08c0f6d5d235e3f8e8c89b5019",
+      "case-13": "22c2f52e9759287ac406146185a76039eb9394d4b18e6a6c0f88e6ce95aaa390",
+      "case-14": "53bf224e3ee08c88b4751bb75871d3939573f3a706e12ce8a5c4a8fd0db6dd1a",
+      "case-15": "4323ca2e0aa8457376821b9b0146c3dc0cc243798ae12bcefcab4a6c68f90999"
+    }
+  },
+  "helpers": {
+    "runCommandSha256": "767116623839dae2ef20f4f1508e1ce3102e1092a302d3e23cd5eda53d26489d",
+    "releaseEvidenceSha256": "b5b2372b0c3069a37cf2dc02000176903f66f90557f2fe1b4b3483dcd1c3c959",
+    "nativeWrapperSha256": "f05e938c6fa93f4d908987d0abfc3de79f24529ce630168ea2dd94bb9fe2cae3"
+  },
+  "originalOutcomesSha256": "231f8d2bb0e19da6fea987350d7feedde89b4796b53c65e6a2de50cd5a563a1b",
+  "patch": {
+    "directory": "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175",
+    "manifestSha256": "3ee9ec5457742860d253bf61418646b53bc8135db6bcd31e35f80ce04eb2b091",
+    "patchSha256": "48cbac6aa4ac97e22bb6d6ac982ef00b069f2ad5876a3a80d57cef943862861e",
+    "reviewSha256": "cb0d1a786441c1e603426e515112a5c644c7ee214f86921e95ceefa5453456f9"
+  },
+  "cargoTargetDirectory": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f"
+}

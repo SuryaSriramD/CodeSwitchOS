@@ -1,0 +1,33 @@
+{
+  "createdAt": "2026-10-16T10:55:42.096583+00:00",
+  "command": [
+    "caffeinate",
+    "-i",
+    "pnpm",
+    "qualify",
+    "--output",
+    "docs/verification/product-completion-20261008/baseline-browser160",
+    "--suites",
+    "editor-browser"
+  ],
+  "environment": {
+    "PLAYWRIGHT_BROWSER": "webkit",
+    "PLAYWRIGHT_MODULE_PATH": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright",
+    "PLAYWRIGHT_BROWSERS_PATH": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright"
+  },
+  "inputs": [
+    {
+      "path": "scripts/qualification-run.mjs",
+      "sha256": "b2af19d7630ab26d14e3b268b4aa43e0016127092291711189ae4ccb33fb8ba4"
+    },
+    {
+      "path": "scripts/editor-browser-smoke.cjs",
+      "sha256": "09099268e2243e73704423807fbc775adbd7241daccb8e2fb212ae5e4a6eb946"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt160-retry1/settlement.json",
+      "sha256": "2039f416591f4bf204c50e408a37e945c0cae38d60713b2413be7268843412b6"
+    }
+  ],
+  "scope": "Existing unchanged headless editor-browser extension fixtures only. Native160-retry1 owners settled; sole test lane and source frozen. No provider or installed acceptance."
+}

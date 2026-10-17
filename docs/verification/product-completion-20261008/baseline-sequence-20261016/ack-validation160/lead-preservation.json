@@ -1,0 +1,54 @@
+{
+  "createdAt": "2026-10-16T10:48:06.951506+00:00",
+  "files": [
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-validation-review/independent-v2-review.json",
+      "savedAs": "independent-v2-review.json",
+      "sha256": "057d15b8d192e1d343b348501d76ed0b6bcad5c6bd9d4b84c737d1ee1fb5d1bd",
+      "bytes": 3998
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-validation-preparation/manifest-v2.json",
+      "savedAs": "manifest-v2.json",
+      "sha256": "c095eaa9c8b303fe6a79773685c0ca171335d35c766a1f42b01235b46566c25f",
+      "bytes": 5233
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-validation-preparation/native160-v2.mjs",
+      "savedAs": "native160-v2.mjs",
+      "sha256": "5a229d35776cbc2124105672007b0485418facf8bb4bc396e3c364edf314d5c7",
+      "bytes": 16071
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-validation-preparation/scope.json",
+      "savedAs": "scope.json",
+      "sha256": "e598c02515ffd17a990300a3a5649228b1910da3508fcaa9962826d04ab03da9",
+      "bytes": 6263
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-validation-preparation/launch-example.json",
+      "savedAs": "launch-example.json",
+      "sha256": "8987e4669b6959a921f8c7266150525c9b09e94f9b96a2703cfecfca8b9bd74c",
+      "bytes": 254
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-validation-preparation/syntax-v2-result.json",
+      "savedAs": "syntax-v2-result.json",
+      "sha256": "cd2195b39a07cd603f202aa3a47b193b90d40e240da9946f46b574d754f14c4b",
+      "bytes": 478
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-validation-preparation/syntax-v2.log",
+      "savedAs": "syntax-v2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-validation-preparation/native159-readiness.json",
+      "savedAs": "native159-readiness.json",
+      "sha256": "2f2bd53ee29c1afd1c19904cb57eca7c6a0ce3f287fe82cdd4d59d0a73b07634",
+      "bytes": 1616
+    }
+  ],
+  "allDigestsVerified": true
+}

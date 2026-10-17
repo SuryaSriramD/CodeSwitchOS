@@ -1,0 +1,23 @@
+{
+  "observedAt": "2026-10-17T08:08:44.813789+00:00",
+  "scope": "Original172 live process-group observation; not settlement or acceptance",
+  "toolChunk": "0bc835",
+  "command": [
+    "/bin/ps",
+    "-axo",
+    "pid=,ppid=,pgid=,lstart=,time=,stat=,command="
+  ],
+  "psExit": 0,
+  "originalGroup": 63650,
+  "rows": [
+    "63650  2003 63650 Sat Oct 17 12:54:35 2026       0:01.47 Ss   node target/completion172/launch.mjs",
+    "63651 63650 63650 Sat Oct 17 12:54:35 2026       0:00.01 S    /usr/bin/caffeinate -i node target/completion172/launch.mjs",
+    "65367 63650 63650 Sat Oct 17 12:57:22 2026       0:00.08 S    node scripts/native.mjs cargo test --workspace --no-fail-fast --locked -- --test-threads=1",
+    "65376 65367 63650 Sat Oct 17 12:57:23 2026       0:00.45 S    /Users/suryasriramduvvuri/.rustup/toolchains/stable-aarch64-apple-darwin/bin/cargo test --workspace --no-fail-fast --locked -- --test-threads=1",
+    "87316 65376 63650 Sat Oct 17 13:22:07 2026      15:56.45 R    /Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-215471f29cbe98bd --test-threads=1"
+  ],
+  "limits": [
+    "Only members of original process group are printed; no global descendant-settlement claim.",
+    "No process or host setting changed."
+  ]
+}

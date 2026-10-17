@@ -1,0 +1,63 @@
+{
+  "kind": "Reviewed native161 finalization correction package; independent peer readback pending",
+  "createdAtUtc": "2026-10-16T11:32:51.570348+00:00",
+  "version": 2,
+  "launchEnabled": false,
+  "parentRequestedCorrection": "Close final async result-write signal callback gap using node:fs writeFileSync; preserve all other runner/configuration/source/test behavior.",
+  "files": [
+    {
+      "path": "native161-v2.mjs",
+      "bytes": 26221,
+      "sha256": "2bfebed09feebf9553af7030a7942c609ade66d8ece48e6bc4fec5cef5851a4d"
+    },
+    {
+      "path": "configuration-v2.json",
+      "bytes": 9803,
+      "sha256": "fa4dc79e19f1cc05e0c4c00c3a5a1774cebdec0da08d3a609492f5f1545dd50f"
+    },
+    {
+      "path": "runner-v1-to-v2.patch",
+      "bytes": 1201,
+      "sha256": "c50287ce7e831d1ed8b76677ca05e598fa82fea15009c518ae1ada1f79f85930"
+    },
+    {
+      "path": "v2-checks.json",
+      "bytes": 1325,
+      "sha256": "44743f616afbed9c69a0ed35d0c2042492e7ad93efb75f4ce3865934a8cdbec0"
+    },
+    {
+      "path": "review-v1.json",
+      "bytes": 19435,
+      "sha256": "0f6e965929b9fef1a443a178f93510ce78435a4b63aa86afebcac66e0ef06d9d"
+    }
+  ],
+  "checks": {
+    "inlineConfigurationExact": true,
+    "configurationByteIdenticalToPredecessorRetry2": true,
+    "originalRunnerReconstructedByOnlyTwoInverseEdits": true,
+    "noAwaitFromFinalResultConstructionThroughExitCodeAndListenerRemoval": true,
+    "nodeSyntax": "passed",
+    "runtimeTests": "not run",
+    "sourceSnapshots": "not run",
+    "cargo": "not run"
+  },
+  "failureAndInterruptionReview": [
+    "All23 source-derived unique enabled tests,26 commands, exact eight-file/source/Git/predecessor pins and fail-stop/not-run semantics remain unchanged from review-v1.",
+    "Aborts observed before the final synchronous turn are included by the existing final !controller.signal.aborted predicate and interrupted flag.",
+    "There is now no event-loop yield between freezing final status, exclusive result publication, assigning exitCode and removing signal listeners; the identified JavaScript callback race is closed.",
+    "A synchronous result-write exception leaves incomplete/no valid final evidence and nonzero module failure; it cannot become successful qualification. A blocked filesystem operation remains unresolved and requires lead recovery.",
+    "The synchronous publication boundary does not establish process/descendant settlement or eliminate OS signals. Root must still require actual successful outer exit plus separate owner settlement; a signal/nonzero outer outcome prevents acceptance even if result.json says passed.",
+    "The retained active-native fence remains lead-owned until real owner settlement; no broad kills, automatic retries, deadline changes or native test execution added."
+  ],
+  "activation": {
+    "preserveDisabledPreparation": true,
+    "runnerSource": "target/completion161/independent-runner-review/native161-v2.mjs",
+    "configurationSource": "target/completion161/independent-runner-review/configuration-v2.json",
+    "permittedActivationDelta": "After independent readback and exact history integration, make a fresh activated copy changing only the single launchEnabled:false to true in runner and configuration. Record new identities, verify inline/file match and exact inverse reconstruction, syntax-check the activated copy.",
+    "otherRequirements": "Retain every predecessor/source/package/settlement/fresh-directory/sole-lane/actual-launch requirement from predecessor-retry2/activation-procedure.json. No capacity/browser source changes may join the history increment."
+  },
+  "limitations": [
+    "Static correction and syntax check only; no runtime signal test, source integration, runner execution, Cargo, process probe, browser or native test.",
+    "Independent reviewer startup_recovery has been sent exact immutable files/hashes; root owns final activation and Progress recording."
+  ]
+}

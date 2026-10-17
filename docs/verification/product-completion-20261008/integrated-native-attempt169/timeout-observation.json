@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-17T05:41:29.243984+00:00",
+  "kind": "partial-original-run-observation",
+  "test": "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming",
+  "status": "ok",
+  "line": 34,
+  "observedLogBytes": 2569,
+  "observedLogSha256": "0c837ac614a3fe55c2256f73ba5137f4a0cef59843e8bc18634778a7608ea9a9",
+  "originalOuterSession": 21221,
+  "lastLivePollChunk": "976b9b",
+  "originalDeadlineMs": 8000,
+  "exactElapsedMs": null,
+  "qualificationAccepted": false,
+  "limits": "Only this exact original outcome observed; complete target, source and owner settlement still required."
+}

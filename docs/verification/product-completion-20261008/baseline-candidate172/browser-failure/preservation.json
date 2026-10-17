@@ -1,0 +1,69 @@
+{
+  "at": "2026-10-17T11:15:04.865342+00:00",
+  "kind": "Exact original172 failed browser evidence preservation",
+  "files": [
+    {
+      "original": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-chromium-4XSMuU/report.json",
+      "preserved": "docs/verification/product-completion-20261008/baseline-candidate172/browser-failure/report.json",
+      "bytes": 27717,
+      "sha256": "f12d7cabf4cde7d65770aa366e902c8610cf0f4ceb130652bb8455ce7ea198d5",
+      "originalMode": 384,
+      "copyMode": 448,
+      "existingExactCopyReused": true
+    },
+    {
+      "original": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-chromium-4XSMuU/source-before.json",
+      "preserved": "docs/verification/product-completion-20261008/baseline-candidate172/browser-failure/source-before.json",
+      "bytes": 550267,
+      "sha256": "c936b9a34c0d8541641ba023a04571b9d5c17ba5a4bbd7dae0ae18cf70e42b96",
+      "originalMode": 384,
+      "copyMode": 448,
+      "existingExactCopyReused": false
+    },
+    {
+      "original": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-chromium-4XSMuU/owner-start.json",
+      "preserved": "docs/verification/product-completion-20261008/baseline-candidate172/browser-failure/owner-start.json",
+      "bytes": 399,
+      "sha256": "3a7b53e20edc535923de36308ae60fe050167896fd5fb83397395d6f90494ab4",
+      "originalMode": 384,
+      "copyMode": 448,
+      "existingExactCopyReused": false
+    },
+    {
+      "original": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-chromium-4XSMuU/failure-checkpoint.json",
+      "preserved": "docs/verification/product-completion-20261008/baseline-candidate172/browser-failure/failure-checkpoint.json",
+      "bytes": 2389,
+      "sha256": "2de1c8657d28f8c9f812acc77b925024515e93a7672b3f8ef6b7d466cbb33222",
+      "originalMode": 384,
+      "copyMode": 448,
+      "existingExactCopyReused": false
+    },
+    {
+      "original": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-chromium-4XSMuU/owner-failure.json",
+      "preserved": "docs/verification/product-completion-20261008/baseline-candidate172/browser-failure/owner-failure.json",
+      "bytes": 227,
+      "sha256": "88e88ca2f4b9ca3440ccc198a400950409cf8d5b217889b240017657cfb7ca34",
+      "originalMode": 384,
+      "copyMode": 448,
+      "existingExactCopyReused": false
+    },
+    {
+      "original": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-chromium-4XSMuU/owner-result.json",
+      "preserved": "docs/verification/product-completion-20261008/baseline-candidate172/browser-failure/owner-result.json",
+      "bytes": 491,
+      "sha256": "70670e73accb241b545348b30ecbcd022ab330724dfc934a496dde02f22d9950",
+      "originalMode": 384,
+      "copyMode": 448,
+      "existingExactCopyReused": false
+    }
+  ],
+  "archive": {
+    "path": "docs/verification/product-completion-20261008/baseline-candidate172/browser-failure/original-browser-evidence.tar.gz",
+    "bytes": 127394,
+    "sha256": "223c8ce4130f9ed6a21b28aea362c4494d40cbd7b623eb7512462479d0384e3b",
+    "membersVerifiedForBytesSizesModes": true
+  },
+  "initialCopyObservation": "Initial copy passed report byte equality but failed mode equality: destination volume reports0700 for original0600 even after chmod. Existing exact first copy retained; no original changed. Archive retains original modes, and each direct copy reports its actual mode explicitly.",
+  "qualificationAccepted": false,
+  "limits": "Original failed/incomplete evidence retained. Archive retains original file modes; direct copy modes differ on this volume. Independent parent source/process settlement remains separate."
+}

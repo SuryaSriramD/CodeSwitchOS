@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "kind": "prefix-observation-timing-addendum",
+  "reviewSha256": "57b9e87ff5be946003de035dff3ba85365c9b32469fef763f3f71b5e3256bfc3",
+  "clarification": "The native log advanced while the independent review artifact was being frozen. Its 416965-byte prefix includes the actual SIGTERM result and subsequent admission-target startup; it must not be labeled a pre-action capture.",
+  "observedRecovery": [
+    "Cargo reports the exact codeswitch_orchestrator-215471f29cbe98bd target failed with signal 15 SIGTERM.",
+    "Cargo subsequently started tests/admission.rs with 105 selected tests. This establishes target-level continuation, not completed admission/native/qualification success."
+  ],
+  "earlierPrefix": {
+    "lengthBytes": 415545,
+    "path": "target/completion157/qualification-stall-review/native-pre-recovery-prefix.log",
+    "sha256": "74ab350a4df8d9439c9412b5b373bf6d9d12dd6ae9e16a5cdcf787b4987de6aa",
+    "provenance": "Recovered as the first exact previously observed 415545 bytes of the later frozen prefix; terminal unfinished test line matches the earlier read. No claim that this file was written before the signal."
+  },
+  "authority": "The reviewer executed no process signal and did not independently recheck process identity; recovery action/identity evidence is lead-owned.",
+  "unchangedLimits": [
+    "No missing orchestrator panic detail or completed target count inferred.",
+    "Sample-based stall conclusion and bounded recovery assessment remain unchanged."
+  ]
+}

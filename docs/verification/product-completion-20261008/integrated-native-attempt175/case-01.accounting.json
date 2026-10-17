@@ -1,0 +1,21 @@
+{
+  "complete": true,
+  "outcome": {
+    "name": "native_activity::learning_review::tests::altered_original_request_and_poisoned_reply_never_release_retained_resources",
+    "status": "ok",
+    "startLine": 35,
+    "statusLine": 35
+  },
+  "summary": {
+    "line": 37,
+    "status": "ok",
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "measured": 0,
+    "filtered": 1515,
+    "duration": "0.17s"
+  },
+  "diagnostics": [],
+  "rawLogUnmodified": true
+}

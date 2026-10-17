@@ -17,6 +17,9 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 use uuid::Uuid;
+#[path = "learning_review_enqueue.rs"]
+mod enqueue;
+pub use enqueue::LearningReviewEnqueuePreparation;
 #[path = "learning_review_journal.rs"]
 mod journal;
 #[path = "learning_review_metadata.rs"]
@@ -586,9 +589,33 @@ impl CoordinatorService {
         project: Uuid,
         pin: &LearningNativePin,
     ) -> Result<ReviewEnqueueReceipt> {
+        let stop = std::sync::atomic::AtomicBool::new(false);
+        let control = codeswitch_storage::ReviewerEnqueueControl::new(
+            &stop,
+            std::time::Instant::now() + std::time::Duration::from_secs(REVIEW_DEADLINE_SECONDS),
+        );
+        self.enqueue_learning_review_controlled(core, project, pin, &control)
+    }
+    fn enqueue_learning_review_controlled(
+        &self,
+        core: &CoreSession,
+        project: Uuid,
+        pin: &LearningNativePin,
+        control: &codeswitch_storage::ReviewerEnqueueControl<'_>,
+    ) -> Result<ReviewEnqueueReceipt> {
         let gate = self.store.dispatch_guard().map_err(fail)?;
+        self.enqueue_learning_review_held(&gate, core, project, pin, control)
+    }
+    fn enqueue_learning_review_held(
+        &self,
+        gate: &DispatchGuard<'_>,
+        core: &CoreSession,
+        project: Uuid,
+        pin: &LearningNativePin,
+        control: &codeswitch_storage::ReviewerEnqueueControl<'_>,
+    ) -> Result<ReviewEnqueueReceipt> {
         let mut guards = registered(self, core, project)?;
-        let Some(setting) = settings(self, &gate, project)? else {
+        let Some(setting) = settings(self, gate, project)? else {
             return Ok(ReviewEnqueueReceipt {
                 original: None,
                 phase: None,
@@ -606,7 +633,7 @@ impl CoordinatorService {
                 execution_available: false,
             });
         }
-        let budget = self.store.evidence_read_budget(&gate).map_err(fail)?;
+        let budget = self.store.evidence_read_budget(gate).map_err(fail)?;
         let source = crate::learning::native::resolve(self, project, pin)?;
         let decoded: serde_json::Value = serde_json::from_str(&source.context).map_err(fail)?;
         let redacted_context =
@@ -624,7 +651,7 @@ impl CoordinatorService {
         let evidence_digest = hash(&evidence)?;
         let original = journal::identity(project, &evidence_digest);
         if let Some(prior) =
-            journal::original::<ReviewJob>(self, &gate, project, &job_key(original), original)?
+            journal::original::<ReviewJob>(self, gate, project, &job_key(original), original)?
         {
             if prior.project != project
                 || prior.original != original
@@ -632,7 +659,7 @@ impl CoordinatorService {
             {
                 return Err(unavailable());
             }
-            let current = read_job(self, &gate, project, original)?;
+            let current = read_job(self, gate, project, original)?;
             return Ok(ReviewEnqueueReceipt {
                 original: Some(original),
                 phase: Some(current.phase),
@@ -641,8 +668,8 @@ impl CoordinatorService {
                 execution_available: false,
             });
         }
-        let mut c = catalog(self, &gate, project)?;
-        let q = quota(self, &gate, project)?;
+        let mut c = catalog(self, gate, project)?;
+        let q = quota(self, gate, project)?;
         let number = c.next / PAGE;
         let (page_revision, mut p) = if c.next % PAGE == 0 {
             (
@@ -655,7 +682,7 @@ impl CoordinatorService {
                 },
             )
         } else {
-            page(self, &gate, project, number)?
+            page(self, gate, project, number)?
         };
         if p.originals.len() as u64 != c.next % PAGE {
             return Err(unavailable());
@@ -709,9 +736,9 @@ impl CoordinatorService {
             },
         ];
         budget.check().map_err(fail)?;
-        journal::commit(
+        journal::commit_controlled(
             self,
-            &gate,
+            gate,
             project,
             journal::Write {
                 key: &job_key(original),
@@ -721,6 +748,7 @@ impl CoordinatorService {
                 updates: &updates,
                 guards: &guards,
             },
+            Some(control),
         )?;
         Ok(ReviewEnqueueReceipt {
             original: Some(original),

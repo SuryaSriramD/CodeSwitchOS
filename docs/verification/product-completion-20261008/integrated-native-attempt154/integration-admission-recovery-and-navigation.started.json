@@ -1,0 +1,38 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "admission",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "census_allowance::tests::",
+    "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+    "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+    "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+    "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+    "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims"
+  ],
+  "startedAt": "2026-10-15T16:53:50.681Z",
+  "host": {
+    "loadAverage": [
+      5.3837890625,
+      4.38037109375,
+      4.337890625
+    ],
+    "freeMemoryBytes": 3462234112
+  },
+  "diagnosticEnvironment": {
+    "CODESWITCH_INTEGRATION_AUTH_TIMING": "1",
+    "CODESWITCH_REQUEST_CLAIM_CRASH_TRIALS": null,
+    "CODESWITCH_REQUEST_CLAIM_CRASH_SEED": null
+  },
+  "launch": "caffeinate -i; temporary idle sleep inhibition only"
+}

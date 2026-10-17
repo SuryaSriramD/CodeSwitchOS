@@ -1,0 +1,50 @@
+{
+  "scope": "Four native140 corruption fixture corrections and bounded positive-prerequisite diagnostics, integrated after native140 and before native141.",
+  "packages": [
+    {
+      "package": "pending-selection-fixture140",
+      "patchSha256": "8f68ef4c0a643f5d7885bbc5d7b6cf3a3b85b2e4e102cf9a8f81171f03c52c2c",
+      "files": [
+        {
+          "path": "crates/storage/src/execution_receipts_desktop_selection_tests.rs",
+          "integratedSha256": "a5fb15c329ea3ff1613ba8759a175241e44b1e5c8d56d26bba0f953c312a9cda"
+        }
+      ]
+    },
+    {
+      "package": "pending-canary-fixture140",
+      "patchSha256": "40e750dba02578a42f4e62321ad38d009ef39155508405d7bfce8007edd6bd97",
+      "files": [
+        {
+          "path": "crates/storage/src/evidence_read_budget_tests.rs",
+          "integratedSha256": "4eab12081c28eb8de2b3574a6c657434959e3f788e4bf87f8e556c7cba1aa30f"
+        },
+        {
+          "path": "crates/orchestrator/src/experiment_restricted_canary_tests.rs",
+          "integratedSha256": "9e1397f26ecf94293a8a1bee731a3c8e86c1029a92bc56c064a575e02a286335"
+        }
+      ]
+    },
+    {
+      "package": "positive-diagnostics140",
+      "patchSha256": "7982d7a0648fbe0b04c5da5033b16cabd4724cb16a831fe4393fdd1aa0dc0fb8",
+      "files": [
+        {
+          "path": "crates/orchestrator/src/experiment_positive_control.rs",
+          "integratedSha256": "d0bf514c1b6f6452636033767b971e15f4c04f3b977c341fbf1913152adcb812"
+        },
+        {
+          "path": "crates/orchestrator/src/experiment_positive_control_tests.rs",
+          "integratedSha256": "464467f1717f4e695015a184cbf7a71d80c914318adcc567632e07679fd0667f"
+        },
+        {
+          "path": "crates/orchestrator/src/experiment_restricted_canary_tests.rs",
+          "integratedSha256": "9e1397f26ecf94293a8a1bee731a3c8e86c1029a92bc56c064a575e02a286335"
+        }
+      ]
+    }
+  ],
+  "sourceReview": "Root and independent specialist source reviews clear; apply checks passed.",
+  "runtime": "Native141 in progress; no outcome inferred.",
+  "limits": "No deadline/assertion changes, production activation, migration or new authority."
+}

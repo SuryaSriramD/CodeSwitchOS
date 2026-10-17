@@ -1,0 +1,32 @@
+{
+  "manifestSha256": "0c6ab3cf17911fb703979847ac3d707db56e2e1b77dd79ffa77090a586de6e74",
+  "files": [
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+      "after": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/source-v4/crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+        "bytes": 28210,
+        "sha256": "7cbc1a2bc9487c480a1b737d3465724f7958a09d1f466dd38d3e76c5a3cc7fc5",
+        "mode": "0o700"
+      }
+    },
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_probe.c",
+      "after": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/source-v4/crates/providers/src/ordinary_endpoint_fileport_probe.c",
+        "bytes": 5609,
+        "sha256": "e66d2926c59b17dcb4dff9111022638b642e15beb9bf074dc8aa825f41d05fc0",
+        "mode": "0o700"
+      }
+    },
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_probe.rs",
+      "after": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/source-v4/crates/providers/src/ordinary_endpoint_fileport_probe.rs",
+        "bytes": 18234,
+        "sha256": "a743fd4fbfecec1307fceee10fd6ac678bdec97721caa2d55d9bd44ab22e40df",
+        "mode": "0o700"
+      }
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "at": "2026-10-17T10:27:58.155569+00:00",
+  "workItem": "BASE-03",
+  "scope": "Disabled source-only runner175 preparation; integration remains173 then174 then175.",
+  "pattern": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion173/runner/native173-v1.mjs",
+    "sha256": "087e4ad711e43b189c269a35e3bd58a805332502ea848bd52d6224ae91f4cc4b",
+    "configurationPath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion173/runner/configuration-v1.json",
+    "configurationSha256": "78394c913c02d762c1e6623ce53696891c0aa22578cbe92dc899087546c43a81"
+  },
+  "artifacts": [
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion175/runner/native175-v2.mjs",
+      "sha256": "ef7efc73cd9210e6c9941a65d3c3adb69c8eb36ddded6598bc3fd4e6b4e4654d",
+      "bytes": 22314
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion175/runner/configuration-v1.json",
+      "sha256": "bc33abe0f4ae03dded130b1619e672fb81cd6553e22beffcebd81587b7bdd915",
+      "bytes": 1321
+    }
+  ],
+  "originalOutcomeEvidence": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-candidate172/desktop-case-outcomes.json",
+    "sha256": "231f8d2bb0e19da6fea987350d7feedde89b4796b53c65e6a2de50cd5a563a1b",
+    "totalUnique": 1516,
+    "selectedNames": [
+      "native_activity::learning_review::tests::altered_original_request_and_poisoned_reply_never_release_retained_resources",
+      "native_activity::learning_review::tests::exact_original_thread_is_retained_and_receipt_requires_join_and_publication_consumption",
+      "native_activity::learning_review::tests::independent_stop_remains_available_with_runtime_store_and_activity_locks_held",
+      "native_activity::learning_review::tests::joined_result_survives_activity_contention_and_exact_resources_are_required_for_ack",
+      "native_activity::learning_review::tests::lifecycle_and_capture_fences_reject_original_queued_metadata_writes",
+      "native_activity::learning_review::tests::missing_task_with_any_surviving_custody_cannot_acknowledge_as_absent",
+      "native_activity::learning_review::tests::original_tls_cleanup_keeps_status_list_stop_responsive_and_blocks_retirement",
+      "native_activity::learning_review::tests::panic_payload_cleanup_holds_original_without_holding_reply_or_stop_locks",
+      "native_activity::learning_review::tests::queued_runtime_service_core_blob_and_lease_replacements_never_adopt_new_sources",
+      "native_activity::learning_review::tests::reply_observer_contention_cannot_abort_original_metadata_execution",
+      "native_activity::learning_review::tests::stop_of_actual_store_blocked_original_prevents_metadata_write_without_replacement"
+    ],
+    "selectedCount": 11,
+    "selectedOriginalPassed": 10,
+    "selectedOriginalFailed": 1,
+    "exactRunFiltered": 1515
+  },
+  "predecessor174": {
+    "directory": "docs/verification/product-completion-20261008/integrated-native-attempt174",
+    "commandNames": [
+      "format",
+      "clippy",
+      "minimum-rust",
+      "case-01",
+      "case-02",
+      "case-03",
+      "case-04"
+    ],
+    "selectedTests": [
+      "native_activity::github_publication_workflow::tests::actual_original_worker_precedes_release_and_stop_is_independent_of_native_waits",
+      "native_activity::github_publication_workflow::tests::actual_tls_join_never_blocks_status_stop_or_original_slot",
+      "native_activity::github_publication_workflow::tests::original_preparation_retry_and_stop_cannot_manufacture_qualification",
+      "native_activity::github_publication_workflow::tests::replaced_original_resource_entry_never_publishes_or_retires_another_owner"
+    ],
+    "requiredStatus": "accepted-focused-workflow-fixture",
+    "outerEvidence": "Pinned lead settlement using existing171 convention; no synthetic outer wrapper file. actualOuterSession remains null until actual completion.",
+    "requiredPins": [
+      "actualOuterSession",
+      "sourceSha256",
+      "sourceIdentitySha256",
+      "sourceBeforeSha256",
+      "sourceAfterSha256",
+      "resultSha256",
+      "planSha256",
+      "settlementSha256",
+      "accountingSha256"
+    ],
+    "allFuturePinsUnset": true,
+    "preparedRunner": {
+      "path": "target/completion174/runner/native174-v1.mjs",
+      "sha256": "1136cfea45edc9e3fb5768eeb2963bd193f6fbc4a79b2c0a3b9ddafd499a9282"
+    },
+    "preparedConfiguration": {
+      "path": "target/completion174/runner/configuration-v1.json",
+      "sha256": "89b11ff97df8f6bad005828e823b26f5b71d65ced1771a7eb13c906b5d22b3ce"
+    }
+  },
+  "sourceScope": {
+    "changedPaths": [
+      "apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs"
+    ],
+    "base": {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion175/review-readiness/base/apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs",
+      "sha256": "7b0bdd618888b8c7b8c6ddce1fe63cf86c7cc8ba441285f956553b8b154abc10",
+      "bytes": 19611,
+      "mode": 448
+    },
+    "after": {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion175/review-readiness/source-v2/apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs",
+      "sha256": "f6a4f0d224665579780639cfca3a412fdb59fb3be4a9907ad1e9bcdb864af936",
+      "bytes": 20360,
+      "mode": 448
+    },
+    "gitBeforeExpected": "No dirty entry for this test file, verified in saved172; require same clean entry in accepted174.",
+    "gitAfterExpected": {
+      "path": "apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs",
+      "index": " ",
+      "worktree": "M"
+    },
+    "currentRootSourceSnapshotExecuted": false
+  },
+  "staticChecks": {
+    "parserExactlyIdenticalTo173": true,
+    "dispatchFailureSourceFinalizationAndSignalHandlingMatch173ExceptFenceWording": true,
+    "fixedElevenNamesFromOriginal172": true,
+    "fourteenCurrentCommands": true,
+    "allThreePredecessorFencesCheckedBeforeCreationAndDispatch": true,
+    "allSevenPredecessorCommandsAndFourOriginalLogsAccounted": true,
+    "perCommandResultMustEqualPinnedAggregateEntry": true,
+    "logsBindPinnedAggregateShaAndBytes": true,
+    "fourPredecessorAccountingDigestsMustBeExplicitlyBound": true,
+    "futureEvidenceAndSessionRemainNull": true,
+    "enablingAloneCannotDispatch": true,
+    "exclusiveOutputAndOwnFenceRetained": true,
+    "singleReviewedFileDeltaAndExactGitDeltaRequired": true,
+    "v1ToV2SingleProjectionOrderSubstitution": true,
+    "predecessorProjectionUsesSamePropertyOrderAsFixedDescriptors": true
+  },
+  "limits": [
+    "No runner execution, syntax command, parser execution, source snapshot, Cargo, compiler, formatter, test, UI/provider or host/process action performed.",
+    "Source-level reconstruction and checks are not JavaScript syntax or runtime validation; independent review is still required.",
+    "Source-before/final captures occur only during future execution; successful intermediate commands add no captures. A known completely accounted test failure may continue only after unchanged source is captured, as in173. Unknown/interrupted/compiler failures stop dispatch.",
+    "Final result is written synchronously; listeners are removed in finally. Actual outer terminal and separate descendant settlement remain lead-owned; own fence is never removed automatically.",
+    "All future174 evidence hashes/session/source IDs must be populated from actual accepted original174 evidence, then independently reviewed with syntax validation before activation. A boolean alone is insufficient.",
+    "If canonical formatting changes the reviewed175 after-image, bind a newly reviewed package/runner before launch rather than weakening source comparison.",
+    "No deadline/assertion/test membership change and no future feature activation. Root source/Progress/174 runner untouched."
+  ],
+  "revision": 2,
+  "preservedDraft": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion175/runner/native175-v1.mjs",
+    "sha256": "7eccf1c07e1d2dc870ef3879b02f4ea98bc6f671fa740e992829efd7683c4504",
+    "validationPath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion175/runner/source-validation-v1.json",
+    "validationSha256": "65bfa356f862410736102e01b92c51accd55354e7638d226e3120d1b7fbd76de"
+  },
+  "sourceCorrection": "Self-review preserves v1 and changes only predecessor result projection property order to name,test,command, matching the fixed case command descriptors before JSON-string equality. This prevents false refusal of valid174 case records."
+}

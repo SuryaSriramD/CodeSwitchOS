@@ -1,0 +1,32 @@
+{
+  "kind": "Independent bounded source review of legacy catalogue recipe recovery limits",
+  "createdAtUtc": "2026-10-16T06:52:09.114925+00:00",
+  "reviewer": "/root/review_recovery",
+  "report": {
+    "path": "target/completion159/project-legacy/source-limitation-review-v2.json",
+    "sha256": "ee253977676f72dcea68d65dccb000273ab3c69c122844b4b22ffc4c11f0835b"
+  },
+  "citationAddendum": {
+    "path": "target/completion159/project-legacy/source-limitation-citation-addendum.json",
+    "sha256": "676eb8426330c6c4538d885c203bdca35db3325235034b9033b34f16aa10df91",
+    "checked": "The corrected footprint range175\u2013189 is validate_original."
+  },
+  "verdict": "Clear for the stated inventory-qualified reconstruction limitation; no patch, full-recovery impossibility claim, or runtime diagnosis follows.",
+  "verified": [
+    "All19 source-manifest files still match their recorded byte lengths and SHA256 digests.",
+    "The original fingerprint commits full companion values and guards plus optional inventory variant. Protected Q retains the final fingerprint, not a decoder or inventory-presence discriminator.",
+    "P and its exact event retain the catalogue and ProjectOpenReceipt. Protected footprint retains write keys/revisions/digests, not old companion bodies or arbitrary read guards.",
+    "SnapshotContent is execution-only. A later mutable archive may retain an exact old ACTIVE candidate; neither its existence nor continued availability is guaranteed by this original.",
+    "The inspected historical source excerpt and full blob hashes were independently checked previously in this review task. It is an inventoried producer and is not represented as every pre-inventory implementation.",
+    "Current companion-only reconstruction would fail the promised later-companion-revision history behavior. Shared strict catalog_original must not acquire an absence-based legacy fallback."
+  ],
+  "importantScopeQualification": "The report addresses recovery that still proves the original inventory/recipe variant. It does not rule out the separately proposed authority-free historical receipt API, which proves only intact protected original content and explicitly makes no ownership/currentness or legacy-classification claim. That alternative intentionally has different public-inventory-damage behavior and requires its own tests.",
+  "runtimeLimit": "The retained157 status line has no original panic payload. The unconditional inventory.Some mismatch is deterministic source evidence if that read is reached, not attribution of the buffered runtime failure.",
+  "notPerformed": [
+    "Source or Progress changes",
+    "Cargo/build/tests",
+    "Database/user-data reads",
+    "New runtime probes",
+    "Migration/classification/authority activation"
+  ]
+}

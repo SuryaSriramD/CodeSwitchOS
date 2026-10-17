@@ -1,0 +1,272 @@
+{
+  "kind": "immutable read-only qualification command and evidence audit",
+  "date": "2026-10-15",
+  "scope": "BASE-01 through BASE-04 only; later feature packages/designs remain parked",
+  "reviewer": "/root/review_recovery",
+  "latestNarrowResult": "native141: five passes, one repeated deadline failure; source stable. Positive prerequisite passed on rerun without a causal repair; native140 positive failure remains unexplained.",
+  "fullCandidateCommand": [
+    "pnpm",
+    "qualify",
+    "--output",
+    "docs/verification/product-completion-20261008/baseline-candidate-20261015-01",
+    "--suites",
+    "format,clippy,msrv,native,packaging,typecheck,frontend,ide-services,editor-browser,build"
+  ],
+  "outputDirectoryCurrentlyAbsent": true,
+  "commands": {
+    "format": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "fmt",
+      "--all",
+      "--",
+      "--check"
+    ],
+    "clippy": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "clippy",
+      "--workspace",
+      "--all-targets",
+      "--locked",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "msrv": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "+1.88.0",
+      "check",
+      "--workspace",
+      "--all-targets",
+      "--locked"
+    ],
+    "native": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "--workspace",
+      "--no-fail-fast",
+      "--locked",
+      "--",
+      "--test-threads=1"
+    ],
+    "application": [
+      "pnpm",
+      "check"
+    ],
+    "browser": [
+      "pnpm",
+      "test:editor-browser"
+    ],
+    "canaryCohort": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-orchestrator",
+      "restricted_canary",
+      "--locked",
+      "--",
+      "--test-threads=1"
+    ],
+    "integrationCheckCohort": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-orchestrator",
+      "integration_workspace::checks",
+      "--locked",
+      "--",
+      "--test-threads=1"
+    ],
+    "frontendWorkerStartupCases": [
+      "pnpm",
+      "--filter",
+      "@codeswitchos/desktop",
+      "exec",
+      "vitest",
+      "run",
+      "src/ProjectHistory.test.tsx",
+      "src/OfflineBackup.test.tsx",
+      "src/IntegrationCandidates.test.tsx",
+      "src/ContextPreview.test.tsx"
+    ]
+  },
+  "environment": {
+    "CARGO_BUILD_JOBS": "1 (runQualification enforces this; retain for direct native commands)",
+    "PLAYWRIGHT_BROWSER": "webkit to reproduce recorded macOS source-browser scope",
+    "PLAYWRIGHT_MODULE_PATH": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright",
+    "playwrightModuleCurrentlyExists": true
+  },
+  "scriptFindings": [
+    "pnpm check covers packaging, TypeScript, frontend, IDE service tests and production frontend/asset build; it does not cover native or browser extension checks.",
+    "pnpm qualify default list omits msrv. Explicit --suites above includes all current source candidate gates.",
+    "Qualification output must be a fresh in-repository evidence directory, outside target/source directories; parent must already exist. Logs/results use exclusive creation and source snapshots cover Git/dependencies/toolchain.",
+    "qualification-run continues after a failed command unless interrupted/source changes; use focused gated invocations before the full suite rather than launching broad work with known failures.",
+    "Native test output must contain a completed nonempty passing selection; ignored live cases remain unqualified. Focused multi-filter harness must also retain per-filter coverage.",
+    "native.mjs sets checkout-specific macOS build cache, prepares the actual private runner and records no provider login. Reuse the wrapper rather than raw cargo.",
+    "Browser smoke defaults to Chromium, not WebKit; pin browser/module environment and retain actual versions for comparable macOS evidence. Existing deadline stays 180 seconds."
+  ],
+  "uncoveredHistoricalFailedCases": {
+    "count": 34,
+    "cohorts": {
+      "desktop-recovery.log": [
+        "direct_chat::archive_codec::pending::activity::tests::reviewer_priority_holds_exact_idle_metadata_container_without_claiming_it_settled",
+        "direct_chat::archive_codec::pending::activity::tests::reviewer_priority_refuses_pending_contention_original_link_replacement_and_lost_owner",
+        "direct_chat::archive_codec::pending::activity::tests::reviewer_priority_refuses_unfinished_native_startup_and_missing_original_container"
+      ],
+      "desktop-transport.log": [
+        "direct_chat::tests::connection_tests::saved_disconnect_blocks_both_native_evaluation_arms_before_claiming_their_grants"
+      ],
+      "integration-admission.log": [
+        "native_worker::bridge_routes_approve_deny_and_stop_through_actual_helper_without_releasing_unknown_effects",
+        "tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts",
+        "tool_approvals::capability_enrollment_requires_complete_containment_and_monotonic_explicit_prior_scope",
+        "tool_approvals::capability_limits_scope_evidence_expiry_and_replacement_block_positive_decision_or_reply",
+        "tool_approvals::concurrent_conflicting_user_decisions_commit_at_most_one_outbox_intent",
+        "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+        "tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision",
+        "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+        "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+        "tool_approvals::newly_proposed_file_changes_require_exact_user_approval_and_reject_unsafe_forms",
+        "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+        "tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once",
+        "tool_approvals::qualified_policy_revocation_after_queue_blocks_actual_reply_write_and_preserves_uncertainty",
+        "tool_approvals::qualified_workspace_commands_cover_new_text_with_one_exact_user_decision_and_no_prefix_parser",
+        "tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect",
+        "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+        "tool_approvals::user_approve_once_requires_existing_exact_ceiling_and_commits_one_decision_outbox_receipt",
+        "tool_approvals::user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply",
+        "tool_approvals::user_scope_revocation_blocks_actual_write_and_preserves_unknown_reply",
+        "worker_turn_desktop::confirming_the_frame_does_not_approve_a_subsequent_native_tool_request"
+      ],
+      "integration-storage-volumes.log": [
+        "all_volume_originals_are_application_owned_without_claiming_physical_cleanup"
+      ],
+      "orchestrator-admission.log": [
+        "supervisor_review_selection::tests::supervisor_reader_accepts_reselected_migrated_legacy_with_unchanged_trigger_history"
+      ],
+      "orchestrator-evaluation.log": [
+        "recall::tests::missing_public_recall_cannot_be_downgraded_to_none_by_original_or_reconstructed_binding"
+      ],
+      "orchestrator-originals.log": [
+        "external_connections::publication_workflow::http::tests::bounded_complete_original_http_body_and_peer_are_required",
+        "external_connections::publication_workflow::http::tests::lost_handoff_reply_keeps_exact_child_and_second_start_is_rejected"
+      ],
+      "orchestrator-workers.log": [
+        "worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease"
+      ],
+      "orchestrator-new-originals.log": [
+        "experiment_workspace::native::configuration::tests::actual_configuration_inventory_and_historical_guards_survive_workspace_stop",
+        "experiment_workspace::native::execution_intent::tests::actual_intent_original_index_inventory_and_stop_remain_metadata_only",
+        "experiment_workspace::native::metadata::tests::actual_metadata_claim_inventory_index_and_stopped_cold_history_never_restore_effects",
+        "experiment_workspace::native::positive_control::tests::actual_positive_claim_inventory_and_stopped_history_keep_original_source_and_no_release"
+      ]
+    },
+    "meaning": "These 30 native134 and four native136 failures have no later observed execution in native135\u2013141 logs. Source-reviewed repairs do not prove they now pass. Exact case/log inventory is adjacent."
+  },
+  "additionalKnownFailureCohort": {
+    "source": "integrated-native-attempt131/summary.json and native-full.log",
+    "cases": [
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::helper_exit_keeps_original_port_reserved_without_desktop_descriptor",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::ordinary_fileport_is_socket_capability_not_inert_provider_custody",
+      "egress_canary::distinct_loopback_guard_requires_successful_positive_controls_before_route_denials",
+      "egress_canary::genuine_local_positive_controls_repeat_every_route_after_self_exec",
+      "egress_canary_v2::coordinator_guard_requires_reachable_same_port_ipv4_before_restricting_every_epoch"
+    ],
+    "classification": "Genuine historical endpoint/route control failures. Current tests still require actual positive controls/denials; executionAvailable=false does not turn an assertion/collector failure into success. No later qualifier result was established in this audit."
+  },
+  "notRunOrIncompleteBeyond141": [
+    "Current full native workspace: latest full attempt131 failed eight targets and aborted the desktop target; attempt136 full command never started. Focused later passes cannot cover the omitted workspace.",
+    "Native136 stopped before artifact-check/validation/consumption/integration-workspace cohorts; original selected plan shows they were scheduled after the interrupted restricted-canary case. No final scope summary exists.",
+    "Current full application: attempt22 had four Vitest worker-start failures and source changed; IDE services, build and packaged asset checks did not run. Latest full pass is older attempt20.",
+    "Current source browser: historical WebKit attempt23 passed nine phases on its own source, not current candidate.",
+    "Current MSRV: actual Rust1.88 passed native140 but not diagnostic source141.",
+    "Current candidate bundle digest/installed Context repair, provider journeys, clean recovery account and installed acceptance remain separate from source checks."
+  ],
+  "expectedRefusalDistinction": {
+    "examples": [
+      {
+        "test": "native_activity::learning_reviewer::tests::disabled_or_absent_genuine_qualification_keeps_zero_reservations_and_one_original",
+        "actualEvidence": "native134 desktop-recovery log: passed",
+        "expected": "No reviewer process or reservation; exact original retained."
+      },
+      {
+        "test": "conversation_admission::tests::disconnected_unqualified_or_unattended_profiles_cannot_offer_setup",
+        "source": "crates/orchestrator/src/conversation_admission_tests.rs:1591",
+        "expected": "prepare_conversation_enrollment returns Err for each unsupported/revoked case."
+      },
+      {
+        "test": "empty_heads_are_unavailable_until_actual_two_source_scan_completes",
+        "actualEvidence": "native140 storage-review-queue: passed",
+        "expected": "Missing proof refuses; this is a passing negative test."
+      }
+    ],
+    "rules": [
+      "A test designed to assert unavailable must still finish and satisfy its zero-effect/identity assertions. A panic in fixture setup, missing original, unexpected timeout or positive-control ReconciliationRequired is not an expected refusal pass.",
+      "Synthetic panic text and compile-fail doctest errors may be intentional only when their corresponding test summary says ok.",
+      "Ignored opt-in provider/crash/volume tests are not-run acceptance, never passes. Do not change deadlines, expected outcomes or qualification gates to make the baseline green."
+    ]
+  },
+  "minimumNextRunOrder": [
+    "Freeze only the reviewed same-transaction Q reuse repair and its meaningful regressions; retain failed evidence. Run formatting/strict compilation once for that source, then the changed lower-reader regressions.",
+    "Run the unchanged canary and positive-control prerequisite cases with existing diagnostics and original deadlines; run integration-workspace checks affected by transaction-read timing. A repeated runtime failure needs diagnosis before a broad run.",
+    "Exercise the 34 unresolved historical cases via exact filters or their minimal fixture families, plus the five provider/runner endpoint controls. Diagnose real failures; preserve capability-unavailable boundaries without expanding later features.",
+    "Run the four previously unstarted frontend files without concurrent Cargo to verify normal worker startup. Do not extend worker/test deadlines or silently change concurrency to claim equivalence.",
+    "After repairs and focused results settle, freeze one candidate and run the explicit full qualification command once (native first, then complete application/browser). Preserve exact source/toolchain and all omitted/ignored scopes.",
+    "Build/stage and attest the exact application artifact and perform only the BASE installed gates with available prerequisites. No source pass may be inherited by another build."
+  ],
+  "validation": "Read-only script/source/log inspection only. No Cargo, tests, browser, provider execution, root source edit, implementation or capability activation performed.",
+  "progressRecording": "Parent integration lead records findings and next baseline decision in Progress.md",
+  "sources": [
+    {
+      "path": "package.json",
+      "sha256": "72c9acc556760e542798affe813a2c5e0dfb1a41f684262244947fafd1a41571"
+    },
+    {
+      "path": "apps/desktop/package.json",
+      "sha256": "678f26c5e2650f101f42c728ce9f14104620302a1cfae1d087f9e471ab71520f"
+    },
+    {
+      "path": "apps/desktop/vite.config.ts",
+      "sha256": "e9bf68d8d1f4815488cd77491fe0bce1f65b2b12cb18e54f857dd325031896e5"
+    },
+    {
+      "path": "scripts/qualification-run.mjs",
+      "sha256": "b2af19d7630ab26d14e3b268b4aa43e0016127092291711189ae4ccb33fb8ba4"
+    },
+    {
+      "path": "scripts/native.mjs",
+      "sha256": "f05e938c6fa93f4d908987d0abfc3de79f24529ce630168ea2dd94bb9fe2cae3"
+    },
+    {
+      "path": "scripts/native-environment.mjs",
+      "sha256": "15944216f19c9630eaaeef4715ac65dcf42821259d1ee7fd2f58e11c27dc8eae"
+    },
+    {
+      "path": "scripts/editor-browser-smoke.cjs",
+      "sha256": "09099268e2243e73704423807fbc775adbd7241daccb8e2fb212ae5e4a6eb946"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt141/result.json",
+      "sha256": "8238579523661293364e10a007c6a8f9ca1a1aa39018c156a7ff8707b385997a"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt140/result.json",
+      "sha256": "e9b2792d837eb9703e4fee3bad3736df1eb603437f259caad5c496ac718ea86d"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-frontend-attempt22/interrupted-final-capture.json",
+      "sha256": "c7850532c7a419bb91cf0838c3100ba4831e092eb030c9952550b476d948992e"
+    }
+  ]
+}

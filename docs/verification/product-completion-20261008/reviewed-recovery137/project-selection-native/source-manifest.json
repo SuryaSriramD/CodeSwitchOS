@@ -1,0 +1,263 @@
+{
+  "patchSha256": "3e3671ff41ddc9a113ef327f32ec905183b7bde2c61e14e45c0c0e971760a210",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/ide_services.rs",
+      "before": "81b2dd2dd2483cf6cc23bdeb94677647ed5844af821b1d60f658e705b54f498b",
+      "after": "f13b80c244a1280d5476b2d6ed418d816fef9d01f5174ba09273d56007b03c07"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/ide_workspace_tests.rs",
+      "before": "08e9c93d5dd220fb128d616f966c2ed8be9b5695114a86758c251a9648b42b12",
+      "after": "c07fdea98c1345a0364e11d1486045b7f0c8bede29a9221f90bc9f9aed09f3c4"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/learning_hub_tests.rs",
+      "before": "49cc88d048abfd132b608c5e75c5394624a577d265be44d53c4bebda91703eba",
+      "after": "df44e01995e7a0d4f7e610d63299d29d3fe739009049e89134d812d217d91b36"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lib.rs",
+      "before": "29f49e5df01933d402f597c8557dd7c4a194bc0789d1bdf059e598d792aa4bbb",
+      "after": "4c1fca590607d7dc322c54a9634f927c6927475c107d1822098908020abd9156"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity.rs",
+      "before": "5dee0c83cea2ff46069e8a816acfd634def2daa1e7477f6b915d850f747c6eb9",
+      "after": "d305b3fd783aca9fd1f5a7baf66810a9d06c610688aa22c78789122ba2b9fdc2"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_consent_join.rs",
+      "before": "f23417f108567a56fe33452bb44b4a52720c584a2235bb3e599dccbffa137026",
+      "after": "39903a1579eb820cd92f3961e1ec487b7af13f77c795f1828ff7b2560e07b749"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_project_selection.rs",
+      "before": null,
+      "after": "4451f0cef06c07b799080a375fc02342c6c9b6ba562531c7b76f1a844d1e7af0"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_project_selection_tests.rs",
+      "before": null,
+      "after": "a88c7a2809aaf38edd7a4d7833b7ef03ccc894e691821378c06d0b0ce2912de2"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_resources.rs",
+      "before": "e6558baa6600064857803c2091df222164ad69be219840bf379e877cc4afdfe4",
+      "after": "45a5eebe38bfd2aca87922eb0b82308591915e2cafa4ba61047da2c6369d4533"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/project_capture.rs",
+      "before": "53725a8d38250390c9987486a43b86a7ae98e26957c704d7d01d7122a0d2cdf3",
+      "after": "0458d6dd9f883af0a7779cc75618fb6849b4539dacc28505f16757097f197886"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/projects.rs",
+      "before": "1446378119bd68c2d071d68f9e713900071531e14117eb9547ba67c07d6726d7",
+      "after": "5d2864202587b834d7905f3bfede72b657b3c325c1bde0e7e1c527a5ecc62e52"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/skills_hub_directory_tests.rs",
+      "before": "a0e33cb57ddc18a73e98281d3306105a447ae93cfe019baafe04c0bd885260ff",
+      "after": "603c47f8d968d3a37e6d7b69eff8f2e469a4c0e10caa8cbd23314287ba590379"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs",
+      "before": "d3386555a946004a1a3a985f850de019eb4361841d8cd197cda29155eb5c90f9",
+      "after": "85a8684d917416bda521e9e6cb6a4fb860fa342ef2302da80b0d733112c77eff"
+    },
+    {
+      "path": "crates/orchestrator/examples/mixed_project_performance.rs",
+      "before": "aa43fd143b35eb0682c0a452c453505dfdacb7c46fa6d4704cba5a1b902b9178",
+      "after": "6eaf6cb99422540fb6ecae74e3c6c27f8f00664f9e288f2777dec6adf5c4eb3d"
+    },
+    {
+      "path": "crates/orchestrator/src/artifact_check_requests_tests.rs",
+      "before": "dffc3be999a00637420adf1ff30ee78f1b488e47644d5fed0e582b52e2384945",
+      "after": "791f25512fc3be5742d4a0e078c1e193af07511a37b5b15ab3f9ce6f8d046dba"
+    },
+    {
+      "path": "crates/orchestrator/src/chat_evidence_query_scope_tests.rs",
+      "before": "caa6b8fc2f888dd55bb6e2c7acee13be1f3ef633248e7fe32d9a6ded960e9659",
+      "after": "b2ad23fb3c2c154ade9dc72e6c09103d104f306bc6f59f813fb5e96ee10b821a"
+    },
+    {
+      "path": "crates/orchestrator/src/conversations_tests.rs",
+      "before": "a8a08a68f3a82fe153cab07867141164aa09767317df70a1892f3f579b29a6a8",
+      "after": "92c9d3bbfd0661dea2bc9c868f12303bf46ea14f04c4ee438ff08e23cb6ddb00"
+    },
+    {
+      "path": "crates/orchestrator/src/development_orchestration_tests.rs",
+      "before": "fb1c1d9b39c2737dc24428a7624a779e1fcc531653c3bbced21169e0ef8f36c5",
+      "after": "146c4ee7c98d3e63afe424159f38a40b9fe135b267ad63a4a15a3ce52f6c7d76"
+    },
+    {
+      "path": "crates/orchestrator/src/external_connections_grant_tests.rs",
+      "before": "0480ef0f179066b2929f3baa6defa548763013dd28f052229a7634a173913cb7",
+      "after": "6701c916ee339b848891408c8b7389a592ab9028da0bc7ee8614a221b26eb20d"
+    },
+    {
+      "path": "crates/orchestrator/src/external_connections_publication_grant_tests.rs",
+      "before": "f6eba1bc17f08d8583b7d89c4469d9bbbfef28c1e5cba56030216f5c01f361ba",
+      "after": "5b78154c8f202b3112f79ec012b0d558daaf7746ff77720bb919475114c89e07"
+    },
+    {
+      "path": "crates/orchestrator/src/external_connections_publication_tests.rs",
+      "before": "06622b459b67ddfe45326d14893046ec9727c98187eb1fa152b24e476cc4ebc1",
+      "after": "4ccc33ed33cc7914e40d6cfe5e79ea9687325c4ab11575fdf3b9bff708d84eeb"
+    },
+    {
+      "path": "crates/orchestrator/src/file_operations_tests.rs",
+      "before": "d82cb06bde4a82d226c9b4694af1a249aa56ec9536fd45fa173ce1c57d21d3b5",
+      "after": "5de8c84394e24e12cb54112668f33e6ff6f27faa95116d637480ccd88b541c86"
+    },
+    {
+      "path": "crates/orchestrator/src/integration_application_review_history_tests.rs",
+      "before": "a6ae2734eae5cd211f49ee047b0221d541585ee80af3acc62196a920efc87a17",
+      "after": "156481de31f990a24c04cfc907b390bf5f2636fd4972de17c850e174919dcc59"
+    },
+    {
+      "path": "crates/orchestrator/src/integration_application_review_tests.rs",
+      "before": "38c2f76608c552baa0c487eb9c0b94b2b001ef44e0ed74f932b3e44c0364b5ec",
+      "after": "bbaf976ede127fc9946f7e2c06e81c27f828efd1367eb05640790146d89f038e"
+    },
+    {
+      "path": "crates/orchestrator/src/integration_candidate_inventory_tests.rs",
+      "before": "3b8b5a9354e1d95ff20527ac6e948d9d898f9d74a923d5d4c9a364678e999945",
+      "after": "fd1b350916550d2036d4438d0a2b22a041306525f2e36ce21669ad1bacc29504"
+    },
+    {
+      "path": "crates/orchestrator/src/integration_check_inventory_tests.rs",
+      "before": "d99834f356090cd7ff6cb2c62c0e6740a5f307f1799f5ce72f863b7e27d14c46",
+      "after": "b6d6d2f358b84ec581daa58f4bf6059477d087004e15620900676d96c4d29f93"
+    },
+    {
+      "path": "crates/orchestrator/src/learning_evaluation_context_tests.rs",
+      "before": "99cfe57a553d4dafbf5f6cfb8488ce6b3fcee7eef1505e4956308bad7a3a9c76",
+      "after": "f562e2b90623b1504215878db9c6e19d30d37414a658d164a2bad64a516e7c71"
+    },
+    {
+      "path": "crates/orchestrator/src/learning_tests.rs",
+      "before": "00c1552df3f00c80de1244d7e50654b47bee32b37fe90f3301641df85d10f1be",
+      "after": "021baf421dab1fdb1dbd1986c8a0a5a7c85b69784f13330ffd22af40877f016c"
+    },
+    {
+      "path": "crates/orchestrator/src/native_dispatch_inventory_tests.rs",
+      "before": "1c9cb7d1a315f8f7006cd5be0d164fe56acab1e4419aa7b7036ca0a56a013536",
+      "after": "ac2b8ac1b5b5bc959098befaf43d72f79e9cccaaf95246377f6d5dd370723bbb"
+    },
+    {
+      "path": "crates/orchestrator/src/native_process_evidence_scope_tests.rs",
+      "before": "d98fecbaf9ca0c03a49dd2181ed542ead856272576d3af4b2a456158eef08a89",
+      "after": "36b5519940e066a90f8d4a948af43f23ea2f15fec007f9c565041e3144db6359"
+    },
+    {
+      "path": "crates/orchestrator/src/native_process_evidence_tests.rs",
+      "before": "e3c94c4435d712c85f2f2acefaf2434644c9d277aba6d960d74ac48ad31f5214",
+      "after": "4dff5f9be57a4fed8ff3105a4177d6e5aa64bd4d1ea476ffbc23a437fc93614a"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_append_blob_intent_tests.rs",
+      "before": "4b0c64880c00478aae07a0c17f6219506fd5cbeaf23553fd0152091cccf72327",
+      "after": "a253a6d1da962bb4f5cf4422a35a4df90f4ee41d8279dcecc1a6cd20993f78c3"
+    },
+    {
+      "path": "crates/orchestrator/src/project_checks_tests.rs",
+      "before": "ab236df43db74404c2ed568e0467e22d1c0b362b1b203b69ab616a9c48f7ae1f",
+      "after": "4e577aed598243c5eded1723bb41758fe4df3e82dc6f35cd7284ec2cb40c8cd3"
+    },
+    {
+      "path": "crates/orchestrator/src/project_history_tests.rs",
+      "before": "350826174a5e117fbdb0004e28a634fed011eec92eda8b8ff852911b609a5f77",
+      "after": "291726b8067817ab4d730241a3575e5cf28b95caf46972b35f533b198ef16d28"
+    },
+    {
+      "path": "crates/orchestrator/src/projects.rs",
+      "before": "8e6603eeabd3c5bc413a02f4222e65a6a24a34a9243e46e6f621803b467f0b45",
+      "after": "9e0a13fa299daeb7db1938c2b7ff63bb5cbb3bd9d20ae08c26b78a65f2435229"
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection.rs",
+      "before": null,
+      "after": "ae64bcd1f039d703cdf65f09bddf922350e6858a8ca1acb32c6a90b281650f9a"
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection_tests.rs",
+      "before": null,
+      "after": "df3ee01be111cec230e2c998bf61acffa0bc033761d2d2d9fa25b03bbc2da551"
+    },
+    {
+      "path": "crates/orchestrator/src/projects_tests.rs",
+      "before": "b5dfac5baed579ffeb41e8e5edf6f564b0ab0f6482c40dd2c2950d1207d86eb0",
+      "after": "ded0f187b3af6bd0bbd5c849d9689758d619b1849b11e021f7bec09006c344f6"
+    },
+    {
+      "path": "crates/orchestrator/src/skills_directory_tests.rs",
+      "before": "7e088f9de0cbcee7b6e4cbec8347eafa5db9033c2c3c6fbf7df3a53638aa9f80",
+      "after": "f6f8d20a4fc052d50e2776ebc657c071659283ebb5a73e3c99195e22e47d1931"
+    },
+    {
+      "path": "crates/orchestrator/src/skills_export_history_tests.rs",
+      "before": "bf6c4df437ef142f894bd749d765063f2f04c850a6a66f6cdf94eadf41e23f25",
+      "after": "32bdf3ac61a23d32134f19e655964ead35bc64eb4a5926cd59a659268cf3e80a"
+    },
+    {
+      "path": "crates/orchestrator/src/skills_tests.rs",
+      "before": "5d108056c634c1906e54b2e3a1df27a06fba30b499a5bba43f4f18b0f2b11758",
+      "after": "e385fba0d5af33981c9a6bca9cdaddf467d84af8acd642ad8f473fd7ba8ac8da"
+    },
+    {
+      "path": "crates/orchestrator/src/supervisor_review_selection_tests.rs",
+      "before": "e2f60540332f97d8b56a75525a99522da4cbbbb2eab749730ef9cf9410996792",
+      "after": "2743fdcd1fa7b245bd783ac6aa9d89983a7fabd82f7fd5cc47596b5b3d6d1940"
+    },
+    {
+      "path": "crates/orchestrator/src/worker_artifact/inventory_tests.rs",
+      "before": "32c7de2c7d9b208345c26dd0144ec09c28c3d7a19c8c4a205ef433fcfeebb0ec",
+      "after": "c6cb3984da1afa8b0ac1dff0cc753079db1958e7631e136602238bd76d0b92cc"
+    },
+    {
+      "path": "crates/orchestrator/src/worker_input_tests.rs",
+      "before": "a159feff49709145878e6c3a4e490a12a62cf3966ea3ec63dff56567b1ef3d06",
+      "after": "247364637e6ec49991c8a5c4dcbd8d09d4bdd2850a02506089c2532cee5b05f5"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/tool_approvals.rs",
+      "before": "34e1a9f156d8189bc02bbcecf2fc31737f4c464886233cb0d5c9aba631dac8c3",
+      "after": "65e366ab3e5abcef2f2e7387f71e72f7f001535a401987928d829e31dfd87254"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission.rs",
+      "before": "26d7d0edad874ec205c1e1c011e5cccbc0ed9a2b4aa9c6f92d8a1b98cdaf811b",
+      "after": "01b4f1e2cc53bf72aa5620ab172da75c25653ed6c11f999c73f0ec33358f0c23"
+    },
+    {
+      "path": "crates/orchestrator/tests/capture_archive/inventory.rs",
+      "before": "ed09b2fade5034bc450393f4dcc6b7c7845fe81a91e69c6e152c8d66c1f98d86",
+      "after": "eab6821030b9e51e42f4b1297dc5a25b7b9fcd1b9d241407e88365567d87fe10"
+    },
+    {
+      "path": "crates/orchestrator/tests/capture_archive.rs",
+      "before": "676ff7095e3b6eafe64eeee69ea34f7d043b806aeaba114e5a3a7c157202d1f6",
+      "after": "9be7557c798d7c70a14dab1b526417aecdaddd9950ee47f2a43757372cf08daa"
+    },
+    {
+      "path": "crates/orchestrator/tests/support/project_selection.rs",
+      "before": null,
+      "after": "97fbb983fafbf93bd1c5c03a31700e4b9a522400c013aa10ce5a8354c95b97fa"
+    },
+    {
+      "path": "crates/orchestrator/tests/workspace_observation/inventory.rs",
+      "before": "e221378df8d5c232fd30c13a884398ce55bddcd7bf31d5160b7539e2004cbe3b",
+      "after": "5f1dc1bc1febaeddb87d5d4e42e4197787825b0793773aa8b27b0b7f3d3b3103"
+    },
+    {
+      "path": "crates/orchestrator/tests/workspace_observation.rs",
+      "before": "fbfbe97c312142a08835e25c4032638ae538e4a02236742f5aaa3c56923fba5a",
+      "after": "0fa2a68267b1b6eaf20e59d45707485211c23c899b3525c8d26802a4c2ef8e98"
+    }
+  ],
+  "cargo": "not run; parent-only lane",
+  "storageDependencySha256": "c175d6dbec6d1f02ef3d05cdc03d331c936cdcf3d5f3498340ba7d84baf8630b",
+  "fixtures": "Explicit actual retained owner driver; no changed assertion or deadline"
+}

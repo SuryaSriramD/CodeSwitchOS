@@ -18,6 +18,7 @@ thread_local! {
     static ROLLBACK: Cell<u64> = const { Cell::new(0) };
     static BEFORE_ANCHOR: RefCell<Option<Box<dyn FnOnce()>>> = const { RefCell::new(None) };
     static AFTER_MEASUREMENTS: RefCell<Option<Box<dyn FnOnce()>>> = const { RefCell::new(None) };
+    static AFTER_LIVE_READ: RefCell<Option<Box<dyn FnOnce()>>> = const { RefCell::new(None) };
     static BEFORE_FINISH: RefCell<Option<Box<dyn FnOnce()>>> = const { RefCell::new(None) };
     static DIAGNOSTIC: RefCell<Diagnostic> = RefCell::new(Diagnostic::default());
 }
@@ -143,6 +144,11 @@ pub(super) fn after_measurements() {
         f();
     }
 }
+pub(super) fn after_live_read() {
+    if let Some(f) = AFTER_LIVE_READ.with(|s| s.borrow_mut().take()) {
+        f();
+    }
+}
 pub(super) fn before_finish() {
     if let Some(f) = BEFORE_FINISH.with(|s| s.borrow_mut().take()) {
         f();
@@ -173,6 +179,7 @@ fn quoted(path: &Path) -> String {
 }
 fn fixture(mode: &str) -> Fixture {
     DIAGNOSTIC.with(|state| *state.borrow_mut() = Diagnostic::default());
+    positive_control::PositiveControlState::reset_diagnostics_for_tests();
     let f = Fixture::new();
     let real = std::env::var_os("CODESWITCH_RUNNER_TEST_HELPER")
         .map(PathBuf::from)
@@ -280,7 +287,9 @@ fn prepared(f: &Fixture) -> Prepared<'_> {
     }
     assert_eq!(
         positive.record().unwrap().record.phase,
-        ExperimentPositiveControlPhase::Observed
+        ExperimentPositiveControlPhase::Observed,
+        "positive prerequisite: {}",
+        positive.diagnostics_for_tests(),
     );
     (owner, config, intent, positive)
 }
@@ -1084,16 +1093,11 @@ fn actual_restricted_claim_inventory_stopped_cold_history_and_index_remain_metad
             .projection,
         value(&stopped.record).unwrap()
     );
-    let inventory = f
-        .service
-        .store
-        .project_deletion_inventory(&Uuid::new_v4().to_string())
-        .unwrap();
-    let resource = inventory
-        .resources
-        .iter()
-        .find(|r| r.resource.identity == positive_control::key(id))
-        .unwrap();
+    let resources = crate::experiment_workspace::tests::application_resources(
+        &f.service.store,
+        &[positive_control::key(id)],
+    );
+    let resource = &resources[0];
     assert_eq!(
         resource.resource.kind,
         InventoryResourceKind::ManagedResource
@@ -1294,4 +1298,74 @@ fn erased_restricted_inventory_or_public_locators_cannot_spawn_or_replace_origin
         assert!(!f.dir.path().join("received-input").exists());
         assert_eq!(native(), before_native);
     }
+}
+
+#[test]
+fn live_source_reuse_refuses_raw_write_after_last_read_before_transport() {
+    let f = fixture("good");
+    let (p, mut state) = claimed(&f);
+    let database = f.dir.path().join("state.db");
+    let projection = execution_intent::key(f.command.experiment_id);
+    AFTER_LIVE_READ.with(|hook| {
+        *hook.borrow_mut() = Some(Box::new(move || {
+            let connection = rusqlite::Connection::open(database).unwrap();
+            connection
+                .pragma_update(None, "key", format!("x'{}'", "c5".repeat(32)))
+                .unwrap();
+            assert_eq!(
+                connection
+                    .execute(
+                        "UPDATE projections SET revision=revision+1 WHERE projection_key=?1",
+                        [projection]
+                    )
+                    .unwrap(),
+                1
+            );
+        }))
+    });
+    assert!(state.advance(&p.0, &p.1, &p.2, &p.3).is_err());
+    assert!(!state.spawn_attempted);
+    assert_eq!(launches(&f), 0);
+    assert!(!f.dir.path().join("received-input").exists());
+    assert_eq!(
+        state.failure,
+        Some(ExperimentRestrictedCanaryFailure::AuthorityLost)
+    );
+}
+#[test]
+fn live_source_reuse_keeps_last_stop_check_before_transport() {
+    let f = fixture("good");
+    let (p, mut state) = claimed(&f);
+    let stop = p.0.stop.clone();
+    AFTER_LIVE_READ.with(|hook| *hook.borrow_mut() = Some(Box::new(move || stop.cancel())));
+    assert!(state.advance(&p.0, &p.1, &p.2, &p.3).is_err());
+    assert!(!state.spawn_attempted);
+    assert_eq!(launches(&f), 0);
+    assert!(!f.dir.path().join("received-input").exists());
+}
+#[test]
+fn live_source_bundle_is_fresh_at_every_boundary() {
+    let f = fixture("good");
+    let (p, state) = claimed(&f);
+    {
+        let gate = f.service.store.dispatch_guard().unwrap();
+        state.current_live(&p.0, &p.1, &p.2, &p.3, &gate).unwrap();
+    }
+    let connection = rusqlite::Connection::open(f.dir.path().join("state.db")).unwrap();
+    connection
+        .pragma_update(None, "key", format!("x'{}'", "c5".repeat(32)))
+        .unwrap();
+    assert_eq!(
+        connection
+            .execute(
+                "UPDATE projections SET revision=revision+1 WHERE projection_key=?1",
+                [positive_control::key(f.command.experiment_id)]
+            )
+            .unwrap(),
+        1
+    );
+    let gate = f.service.store.dispatch_guard().unwrap();
+    assert!(state.current_live(&p.0, &p.1, &p.2, &p.3, &gate).is_err());
+    assert!(!state.spawn_attempted);
+    assert_eq!(launches(&f), 0);
 }

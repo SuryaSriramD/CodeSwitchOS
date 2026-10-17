@@ -1,0 +1,48 @@
+{
+  "kind": "frozen-independent-profile-analyses",
+  "artifacts": [
+    {
+      "path": "storage-analysis.json",
+      "source": "target/completion153/storage-profile-review/analysis.json",
+      "sha256": "44c4ba161a8eee9e6f2554f6204e4e11ee3c44b4b7c202de985b5ec653f34708",
+      "bytes": 7306
+    },
+    {
+      "path": "storage-counts.json",
+      "source": "target/completion153/storage-profile-review/counts.json",
+      "sha256": "489ec57070219f879ee14f585b010aaefcb37b2cfe50fc8268a01ad26e006264",
+      "bytes": 42891
+    },
+    {
+      "path": "storage-source-manifest.json",
+      "source": "target/completion153/storage-profile-review/source-manifest.json",
+      "sha256": "b1b4ba079325cdadd5548d98a3024eeda5a567a04d7675fd08680cc20055d905",
+      "bytes": 3198
+    },
+    {
+      "path": "storage-parse-sample.py",
+      "source": "target/completion153/storage-profile-review/parse_sample.py",
+      "sha256": "7ff18824361dc16fc77cbfdeb5797822f61d6108fea7090682e8189f5f509908",
+      "bytes": 8938
+    },
+    {
+      "path": "project-interpretation.json",
+      "source": "target/completion153/project-profile-review/interpretation.json",
+      "sha256": "f75cf39bf39b1a8a4cc09415d321ef123b29d9eebed2ec3d03944ea5760e3895",
+      "bytes": 4458
+    },
+    {
+      "path": "project-analysis.json",
+      "source": "target/completion153/project-profile-review/analysis.json",
+      "sha256": "87fc0370435a72a7f67b9866bbf76e2eb89c7936654e1bedc2bd91ad8971e663",
+      "bytes": 25874
+    },
+    {
+      "path": "project-analyze.py",
+      "source": "target/completion153/project-profile-review/analyze.py",
+      "sha256": "bb776b2730981bceeeb8f88a317f0e2b865435345315f041916a6a50ada080fa",
+      "bytes": 10596
+    }
+  ],
+  "qualification": "Read-only sampled diagnostic analyses. Independent verification pending; no performance or acceptance pass."
+}

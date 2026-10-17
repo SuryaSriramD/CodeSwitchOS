@@ -1,0 +1,20 @@
+{
+  "observedAt": "2026-10-16T11:08:57.503543+00:00",
+  "parentSession": 75580,
+  "parentToolExitCode": 1,
+  "parentAndFixturePidsAbsent": true,
+  "matchingWebKit2336Processes": [],
+  "sourceStable": true,
+  "sourceSha256": "42e9ad2ddbdd5d2893cd646db38c075b8fda7ab98804bd9f20c944f2a47228ba",
+  "sourceIdentitySha256": "593119b855a33f2185683aff55e24e36f7b40e1712908729d1ec0d28b99ef17a",
+  "resultSha256": "a486cb659c31042d117f315b9dbcda56b12e3295ec0af9a3d7804bbded1ab9c3",
+  "suiteStatus": "failed",
+  "suiteExitCode": null,
+  "suiteSignal": "SIGTERM",
+  "fixtureOutcome": "incomplete: external recovery after deadline, before any scenario phase or report",
+  "fixtureReportExists": false,
+  "fixtureSourceAfterExists": false,
+  "rawFixtureArtifacts": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-jquspv",
+  "preservedFixtureSourceBeforeSha256": "dde64860c9abdc2825ddf69583d254ce929634790b58b2adb53741379913d283",
+  "scope": "Exact owned parent/launcher/fixture PIDs plus matching verified WebKit2336 executable paths absent; no unrelated system WebKit process touched."
+}

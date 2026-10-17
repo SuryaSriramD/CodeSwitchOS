@@ -1,0 +1,26 @@
+import { mkdir, writeFile, readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { sourceSnapshot, unchanged } from '../../../scripts/release-evidence.mjs';
+import { runCommand } from '../../../scripts/qualification-run.mjs';
+const root=process.cwd();
+const output='docs/verification/product-completion-20261008/baseline-frontend143';
+await mkdir(output);
+const before=await sourceSnapshot(root);
+await writeFile(`${output}/source-before.json`,JSON.stringify(before,null,2)+'\n');
+await writeFile(`${output}/harness.mjs`,await readFile(new URL(import.meta.url)));
+const files=['src/ProjectHistory.test.tsx','src/OfflineBackup.test.tsx','src/IntegrationCandidates.test.tsx','src/ContextPreview.test.tsx'];
+const command=['pnpm','--filter','@codeswitchos/desktop','test',...files];
+const startedAt=new Date().toISOString();
+const start=process.hrtime.bigint();
+await writeFile(`${output}/started.json`,JSON.stringify({command,startedAt,scope:'BASE-03 four previously unstarted frontend files; unchanged normal maxWorkers=2 and deadlines; no concurrent Cargo'},null,2)+'\n');
+const outcome=await runCommand(command,{root,logPath:`${output}/frontend.log`});
+const bytes=await readFile(`${output}/frontend.log`);
+const after=await sourceSnapshot(root);let sourceStable=true;let sourceError;
+try{unchanged(before,after);}catch(error){sourceStable=false;sourceError=error.message;}
+const log=bytes.toString();
+const fileCoverage=files.map(file=>({file,observed:log.includes(file)}));
+const summaries=[...log.matchAll(/Tests\s+(\d+) passed/g)].map(match=>Number(match[1]));
+const result={command,startedAt,finishedAt:new Date().toISOString(),durationMs:Number((process.hrtime.bigint()-start)/1000000n),...outcome,sourceStable,sourceError,fileCoverage,passedTests:summaries.at(-1)??0,logSha256:createHash('sha256').update(bytes).digest('hex'),status:outcome.exitCode===0&&sourceStable&&fileCoverage.every(x=>x.observed)&&summaries.some(x=>x>0)?'passed':'failed',limitations:'Focused source tests only; full application, native and installed candidate acceptance remain open.'};
+await writeFile(`${output}/source-after.json`,JSON.stringify(after,null,2)+'\n');
+await writeFile(`${output}/result.json`,JSON.stringify(result,null,2)+'\n');
+console.log(JSON.stringify(result,null,2));process.exitCode=result.status==='passed'?0:1;

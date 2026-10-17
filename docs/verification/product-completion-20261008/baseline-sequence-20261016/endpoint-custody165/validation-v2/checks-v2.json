@@ -1,0 +1,23 @@
+{
+  "kind": "native165 final disabled runner static and syntax checks",
+  "command": [
+    "/opt/homebrew/bin/node",
+    "--check",
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/custody-validation/native165-v2.mjs"
+  ],
+  "exitCode": 0,
+  "stdout": "",
+  "stderr": "",
+  "configOnlyDelta": true,
+  "postConfigRunnerBytesUnchanged": true,
+  "executionAbortFinalizationTailUnchanged": true,
+  "exact14NamesDerivedFromFinalRust": true,
+  "copiedPackageAllHashesLengthsModesMatch": true,
+  "sourceReviewPin": {
+    "path": "target/completion165/endpoint-resource-set/independent-implementation-review-v4.json",
+    "bytes": 11184,
+    "sha256": "544cfeb27b31a798597775a17f06afb431f482a8618a43149e478cadff85e7c5"
+  },
+  "sourceSnapshotsPerformed": false,
+  "nativeExecutionPerformed": false
+}

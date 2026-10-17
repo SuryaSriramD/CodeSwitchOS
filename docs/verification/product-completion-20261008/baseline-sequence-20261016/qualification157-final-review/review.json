@@ -1,0 +1,468 @@
+{
+  "kind": "Independent final qualification157 evidence review",
+  "createdAtUtc": "2026-10-16T07:11:03.517491+00:00",
+  "reviewer": "/root/review_recovery",
+  "result": {
+    "schema": 1,
+    "finishedAt": "2026-10-16T07:06:17.722Z",
+    "status": "failed",
+    "sourceStable": true,
+    "interrupted": false,
+    "checksPath": "docs/verification/product-completion-20261008/baseline-candidate157/checks.json"
+  },
+  "source": {
+    "entries": 2308,
+    "sha256": "228145bc858d799e3c3f5498be207836b43d97b99ad456191de18b5b654e24ae",
+    "identitySha256": "34052b92bf0b6f2cbaaa12c6a2264b0c952ed018043cfb28063f1667af8537a0",
+    "beforeAndAfterDifferOnlyInCreatedAt": true,
+    "inputAndProvenanceDigestsIndependentlyRecomputed": true,
+    "twoDependencyEntriesEqual": true,
+    "gitCommit": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+    "branch": "codex/core-beta",
+    "toolchain": {
+      "platform": "darwin",
+      "architecture": "arm64",
+      "declared": {
+        "node": null,
+        "packageManager": "pnpm@11.19.0",
+        "rust": "1.88",
+        "rustChannel": "stable"
+      },
+      "observed": {
+        "node": {
+          "status": "available",
+          "version": "v25.5.0"
+        },
+        "pnpm": {
+          "status": "available",
+          "version": "11.19.0"
+        },
+        "rustc": {
+          "status": "available",
+          "version": "rustc 1.98.1 (48a229cea 2026-09-01)"
+        },
+        "cargo": {
+          "status": "available",
+          "version": "cargo 1.98.1 (797e8a9bc 2026-08-05)"
+        }
+      }
+    },
+    "scope": "Comparison of retained before/after maps, not a new live source snapshot or clean-commit claim."
+  },
+  "suiteResults": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "scope": "Read-only Rust formatting verification",
+      "status": "passed",
+      "exitCode": 0,
+      "startedAt": "2026-10-15T19:25:55.885Z",
+      "finishedAt": "2026-10-15T19:26:22.320Z",
+      "durationMs": 26434
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "scope": "Strict Rust workspace lint checks",
+      "status": "passed",
+      "exitCode": 0,
+      "startedAt": "2026-10-15T19:26:59.849Z",
+      "finishedAt": "2026-10-15T19:27:27.989Z",
+      "durationMs": 28139
+    },
+    {
+      "name": "msrv",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "+1.88.0",
+        "check",
+        "--workspace",
+        "--all-targets",
+        "--locked"
+      ],
+      "scope": "Actual declared minimum Rust 1.88.0 workspace/all-target compilation; no runtime test or installed qualification",
+      "status": "passed",
+      "exitCode": 0,
+      "startedAt": "2026-10-15T19:27:57.446Z",
+      "finishedAt": "2026-10-15T19:28:19.126Z",
+      "durationMs": 21679
+    },
+    {
+      "name": "native",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "--workspace",
+        "--no-fail-fast",
+        "--locked",
+        "--",
+        "--test-threads=1"
+      ],
+      "scope": "Serial Rust workspace tests, including desktop; ignored live tests remain unqualified",
+      "status": "failed",
+      "exitCode": 101,
+      "startedAt": "2026-10-15T19:28:48.191Z",
+      "finishedAt": "2026-10-16T06:57:37.967Z",
+      "durationMs": 41329797
+    },
+    {
+      "name": "packaging",
+      "command": [
+        "pnpm",
+        "test:packaging"
+      ],
+      "scope": "Packaging and release evidence unit tests",
+      "status": "passed",
+      "exitCode": 0,
+      "startedAt": "2026-10-16T06:58:08.353Z",
+      "finishedAt": "2026-10-16T06:58:22.835Z",
+      "durationMs": 14481
+    },
+    {
+      "name": "typecheck",
+      "command": [
+        "pnpm",
+        "typecheck"
+      ],
+      "scope": "Desktop TypeScript type checking",
+      "status": "passed",
+      "exitCode": 0,
+      "startedAt": "2026-10-16T06:58:48.200Z",
+      "finishedAt": "2026-10-16T06:59:34.481Z",
+      "durationMs": 46280
+    },
+    {
+      "name": "frontend",
+      "command": [
+        "pnpm",
+        "test"
+      ],
+      "scope": "Desktop frontend tests; installed UI is not exercised",
+      "status": "passed",
+      "exitCode": 0,
+      "startedAt": "2026-10-16T07:00:07.358Z",
+      "finishedAt": "2026-10-16T07:03:06.169Z",
+      "durationMs": 178810
+    },
+    {
+      "name": "ide-services",
+      "command": [
+        "pnpm",
+        "test:ide-services"
+      ],
+      "scope": "Packaged language, task and debugger service fixtures",
+      "status": "passed",
+      "exitCode": 0,
+      "startedAt": "2026-10-16T07:03:30.555Z",
+      "finishedAt": "2026-10-16T07:03:33.397Z",
+      "durationMs": 2841
+    },
+    {
+      "name": "editor-browser",
+      "command": [
+        "pnpm",
+        "test:editor-browser"
+      ],
+      "scope": "Source browser extension fixtures; installed Tauri assets are separate",
+      "status": "failed",
+      "exitCode": 1,
+      "startedAt": "2026-10-16T07:03:33.913Z",
+      "finishedAt": "2026-10-16T07:03:36.579Z",
+      "durationMs": 2666
+    },
+    {
+      "name": "build",
+      "command": [
+        "pnpm",
+        "build"
+      ],
+      "scope": "Desktop frontend production build; no signed application is produced",
+      "status": "passed",
+      "exitCode": 0,
+      "startedAt": "2026-10-16T07:03:37.091Z",
+      "finishedAt": "2026-10-16T07:05:04.368Z",
+      "durationMs": 87276
+    }
+  ],
+  "suiteCounts": {
+    "passed": 8,
+    "failed": 2,
+    "notRun": 0,
+    "extraSourceIntegrityCheck": "passed"
+  },
+  "recordIntegrity": {
+    "allTenStartedPlanAndResultCommandsMatch": true,
+    "allTenResultFilesEqualChecksEntries": true,
+    "allTwelveRecordedEvidenceDigestsMatch": true
+  },
+  "native": {
+    "commandExitCode": 101,
+    "completedSummaryTotals": {
+      "summaries": 49,
+      "passed": 3724,
+      "failed": 6,
+      "ignored": 20,
+      "failedSummaries": 4
+    },
+    "incompleteOrchestratorTarget": {
+      "header": "Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-215471f29cbe98bd)",
+      "announced": 2466,
+      "individualOutcomes": {
+        "passed": 1865,
+        "failed": 9,
+        "ignored": 3
+      },
+      "failedCases": [
+        "ordinary_history::append::send_origin::startup::tests::output_tests::genuine_native_batch_publishes_format_two_and_lost_ack_never_releases_or_recreates_it",
+        "ordinary_history::append::send_origin::startup::tests::output_tests::native_frame_source_freezes_exact_input_and_rejects_crossed_original_receipts_without_release",
+        "ordinary_history::append::send_origin::startup::tests::output_tests::only_the_same_live_batch_can_prepare_original_bookkeeping",
+        "ordinary_history::append::send_origin::startup::tests::responses_tests::original_stop_closes_retained_local_tls_and_foreign_control_cannot_substitute",
+        "ordinary_history::append::send_origin::startup::tests::responses_tests::responses_input_revocation_or_replaced_transmission_cannot_reuse_armed_listener",
+        "ordinary_history::append::send_origin::startup::tests::retained_cleanup_tests::successful_negative_cleanup_keeps_original_after_account_or_core_revocation",
+        "ordinary_history::append::send_origin::startup::tests::same_process_account_or_configuration_drift_retains_stage_and_sends_no_frame",
+        "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+        "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files"
+      ],
+      "ignoredCases": [
+        "file_operations::crash_campaign::file_entry_crash_child",
+        "file_operations::crash_campaign::seeded_file_entry_crash_campaign",
+        "native_qualification_experiment::tests::experiment_crash_child"
+      ],
+      "sectionSha256": "da549c1d2b762730a8de7b4e044f7c10509a4d21afeca4f61ad996e44f49b4dc",
+      "completedSummary": null,
+      "splitStatusOutcomes": [],
+      "stalledCase": "supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record",
+      "externallyTerminated": true,
+      "noCompletedOutcome": 589,
+      "neverReached": 588
+    },
+    "failedTargets": [
+      "-p codeswitch-orchestrator --lib",
+      "-p codeswitch-orchestrator --test workspace_observation",
+      "-p codeswitch-providers --lib",
+      "-p codeswitch-runner --test egress_canary",
+      "-p codeswitch-runner --test egress_canary_v2"
+    ],
+    "countsLimit": "Completed-summary totals exclude the terminated orchestrator target entirely. Its separate individual outcomes are not a completed target result. The stalled case has no outcome;588 cases were not reached; buffered prior panic payloads remain absent.",
+    "majorCompletedTargets": [
+      {
+        "header": "Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-1dae2e316e83a75f)",
+        "completedSummary": {
+          "status": "ok",
+          "passed": 1506,
+          "failed": 0,
+          "ignored": 10,
+          "measured": 0,
+          "filteredOut": 0,
+          "duration": "1630.78s"
+        }
+      },
+      {
+        "header": "Running tests/admission.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/admission-595478646d13977a)",
+        "completedSummary": {
+          "status": "ok",
+          "passed": 105,
+          "failed": 0,
+          "ignored": 0,
+          "measured": 0,
+          "filteredOut": 0,
+          "duration": "1539.86s"
+        }
+      },
+      {
+        "header": "Running tests/workspace_observation.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/workspace_observation-25b67b491d0b43a5)",
+        "completedSummary": {
+          "status": "FAILED",
+          "passed": 26,
+          "failed": 1,
+          "ignored": 0,
+          "measured": 0,
+          "filteredOut": 0,
+          "duration": "17.00s"
+        }
+      },
+      {
+        "header": "Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d890ba51e74a548d)",
+        "completedSummary": {
+          "status": "ok",
+          "passed": 1117,
+          "failed": 0,
+          "ignored": 6,
+          "measured": 0,
+          "filteredOut": 0,
+          "duration": "606.99s"
+        }
+      },
+      {
+        "header": "Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_workspace-7042d485f6b96ccc)",
+        "completedSummary": {
+          "status": "ok",
+          "passed": 401,
+          "failed": 0,
+          "ignored": 2,
+          "measured": 0,
+          "filteredOut": 0,
+          "duration": "140.12s"
+        }
+      }
+    ]
+  },
+  "application": {
+    "packaging": {
+      "tests": 113,
+      "pass": 113,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "frontend": {
+      "filesPassed": 231,
+      "testsPassed": 3075,
+      "skipped": 1,
+      "total": 3076,
+      "scope": "Unit/source frontend test run; no installed UI acceptance."
+    },
+    "ideServices": {
+      "tests": 20,
+      "pass": 20,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "typecheck": "tsc --noEmit completed exit0",
+    "build": {
+      "status": "passed",
+      "scope": "Frontend production build and packaged editor asset check only; no new Tauri application bundle, signing or installed acceptance.",
+      "assetCheck": "10 unchanged theme files and includes externally referenced",
+      "warning": "Large minified chunks and slow build hooks retained as warnings; command exit0."
+    }
+  },
+  "editorBrowser": {
+    "status": "failed before browser launch",
+    "expectedExecutable": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright/webkit-2336/pw_run.sh",
+    "playwright": {
+      "module": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright",
+      "version": "1.62.1"
+    },
+    "lastBootstrap": "vite_listening",
+    "browserLaunched": false,
+    "scenarioPhases": 0,
+    "browserVersionObserved": false,
+    "pageAssertionsRun": false,
+    "error": "browserType.launch: Failed to launch webkit because executable doesn't exist at /Users/suryasriramduvvuri/Library/Caches/ms-playwright/webkit-2336/pw_run.sh\n    at /Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/editor-browser-smoke.cjs:73:35",
+    "preservedReport": {
+      "path": "editor-browser-report.json",
+      "sha256": "7fba239732a48b33219e341de380f3bdae5a9b6ffa0ddc14c2066a1a7e66f50d"
+    },
+    "limit": "The missing executable is the actual launch error. No installation, host/browser probe, fallback browser or scenario pass was attempted by this review."
+  },
+  "interruptionSemantics": "Top-level interrupted=false records that qualification itself was not aborted. It does not negate the deliberate SIGTERM15 of the orchestrator child, which is failed/incomplete. No descendant-cleanup or vanished-worker cause is inferred.",
+  "acceptance": "Whole qualification failed. Eight completed suite passes and matching source identity do not close BASE-03, the five endpoint gates, full native qualification, browser coverage, Tauri candidate build or installed acceptance.",
+  "evidence": [
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/format.log",
+      "bytes": 175,
+      "sha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+      "matchesRecordedDigest": true
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/clippy.log",
+      "bytes": 627,
+      "sha256": "f4814961602bc8e7cd1917186262a414cf5974a4d70ec3226646e41aa185de09",
+      "matchesRecordedDigest": true
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/msrv.log",
+      "bytes": 605,
+      "sha256": "fb8aea1fee8d47896407729a6ad2741833c358202c99464068f9ae3a20dfc87b",
+      "matchesRecordedDigest": true
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/native.log",
+      "bytes": 694915,
+      "sha256": "9c24a7d0afe17c67c2328a59e53d90a8d28e2bfd762195a88f81841f9972e715",
+      "matchesRecordedDigest": true
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/packaging.log",
+      "bytes": 11968,
+      "sha256": "0a9eb6a76bbb6384d68d105192672e2f50f709fdd1f49cae61e3cae4bffe423d",
+      "matchesRecordedDigest": true
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/typecheck.log",
+      "bytes": 167,
+      "sha256": "c09e7739018600831d38422d003d533c5a2aee69902956cf3ba5722d88152ae3",
+      "matchesRecordedDigest": true
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/frontend.log",
+      "bytes": 427,
+      "sha256": "53fe2e9947d6269af98b01adf15620f7f5188d6afa6ed195110ada1bd1fac19d",
+      "matchesRecordedDigest": true
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/ide-services.log",
+      "bytes": 2253,
+      "sha256": "15120c74ea6a78414b7f134da8e9e2d22d0e0935e0a2f865b32aa55c0fc0a891",
+      "matchesRecordedDigest": true
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/editor-browser.log",
+      "bytes": 961,
+      "sha256": "e8d3ed5ba387da776fe18eeb3c926074d9d8cdc242a640fd4a8ae5ca4ba11533",
+      "matchesRecordedDigest": true
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/build.log",
+      "bytes": 12885,
+      "sha256": "e1a721bdcb109b5f21709435584b4527edf8fe7adf8904fbc4fc139dac29f837",
+      "matchesRecordedDigest": true
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/source-before.json",
+      "bytes": 545965,
+      "sha256": "a3cd8e03bdfcdf622e5152e51ac23d5ac02bfe2ddb57212896b468d0991cdb80",
+      "matchesRecordedDigest": true
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/source-after.json",
+      "bytes": 545965,
+      "sha256": "21cac6fe76f51792f52e7f0a29a2a856bd4dd7ff8a4048f14f8ef6521455f698",
+      "matchesRecordedDigest": true
+    }
+  ],
+  "notPerformed": [
+    "Root or Progress edits",
+    "Cargo/build/tests",
+    "Live source/toolchain snapshot",
+    "Provider/host/browser probes",
+    "Process signals",
+    "Dependency/browser installation"
+  ]
+}

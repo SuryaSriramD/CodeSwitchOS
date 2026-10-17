@@ -1,0 +1,54 @@
+{
+  "auditSha256": "c898baa01ae04cf90d9aa582c137b26ee52ad23ef65ef738826be0a6c7bdad5f",
+  "scope": "source-only assessment; no root edits or Cargo/runtime",
+  "sources": [
+    {
+      "path": "crates/orchestrator/src/experiment_restricted_owner.rs",
+      "sha256": "66bfabab78560c389e4f65bdc206f72f02750bab2fd319f992d1fc5540b31c55"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_restricted_canary.rs",
+      "sha256": "2d8a88deea80d8f2200d367a10cae4d63ad4625f1f34c047b25ac6df73754fea"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_configuration.rs",
+      "sha256": "c51102ed91c342646012a2e3e303defdc72e2da759a78d9cebfe2cac0582b95d"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_execution_intent.rs",
+      "sha256": "0df5ca7dec8f373ad877832642ee3931dd5a40d7d140724ad14679fcd18b6114"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_positive_control.rs",
+      "sha256": "d0bf514c1b6f6452636033767b971e15f4c04f3b977c341fbf1913152adcb812"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts.rs",
+      "sha256": "d6763fec73d7e6de4d2e9b01b737cc4a040d3ce4cf0df12a81994e2906e27bfd"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_original_companion.rs",
+      "sha256": "91983a8c998e4af9cd44ae4aa8da4fd10b1795739c25e9d16b054a2eb5500cf2"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_intent.rs",
+      "sha256": "3f4a01316bca0cb1eca5d31021404a1d6b924eab29103ac07055e7d0ce7e7817"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_positive.rs",
+      "sha256": "502c25675787743bdf191869cbcb29f06f6ad7c9e69e566534db1c80f27207fc"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_restricted.rs",
+      "sha256": "51c1689993ba69b2430ffa52d65d75d126b0371844eafd9c2d709d83aa439765"
+    },
+    {
+      "path": "crates/storage/src/evidence_read_budget.rs",
+      "sha256": "d7d7e9afde2a8e556540f164bddd41e9d4b8c2ab7d295f87ed525040cd69c7dd"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt140/orchestrator-restricted-canary.log",
+      "sha256": "2619dbbd42817e271a4785f05e6e1fc45606c53484d10d6fafbc971f42e21a6e"
+    }
+  ]
+}

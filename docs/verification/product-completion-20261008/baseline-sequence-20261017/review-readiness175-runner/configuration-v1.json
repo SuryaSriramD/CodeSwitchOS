@@ -1,0 +1,32 @@
+{
+  "enabled": false,
+  "accepted174": {
+    "actualOuterSession": null,
+    "sourceSha256": null,
+    "sourceIdentitySha256": null,
+    "sourceBeforeSha256": null,
+    "sourceAfterSha256": null,
+    "resultSha256": null,
+    "planSha256": null,
+    "settlementSha256": null,
+    "accountingSha256": {
+      "case-01": null,
+      "case-02": null,
+      "case-03": null,
+      "case-04": null
+    }
+  },
+  "helpers": {
+    "runCommandSha256": "767116623839dae2ef20f4f1508e1ce3102e1092a302d3e23cd5eda53d26489d",
+    "releaseEvidenceSha256": "b5b2372b0c3069a37cf2dc02000176903f66f90557f2fe1b4b3483dcd1c3c959",
+    "nativeWrapperSha256": "f05e938c6fa93f4d908987d0abfc3de79f24529ce630168ea2dd94bb9fe2cae3"
+  },
+  "originalOutcomesSha256": "231f8d2bb0e19da6fea987350d7feedde89b4796b53c65e6a2de50cd5a563a1b",
+  "patch": {
+    "directory": "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175",
+    "manifestSha256": "3ee9ec5457742860d253bf61418646b53bc8135db6bcd31e35f80ce04eb2b091",
+    "patchSha256": "48cbac6aa4ac97e22bb6d6ac982ef00b069f2ad5876a3a80d57cef943862861e",
+    "reviewSha256": "cb0d1a786441c1e603426e515112a5c644c7ee214f86921e95ceefa5453456f9"
+  },
+  "cargoTargetDirectory": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f"
+}

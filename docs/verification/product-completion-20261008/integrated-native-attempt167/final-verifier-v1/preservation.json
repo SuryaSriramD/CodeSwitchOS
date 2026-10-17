@@ -1,0 +1,28 @@
+{
+  "kind": "lead verified preservation of final verifier preparation",
+  "files": [
+    {
+      "path": "final-evidence-verifier-v1.mjs",
+      "bytes": 13046,
+      "sha256": "4035f2f8904def8e8fc27108db587be7ec62f63679ea070a0a86c29239814175"
+    },
+    {
+      "path": "final-evidence-verifier-manifest-v1.json",
+      "bytes": 1369,
+      "sha256": "c00d4d62766815417346e3ede2e8b4cc9851c59e508ad759902cdfca319ba761"
+    },
+    {
+      "path": "final-verifier-review/review-v1.json",
+      "bytes": 6464,
+      "sha256": "d737f84eff2ae738f291e31ca1da271a8e330bba699074d73c1496b8b4335071"
+    },
+    {
+      "path": "final-evidence-verifier-syntax-v1.json",
+      "bytes": 1236,
+      "sha256": "dcb8ec47268b3a37b3fe2c720a7f4c726d841481b48adf24fc4364ad31d89198"
+    }
+  ],
+  "syntaxExit": 0,
+  "runtimeAuditExecuted": false,
+  "qualificationAccepted": false
+}

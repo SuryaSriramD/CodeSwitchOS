@@ -1,0 +1,21 @@
+{
+  "complete": true,
+  "outcome": {
+    "name": "native_activity::external_grant::tests::repeated_concurrent_approval_cannot_spawn_another_original_stage",
+    "status": "ok",
+    "startLine": 34,
+    "statusLine": 34
+  },
+  "summary": {
+    "line": 36,
+    "status": "ok",
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "measured": 0,
+    "filtered": 1515,
+    "duration": "0.07s"
+  },
+  "diagnostics": [],
+  "rawLogUnmodified": true
+}

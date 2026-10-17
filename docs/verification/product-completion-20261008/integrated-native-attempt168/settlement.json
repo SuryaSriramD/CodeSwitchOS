@@ -1,0 +1,62 @@
+{
+  "at": "2026-10-17T05:30:37.633Z",
+  "status": "accepted-focused-fixture-repair",
+  "actualOuterSession": 33670,
+  "actualOuterExit": 0,
+  "sourceSha256": "ab82ba79ba6686803147a303dd1f9644bcc713c4f8d0d5df54b39e2942adf3f8",
+  "sourceIdentitySha256": "9c9f28598d332b98e7ff37ab5db32a58fb119010ecc11d17228dc8e1d20c4dcb",
+  "sourceInputs": 2314,
+  "sourceStable": true,
+  "changedSource": [
+    {
+      "path": "crates/orchestrator/src/workspace_recovery_desktop_tests.rs",
+      "kind": "file",
+      "mode": 448,
+      "bytes": 22874,
+      "sha256": "88649430dc0b1d4b407978d1551caf5030feec481834b0e17cd107c71106419d"
+    }
+  ],
+  "passedTests": [
+    "workspace_jobs::recovery_desktop::tests::active_started_and_recovered_intents_cannot_be_cancelled",
+    "workspace_jobs::recovery_desktop::tests::commit_guards_reject_scope_changes_even_after_preflight",
+    "workspace_jobs::recovery_desktop::tests::empty_pages_missing_operations_and_cursor_scope_are_bounded",
+    "workspace_jobs::recovery_desktop::tests::never_started_old_core_intent_can_be_cancelled_only_from_new_current_assessment",
+    "workspace_jobs::recovery_desktop::tests::old_scope_cannot_use_historical_fast_path_and_fresh_core_can_inspect",
+    "workspace_jobs::recovery_desktop::tests::original_intent_cancel_receipt_and_reopen_are_read_only_and_exact",
+    "workspace_jobs::recovery_desktop::tests::original_service_binding_cannot_substitute_a_different_wrapped_operation",
+    "workspace_jobs::recovery_desktop::tests::saved_cancellation_must_match_current_settlement_evidence",
+    "workspace_jobs::recovery_desktop::tests::scope_assignment_operation_and_revision_substitution_is_denied"
+  ],
+  "formatPassed": true,
+  "independentReview": "startup_recovery: current-session setup mutation is authorized; original stale-session, stale-scope, historical-inspection and revision-drift assertions remain unchanged. No runtime was run by reviewer.",
+  "processObservation": {
+    "toolChunk": "fd9542",
+    "at": "2026-10-17T05:29:55.052454+00:00",
+    "psExit": 0,
+    "matches": [],
+    "scope": "original PID/PGID27549, exact runner, native binary and matching orchestrator Cargo command"
+  },
+  "evidence": [
+    {
+      "path": "result.json",
+      "sha256": "0bf5e9a2eefa28845df28097fa2b013ceaf55ab70f6b2b3ad14c6b57b405672b"
+    },
+    {
+      "path": "source-before.json",
+      "sha256": "9c6b10ff1914c29f215e74d7b3ab8ae249684cddea9479515237d4a51d0cd74e"
+    },
+    {
+      "path": "source-after.json",
+      "sha256": "48edc883d902d5e02071b65b77e6b3d07ced5c1f8e84407a49d049115dc4e297"
+    },
+    {
+      "path": "format.log",
+      "sha256": "7c51378de59dd53e1a538d2caedf1e868316e66afc9809372b517798c1377ff2"
+    },
+    {
+      "path": "recovery-desktop.log",
+      "sha256": "e15d738fcd90244cb1e2d84e39bd16829766b0060fa88629876463823e9f4bdb"
+    }
+  ],
+  "limits": "Focused test-fixture increment only. Seven other167 failures, three endpoint gates, complete candidate and installed acceptance remain open."
+}

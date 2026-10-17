@@ -1,0 +1,21 @@
+{
+  "command": [
+    "pnpm",
+    "test:editor-browser"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+$ node scripts/editor-browser-smoke.cjs
+Evidence: /var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-mjlVLz
+BOOTSTRAP {"stage":"source_capture_started","elapsedMs":4}
+BOOTSTRAP {"stage":"source_capture_completed","elapsedMs":516}
+BOOTSTRAP {"stage":"fixture_extraction_started","elapsedMs":660}
+BOOTSTRAP {"stage":"fixture_extraction_completed","elapsedMs":743}
+BOOTSTRAP {"stage":"vite_listening","elapsedMs":1306}
+HARNESSERROR browserType.launch: Failed to launch webkit because executable doesn't exist at /Users/suryasriramduvvuri/Library/Caches/ms-playwright/webkit-2336/pw_run.sh
+    at /Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/editor-browser-smoke.cjs:73:35
+FAIL webkit: /var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-mjlVLz/report.json
+[ELIFECYCLE] Command failed with exit code 1.

@@ -1,0 +1,96 @@
+failures:
+
+---- startup::release_cohort::tests::actual_startup_creation_cohort_and_blob_join_prepares_without_freezing_consumers stdout ----
+
+thread 'startup::release_cohort::tests::actual_startup_creation_cohort_and_blob_join_prepares_without_freezing_consumers' (1278331) panicked at apps/desktop/src-tauri/src/release_cohort_startup_tests.rs:252:9:
+assertion failed: f.store.read_archive_activation_with_dispatch(&gate).is_err()
+
+---- worker_tool_scope::tests::abandoned_mutation_keeps_lock_and_permit_while_status_and_exact_lookup_remain_independent stdout ----
+
+thread 'worker_tool_scope::tests::abandoned_mutation_keeps_lock_and_permit_while_status_and_exact_lookup_remain_independent' (1278549) panicked at apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:199:14:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+
+---- worker_tool_scope::tests::absence_sampled_before_any_operation_cannot_settle_a_new_same_command_attempt stdout ----
+
+thread 'worker_tool_scope::tests::absence_sampled_before_any_operation_cannot_settle_a_new_same_command_attempt' (1278573) panicked at apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:199:14:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+
+---- worker_tool_scope::tests::durable_ack_can_be_recovered_while_original_worker_still_retains_its_permit stdout ----
+
+thread 'worker_tool_scope::tests::durable_ack_can_be_recovered_while_original_worker_still_retains_its_permit' (1278578) panicked at apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:199:14:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+
+---- worker_tool_scope::tests::encrypted_scope_journey_exports_actual_native_wire stdout ----
+
+thread 'worker_tool_scope::tests::encrypted_scope_journey_exports_actual_native_wire' (1278580) panicked at apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:625:10:
+called `Result::unwrap()` on an `Err` value: "Tool review scope could not be verified. Recover the original request or refresh its workspace."
+
+---- worker_tool_scope::tests::failed_worker_redacts_errors_and_requires_exact_absence_before_another_save stdout ----
+
+thread 'worker_tool_scope::tests::failed_worker_redacts_errors_and_requires_exact_absence_before_another_save' (1278584) panicked at apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:199:14:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+
+---- worker_tool_scope::tests::malformed_scope_is_refused_before_native_mutation_retention stdout ----
+
+thread 'worker_tool_scope::tests::malformed_scope_is_refused_before_native_mutation_retention' (1278585) panicked at apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:199:14:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+
+---- worker_tool_scope::tests::panic_unwind_releases_original_lock_and_permit_without_claiming_absence stdout ----
+
+thread 'worker_tool_scope::tests::panic_unwind_releases_original_lock_and_permit_without_claiming_absence' (1278591) panicked at apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:199:14:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+
+---- worker_tool_scope::tests::queued_shutdown_prevents_service_entry_and_keeps_exact_uncertain_status stdout ----
+
+thread 'worker_tool_scope::tests::queued_shutdown_prevents_service_entry_and_keeps_exact_uncertain_status' (1278595) panicked at apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:199:14:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+
+---- worker_tool_scope::tests::receipt_from_different_original_request_is_refused_by_native_boundary stdout ----
+
+thread 'worker_tool_scope::tests::receipt_from_different_original_request_is_refused_by_native_boundary' (1278596) panicked at apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:199:14:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+
+---- worker_tool_scope::tests::renderer_cannot_supply_actor_qualification_or_executable_authority stdout ----
+
+thread 'worker_tool_scope::tests::renderer_cannot_supply_actor_qualification_or_executable_authority' (1278598) panicked at apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:199:14:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+
+---- worker_tool_scope::tests::replaced_core_refuses_original_queued_mutation_without_a_scope_record stdout ----
+
+thread 'worker_tool_scope::tests::replaced_core_refuses_original_queued_mutation_without_a_scope_record' (1278600) panicked at apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:199:14:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+
+---- worker_tool_scope::tests::restart_conflict_is_authenticated_rejection_and_does_not_block_a_later_valid_save stdout ----
+
+thread 'worker_tool_scope::tests::restart_conflict_is_authenticated_rejection_and_does_not_block_a_later_valid_save' (1278601) panicked at apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:199:14:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+
+---- worker_tool_scope::tests::same_command_changed_payload_cannot_recover_or_replace_original_scope stdout ----
+
+thread 'worker_tool_scope::tests::same_command_changed_payload_cannot_recover_or_replace_original_scope' (1278603) panicked at apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:199:14:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+
+---- worker_tool_scope::tests::stale_absence_cannot_settle_a_new_completed_exact_retry stdout ----
+
+thread 'worker_tool_scope::tests::stale_absence_cannot_settle_a_new_completed_exact_retry' (1278604) panicked at apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:199:14:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+
+
+failures:
+    startup::release_cohort::tests::actual_startup_creation_cohort_and_blob_join_prepares_without_freezing_consumers
+    worker_tool_scope::tests::abandoned_mutation_keeps_lock_and_permit_while_status_and_exact_lookup_remain_independent
+    worker_tool_scope::tests::absence_sampled_before_any_operation_cannot_settle_a_new_same_command_attempt
+    worker_tool_scope::tests::durable_ack_can_be_recovered_while_original_worker_still_retains_its_permit
+    worker_tool_scope::tests::encrypted_scope_journey_exports_actual_native_wire
+    worker_tool_scope::tests::failed_worker_redacts_errors_and_requires_exact_absence_before_another_save
+    worker_tool_scope::tests::malformed_scope_is_refused_before_native_mutation_retention
+    worker_tool_scope::tests::panic_unwind_releases_original_lock_and_permit_without_claiming_absence
+    worker_tool_scope::tests::queued_shutdown_prevents_service_entry_and_keeps_exact_uncertain_status
+    worker_tool_scope::tests::receipt_from_different_original_request_is_refused_by_native_boundary
+    worker_tool_scope::tests::renderer_cannot_supply_actor_qualification_or_executable_authority
+    worker_tool_scope::tests::replaced_core_refuses_original_queued_mutation_without_a_scope_record
+    worker_tool_scope::tests::restart_conflict_is_authenticated_rejection_and_does_not_block_a_later_valid_save
+    worker_tool_scope::tests::same_command_changed_payload_cannot_recover_or_replace_original_scope
+    worker_tool_scope::tests::stale_absence_cannot_settle_a_new_completed_exact_retry
+
+test result: FAILED. 1491 passed; 15 failed; 10 ignored; 0 measured; 0 filtered out; finished in 1253.46s

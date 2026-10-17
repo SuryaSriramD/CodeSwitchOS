@@ -1,0 +1,24 @@
+{
+  "createdAt": "2026-10-16T07:05:38.531704+00:00",
+  "scope": "Reviewed BASE-03 package preservation only; not integrated, compiled or runtime-qualified.",
+  "files": [
+    {
+      "file": "changes.patch",
+      "source": "target/completion159/project-legacy/implementation/changes.patch",
+      "sha256": "e7cda948baa84904f6034483580a8c71b393eecdab8132af42d15458ce330a76",
+      "bytes": 25193
+    },
+    {
+      "file": "manifest.json",
+      "source": "target/completion159/project-legacy/implementation/manifest.json",
+      "sha256": "b4d38d46079c51a640473f9fc1b1343a09d32502a6520022c7f304c5f9841426",
+      "bytes": 4498
+    },
+    {
+      "file": "independent-review.json",
+      "source": "target/completion159/project-legacy/implementation/independent-review.json",
+      "sha256": "c5e839e6fbf52b2a24a89753f16f3a4ee55a0561eb4bbf4aff0c918cb6f99ec8",
+      "bytes": 7388
+    }
+  ]
+}

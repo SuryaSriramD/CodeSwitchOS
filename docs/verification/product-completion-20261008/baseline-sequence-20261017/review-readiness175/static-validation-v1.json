@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "workItem": "BASE-03",
+  "method": "Source-only deterministic byte comparisons and production control-flow inspection; no compiler/formatter/test execution.",
+  "checks": {
+    "checkoutRootAndPreservedBasePinsMatch": true,
+    "onlyNamedTestBodyChanged": true,
+    "exactThreeEditInverseRestoresEveryBaseByte": true,
+    "originalStoreReadinessLoopRuntimeAssertionAndStopBytesPreserved": true,
+    "allPendingViewTerminalNoWriteAndRegistryAssertionsByteIdentical": true,
+    "allDurationExpressionsPreservedInOrder": true,
+    "singleOriginalFiveSecondDeadlineSharedByBothPolls": true,
+    "originalTenSecondJoinHelperUnchanged": true,
+    "singleOriginalSpawnNoRetryOrReplacement": true,
+    "allOriginalTestNamesPreserved": true,
+    "productionSupportBytesAndModeUnchanged": true,
+    "rootTestBytesUnchanged": true
+  },
+  "testCount": 11,
+  "exactTestNames": [
+    "exact_original_thread_is_retained_and_receipt_requires_join_and_publication_consumption",
+    "independent_stop_remains_available_with_runtime_store_and_activity_locks_held",
+    "stop_of_actual_store_blocked_original_prevents_metadata_write_without_replacement",
+    "queued_runtime_service_core_blob_and_lease_replacements_never_adopt_new_sources",
+    "lifecycle_and_capture_fences_reject_original_queued_metadata_writes",
+    "altered_original_request_and_poisoned_reply_never_release_retained_resources",
+    "reply_observer_contention_cannot_abort_original_metadata_execution",
+    "missing_task_with_any_surviving_custody_cannot_acknowledge_as_absent",
+    "original_tls_cleanup_keeps_status_list_stop_responsive_and_blocks_retirement",
+    "panic_payload_cleanup_holds_original_without_holding_reply_or_stop_locks",
+    "joined_result_survives_activity_contention_and_exact_resources_are_required_for_ack"
+  ],
+  "orderingProof": [
+    {
+      "source": "apps/desktop/src-tauri/src/native_activity_learning_review.rs",
+      "lines": [
+        269,
+        335
+      ],
+      "fact": "spawn uses activity and slot, retains both original native handle and observer, then releases them; it does not acquire runtime, so holding fixture runtime across spawn does not block setup."
+    },
+    {
+      "source": "apps/desktop/src-tauri/src/native_activity_learning_review.rs",
+      "lines": [
+        352,
+        376
+      ],
+      "fact": "Original worker acquires runtime before its reply slot. Holding runtime keeps it out of that slot during observer handshake."
+    },
+    {
+      "source": "apps/desktop/src-tauri/src/native_activity_learning_review.rs",
+      "lines": [
+        410,
+        424
+      ],
+      "fact": "Observer removes original handle and sets joining while holding slot; observing joining && handle.is_none() through try_lock means the observer already released that lock. It then blocks only in the original handle.join."
+    },
+    {
+      "source": "apps/desktop/src-tauri/src/native_activity_learning_review.rs",
+      "lines": [
+        426,
+        433
+      ],
+      "fact": "Observer cannot acquire slot again before the original native thread finishes. After runtime release, preserved slot wait plus runtime assertion therefore excludes observer startup as a readiness witness."
+    },
+    {
+      "source": "apps/desktop/src-tauri/src/native_activity_learning_review.rs",
+      "lines": [
+        376,
+        401
+      ],
+      "fact": "Worker retains runtime/slot across the real prepare_learning_review_metadata Store acquisition. Main test still retains its real Store guard until after Stop and pending-view checks; execution remains behind production stopped/identity fences."
+    }
+  ],
+  "limitations": [
+    "Historical172 failure proves runtime was available at assertion239 after slot contention; exact holder/scheduling branch was not recorded. Observer-startup interference is source-supported, not an observed historical event.",
+    "This correction schedules only the test-owned original and existing observer; it does not add production hooks or replace Store wait with a synthetic callback.",
+    "The fixture still fails if its genuine original exits early or exceeds readiness/Store/join bounds. It does not convert failure into retry or success.",
+    "Formatting, Rust/Clippy/MSRV compilation and runtime assertions remain unrun. Source review is not native acceptance.",
+    "Root integration remains173 then174 then175 after each preceding acceptance and source/owner settlement."
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "name": "integration-admission",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "admission",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "native_worker::bridge_routes_approve_deny_and_stop_through_actual_helper_without_releasing_unknown_effects",
+    "tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts",
+    "tool_approvals::capability_enrollment_requires_complete_containment_and_monotonic_explicit_prior_scope",
+    "tool_approvals::capability_limits_scope_evidence_expiry_and_replacement_block_positive_decision_or_reply",
+    "tool_approvals::concurrent_conflicting_user_decisions_commit_at_most_one_outbox_intent",
+    "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+    "tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision",
+    "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+    "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+    "tool_approvals::newly_proposed_file_changes_require_exact_user_approval_and_reject_unsafe_forms",
+    "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+    "tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once",
+    "tool_approvals::qualified_policy_revocation_after_queue_blocks_actual_reply_write_and_preserves_uncertainty",
+    "tool_approvals::qualified_workspace_commands_cover_new_text_with_one_exact_user_decision_and_no_prefix_parser",
+    "tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect",
+    "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+    "tool_approvals::user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply",
+    "tool_approvals::user_scope_revocation_blocks_actual_write_and_preserves_unknown_reply",
+    "worker_turn_desktop::confirming_the_frame_does_not_approve_a_subsequent_native_tool_request"
+  ],
+  "startedAt": "2026-10-15T13:44:40.420Z",
+  "finishedAt": "2026-10-15T13:53:15.433Z",
+  "durationMs": 515010,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "f9f1629756d552351e7ead10a94bb73bb65741264295aaf9a1d435bdbc0f10b0",
+  "filterCoverage": [
+    {
+      "filter": "native_worker::bridge_routes_approve_deny_and_stop_through_actual_helper_without_releasing_unknown_effects",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::capability_enrollment_requires_complete_containment_and_monotonic_explicit_prior_scope",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::capability_limits_scope_evidence_expiry_and_replacement_block_positive_decision_or_reply",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::concurrent_conflicting_user_decisions_commit_at_most_one_outbox_intent",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::newly_proposed_file_changes_require_exact_user_approval_and_reject_unsafe_forms",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::qualified_policy_revocation_after_queue_blocks_actual_reply_write_and_preserves_uncertainty",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::qualified_workspace_commands_cover_new_text_with_one_exact_user_decision_and_no_prefix_parser",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::user_scope_revocation_blocks_actual_write_and_preserves_unknown_reply",
+      "selected": 1
+    },
+    {
+      "filter": "worker_turn_desktop::confirming_the_frame_does_not_approve_a_subsequent_native_tool_request",
+      "selected": 1
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

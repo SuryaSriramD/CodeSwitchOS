@@ -1,0 +1,6 @@
+{
+  "createdAt": "2026-10-16T12:01:45.355Z",
+  "owner": "native162 runner",
+  "fence": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt162/active-native",
+  "rule": "This runner never removes the activity fence. Lead retains separate native-owner settlement after the terminal result, then may remove only the empty directory before any later native run."
+}

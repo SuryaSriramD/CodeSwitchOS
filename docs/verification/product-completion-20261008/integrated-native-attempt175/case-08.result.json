@@ -1,0 +1,27 @@
+{
+  "name": "case-08",
+  "test": "native_activity::learning_review::tests::panic_payload_cleanup_holds_original_without_holding_reply_or_stop_locks",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::learning_review::tests::panic_payload_cleanup_holds_original_without_holding_reply_or_stop_locks",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T12:30:57.251Z",
+  "finishedAt": "2026-10-17T12:30:58.298Z",
+  "durationMs": 1047,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 1391,
+  "logSha256": "b484057108f6b8b4b767ffd81d1cba1898dc5f9cd2dc6c85daa98130350c883b"
+}

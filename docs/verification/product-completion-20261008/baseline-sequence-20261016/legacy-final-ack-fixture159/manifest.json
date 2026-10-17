@@ -1,0 +1,81 @@
+{
+  "kind": "Isolated test-only first legacy ACK settlement fixture correction",
+  "createdAtUtc": "2026-10-16T06:57:00.942220+00:00",
+  "patch": {
+    "path": "changes.patch",
+    "bytes": 6168,
+    "sha256": "c42c5f7bd0f21f81360e6aea7b6a168410b2f0296a7abd8f1a9ba938b9ee823e"
+  },
+  "files": [
+    {
+      "path": "crates/orchestrator/tests/workspace_observation/inventory.rs",
+      "basePath": "base/crates/orchestrator/tests/workspace_observation/inventory.rs",
+      "sourcePath": "source/crates/orchestrator/tests/workspace_observation/inventory.rs",
+      "baseSha256": "5f1dc1bc1febaeddb87d5d4e42e4197787825b0793773aa8b27b0b7f3d3b3103",
+      "newSha256": "46d2855a86b90fbb02a2c17a2fae5568a7a976a4a45d7df40c53e3e36b1b19fd",
+      "baseBytes": 27092,
+      "newBytes": 29468
+    }
+  ],
+  "sourceReferences": [
+    {
+      "path": "crates/orchestrator/src/workspace_observation.rs",
+      "sha256": "1ad5a614f74cfa06dead789c3653076812e686e7ca706dff4c91ae991e15407b"
+    },
+    {
+      "path": "crates/orchestrator/src/workspace_lifecycle.rs",
+      "sha256": "18e4c55dfe97f25c21d4868e9cce6817d91565d9135fa484ad1bed8e15917089"
+    },
+    {
+      "path": "crates/storage/src/inventory.rs",
+      "sha256": "5abab2feac24377dc310eb71fc99faa9b0ddba5295d45a0a3c3a75366e6dc3c1"
+    }
+  ],
+  "originalFailure": {
+    "path": "target/completion157/legacy-final-ack-triage/triage.json",
+    "sha256": "2f43d95a1db01ecbce3189a06c36559f13915322d4c77118b39ded43cb959e15"
+  },
+  "scope": [
+    "Exactly one existing test body changed; no production change or new API.",
+    "First historical ACK still executes with missing capture/index and cancelled options; it must settle the exact original lifecycle once.",
+    "Exactly the original operation key, lifecycle aggregate key and continuity-head key may have changed content hashes. All three retain original Application disposition and ownership.",
+    "Operation expected value is original clone with only revision+1, Settled phase and exact observation tree digest. Aggregate expected value is original clone with only revision+1 and removal of that exact active operation.",
+    "Every other preexisting row is compared in full, including previously skipped unowned rows. Existing complete resource/reference/legacy identity and no-backfill checks remain.",
+    "The full second-ACK inventory equality and changed-command refusal remain byte-identical."
+  ],
+  "staticVerification": {
+    "rootStillMatchesBase": true,
+    "outsideSingleTestBodyByteIdentical": true,
+    "wholeSecondAckEqualityRetained": true,
+    "rustfmt": {
+      "command": [
+        "/Users/suryasriramduvvuri/.cargo/bin/rustfmt",
+        "--edition",
+        "2021",
+        "target/completion159/legacy-final-ack-fixture/source/crates/orchestrator/tests/workspace_observation/inventory.rs"
+      ],
+      "exitCode": 0
+    },
+    "cargoOrTestsRun": false,
+    "strictApplyCheck": "pending at manifest creation"
+  },
+  "focusedTestScope": {
+    "package": "codeswitch-orchestrator",
+    "target": "workspace_observation",
+    "firstExact": "inventory::exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills",
+    "affectedTargetExpected": 27,
+    "suggestedArguments": [
+      "test",
+      "-p",
+      "codeswitch-orchestrator",
+      "--test",
+      "workspace_observation",
+      "--offline",
+      "--locked",
+      "--",
+      "--test-threads=1",
+      "--nocapture"
+    ],
+    "limits": "Lead owns actual integration/test lane; no focused/runtime result is claimed."
+  }
+}

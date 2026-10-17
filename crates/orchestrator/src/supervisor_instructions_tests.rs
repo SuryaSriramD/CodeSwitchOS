@@ -38,6 +38,8 @@ pub(crate) struct Prepared {
     pub(crate) protocol_profile: SessionProfile,
 }
 pub(crate) struct Fixture {
+    started: std::time::Instant,
+    started_at_ms: u64,
     pub(crate) directory: tempfile::TempDir,
     _provider_lock: codeswitch_storage::RetainedApplicationLock,
     pub(crate) store: Store,
@@ -61,6 +63,8 @@ impl Fixture {
         lifetime_ms: u64,
     ) -> Self {
         use std::os::unix::fs::PermissionsExt;
+        let started = std::time::Instant::now();
+        let started_at_ms = now();
         let directory = tempfile::Builder::new()
             .permissions(std::fs::Permissions::from_mode(0o700))
             .tempdir()
@@ -124,6 +128,8 @@ impl Fixture {
             .unwrap()
             .session;
         let f = Self {
+            started,
+            started_at_ms,
             directory,
             _provider_lock: provider_lock,
             store,
@@ -155,6 +161,7 @@ impl Fixture {
             ),
         ] {
             std::fs::create_dir(f.directory.path().join(subdir)).unwrap();
+            let stage_started = std::time::Instant::now();
             f.admission()
                 .record_profile(
                     &f.session,
@@ -177,6 +184,7 @@ impl Fixture {
                     )
                     .unwrap(),
                 )
+                .inspect_err(|_| f.profile_failure(1, stage_started))
                 .unwrap();
         }
         f.setting(AdmissionSetting::SetProjectPolicy(ProjectAdmissionPolicy {
@@ -197,6 +205,22 @@ impl Fixture {
             max_total_attempts: 20,
         }));
         f
+    }
+    fn profile_failure(&self, stage: u8, stage_started: std::time::Instant) {
+        let _ = std::io::Write::write_fmt(
+            &mut std::io::stderr(),
+            format_args!(
+                concat!(
+                    "supervisor fixture failure: stage={} started_at_ms={} observed_at_ms={} ",
+                    "fixture_elapsed_ms={} stage_elapsed_ms={}\n"
+                ),
+                stage,
+                self.started_at_ms,
+                now(),
+                self.started.elapsed().as_millis(),
+                stage_started.elapsed().as_millis(),
+            ),
+        );
     }
     pub(crate) fn path(&self) -> PathBuf {
         self.directory.path().join("projects.db")
@@ -551,9 +575,11 @@ impl Fixture {
         .unwrap()
     }
     pub(crate) fn frame(&self, prepared: &Prepared, request: &AdmitRequest) -> OutboundFrame {
+        let stage_started = std::time::Instant::now();
         let turn = self
             .admission()
             .prepare_turn(&self.session, request)
+            .inspect_err(|_| self.profile_failure(2, stage_started))
             .unwrap();
         assert_eq!(turn.input.as_bytes(), prepared.input);
         assert_eq!(turn.profile_hash, prepared.protocol_profile.digest());
@@ -850,11 +876,13 @@ impl Fixture {
             .admit(&self.session, &request, &frame)
             .unwrap();
         if claimed {
+            let stage_started = std::time::Instant::now();
             self.admission()
                 .submit_once(&self.session, admitted.permit.unwrap(), &frame, |bytes| {
                     assert_eq!(bytes, frame.bytes());
                     Ok(())
                 })
+                .inspect_err(|_| self.profile_failure(3, stage_started))
                 .unwrap();
         }
         self.complete_review(prepared, request, admitted.record, accepted, outcome)
@@ -1483,16 +1511,22 @@ fn redaction_precedes_instruction_storage_events_and_idempotency() {
 fn concurrent_exact_decision_commands_commit_one_original_record() {
     let f = Fixture::new(ChargeExposure::SubscriptionOnly, 3);
     let (_, c) = f.review(true, true, Some(ObservedOutcome::Succeeded));
+    // Complete fallible cold setup before either worker can wait for its peer.
+    // Each Store keeps its own authenticated cache; only decision writes race.
+    let stores = (0..2)
+        .map(|_| Store::open(f.path(), &KEY).unwrap())
+        .collect::<Vec<_>>();
+    for store in &stores {
+        inspect_current_decision_sources(store);
+    }
     let barrier = Arc::new(Barrier::new(2));
-    let handles = (0..2)
-        .map(|_| {
+    let handles = stores
+        .into_iter()
+        .map(|store| {
             let barrier = barrier.clone();
-            let path = f.path();
             let c = c.clone();
             let session = f.session.clone();
             std::thread::spawn(move || {
-                let store = Store::open(path, &KEY).unwrap();
-                inspect_current_decision_sources(&store);
                 barrier.wait();
                 SupervisorInstructionService::new(&store)
                     .record_decision(&session, &c)

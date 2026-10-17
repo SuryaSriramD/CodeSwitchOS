@@ -1,0 +1,32 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "execution_receipts::desktop_project::selection::tests::missing_original_never_becomes_an_unused_selection",
+    "evidence_read_budget::tests::unchanged_read_scope_detects_same_connection_and_external_writes_stickily"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.70s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 2 tests
+test commit_engine::execution_receipts::desktop_project::selection::tests::missing_original_never_becomes_an_unused_selection ... ok
+test evidence_read_budget::tests::unchanged_read_scope_detects_same_connection_and_external_writes_stickily ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1077 filtered out; finished in 0.32s
+

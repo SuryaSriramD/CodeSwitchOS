@@ -1,0 +1,94 @@
+{
+  "status": "passed",
+  "results": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ],
+      "startedAt": "2026-10-17T05:37:31.668Z",
+      "finishedAt": "2026-10-17T05:37:35.187Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "logBytes": 165,
+      "logSha256": "7c51378de59dd53e1a538d2caedf1e868316e66afc9809372b517798c1377ff2"
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "startedAt": "2026-10-17T05:37:35.191Z",
+      "finishedAt": "2026-10-17T05:38:22.843Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "logBytes": 750,
+      "logSha256": "f1e940b1fdfebb72c15a980a982b61140cbf9f045c5227f7074ef4d38ac9bbf2"
+    },
+    {
+      "name": "minimum-rust",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "+1.88.0",
+        "check",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked"
+      ],
+      "startedAt": "2026-10-17T05:38:22.846Z",
+      "finishedAt": "2026-10-17T05:39:06.031Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "logBytes": 728,
+      "logSha256": "19b19e469a72ea53979d320662802580a42bc4e466a18fe736882ed3a8320d7a"
+    },
+    {
+      "name": "integration-workspace",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "--offline",
+        "--locked",
+        "worker_artifact::tests::integration_candidate::integration_workspace::",
+        "--",
+        "--test-threads=1"
+      ],
+      "startedAt": "2026-10-17T05:39:06.035Z",
+      "finishedAt": "2026-10-17T06:47:34.561Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "logBytes": 21573,
+      "logSha256": "0b2acc9d75742185e6e83dfe322f1cffcf683953d871569ad60f17a9c9e2d7eb"
+    }
+  ],
+  "sourceStable": true,
+  "activityFenceRetained": true,
+  "limits": "Separate owner settlement and full-candidate/installed qualification required."
+}

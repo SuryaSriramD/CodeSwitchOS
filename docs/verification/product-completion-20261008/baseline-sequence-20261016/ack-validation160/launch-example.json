@@ -1,0 +1,9 @@
+{
+  "kind": "native160 first-ACK launch prerequisites",
+  "native159Settled": false,
+  "soleNativeLane": false,
+  "noConcurrentSourceWrites": false,
+  "noConcurrentHeavyFrontend": false,
+  "settlementEvidence": null,
+  "settlementEvidenceSha256": null
+}

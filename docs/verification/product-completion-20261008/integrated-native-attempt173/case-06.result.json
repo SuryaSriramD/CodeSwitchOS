@@ -1,0 +1,27 @@
+{
+  "name": "case-06",
+  "test": "native_activity::external_grant::tests::join_regressions::original_consent_result_survives_ledger_contention_without_another_observer",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::external_grant::tests::join_regressions::original_consent_result_survives_ledger_contention_without_another_observer",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T11:43:55.613Z",
+  "finishedAt": "2026-10-17T11:43:56.924Z",
+  "durationMs": 1311,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 1431,
+  "logSha256": "4406665532dedc135262090702be7d68c3f5c8b0f57a04ee5e80fba638e2cbae"
+}

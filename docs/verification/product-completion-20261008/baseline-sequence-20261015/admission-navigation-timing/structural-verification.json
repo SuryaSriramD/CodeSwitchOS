@@ -1,0 +1,11 @@
+{
+  "scope": "Structural/source checks only",
+  "navigationRestoresByteForByteAfterRemovingDiagnostics": true,
+  "stageEntries": 28,
+  "stageCapacity": 32,
+  "namespaceReportSlots": 4,
+  "allDurationExpressionsIdentical": true,
+  "dependentApplyCheck": "passed --whitespace=error in exact base overlay",
+  "rootUnmodified": true,
+  "testsOrCargoRun": false
+}

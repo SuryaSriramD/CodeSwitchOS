@@ -85,6 +85,14 @@ pub(crate) fn prepare(activity: &Arc<NativeActivity>, selection: GrantSelection)
     task.start(activity, Stage::Preview, None)?;
     Ok(task.view())
 }
+#[cfg(test)]
+pub(super) fn retain_for_broker_join_test(
+    activity: &Arc<NativeActivity>,
+    selection: GrantSelection,
+) -> Result<View> {
+    // Join-only fixtures need retained custody without an unrelated preview worker.
+    Ok(retain(activity, selection)?.view())
+}
 fn retain(activity: &Arc<NativeActivity>, selection: GrantSelection) -> Result<Arc<Task>> {
     let allocation = NativeGrantAllocation::new(selection).map_err(|_| UNAVAILABLE)?;
     let original = allocation.original();

@@ -1,0 +1,70 @@
+{
+  "kind": "BASE-03 capacity failure source attribution and bounded diagnostic proposal",
+  "createdAtUtc": "2026-10-16T07:57:31.661584+00:00",
+  "scope": "Read-only retained logs/source; isolated technical overlay only. No process probes, Cargo, tests, browser, database content, root source or Progress edits. Lead records progress.",
+  "observed": {
+    "log": "Retained log reports one failed case, zero passed/ignored, panic projects_tests.rs:701 at an in-limit registration unwrap; generic Persistence; finished in955.43s.",
+    "wrapperLimit": "project-capacity.result.json is absent after reported drive loss. The retained test summary is not a reconstructed wrapper exit/status or settlement record.",
+    "latestRetainedProgress": "56 ProjectN directories existed at07:24:36Z, highest ordinal55. Creation is before selection, so completion of that registration is unknown; the exact failing ordinal is unavailable.",
+    "sourceIdentity": "All11 source hashes/lengths in retained static-cost-map-v2 match current files."
+  },
+  "conclusions": [
+    {
+      "finding": "The explicit capacity refusal is not the emitted branch.",
+      "source": "crates/orchestrator/src/projects_selection.rs:433-434",
+      "reason": "It returns service InvalidInput with history-limit text. Both service and storage permit64 projects; inventory ownership permits64, resources516. No simple numeric cap mismatch is evidenced."
+    },
+    {
+      "finding": "The error mapper erases lower variants and sites.",
+      "source": "crates/orchestrator/src/projects.rs:553-555",
+      "reason": "persist ignores its Display argument; multiple storage, JSON and commit recovery sites map to identical Persistence."
+    },
+    {
+      "finding": "Direct service Stop/expiry differs, but final publisher expiry remains possible.",
+      "source": "crates/orchestrator/src/projects_selection.rs:80-88,258-260,304-335; crates/storage/src/execution_receipts_desktop_selection.rs:598-600",
+      "reason": "Service checks emit InvalidInput text. The native publisher checks original Stop/deadline then returns storage InvalidInput, mapped to this Persistence."
+    },
+    {
+      "finding": "There are independent per-call/native read budgets.",
+      "source": "crates/storage/src/namespace_initialization.rs:281-299; crates/storage/src/execution_receipts_desktop_project.rs:22-39; crates/storage/src/inventory.rs:879-925",
+      "reason": "Namespace budget is32MiB/5s; selection receipt/publication64MiB/5s; inventory nested read32MiB/5s. Each retains original bound. None is identified by the old log."
+    },
+    {
+      "finding": "The retained cost map proves repeated work, not a violated bound.",
+      "source": "target/completion158/project-capacity-triage/static-cost-map-v2.json",
+      "reason": "Growing immutable catalogue resource references and per-member protected original passes produce substantial repeated work. Neither a current stack nor per-stage/iteration timing was captured.955.43s total does not prove any one120s or5s deadline failure."
+    }
+  ],
+  "diagnosticProposal": {
+    "patch": "target/completion160/capacity-recovery/diagnostic-v2.patch",
+    "manifest": "target/completion160/capacity-recovery/diagnostic-v2-manifest.json",
+    "files": 7,
+    "mechanism": [
+      "All changed service storage mappings retain the original error and expose fixed variant plus exact call site only in cfg(test). Database code and I/O kind/OS code are numeric/enumerated; no raw message, key, path, payload, SQL, account or record content.",
+      "Existing fixture emits prepare/advance/commit stage, retained progress counters, deadline state and failing zero-based registration ordinal after an existing error. Original unwrap and other assertions remain.",
+      "Namespace and receipt budgets emit prior unchanged rejection with numeric totals/elapsed; inventory existing expiry diagnostic becomes visible through existing fault-injection dev feature and byte refusal gets numeric details.",
+      "Final native publisher emits its unchanged live-check refusal, with Stop/deadline sampled after refusal.",
+      "Storage uses existing cfg(any(test, feature=\"fault-injection\")); orchestrator dev-dependencies already enable this feature. No Cargo features/dependencies added."
+    ],
+    "limitations": [
+      "This is a diagnostic proposal, not a behavior repair or test pass. Source/default error mapping, predicates, time/byte bounds and error return values are unchanged.",
+      "It gives exact service-call classification and explicitly distinguishes the named budgets/final publication live check. An integrity/SQL/other InvalidInput branch outside these hooks can still require narrower follow-up; no claim that every possible failure is fully located.",
+      "No successful iteration logging; only error outputs. Failure reporting occurs after existing rejection and does not intentionally add work before the guarded boundary. Diagnostic timing is not final acceptance.",
+      "No format/compiler/Clippy/runtime check run under delegated restrictions. A reviewer must check track_caller/closure mapping, feature availability and source integration before expensive test.",
+      "Base is current qualification157 source. History-reader overlay touches the same projects files; rebase/review diagnostic hunks after any intervening repair instead of copying overlay files."
+    ]
+  },
+  "nextAction": [
+    "Preserve original158 failure/log and settle original owners independently; do not synthesize missing result or rerun it solely to regain wrapper metadata.",
+    "Lead reviews isolated diagnostic overlay. Format/build/strict check its affected scope before running one exact case with unchanged assertions,120s original selection deadlines and original1800s external safety ceiling. No automatic retry.",
+    "Use captured lower variant/site and budget/live-check output to choose one actual repair. Do not raise limits/deadlines, replace64 actual registrations with preseeded records, or skip source authentication.",
+    "If timing is confirmed, remove only demonstrably redundant same-transaction authenticated work while preserving source/stamp/Stop/final-publication checks, then rerun the unchanged original case on the repaired non-diagnostic candidate. No such repair is selected now."
+  ],
+  "notEstablished": [
+    "Exact failing ordinal/stage/lower error",
+    "Drive/browser-install causality",
+    "Per-page byte/time exhaustion or original selection expiry",
+    "An integrity-defect cause or candidate behavioral repair",
+    "Native wrapper terminal exit/complete source-after or process settlement"
+  ]
+}

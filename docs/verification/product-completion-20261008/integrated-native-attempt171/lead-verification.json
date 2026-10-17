@@ -1,0 +1,71 @@
+{
+  "at": "2026-10-17T07:13:16.432Z",
+  "status": "verified-focused-initialization-diagnostics-pending-owner-settlement",
+  "evidenceVerified": true,
+  "actualOuterSession": 3372,
+  "actualOuterExit": 0,
+  "outerCompletionChunk": "76c557",
+  "sourceSha256": "7cc573269367f58f9549a79ede9073b7c9466e2a0361ce445e7b2167bb2971ab",
+  "sourceIdentitySha256": "8abe41dce73ceb4035350cb413bbffa82473665d941a7008485562c311647394",
+  "sourceInputs": 2314,
+  "sourceStable": true,
+  "counts": {
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0
+  },
+  "selectedTest": "worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation",
+  "testDuration": "12.14s",
+  "diagnostics": [],
+  "checks": [
+    {
+      "label": "Complete passing original runner",
+      "passed": true
+    },
+    {
+      "label": "Exact one-file diagnostic scope",
+      "passed": true
+    },
+    {
+      "label": "Exact accepted170 base",
+      "passed": true
+    },
+    {
+      "label": "Only reviewed formatted diagnostic delta",
+      "passed": true
+    },
+    {
+      "label": "All four commands completed",
+      "passed": true
+    },
+    {
+      "label": "Exact command/terminal/log format",
+      "passed": true
+    },
+    {
+      "label": "Exact command/terminal/log clippy",
+      "passed": true
+    },
+    {
+      "label": "Exact command/terminal/log minimum-rust",
+      "passed": true
+    },
+    {
+      "label": "Exact command/terminal/log initialization",
+      "passed": true
+    },
+    {
+      "label": "Exactly one original selected explicit pass and matching summary",
+      "passed": true
+    },
+    {
+      "label": "No timeout diagnostic or panic emitted",
+      "passed": true
+    },
+    {
+      "label": "Original accounting agrees",
+      "passed": true
+    }
+  ],
+  "limits": "Original test passes unchanged assertions/deadline without timeout diagnostic. Original167 cause remains unknown; no demonstrated repair, whole baseline or installed acceptance. Separate owner settlement pending."
+}

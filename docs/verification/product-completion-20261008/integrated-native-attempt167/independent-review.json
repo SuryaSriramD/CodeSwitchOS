@@ -1,0 +1,784 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-16T16:02:19.266357+00:00",
+  "workItem": "BASE-03",
+  "reviewer": "browser_recovery",
+  "recommendation": "Run the complete unchanged current codeswitch-orchestrator --lib target once after fresh enumeration, in the existing single native lane. It is the interrupted assembled target with genuinely missing coverage. Do not reopen canceled loopback166.",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_NET_OFFLINE": "true",
+    "CARGO_BUILD_JOBS": "1",
+    "CARGO_TARGET_DIR": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f"
+  },
+  "historicalGap": {
+    "accounting": {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/observation-gap157/orchestrator-incomplete-accounting.json",
+      "bytes": 2294,
+      "sha256": "8f9d15a8c8aa19b7831ff7e52e57dba7a55fa4b8ab32163a2bce7bfa60d60c5d"
+    },
+    "target": "codeswitch-orchestrator library unittests src/lib.rs",
+    "sectionSha256": "5d8f7ba081dfe8485f9c9e5e25c0010354ae79437ad5b6142a47bf7b00b21c80",
+    "announced": 2466,
+    "individualOutcomes": {
+      "ok": 1865,
+      "FAILED": 9,
+      "ignored": 3
+    },
+    "missing": 589,
+    "stalled": 1,
+    "unreached": 588,
+    "targetSummaryAvailable": false,
+    "cargoSuggestedRerun": "-p codeswitch-orchestrator --lib",
+    "stalledCase": "supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record",
+    "failedNames": [
+      "ordinary_history::append::send_origin::startup::tests::output_tests::genuine_native_batch_publishes_format_two_and_lost_ack_never_releases_or_recreates_it",
+      "ordinary_history::append::send_origin::startup::tests::output_tests::native_frame_source_freezes_exact_input_and_rejects_crossed_original_receipts_without_release",
+      "ordinary_history::append::send_origin::startup::tests::output_tests::only_the_same_live_batch_can_prepare_original_bookkeeping",
+      "ordinary_history::append::send_origin::startup::tests::responses_tests::original_stop_closes_retained_local_tls_and_foreign_control_cannot_substitute",
+      "ordinary_history::append::send_origin::startup::tests::responses_tests::responses_input_revocation_or_replaced_transmission_cannot_reuse_armed_listener",
+      "ordinary_history::append::send_origin::startup::tests::retained_cleanup_tests::successful_negative_cleanup_keeps_original_after_account_or_core_revocation",
+      "ordinary_history::append::send_origin::startup::tests::same_process_account_or_configuration_drift_retains_stage_and_sends_no_frame",
+      "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+      "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files"
+    ]
+  },
+  "focusedRecovery": [
+    {
+      "attempt": 159,
+      "result": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/result.json",
+        "bytes": 8258,
+        "sha256": "f2cdd0f67867f14171d9c018de3e83a93dd9eb9e7225f98504413aa391764c1f"
+      },
+      "allCommands": 8,
+      "exactTestCount": 5,
+      "orchestratorCases": 5,
+      "storageCases": 0,
+      "cases": [
+        {
+          "name": "supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record",
+          "crate": "codeswitch-orchestrator",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/supervisor-1.result.json",
+            "bytes": 982,
+            "sha256": "31e816eca1e3ef36f188dfa474485ed9bcdd24a82b2b799e849d12a364550230"
+          },
+          "logSha256": "db9c34bbddba1751289f0d04eb2c88f648e836906530504488b04f454dc74392",
+          "observedTargetTotal": 2466,
+          "testDuration": "14.04s"
+        },
+        {
+          "name": "supervisor_instructions::tests::exact_retry_preserves_original_receipt_and_successful_action_is_single_use",
+          "crate": "codeswitch-orchestrator",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/supervisor-2.result.json",
+            "bytes": 1007,
+            "sha256": "9a4203bd9dfc20cedf376b86cdc2c6f751695bd7e01cf6db3ad7ae8e9b31460c"
+          },
+          "logSha256": "eb41925200580bf747dfa8cb674e039de69f0a310e4a125d2394cea790bed144",
+          "observedTargetTotal": 2466,
+          "testDuration": "2.21s"
+        },
+        {
+          "name": "supervisor_instructions::tests::changing_account_or_policy_after_review_fences_new_proposals",
+          "crate": "codeswitch-orchestrator",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/supervisor-3.result.json",
+            "bytes": 980,
+            "sha256": "254acb3a320e84f2e016ffc089c009b0c935dccbac6ce2758d5e789e0d482055"
+          },
+          "logSha256": "3cf74548112142fb65645ea8d59e0cc8ca39861f902dca075d03342918e21b7b",
+          "observedTargetTotal": 2466,
+          "testDuration": "9.60s"
+        },
+        {
+          "name": "supervisor_instructions::tests::encrypted_reopen_keeps_history_but_new_core_cannot_reuse_source_authority",
+          "crate": "codeswitch-orchestrator",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/supervisor-4.result.json",
+            "bytes": 1005,
+            "sha256": "51f942541059bc9ff3be322e01d054d9d287b51f4b843d5f71dc2ccca77a2086"
+          },
+          "logSha256": "5178554110eb37bd5835a53eabe8313cf881af9ebc6f1280962770a9a716abe5",
+          "observedTargetTotal": 2466,
+          "testDuration": "2.26s"
+        },
+        {
+          "name": "supervisor_instructions::tests::overwritten_decision_instruction_and_progress_projections_fail_authentication",
+          "crate": "codeswitch-orchestrator",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/supervisor-5.result.json",
+            "bytes": 1013,
+            "sha256": "b294c3fceb0788594b16c4fc55d3406262dfe67446f81c2ca4938e3ae3773f84"
+          },
+          "logSha256": "6da049c9cc516bf60c5e3d8c5d9b91e43443e2749fbb2ffdfa5bc0acae65adaf",
+          "observedTargetTotal": 2466,
+          "testDuration": "6.52s"
+        }
+      ]
+    },
+    {
+      "attempt": 161,
+      "result": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt161/result.json",
+        "bytes": 44390,
+        "sha256": "aa0e506a604da08a4c86a23d68740a699f5c4d636ba48fe002a1c00a620031b5"
+      },
+      "allCommands": 26,
+      "exactTestCount": 23,
+      "orchestratorCases": 12,
+      "storageCases": 11,
+      "cases": [
+        {
+          "name": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_does_not_classify_damaged_public_inventory",
+          "crate": "codeswitch-storage",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt161/history-01.result.json",
+            "bytes": 1721,
+            "sha256": "5e3197e29ac3099adccbc3e3de10417aaa7c01e29068e1db4303f5fdb2786d4a"
+          },
+          "logSha256": "97d0b38198a761fbe8ade98bfd5165b3af09a9cf3682707d6343d88fa0f7bdce",
+          "observedTargetTotal": 1125,
+          "testDuration": "0.55s"
+        },
+        {
+          "name": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_requires_intact_original_and_protected_witnesses",
+          "crate": "codeswitch-storage",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt161/history-02.result.json",
+            "bytes": 1742,
+            "sha256": "93d3d6013617ec0fab6de333f73a58d0274358bf25da09f24bc34272c8dbb749"
+          },
+          "logSha256": "1532e9e364e7edbf4ec34b8285bb2fbf0795f47ea9f8f003ae23e5aab6a24c1c",
+          "observedTargetTotal": 1125,
+          "testDuration": "0.19s"
+        },
+        {
+          "name": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_rejects_foreign_original_and_effectful_receipt",
+          "crate": "codeswitch-storage",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt161/history-03.result.json",
+            "bytes": 1734,
+            "sha256": "3af93255eaf3465b08493694cc74571b54ec25b6b03e45c36b6adee630b15319"
+          },
+          "logSha256": "5b9aa04d3c968431992bfa3d08746069ea4881d94e6dd70330b5920703e88ec8",
+          "observedTargetTotal": 1125,
+          "testDuration": "0.04s"
+        },
+        {
+          "name": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_honors_the_original_evidence_read_scope",
+          "crate": "codeswitch-storage",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt161/history-04.result.json",
+            "bytes": 1706,
+            "sha256": "7dbb51e3b015ae19619074287a5bf62edc71d67a5ca2cb40dd50b91bcba89b89"
+          },
+          "logSha256": "a0762ae4bfb2e5b231ffefb4adb5ce0b346ea0497bc7b99d85f164ee0c71db6e",
+          "observedTargetTotal": 1125,
+          "testDuration": "0.03s"
+        },
+        {
+          "name": "service::projects::tests::history_tests::legacy_history_ack_survives_overwritten_companions_and_reopened_store",
+          "crate": "codeswitch-orchestrator",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt161/history-05.result.json",
+            "bytes": 1559,
+            "sha256": "26973a8f12ce99fbd919209ef964d31299906c6416f6a0e28833ca8d03649af2"
+          },
+          "logSha256": "69599891a0b752952c11c9ff2e05d0bc1d92a1a4f85a5811d4a3468b1308fd06",
+          "observedTargetTotal": 2467,
+          "testDuration": "0.12s"
+        },
+        {
+          "name": "commit_engine::execution_receipts::desktop_project::selection::tests::fixed_birth_requires_archive_phase_and_actual_lifecycle_absence",
+          "crate": "codeswitch-storage",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt161/history-06.result.json",
+            "bytes": 1639,
+            "sha256": "2ac8632893d7f12ade8695149ce206afa338b796e1c2ffe4cb4cde874a7b6e3a"
+          },
+          "logSha256": "5c8973651a1f57f1f4a6c9742d78695941bd208acf2911f6882ce0223c5800bb",
+          "observedTargetTotal": 1125,
+          "testDuration": "0.94s"
+        },
+        {
+          "name": "commit_engine::execution_receipts::desktop_project::selection::tests::stopped_or_expired_fresh_write_has_no_effect_but_original_survives_cold_store",
+          "crate": "codeswitch-storage",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt161/history-07.result.json",
+            "bytes": 1694,
+            "sha256": "112e810c084962ead5faeecf936478523ade1a1a6b7979f8c86806abc877f814"
+          },
+          "logSha256": "5ae35606d7c3750465202001ea24527cfa0e282dd81ec0773d45c927ee206a74",
+          "observedTargetTotal": 1125,
+          "testDuration": "0.20s"
+        },
+        {
+          "name": "commit_engine::execution_receipts::desktop_project::selection::tests::modified_companion_and_foreign_owner_never_publish",
+          "crate": "codeswitch-storage",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt161/history-08.result.json",
+            "bytes": 1586,
+            "sha256": "a6e2d90cce25f1b61ce22bcf8cc4f81771acc3cf33613ebb7758f245884371f3"
+          },
+          "logSha256": "6b6d707517059fe1d07b61048c1c29fd3f30d64551fb1fec3b641daab6d87c47",
+          "observedTargetTotal": 1125,
+          "testDuration": "0.17s"
+        },
+        {
+          "name": "commit_engine::execution_receipts::desktop_project::selection::tests::actual_lifecycle_write_invalidates_frozen_source_before_selection",
+          "crate": "codeswitch-storage",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt161/history-09.result.json",
+            "bytes": 1646,
+            "sha256": "5f670332258ba264f413fe6703210e689f0aaaf0d2b43fcf167ee072ca45ec47"
+          },
+          "logSha256": "62a4b4cf51a45aae66c09af87754174ee6e4a8ccbd5f7dd28cccbf5ca16a06d4",
+          "observedTargetTotal": 1125,
+          "testDuration": "0.22s"
+        },
+        {
+          "name": "commit_engine::execution_receipts::desktop_project::selection::tests::missing_original_never_becomes_an_unused_selection",
+          "crate": "codeswitch-storage",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt161/history-10.result.json",
+            "bytes": 1586,
+            "sha256": "5cae40ffff4892b9df9516d2e8a67d6283a46529b0b786c1076366c2ccb24726"
+          },
+          "logSha256": "6dd7dfc0b6c594fbf64a624591a51ec6e64f51c878d6712ad127e3374066749f",
+          "observedTargetTotal": 1125,
+          "testDuration": "0.21s"
+        },
+        {
+          "name": "commit_engine::execution_receipts::desktop_project::tests::legacy_exact_response_is_readable_without_retrofit_but_cannot_supply_fresh_currentness",
+          "crate": "codeswitch-storage",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt161/history-11.result.json",
+            "bytes": 1686,
+            "sha256": "fcf3deacedfb6b3f9b716f07fbe623fdbb3a9ab94e4a6f5fbec94a252f0867c1"
+          },
+          "logSha256": "ed5a4c7e78712eaf3fb43550a5e287af0d195c0bff21834057c412d4e7d38a18",
+          "observedTargetTotal": 1125,
+          "testDuration": "0.03s"
+        },
+        {
+          "name": "commit_engine::execution_receipts::desktop_project::tests::erased_inventory_missing_private_and_forged_primary_never_become_legacy_originals",
+          "crate": "codeswitch-storage",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt161/history-12.result.json",
+            "bytes": 1666,
+            "sha256": "99d67ab752b2377af0044868e82c21ab094bf5fe6476cc128d1547c07dc4c72a"
+          },
+          "logSha256": "f43c01a818a9783beafee4d818acf3aeb6de8695b0f9453f6fe5386255a1d9b8",
+          "observedTargetTotal": 1125,
+          "testDuration": "0.07s"
+        },
+        {
+          "name": "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+          "crate": "codeswitch-orchestrator",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt161/history-13.result.json",
+            "bytes": 1533,
+            "sha256": "c071e37afe69d6bc96d621d01ccddcc3d984d0f6054ae4dfa53f0e8786279018"
+          },
+          "logSha256": "fba61935114722596c00cb715e2c39310f4ee21f13805b76ec4df083cf0f787e",
+          "observedTargetTotal": 2467,
+          "testDuration": "0.04s"
+        },
+        {
+          "name": "service::projects::tests::saved_command_reconciliation_never_reselects_or_rereads_an_old_directory",
+          "crate": "codeswitch-orchestrator",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt161/history-14.result.json",
+            "bytes": 1510,
+            "sha256": "a583fdc9fe9836c56547626aa92411171c492af3b7919f0cccd85b61543c98a1"
+          },
+          "logSha256": "e910bb1170074b0fc279220aad57054a2ab878343bd7c66870d78eacb285c800",
+          "observedTargetTotal": 2467,
+          "testDuration": "0.92s"
+        },
+        {
+          "name": "service::projects::tests::encrypted_reopen_preserves_catalog_and_saved_project_without_replaying_selection",
+          "crate": "codeswitch-orchestrator",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt161/history-15.result.json",
+            "bytes": 1542,
+            "sha256": "3bf79a4f5cb2aefa98ed14b9da6a1306e9fba325b4402377eb8a495c2c69f900"
+          },
+          "logSha256": "e4959202e4e099604a02f965113bd37fe852592583586f0189c8b9bd4c18cc27",
+          "observedTargetTotal": 2467,
+          "testDuration": "2.39s"
+        },
+        {
+          "name": "service::projects::tests::changed_archived_metadata_is_not_restored_from_an_unauthenticated_projection",
+          "crate": "codeswitch-orchestrator",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt161/history-16.result.json",
+            "bytes": 1526,
+            "sha256": "55ad60d7bf23ccd8cc8d90c665b724028969a105c1dc7cdc2aae069401c2382d"
+          },
+          "logSha256": "dc0016f72474a54ffd945d538d37e302aa0ab6a2ade4d436da634a56c5aa1bcd",
+          "observedTargetTotal": 2467,
+          "testDuration": "1.01s"
+        },
+        {
+          "name": "service::projects::tests::an_intact_older_archive_cannot_replace_newer_authenticated_project_history",
+          "crate": "codeswitch-orchestrator",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt161/history-17.result.json",
+            "bytes": 1518,
+            "sha256": "625a0f244aae000b25ab069644b2a0094622a174dbe726350691e60810d9b7cb"
+          },
+          "logSha256": "2143ebf46c805b221aa2a43e9df72cc8f650c389c63379389071239d60cc53d0",
+          "observedTargetTotal": 2467,
+          "testDuration": "4.07s"
+        },
+        {
+          "name": "service::projects::selection::tests::fresh_selection_requires_actual_source_archive_lifecycle_pages",
+          "crate": "codeswitch-orchestrator",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt161/history-18.result.json",
+            "bytes": 1513,
+            "sha256": "83ae3a44ee968f44715e82d0726d9e3632458c6c9d23af724c8ee1160fa71b47"
+          },
+          "logSha256": "1fc20d35f347a24428738aad99ac50d17baaac0a3a5f1e062690bd4d39441254",
+          "observedTargetTotal": 2467,
+          "testDuration": "0.26s"
+        },
+        {
+          "name": "service::projects::selection::tests::lost_fixed_commit_result_recovers_original_without_another_write",
+          "crate": "codeswitch-orchestrator",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt161/history-19.result.json",
+            "bytes": 1521,
+            "sha256": "aa59bf85884cda5f6e23a3fcdfd41d57f7d5988ea95b723d3ef563789e545492"
+          },
+          "logSha256": "1356c4564552c1651829e6c6079719e5ce82da515c540a8b8cea023d114d9c7c",
+          "observedTargetTotal": 2467,
+          "testDuration": "0.30s"
+        },
+        {
+          "name": "service::projects::selection::tests::original_recovery_precedes_stopped_expired_owner_checks",
+          "crate": "codeswitch-orchestrator",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt161/history-20.result.json",
+            "bytes": 1484,
+            "sha256": "3d72ad9ede2fe9c3def4a71b59fca78a645e873bed62debfd8e2fd2dd9f9a3bb"
+          },
+          "logSha256": "b795cf3242bab7c6f80e0c920fef47b2c8c2f9d87b3c286bef9adee18179210e",
+          "observedTargetTotal": 2467,
+          "testDuration": "0.24s"
+        },
+        {
+          "name": "service::projects::selection::tests::stopped_selection_does_not_publish_or_reopen_same_owner",
+          "crate": "codeswitch-orchestrator",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt161/history-21.result.json",
+            "bytes": 1484,
+            "sha256": "33ca117d709102f193f2eff2b2a7f3694cf17e35e2106ed5c4f1c0e9f4c43177"
+          },
+          "logSha256": "b5f15612d680d4b5b3df0b72b870caafb0371ea41a42f4ce7650ceb13bf54b60",
+          "observedTargetTotal": 2467,
+          "testDuration": "0.22s"
+        },
+        {
+          "name": "service::projects::selection::tests::changed_source_rejects_original_owner_without_rebuilding_it",
+          "crate": "codeswitch-orchestrator",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt161/history-22.result.json",
+            "bytes": 1501,
+            "sha256": "302ebf64abfc36288e1de14d91c9c8e343af7f84f08a01c1fb0fcf21baa50cce"
+          },
+          "logSha256": "8c35e6b84db387078309883375f680db6b778d2445ec3ea2cce239d5c9f5e494",
+          "observedTargetTotal": 2467,
+          "testDuration": "0.23s"
+        },
+        {
+          "name": "service::projects::selection::tests::actual_lifecycle_deletion_before_selection_publisher_blocks_write",
+          "crate": "codeswitch-orchestrator",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt161/history-23.result.json",
+            "bytes": 1525,
+            "sha256": "bc055fabc5174bbfb524a7c2d99cbd0e3f9d261919638f8c394856fdfbbc8532"
+          },
+          "logSha256": "6ffa17b8260fe27767b1f8367f796a3489009a33dec0ab80181b8e96f667c57b",
+          "observedTargetTotal": 2467,
+          "testDuration": "0.24s"
+        }
+      ]
+    },
+    {
+      "attempt": 162,
+      "result": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt162/result.json",
+        "bytes": 4665,
+        "sha256": "8347a0a43a66e6b1c3d42733ee63a4cb511b762b2b0896c14efabe49c3a55762"
+      },
+      "allCommands": 4,
+      "exactTestCount": 1,
+      "orchestratorCases": 1,
+      "storageCases": 0,
+      "cases": [
+        {
+          "name": "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+          "crate": "codeswitch-orchestrator",
+          "result": {
+            "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt162/capacity.result.json",
+            "bytes": 1498,
+            "sha256": "a1055384425ae32a8b10a6fe029ff824a0073b43bf8f0ea14c181789eeccd083"
+          },
+          "logSha256": "e38c74aa382af54df25ae4a5c2fc092fb61e210e47095d16808137be4d662b23",
+          "observedTargetTotal": 2467,
+          "testDuration": "1172.72s"
+        }
+      ]
+    }
+  ],
+  "startupFollowups": [
+    {
+      "case": "startup-batch",
+      "result": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/diagnostic-native-attempt158/startup-batch.result.json",
+        "bytes": 1335,
+        "sha256": "aa147e899eaafcfbb0800aa27d4e995ad150b785c6852905cf2f7c332d0899a7"
+      },
+      "status": "passed",
+      "exitCode": 0,
+      "keys": [
+        "id",
+        "name",
+        "externalCeilingMs",
+        "startedAt",
+        "finishedAt",
+        "exitCode",
+        "signal",
+        "directChildClosed",
+        "pid",
+        "timedOut",
+        "parentInterrupted",
+        "spawnError",
+        "childEvidenceError",
+        "signalAttempts",
+        "durationMs",
+        "processGroup",
+        "status",
+        "completeExact",
+        "summaries",
+        "primarySummary",
+        "zeroTestSummaries",
+        "exactNamedCaseSeen",
+        "logSha256",
+        "logBytes",
+        "logFinal",
+        "logDigestMeaning",
+        "descendantsSettled",
+        "furtherCase"
+      ]
+    },
+    {
+      "case": "startup-frame",
+      "result": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/diagnostic-native-attempt158/startup-frame.result.json",
+        "bytes": 1344,
+        "sha256": "3f3c377b022b979d8e8e520cc46ae0b91be7d224ece1b198e07621fed18daa33"
+      },
+      "status": "passed",
+      "exitCode": 0,
+      "keys": [
+        "id",
+        "name",
+        "externalCeilingMs",
+        "startedAt",
+        "finishedAt",
+        "exitCode",
+        "signal",
+        "directChildClosed",
+        "pid",
+        "timedOut",
+        "parentInterrupted",
+        "spawnError",
+        "childEvidenceError",
+        "signalAttempts",
+        "durationMs",
+        "processGroup",
+        "status",
+        "completeExact",
+        "summaries",
+        "primarySummary",
+        "zeroTestSummaries",
+        "exactNamedCaseSeen",
+        "logSha256",
+        "logBytes",
+        "logFinal",
+        "logDigestMeaning",
+        "descendantsSettled",
+        "furtherCase"
+      ]
+    },
+    {
+      "case": "startup-bookkeeping",
+      "result": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/diagnostic-native-attempt158/startup-bookkeeping.result.json",
+        "bytes": 1313,
+        "sha256": "a67dd54d90e5e661cf58eb4ab6ae67e19dff8053df078833715fda2d8e02f0e0"
+      },
+      "status": "passed",
+      "exitCode": 0,
+      "keys": [
+        "id",
+        "name",
+        "externalCeilingMs",
+        "startedAt",
+        "finishedAt",
+        "exitCode",
+        "signal",
+        "directChildClosed",
+        "pid",
+        "timedOut",
+        "parentInterrupted",
+        "spawnError",
+        "childEvidenceError",
+        "signalAttempts",
+        "durationMs",
+        "processGroup",
+        "status",
+        "completeExact",
+        "summaries",
+        "primarySummary",
+        "zeroTestSummaries",
+        "exactNamedCaseSeen",
+        "logSha256",
+        "logBytes",
+        "logFinal",
+        "logDigestMeaning",
+        "descendantsSettled",
+        "furtherCase"
+      ]
+    },
+    {
+      "case": "startup-stop",
+      "result": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/diagnostic-native-attempt158/startup-stop.result.json",
+        "bytes": 1329,
+        "sha256": "d88f0a3de425f6df2109d378ae63e93406c50673e682b53d28c789dad3b03092"
+      },
+      "status": "passed",
+      "exitCode": 0,
+      "keys": [
+        "id",
+        "name",
+        "externalCeilingMs",
+        "startedAt",
+        "finishedAt",
+        "exitCode",
+        "signal",
+        "directChildClosed",
+        "pid",
+        "timedOut",
+        "parentInterrupted",
+        "spawnError",
+        "childEvidenceError",
+        "signalAttempts",
+        "durationMs",
+        "processGroup",
+        "status",
+        "completeExact",
+        "summaries",
+        "primarySummary",
+        "zeroTestSummaries",
+        "exactNamedCaseSeen",
+        "logSha256",
+        "logBytes",
+        "logFinal",
+        "logDigestMeaning",
+        "descendantsSettled",
+        "furtherCase"
+      ]
+    },
+    {
+      "case": "startup-revocation",
+      "result": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/diagnostic-native-attempt158/startup-revocation.result.json",
+        "bytes": 1338,
+        "sha256": "8be748bfb6a03b33cbd089fb876ccbf9b294bb3bd4f9b235245b88c6bbb9a829"
+      },
+      "status": "passed",
+      "exitCode": 0,
+      "keys": [
+        "id",
+        "name",
+        "externalCeilingMs",
+        "startedAt",
+        "finishedAt",
+        "exitCode",
+        "signal",
+        "directChildClosed",
+        "pid",
+        "timedOut",
+        "parentInterrupted",
+        "spawnError",
+        "childEvidenceError",
+        "signalAttempts",
+        "durationMs",
+        "processGroup",
+        "status",
+        "completeExact",
+        "summaries",
+        "primarySummary",
+        "zeroTestSummaries",
+        "exactNamedCaseSeen",
+        "logSha256",
+        "logBytes",
+        "logFinal",
+        "logDigestMeaning",
+        "descendantsSettled",
+        "furtherCase"
+      ]
+    },
+    {
+      "case": "startup-cleanup",
+      "result": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/diagnostic-native-attempt158/startup-cleanup.result.json",
+        "bytes": 1338,
+        "sha256": "568d3cf1244ab5bed27e1bf358ee62816d73c356a9bb072e09c58983d70c2b72"
+      },
+      "status": "passed",
+      "exitCode": 0,
+      "keys": [
+        "id",
+        "name",
+        "externalCeilingMs",
+        "startedAt",
+        "finishedAt",
+        "exitCode",
+        "signal",
+        "directChildClosed",
+        "pid",
+        "timedOut",
+        "parentInterrupted",
+        "spawnError",
+        "childEvidenceError",
+        "signalAttempts",
+        "durationMs",
+        "processGroup",
+        "status",
+        "completeExact",
+        "summaries",
+        "primarySummary",
+        "zeroTestSummaries",
+        "exactNamedCaseSeen",
+        "logSha256",
+        "logBytes",
+        "logFinal",
+        "logDigestMeaning",
+        "descendantsSettled",
+        "furtherCase"
+      ]
+    },
+    {
+      "case": "startup-drift",
+      "result": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/diagnostic-native-attempt158-drift-followup1/startup-drift.result.json",
+        "bytes": 1312,
+        "sha256": "37c66f0b0f50656a4948685a83b69e67800b0bec69150f731248146fe2d4d3e2"
+      },
+      "status": "passed",
+      "exitCode": 0,
+      "keys": [
+        "id",
+        "name",
+        "externalCeilingMs",
+        "startedAt",
+        "finishedAt",
+        "exitCode",
+        "signal",
+        "directChildClosed",
+        "pid",
+        "timedOut",
+        "parentInterrupted",
+        "spawnError",
+        "childEvidenceError",
+        "signalAttempts",
+        "durationMs",
+        "processGroup",
+        "status",
+        "completeExact",
+        "summaries",
+        "primarySummary",
+        "zeroTestSummaries",
+        "exactNamedCaseSeen",
+        "logSha256",
+        "logBytes",
+        "logFinal",
+        "logDigestMeaning",
+        "descendantsSettled",
+        "furtherCase"
+      ]
+    }
+  ],
+  "currentCountEvidence": {
+    "observed162Total": 2467,
+    "basis": "Actual one-case capacity summary has1pass+2466filtered, corroborated by161 history summary. Orchestrator source entries are identical between accepted162 and165. Fresh full-target enumeration still determines the exact live set.",
+    "originalMissingCasesRecoveredBy159": [
+      "supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record",
+      "supervisor_instructions::tests::exact_retry_preserves_original_receipt_and_successful_action_is_single_use",
+      "supervisor_instructions::tests::encrypted_reopen_keeps_history_but_new_core_cannot_reuse_source_authority",
+      "supervisor_instructions::tests::overwritten_decision_instruction_and_progress_projections_fail_authentication"
+    ],
+    "originalMissingNotCoveredBy159_161_162": 585,
+    "caution": "585 describes only the unchanged original missing set compared with these three focused increments; it is not a new runtime count or a claim that other historical evidence does not exist."
+  },
+  "whyNextActionChanges": [
+    "Concurrency159 repairs and passes the exact stalled case with four nearby controls; history161 repairs the legacy catalog recovery and passes23 cases (12orchestrator/11storage); capacity162 passes the original64-project case. These remove known prerequisites to an assembled rerun but cannot substitute for its full result.",
+    "The seven startup failures have individual later passes, but their original157 cause remains unattributed. A complete target run exercises them in their original assembled setting and reveals whether additional baseline failures remain.",
+    "The three remaining endpoint blockers are separate provider/runner target gates. This unfiltered orchestrator library run needs no administrator prompt or loopback alias and adds589 formerly unavailable outcomes plus current integrated regression coverage.",
+    "The accepted165 source already has format, strict Clippy and actual Rust1.88 passes; this action addresses missing runtime coverage, not repeated lint/build gates. A future full candidate and installed acceptance are still required."
+  ],
+  "runnerReview": {
+    "candidate": {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion167/orchestrator167.mjs",
+      "bytes": 8502,
+      "sha256": "26f6697783a2e077a49a2b297d4c4b55c503c2fd969f1a8050c8451c124ebe36"
+    },
+    "verdict": "No material blocker found in this disabled existing-primitives runner.",
+    "checks": {
+      "original157 section digest/count exact": true,
+      "all29 focused logs and results verified": true,
+      "orchestrator source unchanged162to165": true,
+      "actual162 target2467": true,
+      "159 covers four formerly uncompleted names": true,
+      "disabled one flag": true,
+      "exact unfiltered default target": true,
+      "list then serial target": true,
+      "no ignored/features/skip alteration": true,
+      "exclusive output and retained activity fence": true,
+      "aborted blocks new command": true,
+      "actual complete name set required": true,
+      "summary no filtered or measured": true,
+      "pass requires actual exit0 and no failed cases": true,
+      "final pass requires complete source and selection": true,
+      "source unchanged accepted165 and after": true,
+      "root owner settlement separate": true,
+      "canceled host operation pin": true
+    },
+    "knownLimits": [
+      "No execution, syntax command, tests, source snapshots, host mutation or root source edits were performed by this review.",
+      "Existing runCommand records direct-child close; unknown/interrupted/negative/nonzero outcomes cannot meet final exit0 acceptance. Root must separately verify actual outer completion and descendant settlement before removing the fence.",
+      "Output records are synchronous exclusive writes, not a new fsync/power-loss guarantee. Missing records or final source failures keep the attempt failed-or-incomplete.",
+      "Existing ignored cases must be reported individually and remain unqualified. Fresh enumeration and final name/summary accounting are authoritative; no additional ignored/skip flags are authorized.",
+      "Actual source and executable content remain subject to the run before/after guards. No whole-workspace, endpoint, provider or installed pass follows from this target."
+    ]
+  }
+}

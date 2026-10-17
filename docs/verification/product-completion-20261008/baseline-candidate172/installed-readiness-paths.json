@@ -1,0 +1,91 @@
+{
+  "at": "2026-10-17T07:49:52.985591+00:00",
+  "scope": "BASE-02 named path readiness only",
+  "reviewer": "/root/browser_recovery",
+  "leadNamedPathRecheck": [
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/aarch64-apple-darwin/debug/bundle/macos/CodeSwitchOS.app",
+      "exists": false
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20261006-cf624af/CodeSwitchOS.app",
+      "exists": true,
+      "kind": "directory"
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20261006-cf624af/CodeSwitchOS.app/Contents/MacOS/codeswitch-desktop",
+      "exists": true,
+      "kind": "regular-file"
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20261006-67b2d67/CodeSwitchOS.app",
+      "exists": true,
+      "kind": "directory"
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20261006-67b2d67/CodeSwitchOS.app/Contents/MacOS/codeswitch-desktop",
+      "exists": true,
+      "kind": "regular-file"
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20261005-0c05941/CodeSwitchOS.app",
+      "exists": true,
+      "kind": "directory"
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20261005-0c05941/CodeSwitchOS.app/Contents/MacOS/codeswitch-desktop",
+      "exists": true,
+      "kind": "regular-file"
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Application Support/dev.codeswitchos.desktop/verification-profiles/core-beta-20261005-0c05941-workbench",
+      "exists": true,
+      "kind": "directory"
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/baseline155-preserved-profile-r8mrpc_u/core-beta-20261005-0c05941-workbench",
+      "exists": true,
+      "kind": "directory"
+    },
+    {
+      "path": "/private/tmp/codeswitch-acceptance-20261005-8ba72de/workbench",
+      "exists": false
+    },
+    {
+      "path": "/private/tmp/codeswitch-acceptance-20261006/codex",
+      "exists": false
+    },
+    {
+      "path": "/private/tmp/codeswitch-acceptance-20261006/claude",
+      "exists": false
+    }
+  ],
+  "buildCommand": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "tauri",
+    "build",
+    "--debug",
+    "--target",
+    "aarch64-apple-darwin",
+    "--bundles",
+    "app"
+  ],
+  "targetDir": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f",
+  "profile": "core-beta-20261005-0c05941-workbench",
+  "historyRun": "524355d0-bef0-4089-8bf1-3b9ad0af836d",
+  "historyRevisions": [
+    1,
+    4
+  ],
+  "pending": [
+    "original172 final source and owner settlement",
+    "recheck output slot before build",
+    "source/artifact/signature verification and separate staging",
+    "space, signing usability, unlocked desktop/key access",
+    "installed startup/Context/Search/exact history/selection-clear/quit-reopen"
+  ],
+  "limits": "No bundle/profile content read, hashing, signature verification, Keychain/database access, app launch, build or host change. Existing paths do not establish integrity or installed acceptance. Missing historical repositories must not be recreated to settle original work.",
+  "qualificationAccepted": false
+}

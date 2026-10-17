@@ -1,0 +1,23 @@
+{
+  "enabled": false,
+  "predecessor": {
+    "sourceSha256": "a3f6cb169224dac1109220017daedea4b1203815f5cad7369b79426abedd23a6",
+    "sourceIdentitySha256": "5d5a434ce95c0aab16a245d296911838a0349b0c95e10d69d9b620d3ef7964c6",
+    "sourceAfterSha256": "91d8dbb27e3e1eff3f0cd8a3279f502bdfdb3075c5b122fc84d0972fb271488b",
+    "resultSha256": "f553d973a669c468431f040a59b94259c1b8bc8f6b08bb914756ba41e7a5ec36",
+    "settlementSha256": "d407efe3ecad2efd2da969e611a75c4c6e99aabd2d7fe4dd11900bae322c12f3",
+    "verificationSha256": "9e0386f14a8a5ee6337a89f16a08133fe33aa27d00e5f359bfc38db412a185dc"
+  },
+  "helpers": {
+    "runCommandSha256": "767116623839dae2ef20f4f1508e1ce3102e1092a302d3e23cd5eda53d26489d",
+    "releaseEvidenceSha256": "b5b2372b0c3069a37cf2dc02000176903f66f90557f2fe1b4b3483dcd1c3c959"
+  },
+  "originalSelectionSha256": "782b77f9d1182db34ce09d1df3c3826109be11950c5792863c617e08ea5bb62b",
+  "patch": {
+    "manifestPath": "target/completion171/initialization-diagnostics/manifest-v2.json",
+    "manifestSha256": "649ff294fc8b54ff37773e7048e0244b7f51f185afebc830ff858496e0ff9139",
+    "patchSha256": "16c17e1119b729f075974012d1f995c9426f70edbc21acb4bf6d9a6ff0e5461c",
+    "reviewPath": "target/completion171/initialization-diagnostics/independent-review-v2.json",
+    "reviewSha256": "ec5d063c7da1a8cd6a8d3a7f7eb1c7b626f961cc5521c44bed0d39bb102daca9"
+  }
+}

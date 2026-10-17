@@ -1,0 +1,22 @@
+{
+  "name": "workspace-observation",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "workspace_observation",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "status": "not-run",
+  "reason": "Prerequisite or evidence failure prevented a completed result.",
+  "sourceStable": null,
+  "sourceVerification": "Source captured before first command and after last; root must preserve the sole native lane and no concurrent source writes."
+}

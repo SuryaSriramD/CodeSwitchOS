@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "reviewer": "git_recovery",
+  "scope": "BASE-03 diagnostic-only own-child stack sampler source review; no execution by reviewer",
+  "harness": {
+    "path": "target/completion153/lead/profile-navigation.mjs",
+    "sha256": "f9219bd47ad67aa8d39247cc5b8a85e2b8b3a45f10ce6ec27a91fd3f7410ae8d"
+  },
+  "verdict": "source-review-clear-for-single-diagnostic-run",
+  "verified": [
+    "Checks prior native152 sourceStable outcomes and exact current source equality against source-after before launching the fixture.",
+    "Extracts one exact logged admission executable path, validates private target prefix and basename, hashes current bytes and retains the before/after artifact hash. It explicitly makes no retroactive native152 binary-byte claim.",
+    "Uses existing nativeEnvironment/prepareRunner; scoped orchestrator test selection can build only the standard offline/locked private runner helper, with no desktop staging. Captures helper path and before/after digest separately.",
+    "Spawns the one exact unchanged navigation test filter at the orchestrator crate cwd, one test thread, shell disabled. No production source edit, test reorder, limit or deadline change.",
+    "Invokes absolute /usr/bin/sample only against the PID returned by that newly spawned test process, for90 seconds/10ms interval with mayDie. No process-name search or attachment to existing user applications.",
+    "Both test and sampler await close rather than exit, so stdout/stderr drainage precedes log hashing. The corrected artifact wording and helper identity checks are present.",
+    "Records child/sampler outcomes, source/binary/helper stability and sample/log hashes. Diagnostic success is separate from the test outcome; existing assertion failure is retained. Sampling can perturb timing and no test/candidate acceptance or speedup is claimed."
+  ],
+  "interpretationLimits": [
+    "Verify the final exact test output and nonempty relevant stacks before drawing a cost conclusion; a successful sampler exit alone does not prove the intended hot path was sampled.",
+    "Profile samples identify observed stacks, not independent per-function elapsed-time sums; recursive/ancestor counts cannot be added as disjoint time.",
+    "Unexpected spawn/sample failure or missing sample preserves a failed/incomplete diagnostic, not acceptance. Source snapshots and digests apply to this diagnostic run only."
+  ],
+  "dependenciesReviewed": {
+    "scripts/runner-packaging.mjs": "0e8ad629cc4f2026fabcacfdbdb5d6aee9e1b9169464f42fb8ce7f32b43d1266",
+    "scripts/native-environment.mjs": "15944216f19c9630eaaeef4715ac65dcf42821259d1ee7fd2f58e11c27dc8eae",
+    "scripts/release-evidence.mjs": "b5b2372b0c3069a37cf2dc02000176903f66f90557f2fe1b4b3483dcd1c3c959"
+  },
+  "notPerformed": [
+    "Harness execution",
+    "Cargo/compiler or runtime sampling",
+    "Root source/Progress changes",
+    "Network/host configuration changes"
+  ]
+}

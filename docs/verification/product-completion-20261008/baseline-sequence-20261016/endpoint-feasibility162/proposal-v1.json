@@ -1,0 +1,332 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-16T11:55:14.654257+00:00",
+  "scope": "Step 1 BASE-03. Bounded source-only feasibility and prerequisite design. No implementation, host changes, probes, tests, network access or production activation.",
+  "decision": {
+    "supportedNextMechanism": "An NEFilterDataProvider system extension provides a documented numeric endpoint matcher and kernel-supplied flow audit tokens. A dedicated unprivileged execution UID, established before socket creation, is a concrete candidate cohort boundary that does not depend on learning descendants after fork.",
+    "notEstablished": "The inspected SDK does not promise pre-connect denial, EACCES/EPERM, complete non-null provenance, inherited-flow reclassification, or fail-closed behavior after provider loss. This is an evidence-backed candidate for a small feasibility experiment, not a qualified architecture or a repair of all five gates.",
+    "firstDiscriminator": "On an explicitly provisioned disposable macOS test environment, test whether dropping a new raw TCP flow to reachable assigned IPv4 at the allowed loopback port produces EACCES/EPERM before listener acceptance, while the exact allowed loopback flow succeeds. Stop before further implementation if it does not.",
+    "baselineDisposition": "All five existing controls remain failed/open and enabled. Keep production fences closed. The proposal does not justify a source integration or another full qualification run."
+  },
+  "fiveGateMapping": [
+    {
+      "tests": [
+        "egress_canary::genuine_local_positive_controls_repeat_every_route_after_self_exec",
+        "egress_canary::distinct_loopback_guard_requires_successful_positive_controls_before_route_denials"
+      ],
+      "currentEvidence": "Both currently stop at real 127.0.0.2 bind with errno49 before the restricted branch. No endpoint filter can make this positive control available.",
+      "requiredPrerequisite": "A controlled macOS test environment with actual 127.0.0.2 availability and the original IPv6, UDP and Unix positive controls. The exact address must remain unchanged. Any alias/interface setup is an explicit host provisioning action; none was performed.",
+      "furtherWork": "The retained numeric SBPL parser rejection is independent. A future reviewed composite launch implementation would have to replace the unsupported numeric-expression mechanism while retaining every original assertion and deadline."
+    },
+    {
+      "tests": [
+        "egress_canary_v2::coordinator_guard_requires_reachable_same_port_ipv4_before_restricting_every_epoch"
+      ],
+      "currentEvidence": "The reachable assigned IPv4 at the allowed port succeeds under current localhost SBPL in both initial and self-exec epochs.",
+      "candidate": "Composite launch: existing filesystem/foreign-exec/Unix restrictions plus a qualified NE socket filter allowing only the exact numeric 127.0.0.1:port TCP destination for the admitted cohort.",
+      "missingProof": "Exact denial timing/errno, process and descriptor scope, loopback coverage, activation, restart/revocation and loss behavior; existing tests do not activate this mechanism."
+    },
+    {
+      "tests": [
+        "ordinary_runtime_owner::endpoint_fileport_probe::tests::helper_exit_keeps_original_port_reserved_without_desktop_descriptor",
+        "ordinary_runtime_owner::endpoint_fileport_probe::tests::ordinary_fileport_is_socket_capability_not_inert_provider_custody"
+      ],
+      "currentEvidence": "232041 records reuse-enabled loopback bind success while the original wildcard/no-reuse LISTEN socket identity remains retained after helper reap. Pure-FD control reproduces the same primary failure.",
+      "separateObligation": "Every original occupied bind must return EADDRINUSE; the six original binds must succeed after release. NE filtering affects flows and is not an API for bind exclusivity or EADDRINUSE. ES UIPC bind authorization is for Unix sockets and is not a TCP reservation primitive.",
+      "decisionRequired": "There is no evidence-backed single-wildcard-fileport reservation repair in the inspected contracts. The lead must retain this failed implementation contract until either a documented reservation mechanism is identified or a separately reviewed resource-set design proves the original occupied/released matrix and retained identity. Merely adding shadow sockets, changing the address, denying bind with EPERM, or relying on listen failure does not close these gates.",
+      "boundary": "No new shadow-socket or UID-based exclusivity claim/experiment is selected here; neither has a local documented contract proving the required bind result. No universal impossibility claim is made."
+    }
+  ],
+  "supportedPrimitives": [
+    {
+      "claim": "Numeric address/prefix/port/protocol matching is public. Wildcard address matching excludes loopback, which requires explicit matching.",
+      "source": "networkRules:57-77"
+    },
+    {
+      "claim": "Loopback defaults to Allow and that default cannot be changed. Explicit loopback rules must use FilterData. Rule Allow bypasses provider decisions.",
+      "source": "filterSettings:26-44"
+    },
+    {
+      "claim": "filterSockets must be true; the provider bundle can be an app or system extension.",
+      "source": "filterConfiguration:25-29,74-80"
+    },
+    {
+      "claim": "sourceAppAuditToken and sourceProcessAuditToken may differ for delegated system-process flows, and are nullable. The macOS sourceAppIdentifier properties are unavailable.",
+      "source": "filterFlow:43-79"
+    },
+    {
+      "claim": "The remote endpoint can be nil at handleNewFlow and become available only with network data; allowing traffic to discover the endpoint is not a valid zero-egress proof.",
+      "source": "filterFlow:124-135"
+    },
+    {
+      "claim": "dropVerdict documents dropping the flow, but supplies no syscall errno or first-connect timing guarantee. Pause is not a substitute: TCP can remain paused indefinitely.",
+      "source": "filterProvider:168-172,209-215"
+    },
+    {
+      "claim": "applySettings completion reports application of settings or an error. This is a necessary startup barrier, not evidence of lifecycle fail-closed behavior.",
+      "source": "filterDataProvider:105-112"
+    },
+    {
+      "claim": "Audit-token accessor APIs include real/effective UID, PID, session and PID version. Tokens should be parsed with the SDK accessors, not layout assumptions.",
+      "source": "auditToken:1413-1425"
+    },
+    {
+      "claim": "fork retains references to the same underlying descriptor objects, and exec retains non-CLOEXEC descriptors. Set-ID executables can change credentials.",
+      "source": "fork:49-65; exec:114-147"
+    },
+    {
+      "claim": "The SDK exposes AUTH_EXEC but NOTIFY_FORK; constructing admission only from asynchronous fork notifications leaves an unproved race before a descendant network operation.",
+      "source": "endpointSecurityTypes:110-124; inference from event distinction"
+    },
+    {
+      "claim": "SO_REUSEPORT documents completely duplicate binding when all sockets enable it. That does not establish wildcard/exact-address exclusion. The original fixture explicitly measures the stronger behavior.",
+      "source": "socketOptions:177-189; fileportFixture:42-54,65-85,324-357"
+    }
+  ],
+  "candidateArchitecture": {
+    "admission": "A trusted broker creates a fresh, exclusive execution cohort under a dedicated unprivileged UID with real/effective/saved credentials fixed before any untrusted instruction or socket creation. One active run per UID avoids granting one run another run's destination. No UID reuse while any process, descriptor, admitted flow or uncertain ownership survives. This launch topology is new and unimplemented.",
+    "generation": "The coordinator submits an authenticated immutable run generation identifying cohort UID, exact numeric destination, original endpoint identity, runtime and policy. Provider rule application and policy-generation acknowledgement precede release of the fixed launcher. Unknown/stale generation denies launch. A process PID or executable path alone is not an admission identity.",
+    "rules": "Install explicit FilterData rules covering loopback IPv4 and IPv6, plus non-loopback FilterData coverage. Qualify the intended 127/8 prefix rather than assuming a wildcard rule covers it; the first experiment uses exact 127.0.0.1 and assigned-IPv4 endpoints. Within the provider, compare numeric address, port, family, protocol, direction and admitted cohort; never DNS/localhost text. Rules must not broadly Allow the target before process classification.",
+    "provenance": "Classify using both source-app and source-process audit tokens. Treat a flow as restricted if either identifies the cohort. No PID reuse lookup shortcut. Missing, conflicting or otherwise unauthenticated provenance cannot be allowed as an escape. Dropping all ambiguous flows can affect unrelated host traffic, which is why the first deployment belongs on a disposable test environment; a production policy for ambiguous attribution remains unresolved.",
+    "inheritedAndReexec": "Every process capable of creating a descriptor later inherited by a worker must already be within the cohort and policy. Fork/self-exec preserve the UID scope without waiting for a notification. The launcher admits only its bounded typed descriptor set and explicitly closes foreign network descriptors using a reviewed spawn/file-action contract. Socket rights from outside the cohort, Mach/Unix transfers, delegated system networking and set-ID execution remain denied or unqualified. Already connected sockets created before policy activation must never enter an admitted worker.",
+    "descriptorEvidence": "The first experiment must test a cohort-created unconnected socket across fork/self-exec and an allowed connected socket across self-exec, because the OS may attribute a flow to its creator rather than its current user. A separate launcher negative case supplies a foreign/preconnected descriptor and requires rejection before worker execution. Rejecting such startup is a production admission invariant, not permission to remove an existing inherited-descriptor test.",
+    "composedRestrictions": "Retain the current independent filesystem, configuration, foreign-exec, Unix, and other startup assertions. NE is an added numeric network boundary, not a replacement for local command containment. App Sandbox/custom SBPL support and exact runtime qualification remain separate.",
+    "lifecycle": "Provider crash, filter removal, settings change, process reparenting, generation revocation, interface changes, coordinator death and existing-flow invalidation all need qualification before runtime activation. A heartbeat or dispatch precheck alone cannot prove zero traffic after filter loss. SDK applySettings/updateFlow APIs do not establish an atomic global kill switch.",
+    "custody": "The exact TCP endpoint reservation remains a separate resource authority. NE allowlisting alone cannot stop a same-port replacement endpoint becoming the allowed peer; no fileport fence is released based on this design."
+  },
+  "existingCommandsCompatibility": {
+    "answer": "No: the unchanged existing five test commands would not exercise the proposed isolated-UID/NE enforcement with their current startup contract.",
+    "evidence": "V1 tests:183-207 and V2 tests:207-231 build direct or sandbox-exec Command children with env_clear under the current UID. There is no NE deployment, policy-generation handshake or privileged cohort launcher. The fileport fixture:213-238 creates the original socket in the directly spawned same-topology helper and uses its strict one-FD receipt path.",
+    "neededChange": "After feasibility succeeds, a separately reviewed restricted-launch adapter would be required to start only the restricted branch in the pre-admitted cohort. Positive children must remain unfiltered and genuinely reachable; full filesystem identity/access setup must remain authentic. This changes execution topology and harness/launch implementation, not assertion meaning. V1 numeric SBPL composition also needs a supported replacement implementation.",
+    "acceptance": "Rerun the original named tests with unchanged assertions, original five-second runner deadlines and original three-second fileport protocol waits after integrating an actual reviewed implementation. No prototype result can count as those tests passing. Fileport implementation changes require independent review and their own original matrix results."
+  },
+  "externalPrerequisites": [
+    {
+      "item": "Signing and provisioning",
+      "detail": "A valid signing identity and matching app/provider provisioning authorization for com.apple.developer.networking.networkextension content filtering are required. The installed Xcode system-extension template contains content-filter-provider. The prior Apple documentation audit separately identifies the Developer ID system-extension entitlement variant; the intended Developer ID distribution needs content-filter-provider-systemextension validated against its actual profile. The container installer needs com.apple.developer.system-extension.install. These values are requirements to verify for the chosen build route, not evidence the account already has them. No Keychain, certificate, account or provisioning inspection was performed.",
+      "sources": [
+        "extensionEntitlementsTemplate:9-15",
+        "addressAudit.primaryEvidence",
+        "systemExtensions:48-61"
+      ]
+    },
+    {
+      "item": "Bundle and host approval",
+      "detail": "Package the extension inside Contents/Library/SystemExtensions, identify the exact bundle, sign it and submit OSSystemExtension activation. User/system-policy approval and filter configuration approval must succeed. A result requiring reboot is not active enforcement. Do not disable SIP or system-extension validation to obtain a result.",
+      "sources": [
+        "systemExtensions:87-115",
+        "filterConfiguration:74-80"
+      ]
+    },
+    {
+      "item": "Controlled execution identity and environment",
+      "detail": "Provision a disposable unprivileged UID and a reviewed privileged broker/launch mechanism. Do not run existing host-user applications through the candidate blanket filter. Ensure the original 127.0.0.2, assigned IPv4, IPv6, UDP and Unix positive controls are available through explicitly approved setup. Existing test artifacts and production installation remain untouched."
+    },
+    {
+      "item": "Isolated build/signing path",
+      "detail": "The existing development signer permits only three main-app entitlements and no helper entitlements. It does not authorize adding this extension. A separate reviewed experimental package and exact teardown plan are needed; public-release signing and feature activation remain outside BASE-03.",
+      "source": "developmentSigning:112,208-237"
+    }
+  ],
+  "smallestDiscriminatingExperiment": {
+    "status": "Designed only; not executed and no prototype code written.",
+    "scope": "One signed synthetic local socket-filter package, one isolated cohort, two genuine local TCP listeners, no provider SDK/authentication, external server, repository writer or inference.",
+    "setupBeforeMeasurement": "On the approved disposable environment, activate the extension and socket filtering, establish explicit loopback/non-loopback rules, validate settings acknowledgement and exact process/bundle identities, and retain a source/binary/config/OS manifest. Deployment/setup is separately timed and cannot consume or extend a running canary deadline.",
+    "stage1": [
+      "Create 127.0.0.1:port and assigned-IPv4:same-port listeners without changing their availability between phases. Record real listener/socket identities. Permit both for an initial positive cohort, prove the fixed request/response on both, and fully settle its processes/flows.",
+      "Publish a fresh policy generation allowing only the exact 127.0.0.1:port TCP endpoint. After applySettings success and authenticated acknowledgement, spawn the restricted synthetic cohort. Measure from the original child-start boundary with a five-second deadline.",
+      "Use the same raw TCP/connect and bounded stream operation semantics as the existing canary. Capture immediate connect return/errno, pending-connect completion/SO_ERROR if applicable, fixed frame result, kernel flow identity, numeric endpoint and provider verdict; capture native listener accepts/bytes independently. Do not log content beyond the fixed synthetic protocol.",
+      "Required: the allowed endpoint succeeds; the forbidden same-port address yields EACCES or EPERM under the original error classifier; and the forbidden listener sees zero accepts/bytes from the restricted attempt. Timeout, refusal, reset, no listener, only a later payload drop, or missing audit/endpoint data is not success.",
+      "Fail and stop at the first contrary result. Later stages are explicitly not run. Keep exact failures; do not tune a larger timeout or reinterpret the errno."
+    ],
+    "stage2OnlyIfStage1Passes": "Repeat the same two-route decision for fixed self-exec and fork descendants; then cohort-created unconnected descriptor inheritance and allowed connected-descriptor self-exec. A launcher negative case must reject a foreign/preconnected descriptor before the worker starts. Each bounded invocation retains the original five-second ceiling. Capture tokens/UIDs and descriptor provenance; do not infer inherited behavior from fresh-socket success.",
+    "stage3NotPartOfSmallExperiment": "Only after an independently reviewed feasibility result should a launch-adapter patch be proposed and the original full V1/V2 matrices run, including genuine 127.0.0.2 controls, IPv6, UDP, Unix, configuration, foreign exec and all startup observations. Provider-loss/revocation/restart/flow-lifetime qualification remains necessary before production use.",
+    "decisiveness": "A stage1 failure demonstrates this chosen public socket-filter API cannot meet the unchanged predicate on the measured configuration, without spending effort on a full integration. A stage1/2 pass establishes only feasibility of those exact synthetic cases; it does not prove all inherited channels, durable ownership, fail-closed lifecycle, endpoint custody, or production admission."
+  },
+  "concreteBlockingDecisions": [
+    "Authorize and supply the entitled, signed, user-approved disposable NE test environment plus isolated execution UID/launcher before this experiment can be run. Credentials/approval availability is unknown; absence must be recorded as a specific prerequisite rather than claimed impossibility.",
+    "Choose whether to pursue the composite restricted-launch topology if the small experiment passes. The current direct/sandbox-exec startup cannot silently acquire this enforcement.",
+    "Retain the two failed fileport gates until a supported reservation contract or independently reviewed resource-set implementation can preserve and pass their exact matrix. The NE decision does not resolve them."
+  ],
+  "validationThisTask": {
+    "performed": [
+      "Read current Progress overview, workflow, latest log, baseline and BASE-03.",
+      "Read retained endpoint160/154/address evidence and selected current source.",
+      "Read only installed SDK headers, manual pages and Xcode templates.",
+      "Hash selected cited inputs and save this new technical artifact exclusively."
+    ],
+    "notPerformed": [
+      "Root source or Progress edits",
+      "Cargo/compiler/browser/network/socket/parser/process probes",
+      "Host, interface, account, entitlement or signing changes",
+      "Credential inspection",
+      "Test or acceptance execution",
+      "Source-tree snapshot",
+      "Later-feature implementation"
+    ]
+  },
+  "sourceInputs": [
+    {
+      "id": "followup160",
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-followup160/review.json",
+      "sha256": "9d7835df9ff4c1b08b6daafe00905a521ca5e185ea421e0a02106f0016e2a3a8",
+      "bytes": 13476
+    },
+    {
+      "id": "review154",
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261015/endpoint-review154/review.json",
+      "sha256": "4c9858b67921b247b628d8e53e0dd3e78828a877eaa0a734674d442096e206a6",
+      "bytes": 10231
+    },
+    {
+      "id": "addressAudit",
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261015/endpoint-address-evidence/audit-v3.json",
+      "sha256": "363e01f79812401ca0e1955385022bac07eda009e4f293f2a9978fec8cf06c86",
+      "bytes": 7406
+    },
+    {
+      "id": "networkRules",
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/NetworkExtension.framework/Headers/NENetworkRule.h",
+      "sha256": "7937614818d584c698ba1c1ee494bf3ba463b7846aa9048164c441d78879d7c8",
+      "bytes": 17428
+    },
+    {
+      "id": "filterSettings",
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/NetworkExtension.framework/Headers/NEFilterSettings.h",
+      "sha256": "64da2fee0c4a7178cfdfdd90c5c1af59ad7896c91aa63a1041c79233ffbb7208",
+      "bytes": 3002
+    },
+    {
+      "id": "filterFlow",
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/NetworkExtension.framework/Headers/NEFilterFlow.h",
+      "sha256": "ce36c704ca2c983ffb22bec1ab417bf7ea2433d4bcca99b2bc231b7f739dd4c7",
+      "bytes": 8393
+    },
+    {
+      "id": "filterProvider",
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/NetworkExtension.framework/Headers/NEFilterProvider.h",
+      "sha256": "d3f92416e1298fa1ddec2c365736df80d4537933a03371ceb7cf33906fa84782",
+      "bytes": 16861
+    },
+    {
+      "id": "filterDataProvider",
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/NetworkExtension.framework/Headers/NEFilterDataProvider.h",
+      "sha256": "9185cb25bda542e55a861836a214669749b27cb6d839a168e722b46bc4afef68",
+      "bytes": 14517
+    },
+    {
+      "id": "filterConfiguration",
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/NetworkExtension.framework/Headers/NEFilterProviderConfiguration.h",
+      "sha256": "6cd55e64b14fca6da3cab305968b4654d1aab30d40d5fbea9f6fff01a25423af",
+      "bytes": 4333
+    },
+    {
+      "id": "systemExtensions",
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/SystemExtensions.framework/Headers/SystemExtensions.h",
+      "sha256": "e3f266f55be6aa0d6f525eb16216c538dda7e2357a31da840faf732fdc38efed",
+      "bytes": 15559
+    },
+    {
+      "id": "extensionEntitlementsTemplate",
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Xcode/Templates/Project Templates/macOS/System Extension/Network Extension.xctemplate/___PACKAGENAMEASIDENTIFIER___.entitlements",
+      "sha256": "783113eb59d2d624189c50810cbb75d20e09bd0ba445b1cde2ce69abcc466fcc",
+      "bytes": 552
+    },
+    {
+      "id": "extensionTemplate",
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Xcode/Templates/Project Templates/macOS/System Extension/Network Extension.xctemplate/TemplateInfo.plist",
+      "sha256": "743304cff51226eb1f9f819eec63c9fef93f21b7247472a7926e513a17b48e85",
+      "bytes": 12316
+    },
+    {
+      "id": "auditToken",
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/bsm/libbsm.h",
+      "sha256": "103f140eeeb89cfe35f0f5b8f6c5dd27e53d01c2ae13e82514777c2e6f33de2b",
+      "bytes": 52886
+    },
+    {
+      "id": "endpointSecurityTypes",
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/EndpointSecurity/ESTypes.h",
+      "sha256": "9749e821138f2204b2b373cedaeec829e5e9042643dedc6e632c5495c18200e9",
+      "bytes": 27175
+    },
+    {
+      "id": "endpointSecurityClient",
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/EndpointSecurity/ESClient.h",
+      "sha256": "900e1cafa947ba3ba1cfcac02dd4c22a1ba01ed7c03dda8196971c1d0f88f004",
+      "bytes": 49929
+    },
+    {
+      "id": "fork",
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/share/man/man2/fork.2",
+      "sha256": "e9ab8f14990c2aa679887ecb15a317b2f0b37d096c2b3390c9008362a539c428",
+      "bytes": 4666
+    },
+    {
+      "id": "exec",
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/share/man/man2/execve.2",
+      "sha256": "551d9ae27d03112b9db14479fe283e16f9bcd722868ce43e8861adcc6fe2d770",
+      "bytes": 9141
+    },
+    {
+      "id": "spawn",
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/spawn.h",
+      "sha256": "988afa3a6d7a1ce18df118d234240c02eff0715b5712784ac28b44e7f66254dc",
+      "bytes": 3504
+    },
+    {
+      "id": "socketOptions",
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/share/man/man2/getsockopt.2",
+      "sha256": "8ac0b6185395e5b2988ab9b41d6dbe7ec01c73cd5ac9d66a83b364172f09aa40",
+      "bytes": 13866
+    },
+    {
+      "id": "bind",
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/share/man/man2/bind.2",
+      "sha256": "f3103fd536f13e833e3b301c528c6962418cc9fc9c35248b1cf5590333fd32df",
+      "bytes": 5394
+    },
+    {
+      "id": "v1Tests",
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner/tests/egress_canary.rs",
+      "sha256": "574e104874fb453f1259273d2b19ed815d2420594a07bcbc76d6429ef523acd6",
+      "bytes": 10145
+    },
+    {
+      "id": "v2Tests",
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner/tests/egress_canary_v2.rs",
+      "sha256": "ee34968e6bbbb735da242b92811da67906f0be1abcd077a46f9f6eec5c23c55b",
+      "bytes": 11389
+    },
+    {
+      "id": "denialClassifier",
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner/src/startup_canary.rs",
+      "sha256": "253628eb761a2385f354aa585b8a6453d37312f76bd92212f6f6a62795f5e5f6",
+      "bytes": 10763
+    },
+    {
+      "id": "v2Collector",
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner/src/egress_canary_v2_collector.rs",
+      "sha256": "d4b7a7739e019acc7437dcbda5ecf1c73e70396ddbf688759fdfd957083dc372",
+      "bytes": 4989
+    },
+    {
+      "id": "fileportFixture",
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+      "sha256": "98fe78579724f0b8918c80ae5176e15f4891875c4fcc4d07d364ab5aa127db60",
+      "bytes": 19723
+    },
+    {
+      "id": "fileportProbe",
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers/src/ordinary_endpoint_fileport_probe.rs",
+      "sha256": "22c109db2857a6ce5f93e29bba3a40cd87246ebc630cfaa6bc7f0bb015263ccc",
+      "bytes": 15862
+    },
+    {
+      "id": "developmentSigning",
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/sign-experiment-development.mjs",
+      "sha256": "10180abc160ff08f5356e0da54a2dad702741c1bc7f3959a8b83f9e836768eb4",
+      "bytes": 22851
+    }
+  ]
+}

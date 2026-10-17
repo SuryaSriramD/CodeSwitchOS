@@ -1,0 +1,127 @@
+{
+  "activeStep": 1,
+  "workItem": "BASE-03",
+  "status": "failed",
+  "passed": 56,
+  "failed": 12,
+  "ignored": 0,
+  "sourceStable": true,
+  "everyFilterSelected": true,
+  "outcomes": [
+    {
+      "name": "format",
+      "status": "passed",
+      "sourceStable": true,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "clippy",
+      "status": "passed",
+      "sourceStable": true,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "minimum-rust",
+      "status": "passed",
+      "sourceStable": true,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "storage-fixed-dependencies",
+      "status": "passed",
+      "sourceStable": true,
+      "passed": 29,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "orchestrator-source-controls",
+      "status": "failed",
+      "sourceStable": true,
+      "passed": 8,
+      "failed": 1,
+      "ignored": 0
+    },
+    {
+      "name": "desktop-historical-failures",
+      "status": "passed",
+      "sourceStable": true,
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "integration-admission-sentinel",
+      "status": "passed",
+      "sourceStable": true,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "integration-admission",
+      "status": "failed",
+      "sourceStable": true,
+      "passed": 9,
+      "failed": 10,
+      "ignored": 0
+    },
+    {
+      "name": "integration-storage-volumes",
+      "status": "passed",
+      "sourceStable": true,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "orchestrator-historical-failures",
+      "status": "failed",
+      "sourceStable": true,
+      "passed": 4,
+      "failed": 1,
+      "ignored": 0
+    }
+  ],
+  "failedCases": [
+    "experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof",
+    "tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts",
+    "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+    "tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision",
+    "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+    "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+    "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+    "tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once",
+    "tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect",
+    "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+    "tool_approvals::user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply",
+    "worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease"
+  ],
+  "historicalCohort": {
+    "selected": 30,
+    "passed": 19,
+    "failed": 11
+  },
+  "deadlineDiagnostic": {
+    "currentLiveCalls": 10,
+    "totalSeconds": 3.109197959,
+    "maximumMilliseconds": 315.812542,
+    "writes": 3,
+    "eofAttempted": false,
+    "transportErrors": 0
+  },
+  "limits": [
+    "Focused source run only; full workspace/application/browser/build and installed candidate remain open.",
+    "Same original no-outer-EOF3s assertion remains failed; no statistical speedup claimed.",
+    "Earlier intermittent positive prerequisite passed again without a confirmed causal repair.",
+    "Five endpoint-control failures remain separate/open and were not rerun.",
+    "No step or later feature activation."
+  ],
+  "next": "KeepStep1 active; review smallest intent1 primary/index deduplication and diagnose11 historical failures by cause, preserving deadlines/assertions and source identity."
+}

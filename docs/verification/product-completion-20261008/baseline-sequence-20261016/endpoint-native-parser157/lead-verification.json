@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-10-15T20:00:52.844632+00:00",
+  "workItem": "BASE-03",
+  "reportSha256": "a187be38cabc166d5c75122f4e56e1d845b9a4cfb54daf1b4b90bbdecbfe7f3f",
+  "manifestEntriesVerified": 8,
+  "routineInstructions": 292,
+  "routineBoundsExact": true,
+  "rawSliceExact": true,
+  "cstringDerivationsVerified": 14,
+  "assessment": "Root independently read all292 instructions in the approved interval. The two host literal comparisons,0/1 branches,port guard and low32 packing support the narrow report. External helper semantics and downstream policy/kernel behavior remain unverified; no alternate matcher or repair is established.",
+  "initialParserCorrection": "Initial local verifier expected colon after instruction addresses and found zero rows; no acceptance artifact was written. Actual documented output uses whitespace; corrected parser verifies exact292-entry sequence.",
+  "sourceChanges": false,
+  "runtimeProbe": false,
+  "qualification157": "Live; source frozen; this read-only inspection does not change its outcome."
+}

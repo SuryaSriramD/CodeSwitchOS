@@ -1,0 +1,40 @@
+{
+  "id": "project-capacity",
+  "name": "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+  "externalCeilingMs": 1800000,
+  "startedAt": "2026-10-16T07:11:09.690Z",
+  "finishedAt": null,
+  "recoveredAt": "2026-10-16T07:51:46.565915+00:00",
+  "status": "incomplete",
+  "recordOrigin": "Additive lead recovery after drive loss; original harness result was not retained. No test rerun.",
+  "exitCode": null,
+  "signal": null,
+  "directChildClosed": null,
+  "timedOut": null,
+  "parentInterrupted": null,
+  "pid": 93718,
+  "observedTestOutcome": "failed",
+  "observedTestDurationSeconds": 955.43,
+  "completeExact": true,
+  "exactNamedCaseSeen": true,
+  "primarySummary": {
+    "result": "FAILED",
+    "passed": 0,
+    "failed": 1,
+    "ignored": 0
+  },
+  "logSha256": "2d7b4fd8f540566432936659f928269c6fccd55fd8316616d7314f41eb17e7f9",
+  "logBytes": 3611,
+  "logFinal": true,
+  "logDigestMeaning": "Retained log after original parent/child/group settlement; contains one failed exact test summary. Does not recover original process exit evidence.",
+  "processGroup": {
+    "state": "absent",
+    "observation": "post-restoration"
+  },
+  "descendantsSettled": "Local Store/filesystem fixture with no provider/helper child launch; separate source and process settlement record retained.",
+  "settlementReference": "project-capacity.settlement.json",
+  "activityFenceRetained": false,
+  "limits": [
+    "No reconstructed exit code, signal or finishedAt. Original suite remains incomplete even though exact failed test summary survives."
+  ]
+}

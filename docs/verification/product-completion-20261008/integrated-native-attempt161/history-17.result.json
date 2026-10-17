@@ -1,0 +1,53 @@
+{
+  "name": "history-17",
+  "exactTest": "service::projects::tests::an_intact_older_archive_cannot_replace_newer_authenticated_project_history",
+  "crate": "codeswitch-orchestrator",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "service::projects::tests::an_intact_older_archive_cannot_replace_newer_authenticated_project_history",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--exact",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-16T11:49:02.646Z",
+  "finishedAt": "2026-10-16T11:49:07.179Z",
+  "durationMs": 4533,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logBytes": 1013,
+  "logSha256": "2143ebf46c805b221aa2a43e9df72cc8f650c389c63379389071239d60cc53d0",
+  "nativeResults": {
+    "expected": "service::projects::tests::an_intact_older_archive_cannot_replace_newer_authenticated_project_history",
+    "announced": [
+      1
+    ],
+    "selected": [
+      "service::projects::tests::an_intact_older_archive_cannot_replace_newer_authenticated_project_history"
+    ],
+    "summaries": [
+      {
+        "outcome": "ok",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0,
+        "measured": 0,
+        "filtered": 2466,
+        "duration": "4.07s"
+      }
+    ],
+    "passed": true
+  },
+  "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+}

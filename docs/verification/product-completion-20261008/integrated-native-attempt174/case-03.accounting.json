@@ -1,0 +1,21 @@
+{
+  "complete": true,
+  "outcome": {
+    "name": "native_activity::github_publication_workflow::tests::original_preparation_retry_and_stop_cannot_manufacture_qualification",
+    "status": "FAILED",
+    "startLine": 34,
+    "statusLine": 34
+  },
+  "summary": {
+    "line": 48,
+    "status": "FAILED",
+    "passed": 0,
+    "failed": 1,
+    "ignored": 0,
+    "measured": 0,
+    "filtered": 1515,
+    "duration": "0.08s"
+  },
+  "diagnostics": [],
+  "rawLogUnmodified": true
+}

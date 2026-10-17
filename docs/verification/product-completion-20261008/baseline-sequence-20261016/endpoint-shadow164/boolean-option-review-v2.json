@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-16T12:42:31.334094+00:00",
+  "workItem": "BASE-03",
+  "status": "isolated source correction; not compiled/run/integrated",
+  "inputs": [
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion163/endpoint-shadow-feasibility/shadow_feasibility.c",
+      "bytes": 11562,
+      "sha256": "2f14cf1b726670ea5a398d55d2b49a466af0bebeae011359cfc15b1bd633014b"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow163/runtime/stdout.log",
+      "bytes": 2516,
+      "sha256": "05a07b8a410b13438e40e289b527f7527b04c5dd019f6f7b6d4e8f0d7b34edae"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow163/runtime/result.json",
+      "bytes": 8483,
+      "sha256": "39734dc3a10983d47651a87ee3473d5734a007e59b9ddbd7a0656130a5e62084"
+    },
+    {
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/share/man/man2/getsockopt.2",
+      "bytes": 13866,
+      "sha256": "8ac0b6185395e5b2988ab9b41d6dbe7ec01c73cd5ac9d66a83b364172f09aa40"
+    },
+    {
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/socket.h",
+      "bytes": 32635,
+      "sha256": "14405cbcbbdf72944e0425f95e5f3627b534f25eefd0e93ba9544a31c9f85cd7"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion163/endpoint-shadow-feasibility/shadow_feasibility_v2.c",
+      "bytes": 12516,
+      "sha256": "fd0087ed06ae9b435c37d6092d44019f8063c269663106e68a8946f3ee49f19e"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion163/endpoint-shadow-feasibility/shadow-v1-to-v2.patch",
+      "bytes": 2783,
+      "sha256": "db62a256c0cd2319986c8ab3ee26b485ac30004e5e4fe5b327d161b1321cb69d"
+    }
+  ],
+  "observedFailure": {
+    "stage": "loopback.get_reuseaddr",
+    "syscallResult": 0,
+    "errno": 0,
+    "semanticPredicate": false,
+    "occupiedCompleted": 0,
+    "releasedCompleted": 0,
+    "actualOptionValue": "not recorded; unknown",
+    "actualReturnedLength": "not recorded; unknown",
+    "scope": "Original wildcard and loopback bind/listen syscalls succeeded before this check. Complete loopback identity, assigned shadow and exclusion/release are not established."
+  },
+  "supportedContract": [
+    {
+      "source": "getsockopt.2",
+      "lines": "90-106",
+      "evidence": "getsockopt returns the requested option in the supplied buffer and updates option_len to the actual returned length."
+    },
+    {
+      "source": "getsockopt.2",
+      "lines": "123-130,146-154",
+      "evidence": "Most socket-level values use int. Boolean options enable with nonzero and disable with zero; SO_REUSEADDR/SO_REUSEPORT can be examined with getsockopt. This text does not guarantee enabled getters normalize to exactly1."
+    },
+    {
+      "source": "sys/socket.h",
+      "lines": "120-137",
+      "evidence": "Option flags per socket define SO_REUSEADDR as0x0004 and SO_REUSEPORT as0x0200. These definitions support exact proc socket bit-mask validation; they do not establish what value the failed getter actually returned."
+    }
+  ],
+  "correction": "For successful getsockopt with exactly sizeof(int) bytes, compare zero/nonzero Boolean state with requested zero/nonzero state. Include raw optionValue and optionSize on the same observation row, before any return, while retaining exact result/errno and first-failure logic. No extra rows or event type are added.",
+  "unchanged": [
+    "All original C bytes are recoverable by the exact inverse of only the observer extension and getter comparison hunk",
+    "Original socket/setter flags/order and selected addresses",
+    "getsockopt success and exact int-size requirement",
+    "proc_pidfdinfo exact SO_REUSEADDR|SO_REUSEPORT mask, family/type/state/address/port/socket/PCB/generation checks",
+    "Three reservation identities and rechecks",
+    "Original occupied EADDRINUSE/released0 predicates and6+6 counts",
+    "3000ms C deadline and1024-interface bound",
+    "No retry/fallback; first failure and close/output uncertainty; one-process scope"
+  ],
+  "staticChecks": {
+    "inverseReconstructsExactV1": true,
+    "newObservationRows": false,
+    "ownerParserChangeRequired": false,
+    "ownerAdaptationAfterReview": "Only new source/binary/compile evidence hashes and fresh output paths, following the existing reviewed owner; no new framework. No adaptation or compile/run performed here."
+  },
+  "limits": [
+    "This fixes an unsupported representation assumption; the old log cannot prove that it caused this particular predicate failure because raw size/value are absent.",
+    "An unexpected returned length or disabled option will still fail; exact proc mask rejects any wrong kernel state.",
+    "No bound/exclusion/cleanup/custody gate is qualified by source inspection.",
+    "Original failed runtime/log/result remains immutable. Browser is the next sole runtime lane."
+  ]
+}

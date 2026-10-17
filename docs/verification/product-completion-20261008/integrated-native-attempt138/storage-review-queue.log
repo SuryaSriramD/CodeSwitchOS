@@ -1,0 +1,56 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "request_claims::reviewer_queue::settings_tests::",
+    "request_claims::reviewer_namespace::import::tests::"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 37.97s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 26 tests
+test request_claims::reviewer_namespace::import::tests::absent_current_job_head_imports_protected_original_without_recreating_content ... ok
+test request_claims::reviewer_namespace::import::tests::empty_coverage_cannot_activate_by_header_or_counts_alone ... ok
+test request_claims::reviewer_namespace::import::tests::failure_after_domain_apply_rolls_back_control_root_nodes_and_format_atomically ... ok
+test request_claims::reviewer_namespace::import::tests::first_typed_identity_control_root_and_format_are_atomic_and_partial_blocks_fresh ... ok
+test request_claims::reviewer_namespace::import::tests::format_two_current_disable_refuses_new_job_but_preserves_exact_old_queue_ack ... ok
+test request_claims::reviewer_namespace::import::tests::missing_control_witness_or_header_downgrade_never_opens_activated_store ... ok
+test request_claims::reviewer_namespace::import::tests::new_format_two_job_and_global_leaf_commit_together_and_generic_bypass_refuses ... ok
+test request_claims::reviewer_namespace::import::tests::ordinary_claims_preserve_existing_leaf_bytes_after_typed_cutover ... ok
+test request_claims::reviewer_namespace::import::tests::protected_reviewer_attempt_cannot_be_reset_by_older_valid_public_job_or_scheduler ... ok
+test request_claims::reviewer_namespace::import::tests::reservation_campaign::reviewer_reservation_crash_child ... ignored, Private child entry; invoke only through the reviewer reservation campaign
+test request_claims::reviewer_namespace::import::tests::reservation_campaign::seeded_reviewer_reservation_crash_campaign ... ignored, Opt-in seeded reviewer reservation SIGKILL campaign; retains synthetic evidence
+test request_claims::reviewer_namespace::import::tests::restart_partial_import_requires_new_native_coverage_and_never_replays_a_dispatch ... ok
+test request_claims::reviewer_namespace::import::tests::reviewer_attempt_reserves_one_uuid_quota_global_slot_and_admission_atomically_and_recovers_only_history ... ok
+test request_claims::reviewer_namespace::import::tests::reviewer_queue_native_commits_and_original_duplicates_preserve_completed_current_proofs ... ok
+test request_claims::reviewer_namespace::import::tests::reviewer_reservation_refuses_disabled_stale_core_or_missing_protected_source_without_writes ... ok
+test request_claims::reviewer_namespace::import::tests::reviewer_reservation_requires_full_recollection_after_raw_or_outside_source_changes ... ok
+test request_claims::reviewer_namespace::import::tests::reviewer_reservation_root_failure_rolls_back_job_quota_scheduler_and_capacity ... ok
+test request_claims::reviewer_namespace::import::tests::scheduler_genesis_is_exact_cutover_companion_and_does_not_adopt_missing_heads ... ok
+test request_claims::reviewer_queue::settings_tests::coherent_old_enabled_public_head_cannot_override_a_protected_later_disable ... ok
+test request_claims::reviewer_queue::settings_tests::current_settings_alone_cannot_make_missing_lifecycle_authoritative ... ok
+test request_claims::reviewer_queue::settings_tests::format_one_fresh_cancellation_is_not_mistaken_for_an_existing_command ... ok
+test request_claims::reviewer_queue::settings_tests::fresh_jobs_need_actual_current_enabled_settings_and_do_not_reserve_attempts ... ok
+test request_claims::reviewer_queue::settings_tests::later_deletion_blocks_fresh_job_without_erasing_original_ack ... ok
+test request_claims::reviewer_queue::settings_tests::legacy_uncontrolled_api_can_recover_but_cannot_create_a_fresh_job ... ok
+test request_claims::reviewer_queue::settings_tests::missing_settings_locator_or_original_receipt_never_mints_a_job ... ok
+test request_claims::reviewer_queue::settings_tests::stopped_or_expired_queue_write_has_no_effect_but_original_ack_still_recovers ... ok
+
+test result: ok. 24 passed; 0 failed; 2 ignored; 0 measured; 1045 filtered out; finished in 61.02s
+

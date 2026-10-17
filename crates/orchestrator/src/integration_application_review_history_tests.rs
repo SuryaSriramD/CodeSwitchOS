@@ -295,7 +295,7 @@ fn history_survives_navigation_and_plan_stop_but_cursors_cannot_cross_projects()
     git2::Repository::init(&other).unwrap();
     let catalog = f.service.project_catalog(&f.session).unwrap();
     f.service
-        .open_project(
+        .open_project_fixture(
             &f.session,
             &crate::service::projects::OpenProjectRequest {
                 command_id: "history-navigate-away".into(),

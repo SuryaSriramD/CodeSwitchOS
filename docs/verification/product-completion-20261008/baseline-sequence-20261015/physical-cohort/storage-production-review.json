@@ -1,0 +1,119 @@
+{
+  "format": 1,
+  "reviewer": "git_recovery",
+  "scope": "BASE-03 final lower physical-only cohort production source and merged exports; separate peer owns detailed new fixture review.",
+  "status": "Production source review clear for combined integration. No compilation/runtime/performance acceptance.",
+  "inputs": [
+    {
+      "path": "target/completion154/storage-cohort/changes-v2.patch",
+      "sha256": "539ac03c86dacfd43a2c82ceaad53c1386f9fe2a0d907ac5daa68c0c62cd7ef8"
+    },
+    {
+      "path": "target/completion154/storage-cohort/source-manifest-v2.json",
+      "sha256": "2ae85a6e9a42e0ae69d1f04f4df712f20573f02e9e1889bf658269fa1bc0829a"
+    },
+    {
+      "path": "target/completion154/storage-cohort/structural-review-git-v2.json",
+      "sha256": "860aa4124944b181cc02ab57aff0de11a2c9422a336e8832004f7f15aa3bf910"
+    },
+    {
+      "path": "target/completion154/lead/merged-exports/manifest.json",
+      "sha256": "b5fc6639232d60fc12f58c29b78ce3eb913d5e8722f1d49ec2d0c5087dd3291a"
+    },
+    {
+      "path": "target/completion154/lead/merged-exports/delta.patch",
+      "sha256": "c13deb71a4404fa9bbe70d4c3774805f662afb137241c9fcd7aa4fe5e656ccfc"
+    },
+    {
+      "path": "target/completion154/desktop-cohort/changes-v2.patch",
+      "sha256": "c9002674705434bd07f06b9e46132e8054e0f47cd6fb978976c942218a0f0062"
+    },
+    {
+      "path": "target/completion154/admission-pair/patch.diff",
+      "sha256": "8c6e7ba6477750243f6b4f9ae0fd91f6fc63d659925471cbaa04781c657b92e6"
+    }
+  ],
+  "blockingFindings": [],
+  "sourceFilesVerified": [
+    {
+      "path": "crates/storage/src/execution_receipts_namespace_census.rs",
+      "beforeSha256": "fec1e696788609dd4988380c82d980cd301fa35c8cff82c9a8c6d606e76cd0a4",
+      "afterSha256": "82de073ca1cacc24bb3a01931a86d371f33d9356fd5d72059501dfd78d3df7d9"
+    },
+    {
+      "path": "crates/storage/src/namespace_current.rs",
+      "beforeSha256": "d09f593c19bb8c2128aab437f527b2b91625165aef08d492b06de09232b12044",
+      "afterSha256": "1a037460cdf6b3a66ff0a3dc83b5938c34c77655a5cc23d1c9a2dc728be2018a"
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "beforeSha256": "65d8f8f9e580ad00325e40d0b6ea600bc0bf4a00ca32108da1bf2bc3ced023d7",
+      "afterSha256": "797564eeb2bb27c4084f4faad0562cc878736ee53f5eb4adb2c8f712b9a1655e"
+    },
+    {
+      "path": "crates/storage/src/namespace_cohort.rs",
+      "beforeSha256": null,
+      "afterSha256": "210c8d04363f6d716b8c956647b122531449d11c397905c284595ac09dd9bc98"
+    },
+    {
+      "path": "crates/storage/src/namespace_cohort_tests.rs",
+      "beforeSha256": null,
+      "afterSha256": "dc862df80183eb7f9cf27884bc14f0a8e6b6c8fb78303aaf98e21ccad11ccc69"
+    }
+  ],
+  "mergedExports": {
+    "files": [
+      {
+        "path": "crates/storage/src/namespace_current.rs",
+        "storageSha256": "1a037460cdf6b3a66ff0a3dc83b5938c34c77655a5cc23d1c9a2dc728be2018a",
+        "baseSha256": "d09f593c19bb8c2128aab437f527b2b91625165aef08d492b06de09232b12044",
+        "mergedSha256": "a706a1ffbeb9b41efbb5a9a84dc8af6e9d5bc3f5fc3c89af79e57448ef86fd1b"
+      },
+      {
+        "path": "crates/storage/src/lib.rs",
+        "storageSha256": "797564eeb2bb27c4084f4faad0562cc878736ee53f5eb4adb2c8f712b9a1655e",
+        "baseSha256": "65d8f8f9e580ad00325e40d0b6ea600bc0bf4a00ca32108da1bf2bc3ced023d7",
+        "mergedSha256": "17189ba4a255b5ebf0ea86f0aa393e90c6e606b8c12b694fafbb9a1aaff69de4"
+      }
+    ],
+    "deltaSha256": "c13deb71a4404fa9bbe70d4c3774805f662afb137241c9fcd7aa4fe5e656ccfc",
+    "verified": "Both merged hashes match. The delta adds only NativeDesktopSelectionTarget to the two already-reviewed Storage pub-use lists, plus whitespace/trailing-comma formatting. No module, visibility or behavior widening."
+  },
+  "resolvedFindings": [
+    "Cohort documentation moved from cfg(test) thread_local macro to the actual struct, resolving unused-doc-comment lint risk.",
+    "Per-member survivor serialization precharge uses checked 6*raw-string-byte bound +256 before digest, accounting for JSON escaping; next-hash vector storage is separately precharged.",
+    "Staged cache preserves existing entries only at exact stamp AND exact completed cut. Same-stamp missing/different cut with retained entries refuses rather than adopting unqualified cache slots.",
+    "Pair prepare preserves standalone cached-head disappearance and current candidate contradiction refusals, including negative invalidation. It retains full cold cohort capture; no warm shortcut or missing-as-authority mapping was introduced."
+  ],
+  "reviewedInvariants": [
+    "New Cohort capture/advance require an actual Transaction. Bounds are two through four members with nonempty <=256-byte canonical selected/bootstrap pairs, cross-member overlap refusal and equal original cut/maxima. No clone/serde/import construction or mutable member extraction.",
+    "Private parent adapter derives keys through existing typed selections and limits accepted production sets. Public pair order is fixed; desktop targets are derived by the separately reviewed closed typed adapter. No external arbitrary namespace list reaches this implementation.",
+    "The entire preexisting original branch is mechanically identical after indentation/tail-return adjustment. Inverting the extraction and removing only new cohort/cfg-test counters reconstructs the entire original census file byte-for-byte. Existing standalone physical and original authentication bodies remain unchanged.",
+    "Every member executes its separate original pass in order. After all cursors terminate, one unchanged selected-independent physical reader authenticates one row in the current page Transaction, then at most four exact old survivor digest inputs are computed. The authenticated tuple remains call-local; there is no cross-page/transaction proof cache.",
+    "All eight table maxima, cursor order, row selection and real terminal advance remain. For pair members with N originals and P physical rows, actual page count is 2*N+P+1: transitions between original members consume no extra calls. This matches the reviewed fixture adopter.",
+    "A single unchanged Budget (32MiB/5s plus active evidence scope) spans each actual capture/page/read. All new bounded retained allocations and fanout are charged before allocation, per-member/final negative checks remain, and no budget/deadline resets occur per member.",
+    "Structural completion is insufficient alone: all actual candidates are reauthenticated and must match both frozen binding and each member latest. Missing candidates additionally require zero routed namespace writes. Every member closes before internal validated completion; work errors retain sticky failure.",
+    "Store pair owner retains actual Store instance/stamp and no serializable completion. Guard/source checks surround each real transaction; outer interrupted flag stays set across read-TX commit, final stamp/guard and cache errors. No successful owner escapes a failed lower publication.",
+    "Cache staging derives only ProviderConnections/Admission/ProjectLifecycle targets, permits absence only for lifecycle, precharges bounded copy/update state, rejects contradictions, protects every target during eviction and performs one infallible assignment after final negative checks. No fallible step follows successful assignment in the actual callers.",
+    "Successful cache evidence is read-only and may outlive a later upper Stop/Core refusal; actual upper owner/publisher checks are unchanged. Pair read requires both completed exact source and existing current-cache checks, reauthenticates under a real transaction and refuses rebinding to later source.",
+    "Existing public single-inspection, general publishing, schema, positive authority and original deadlines/assertions remain unchanged."
+  ],
+  "validation": {
+    "strictApplyCheck": "PASS final changes-v2.patch with --whitespace=error-all against unchanged root base",
+    "exactSources": "All five final source hashes and all three captured existing root bases match; both new root files remain absent before integration.",
+    "originalCensusEquivalence": "PASS exact final v2 inverse reconstruction; structural-review-git-v2.json retains result.",
+    "desktopDependency": "Reviewed c9002674 adapter signatures and fixed pair adopter 8c6e7ba6 match final lower methods/types and actual-work shape.",
+    "newTests": "Fourteen groups are present; detailed fixture assertions/setup independently assigned to review_recovery. This artifact does not replace that review.",
+    "CargoCompilerRuntime": "NOT RUN by reviewer",
+    "performance": "NOT QUALIFIED; unchanged 20-second navigation and 3-second controls must run through lead lane."
+  },
+  "reviewToolNotes": [
+    "An intermediate verification read source/ while v2 corrections were being prepared and correctly reported v1-manifest mismatches; immutable source-v1 then verified all original hashes, and final source/ verified exact v2 manifest.",
+    "An initial merged-export token check distinguished a rustfmt-added trailing comma; explicit full diff plus whitespace/trailing-comma normalization confirmed only the intended Target reexport."
+  ],
+  "remaining": [
+    "Parent combines exact reviewed lower/desktop/fixture packages and two merged exports, preserving captured baselines.",
+    "Compile and run formatting, strict Clippy, actual MSRV and focused storage/selection/admission regressions including original deadlines.",
+    "No full Step1 exit or later feature activation follows from source review. Parent records outcomes in Progress.md."
+  ]
+}

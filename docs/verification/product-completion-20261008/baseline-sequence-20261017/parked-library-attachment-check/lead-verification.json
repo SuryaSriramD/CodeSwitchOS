@@ -1,0 +1,14 @@
+{
+  "at": "2026-10-17T10:48:53.592867+00:00",
+  "workItem": "BASE-01",
+  "source": "target/completion172/parked-library-attachment-check/observation.json",
+  "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/parked-library-attachment-check/observation.json",
+  "bytes": 8168,
+  "sha256": "9dec9bcec0b18e3245cde29e4ed88dc0eb880505837e3842ad85517a80c2ce01",
+  "sevenCandidateHashesSizesModesVerified": true,
+  "ninePriorMetadataPinsVerified": true,
+  "candidateFilesCopied": false,
+  "matchingBaseOrAfterImage": false,
+  "scope": "Only the seven named current attached-checkout library files; no broader or historical search.",
+  "limits": "Original missing base/after pair remains unresolved. No source/index/runtime change or product acceptance."
+}

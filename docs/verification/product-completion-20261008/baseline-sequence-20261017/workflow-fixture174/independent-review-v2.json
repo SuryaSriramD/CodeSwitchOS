@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "at": "2026-10-17T09:12:19.001982+00:00",
+  "workItem": "BASE-03",
+  "package": 174,
+  "reviewedManifest": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion174/workflow-fixture/manifest-v2.json",
+    "sha256": "4af95cf257dd834e3ff5c1d346f68d6884a48f0bdb987e8ab34244148d503ad3"
+  },
+  "candidate": {
+    "path": "apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+    "base": {
+      "path": "target/completion174/workflow-fixture/base/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+      "sha256": "b21800d8b388330aacbdb3d2a29172d90da8bb967d8dc2a6aa8a7d111702b9cf",
+      "bytes": 10180,
+      "mode": 448
+    },
+    "after": {
+      "path": "target/completion174/workflow-fixture/source-v2/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+      "bytes": 11176,
+      "sha256": "f83f438e68edd4325d542600bb4b3cfe330d6972d5c10aaf567c7b23e6d62bbd",
+      "mode": 448
+    }
+  },
+  "patchSha256": "8a9575142b4e9ca1e2985319cbe5835181dfa7e5af0da6b8f8a58f243d570bd7",
+  "deltaSha256": "58dd5eabe1efed0caebbbd2c104aaddb89248cb89a6256f8a6c8fd0d0fdd08fd",
+  "reviewer": "startup_recovery",
+  "method": "Independent preserved-source reading and in-memory byte/hash/mode/strict patch checks only. No formatter/compiler/native/helper/parser execution.",
+  "verdict": "No remaining blocking source finding in v2; focused runtime acceptance pending.",
+  "resolvedFindings": [
+    {
+      "id": "R1",
+      "version": "v1",
+      "status": "resolved-in-v2",
+      "finding": "A zero remaining recv_timeout can consume an already queued entry after the combined bound. V2 explicitly checks the same deadline after receipt."
+    }
+  ],
+  "checks": [
+    "Manifest and every referenced base/after/support/checkout/patch/validation/v1/delta pin match; byte counts and modes verified where declared.",
+    "Single changed file base matches original172 captured entry exactly.",
+    "Full patch forward and reverse reconstruction match every byte.",
+    "V1-to-v2 forward and reverse reconstruction match every byte.",
+    "All original test names unique and unchanged.",
+    "All bytes outside selected test are identical.",
+    "Single start/entry replacement inverses to original selected test; actual-worker setup and complete post-entry worker/Stop/ownership/cleanup suffix identical.",
+    "V2 differs from v1 only by the strict post-receive same-deadline assertion.",
+    "One five-second entry deadline precedes first start, loop-head check precedes every retry, receive uses remaining budget and final check refuses an overdue queued entry.",
+    "Each failed start requires attempted=false, no native handle, no observer and not stopped; no new task or worker is allocated by fixture."
+  ],
+  "checkCount": 10,
+  "originalTestCount": 4,
+  "originalTestNames": [
+    "original_preparation_retry_and_stop_cannot_manufacture_qualification",
+    "actual_original_worker_precedes_release_and_stop_is_independent_of_native_waits",
+    "replaced_original_resource_entry_never_publishes_or_retires_another_owner",
+    "actual_tls_join_never_blocks_status_stop_or_original_slot"
+  ],
+  "sourceReasoning": [
+    "Production start at lines468\u2013518 sets attempted=true before native spawn; all errors after that boundary fail the new attempted=false assertion and cannot retry. Earlier try_lock/exact/phase refusal remains a bounded fixture prerequisite.",
+    "Original five-second Stop response wait, independently held runtime/owner/activity locks and finish helper are byte-identical. The selected start/entry setup intentionally changes; this is not a claim that the whole selected test is unchanged."
+  ],
+  "limitations": [
+    "Original172 exact refusal/lock-holder event is not proven; this review validates the source-supported fixture correction only.",
+    "Formatting, compilation and runtime responsiveness remain unverified.",
+    "Root source/Progress/Git unchanged by reviewer. Original172 remains frozen; integration/validation only173 then174 then175 after each required settlement and acceptance."
+  ]
+}

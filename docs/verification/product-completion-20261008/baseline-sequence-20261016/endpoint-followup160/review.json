@@ -1,0 +1,206 @@
+{
+  "schema": 1,
+  "recordedAt": "2026-10-16T08:01:34.869606+00:00",
+  "workItem": "BASE-03 only",
+  "question": "Can the two provider fileport controls be repaired narrowly through socket lifecycle or transfer-protocol semantics, independently of V1/V2?",
+  "decision": {
+    "supportedNarrowRepair": null,
+    "reason": "No lost listener, wrong shutdown target, missing listen, enabled original reuse flag, stale socket identity, early fileport release, or transfer-only cause is supported by the inspected source and retained differential result. The unchanged single-wildcard-socket contract itself already permits the observed reuse-enabled loopback competitor bind on this host. Repair needs a different evidenced reservation primitive/custody contract; no such primitive was identified within this bounded source review. This is not a universal impossibility claim.",
+    "nextImplementation": "None selected: do not patch listener lifetime, reuse flags, fileport conversion order or cleanup return handling merely to rerun these controls. Preserve the observed failed predicates. A future implementation must first identify a concrete native exclusive-reservation contract covering these exact bind outcomes; a different topology/ownership protocol requires its own bounded design and actual qualification.",
+    "acceptance": "All five endpoint gates stay open; no skip, expectation change, deadline change or feature activation."
+  },
+  "positiveEvidenceAgainstLifecycleRepair": [
+    {
+      "fact": "Original helper creates AF_INET/SOCK_STREAM/IPPROTO_TCP; sets both SO_REUSEADDR and SO_REUSEPORT to zero before binding INADDR_ANY; bind, listen and getsockname must succeed before transfer.",
+      "source": "ordinary_endpoint_fileport_fixture.c:216-230"
+    },
+    {
+      "fact": "SCM_RIGHTS transfer is a private authenticated child protocol. Exactly one right is accepted, malformed/extra/truncated rights are closed and rejected. The parent converts received FD into a fileport and then closes that FD.",
+      "source": "ordinary_endpoint_fileport_fixture.c:161-214,306-322"
+    },
+    {
+      "fact": "The only explicit shutdown is shutdown(channel, SHUT_WR), where channel is AF_UNIX control transport. It supplies framing EOF while preserving audit peer credentials; it never names the original TCP fd.",
+      "source": "ordinary_endpoint_fileport_fixture.c:216-261"
+    },
+    {
+      "fact": "Parent validates original family/type/protocol/wildcard port/LISTEN and zero reuse flags, kills and reaps exact inner child, validates those fields again, and requires same socket/PCB/generation identity before running competitors.",
+      "source": "ordinary_endpoint_fileport_fixture.c:41-63,323-327"
+    },
+    {
+      "fact": "Fileport remains held through the entire occupied matrix; it is deallocated only after occupied controls (and mode1 conversion) succeed or during failure cleanup.",
+      "source": "ordinary_endpoint_fileport_fixture.c:328-361"
+    },
+    {
+      "fact": "Pure-FD mode0 retains the actual transferred descriptor without fileport conversion and still records232041; malformed mode2 records0. Conversion/closing the desktop FD is not necessary for the reservation failure.",
+      "source": "target/completion143/endpoint-fd-control/fd-control-fixture.c:318-343; run-1/probe.log"
+    },
+    {
+      "fact": "232041 encodes primary132 and cleanup41. Stage132 is a successfully configured, reuse-enabled loopback bind returning0. Cleanup group-signal EPERM with successful reap is observed after that already-recorded failure; changing cleanup cannot turn the occupied bind into EADDRINUSE.",
+      "source": "ordinary_endpoint_fileport_fixture.c:65-85,328-334; ordinary_endpoint_fileport_probe.c:50-67,105-124; ordinary_endpoint_fileport_probe.rs:private_transport_diagnostics_preserve_real_bind_failures_and_legacy_meanings"
+    }
+  ],
+  "protocolSemantics": {
+    "originalRequiredPredicate": "Each of wildcard,127.0.0.1,and one assigned IPv4 must fail bind with EADDRINUSE under reuse=0 and reuse=1 while custody survives helper reap; all six binds must succeed after release. A bind-only competitor is intentionally tested; later listen failure is not accepted.",
+    "currentFailureStage": "Both provider cases stop at the reuse=1 loopback occupied bind, before mode1 fileport_makefd and before the released matrix. Neither case establishes that those later assertions ran.",
+    "sdkEvidence": "The shipped getsockopt(2) distinguishes local-address reuse from completely duplicate address-and-port bindings, and documents duplicate reuse only when all sockets enable SO_REUSEPORT. Wildcard and an exact-address binding are not identical socket addresses, so that text does not establish the stronger wildcard exclusion this test requires. The inspected public sys/socket.h has reuse controls but no documented exclusive-bind option; absence here is not a proof about every private/native API.",
+    "kernelLimit": "No kernel source, new syscall result or dynamic causality trace was obtained. The exact kernel branch permitting this bind remains unclaimed; retained live results already suffice to refute this particular reservation recipe."
+  },
+  "rejectedNarrowChanges": [
+    {
+      "proposal": "Keep transferred FD in addition to fileport or defer close",
+      "why": "Already-covered pure-FD control fails the same predicate; additional references do not change socket binding semantics."
+    },
+    {
+      "proposal": "Move/omit shutdown or reorder EOF/child reap",
+      "why": "Shutdown is on Unix control transport only. TCP LISTEN identity and flags survive original helper reap. Changing channel EOF undermines authenticated bounded transfer without evidence it affects TCP exclusivity."
+    },
+    {
+      "proposal": "Set original SO_REUSEADDR/SO_REUSEPORT to zero again, adjust backlog or nonblocking/close-on-exec",
+      "why": "Both flags already verified zero; listen already succeeds and original socket remains LISTEN. No supported contract links backlog or descriptor flags to the missing bind exclusion."
+    },
+    {
+      "proposal": "Treat a later competitor listen failure, ECONNREFUSED,timeout,or EPERM as occupied success",
+      "why": "Changes the explicit EADDRINUSE-at-bind predicate; forbidden. No later listen result is measured by these controls."
+    },
+    {
+      "proposal": "Bind the original to loopback only",
+      "why": "Breaks mandatory INADDR_ANY identity and other-address reservation contract. It also cannot block the already-live V2 assigned-address listener."
+    },
+    {
+      "proposal": "Add exact-address shadow reservations",
+      "why": "Not disproven but unevidenced. Current one-right transfer plus single-fileport ownership cannot preserve independently acquired additional sockets after helper death. A shadow set would need successful coexistence/exclusive-bind evidence, explicit custody and release, address-change/IPv6 coverage, and original predicate checks. That is a new reservation/topology contract, not a justified lifecycle correction."
+    },
+    {
+      "proposal": "Silence cleanup41 or return success when the child was reaped",
+      "why": "Masks a downstream cleanup observation and leaves primary132 unchanged. Mode1 capability assertion and released matrix would still be unexecuted."
+    }
+  ],
+  "independentRemainingGates": [
+    {
+      "gate": "V1 two tests",
+      "currentCause": "Exact127.0.0.2 bind fails errno49 during positive-control setup before any restricted policy. A controlled available-address environment is separately required. Listener lifecycle repair cannot supply it. Numeric-host SBPL parsing remains a separate predicted later concern."
+    },
+    {
+      "gate": "V2 one test",
+      "currentCause": "The otherwise reachable assigned IPv4 at the same port succeeds under localhost/tcp4 policy in both epochs. Collector requires actual EACCES/EPERM. Reserved socket topology cannot turn connection to an already-live alternate listener into that permission denial; blocking/occupying the positive control would change the test."
+    },
+    {
+      "gate": "SBPL investigation",
+      "currentCause": "Retained current-image parser evidence reduces inspected host input to localhost/* classification and protocol/port fields. No supported exact-address branch was found on that path. No new spellings, parser probes or whole-image absence claim are proposed."
+    }
+  ],
+  "productionLimit": "Reviewed runtime-policy/profile/activation fences remain closed for new restricted ordinary execution; these are unqualified capability controls, not evidence of a completed restricted provider path. Fileport controls are test-only. This does not close baseline gates or attest old bundles/legacy transports.",
+  "checks": {
+    "reviewedSources": 20,
+    "hashReadback": "all explicit source/evidence inputs re-read at completion",
+    "Cargo": "not run",
+    "tests": "not run",
+    "hostOrNetworkProbes": "not run",
+    "browserOrExternalResearch": "not run",
+    "rootSourceOrProgressEdits": false,
+    "artifactEdits": "target/completion160/endpoint-followup only",
+    "parentProgressRecordingRequired": true
+  },
+  "manifest": [
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261015/endpoint-review154/review.json",
+      "bytes": 10231,
+      "sha256": "4c9858b67921b247b628d8e53e0dd3e78828a877eaa0a734674d442096e206a6"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-compiler157/inspection.json",
+      "bytes": 11533,
+      "sha256": "4bae4879de1b9e10aa132d3acec6c3730e9b931923ba6155e3f5ab9dd399c3a1"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-native-parser157/network-filter-routine-review.json",
+      "bytes": 13859,
+      "sha256": "a187be38cabc166d5c75122f4e56e1d845b9a4cfb54daf1b4b90bbdecbfe7f3f"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-production-gates157/evidence-note-v2.json",
+      "bytes": 13790,
+      "sha256": "12179af12bcf7dd027f227eeba09b166bd109e181ed46320da7937af6f967746"
+    },
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+      "bytes": 19723,
+      "sha256": "98fe78579724f0b8918c80ae5176e15f4891875c4fcc4d07d364ab5aa127db60"
+    },
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_probe.c",
+      "bytes": 5353,
+      "sha256": "8c515049cdcb06dd5a507e76ba03691c6d30b9226a717dc05de7e8605e9b5f65"
+    },
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_probe.rs",
+      "bytes": 15862,
+      "sha256": "22c109db2857a6ce5f93e29bba3a40cd87246ebc630cfaa6bc7f0bb015263ccc"
+    },
+    {
+      "path": "target/completion143/endpoint-fd-control/fd-control-fixture.c",
+      "bytes": 18910,
+      "sha256": "9290d5f1cfcf86b13385770fd40587ff51fa238e5df2696c743b582b663b72ce"
+    },
+    {
+      "path": "target/completion143/endpoint-fd-control/run-1/probe.log",
+      "bytes": 77,
+      "sha256": "ffa0af4f7816d67335de7c8e487ea02b30aec7e21f39ee62131d398dc2c5ad0f"
+    },
+    {
+      "path": "target/completion143/endpoint-fd-control/run-1/result.json",
+      "bytes": 5300,
+      "sha256": "d340850eda17318375c93e535c34f9498f8af81dc6514b28b754d2101e0ef947"
+    },
+    {
+      "path": "crates/providers/src/ordinary_guarded_launch.rs",
+      "bytes": 18457,
+      "sha256": "09747580640257b0124f9022998e50e7fddb99d924873bd9d180d29a9b29a23c"
+    },
+    {
+      "path": "crates/providers/src/ordinary_coordinator_guard.sb",
+      "bytes": 2065,
+      "sha256": "7509bacada141a87aab795c6b09a2890f3e013b432fbe096a8900f35729bf4f0"
+    },
+    {
+      "path": "crates/providers/src/ordinary_coordinator_recipe.rs",
+      "bytes": 3296,
+      "sha256": "209b40abff2e5ace2a80ddb0f001bc3fa03617e366f83b338091025ec9a65afd"
+    },
+    {
+      "path": "crates/runner/tests/egress_canary.rs",
+      "bytes": 10145,
+      "sha256": "574e104874fb453f1259273d2b19ed815d2420594a07bcbc76d6429ef523acd6"
+    },
+    {
+      "path": "crates/runner/src/egress_canary_v2_collector.rs",
+      "bytes": 4989,
+      "sha256": "d4b7a7739e019acc7437dcbda5ecf1c73e70396ddbf688759fdfd957083dc372"
+    },
+    {
+      "path": "crates/runner/src/startup_canary.rs",
+      "bytes": 10763,
+      "sha256": "253628eb761a2385f354aa585b8a6453d37312f76bd92212f6f6a62795f5e5f6"
+    },
+    {
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/socket.h",
+      "bytes": 32635,
+      "sha256": "14405cbcbbdf72944e0425f95e5f3627b534f25eefd0e93ba9544a31c9f85cd7"
+    },
+    {
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/share/man/man2/getsockopt.2",
+      "bytes": 13866,
+      "sha256": "8ac0b6185395e5b2988ab9b41d6dbe7ec01c73cd5ac9d66a83b364172f09aa40"
+    },
+    {
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/share/man/man2/setsockopt.2",
+      "bytes": 22,
+      "sha256": "8fbf6b0dddedfa5cbaee994898aa2468464da3182a63b546ae215c3b7efa93f4"
+    },
+    {
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/share/man/man2/bind.2",
+      "bytes": 5394,
+      "sha256": "f3103fd536f13e833e3b301c528c6962418cc9fc9c35248b1cf5590333fd32df"
+    }
+  ]
+}

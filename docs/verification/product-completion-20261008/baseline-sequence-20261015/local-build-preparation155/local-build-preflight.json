@@ -1,0 +1,195 @@
+{
+  "format": 1,
+  "scope": "BASE-02 bounded metadata/source preflight; not build, signing or installed acceptance",
+  "observedAt": "2026-10-15T17:39:32.438891+00:00",
+  "executionLimits": {
+    "performed": [
+      "Exact-path lstat metadata reads",
+      "Two small IDE origin receipt reads and hashes",
+      "Whitelisted non-secret signing configuration fields and file hashes",
+      "statvfs free-space reads",
+      "Existing build-script and historical staging-record source reads"
+    ],
+    "notPerformed": [
+      "Cargo/build/test/network",
+      "Resource preparation or app launch",
+      "Signing or Keychain/certificate/private-key inspection",
+      "App/resource tree hashing or traversal",
+      "Profile/database access",
+      "Root source or Progress edits",
+      "Mutation of old output or any staged candidate"
+    ]
+  },
+  "targetResolution": {
+    "canonicalCheckout": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS",
+    "checkoutSha256Prefix24": "bb476ba44205babd5604df5f",
+    "currentToolEnvironment": {
+      "CARGO_TARGET_DIR": null,
+      "CARGO_BUILD_TARGET": null,
+      "MACOSX_DEPLOYMENT_TARGET": null,
+      "CARGO_BUILD_JOBS": null
+    },
+    "releaseIdentityDescriptorPresent": false,
+    "futureInvocationEnvironment": "Not established by this specialist environment; capture/recheck actual lead build environment before invocation.",
+    "intendedArgv": [
+      "pnpm",
+      "--filter",
+      "@codeswitchos/desktop",
+      "tauri",
+      "build",
+      "--debug",
+      "--target",
+      "aarch64-apple-darwin",
+      "--bundles",
+      "app"
+    ],
+    "defaultTargetDirectory": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f",
+    "buildOutputApp": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/aarch64-apple-darwin/debug/bundle/macos/CodeSwitchOS.app",
+    "explicitTarget": "aarch64-apple-darwin",
+    "profile": "debug",
+    "defaultDeploymentTarget": "14.0",
+    "derivation": [
+      "apps/desktop/package.json: tauri invokes ../../scripts/native.mjs tauri",
+      "scripts/native-environment.mjs:8-17: Darwin default target is HOME/Library/Caches/CodeSwitchOS/cargo-targets/<SHA256(realpath(checkout)) first24>; explicit CARGO_TARGET_DIR overrides and resolves from cwd.",
+      "scripts/runner-packaging.mjs:58-82: explicit arm64 target plus --debug selects <targetDirectory>/aarch64-apple-darwin/debug; private runner and application artifacts use that directory.",
+      "Historical staging-attempt1 source records the same bundle/macos/CodeSwitchOS.app slot."
+    ],
+    "scriptInvocation": "No build/preparation script was executed or imported."
+  },
+  "previousOutput": {
+    "exactHistoricalSource": "docs/verification/product-completion-20261006/candidate-cf624af/staging-attempt1.json",
+    "bundleExists": false,
+    "observation": "lstat ENOENT at the exact historical and current-default app slot; its exact Info.plist and two known executable paths are also absent. No search for alternate unknown output paths.",
+    "preservationRequired": "Recheck the effective output slot immediately before build. If a bundle has appeared or an environment override selects an existing bundle, preserve that exact whole app before rebuilding. No output bundle was available to preserve at this observation.",
+    "priorStagedCandidates": "The previously metadata-verified core-beta-20261006-cf624af, core-beta-20261006-67b2d67 and core-beta-20261005-0c05941 candidates remain outside the build output slot and must stay untouched. This preflight did not rehash or traverse them.",
+    "priorInputReview": "target/completion155/installed-input-review.json",
+    "identityLimit": "No current artifact bytes/signature/source identity is inferred from historical manifests or file metadata."
+  },
+  "preparedIdeResource": {
+    "root": "apps/desktop/src-tauri/resources/ide",
+    "rootExists": true,
+    "receipt": {
+      "path": "apps/desktop/src-tauri/resources/ide/js-debug-origin.json",
+      "kind": "regular",
+      "mode": "0700",
+      "sizeBytes": 291,
+      "modifiedAt": "2026-09-25T18:39:44.350000+00:00",
+      "fileSha256": "ab558d5102a8ba32fb51f08479aa158341db386f6ad1d23f00359e1432e09858",
+      "version": "1.140.0",
+      "archiveSha256": "27dab92937ec1ab35821ae955aac867544fe06a1b6307229049f2d789af10968",
+      "url": "https://github.com/microsoft/vscode-js-debug/releases/download/v1.140.0/js-debug-dap-v1.140.0.tar.gz",
+      "checksumSource": "GitHub release asset digest",
+      "license": "MIT"
+    },
+    "requiredEntry": {
+      "path": "apps/desktop/src-tauri/resources/ide/js-debug/src/dapDebugServer.js",
+      "exists": true,
+      "kind": "regular",
+      "mode": "0700",
+      "sizeBytes": 903696,
+      "modifiedAt": "2026-09-23T16:44:39+00:00"
+    },
+    "servicesOrigin": {
+      "path": "apps/desktop/src-tauri/resources/ide/services-origin.json",
+      "kind": "regular",
+      "sizeBytes": 861,
+      "fileSha256": "8ee26a32639921cfb9862d1003ef7bc50d4b49c54c3f376fa4a166933e16cff8",
+      "typescript": "5.9.3",
+      "jsDebug": "1.140.0"
+    },
+    "downloadSkipPredicate": true,
+    "predicateSource": "scripts/prepare-ide-services.mjs:27-34 compares receipt.sha256 to the pinned archive hash and stats the required entry; both conditions hold for the observed files.",
+    "limits": "No independent extracted-tree or archive integrity verification was performed. Script would still copy TypeScript resources and regenerate services-origin/remove AppleDouble entries; do not execute it during frozen qualification. The matching receipt is sufficient only for this observed script download-skip predicate."
+  },
+  "signingConfiguration": {
+    "base": {
+      "path": "apps/desktop/src-tauri/tauri.conf.json",
+      "sha256": "71936450915b52311f824caf5947d40405220deccd65ef2b23eefd726f118415",
+      "bundle.macOS.signingIdentity": "-",
+      "bundle.macOS.minimumSystemVersion": "14.0"
+    },
+    "platformOverride": {
+      "path": "apps/desktop/src-tauri/tauri.macos.conf.json",
+      "sha256": "911e0c8e0291f3770d71b45b16c5b0545a876c676cd3e329b125a93f4334be39",
+      "bundle.macOS.signingIdentity": "0E22816C352F8C955BA0B45888F96703918CC9A0"
+    },
+    "inspectionPolicy": "Only signingIdentity, minimumSystemVersion, hardenedRuntime, entitlements, frameworks, exceptionDomain and providerShortName fields were selected; listed fields are those present. No signing/key tools invoked.",
+    "availability": "UNKNOWN: selected certificate/key usability, signing success and actual command-line/environment overrides remain untested. These are local development inputs, not Developer ID/notarization acceptance."
+  },
+  "diskSpace": [
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS",
+      "device": 16777237,
+      "availableBytes": 532152320000,
+      "totalBytes": 1000169668608
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f",
+      "device": 16777229,
+      "availableBytes": 9625600000,
+      "totalBytes": 494384795648
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates",
+      "device": 16777229,
+      "availableBytes": 9625600000,
+      "totalBytes": 494384795648
+    }
+  ],
+  "diskInterpretation": "Internal target and staged candidates share the same device and available-space pool: about 9.63 GB decimal (8.96 GiB). Source volume has about 532 GB available. These values are a point-in-time observation during qualification155; no full build/copy space estimate or sufficiency claim is made.",
+  "disposition": {
+    "currentExecutionBlocker": "qualification155 retains the frozen source and sole build/Cargo lane; wait for its final source snapshot before any build/preparation mutation.",
+    "observedMissingInputs": [],
+    "noMissingJsDebugDownloadInput": "Prepared receipt/entry satisfy existing skip condition; no download is presently implied.",
+    "unverifiedBuildPrerequisites": [
+      "Usability of the selected local signing identity",
+      "Free-space headroom at actual build/stage time, including compiler output and staged copies",
+      "Full build and hook success on this exact source"
+    ],
+    "requiredBeforeBuild": [
+      "Retain qualification155 final results with endpoint failures unchanged",
+      "Capture actual build environment and source identity",
+      "Recheck and preserve any existing effective output bundle",
+      "Keep all old staged candidates and failed evidence intact"
+    ],
+    "installedSmoke": "Separate, not authorized or executed by this artifact; use the already reviewed explicit disposable-profile preservation procedure and retain its unknown permission turn without replay."
+  },
+  "sourceFiles": [
+    {
+      "path": "target/completion155/baseline-build-review.json",
+      "sha256": "70968d4515ef6126242f3bf5599e787b46f5369eaac784009c0e95eb775ac5ab"
+    },
+    {
+      "path": "docs/verification/product-completion-20261006/candidate-cf624af/staging-attempt1.json",
+      "sha256": "64bb464260bfc303259a70c886c8e3a2a864d7cfe06c8630c50e6eecffce9ffb"
+    },
+    {
+      "path": "apps/desktop/package.json",
+      "sha256": "678f26c5e2650f101f42c728ce9f14104620302a1cfae1d087f9e471ab71520f"
+    },
+    {
+      "path": "scripts/native.mjs",
+      "sha256": "f05e938c6fa93f4d908987d0abfc3de79f24529ce630168ea2dd94bb9fe2cae3"
+    },
+    {
+      "path": "scripts/native-environment.mjs",
+      "sha256": "15944216f19c9630eaaeef4715ac65dcf42821259d1ee7fd2f58e11c27dc8eae"
+    },
+    {
+      "path": "scripts/runner-packaging.mjs",
+      "sha256": "0e8ad629cc4f2026fabcacfdbdb5d6aee9e1b9169464f42fb8ce7f32b43d1266"
+    },
+    {
+      "path": "scripts/prepare-ide-services.mjs",
+      "sha256": "a43e5972b61c21af8d4407c9aa4214102bb17371e04cb4f6b2bcf831ab57ef56"
+    },
+    {
+      "path": "apps/desktop/src-tauri/tauri.conf.json",
+      "sha256": "71936450915b52311f824caf5947d40405220deccd65ef2b23eefd726f118415"
+    },
+    {
+      "path": "apps/desktop/src-tauri/tauri.macos.conf.json",
+      "sha256": "911e0c8e0291f3770d71b45b16c5b0545a876c676cd3e329b125a93f4334be39"
+    }
+  ]
+}

@@ -1,0 +1,284 @@
+{
+  "schemaVersion": 1,
+  "kind": "bounded-local-static-compiler-inspection",
+  "workItem": "BASE-03",
+  "recordedAt": "2026-10-15T19:45:41.243827+00:00",
+  "finding": "Apple-installed dyld_info can inspect the current-host sandbox compiler image directly from the shared cache. Its native diagnostic exactly matches the historical numeric-host rejection. Actual embedded Scheme definitions add aliases and implicit networking rules but yield no exact-address/mask matcher candidate. No enforcement gate is repaired or qualified.",
+  "host": {
+    "ProductName": "macOS",
+    "ProductVersion": "27.0.1",
+    "ProductBuildVersion": "26A434",
+    "iOSSupportVersion": "27.0"
+  },
+  "tool": {
+    "path": "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dyld_info",
+    "bytes": 422960,
+    "sha256": "1312aaaac28bd7636fcd1b9347328db80003de8f6da27a03126b0ae716c3cf62",
+    "discovery": {
+      "command": [
+        "/usr/bin/xcrun",
+        "--find",
+        "dyld_info"
+      ],
+      "exitCode": 0,
+      "resolvedPath": "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dyld_info"
+    },
+    "manual": {
+      "path": "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/share/man/man1/dyld_info.1",
+      "sha256": "73021b3c978396cb8193962278736844d6c7b533fb9ddea32edbfbf03c9f19fe",
+      "retainedCopy": "dyld_info.1",
+      "specificContract": "The tool can be run with paths to dylibs that are in the dyld cache and not on disk.",
+      "usedOptions": [
+        "-platform",
+        "-uuid",
+        "-segments",
+        "-exports",
+        "-linked_dylibs",
+        "-section"
+      ]
+    },
+    "otherDiscovery": {
+      "command": [
+        "/usr/bin/xcrun",
+        "--find",
+        "dyld_shared_cache_util"
+      ],
+      "exitCode": 72,
+      "finding": "Not found by xcrun; no extraction utility was used."
+    },
+    "helpNote": "-help returned unknown option. A no-argument invocation displayed usage, and the actual shipped man page supplies the supported shared-cache and section contracts."
+  },
+  "image": {
+    "installName": "/usr/lib/libsandbox.1.dylib",
+    "architecture": "arm64e",
+    "uuid": "648B6EC9-B80A-3673-AC47-F6F7806BB158",
+    "platform": "zippered(macOS/Catalyst)",
+    "minOS": "27.0",
+    "sdk": "27.0",
+    "selection": "Exact install name from local SDK libsandbox.1.tbd; inspector uses that path without alternate cache input. No inference from loose-file absence.",
+    "sectionsRead": [
+      {
+        "segment": "__TEXT",
+        "section": "__cstring",
+        "declaredBytes": 128337
+      },
+      {
+        "segment": "__TEXT",
+        "section": "__const",
+        "declaredBytes": 87569
+      }
+    ],
+    "linkedDylibs": [
+      "/usr/lib/libMatch.1.dylib",
+      "/usr/lib/libSystem.B.dylib"
+    ],
+    "compilerExportsObserved": [
+      "_sandbox_compile_file",
+      "_sandbox_compile_named",
+      "_sandbox_compile_string",
+      "_sandbox_compile_entitlements"
+    ],
+    "sdkInstallNameSource": {
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/libsandbox.1.tbd",
+      "sha256": "a5994f8c046b957dcb4b026d6e83268d1dc195fb2640a54509682ad44b4ad96c"
+    }
+  },
+  "newObservations": [
+    {
+      "claim": "Narrow static inspection is available without a loose dylib, custom code, loading the sandbox compiler or extracting the shared cache.",
+      "evidence": [
+        "dyld_info.1",
+        "libsandbox-image-command.json",
+        "libsandbox-image.stdout.txt"
+      ]
+    },
+    {
+      "claim": "The current image contains a native parse_network_address diagnostic group, including exactly host must be * or localhost in network address, near define_network_filter_block_invoke and _define_filter labels. This matches the exact retained native55 parser stderr supplied by the lead.",
+      "evidence": [
+        "libsandbox-cstring.stdout.txt"
+      ],
+      "observations": [
+        {
+          "line": 650,
+          "text": "0x184EADAD0 \"local\""
+        },
+        {
+          "line": 651,
+          "text": "0x184EADAD7 \"remote\""
+        },
+        {
+          "line": 873,
+          "text": "0x184EAEA4B \"tcp4\""
+        },
+        {
+          "line": 5095,
+          "text": "0x184EC7D45 \"define_network_filter_block_invoke\""
+        },
+        {
+          "line": 5097,
+          "text": "0x184EC7D71 \"parse_network_address\""
+        },
+        {
+          "line": 5099,
+          "text": "0x184EC7DA4 \"port missing in network address: %s\""
+        },
+        {
+          "line": 5101,
+          "text": "0x184EC7DC3 \"localhost\""
+        },
+        {
+          "line": 5103,
+          "text": "0x184EC7DF4 \"host must be * or localhost in network address\""
+        },
+        {
+          "line": 5104,
+          "text": "0x184EC7E14 \"invalid port in network address\""
+        },
+        {
+          "line": 5105,
+          "text": "0x184EC7E23 \"_define_filter\""
+        }
+      ],
+      "interpretation": "Consistent with deliberate frontend host validation in that native parser. The string group is not a disassembled control-flow proof, exact numeric-address contract or evidence about every alternative selector."
+    },
+    {
+      "claim": "The same image contains seven readable Scheme-source runs totaling54588 bytes. Relevant actual definitions include from\u2192local and to\u2192remote aliases and implicit network-outbound flow-divert inference. No separate address/mask matcher or local/remote host parser body appears in the inspected readable definitions.",
+      "evidence": [
+        "libsandbox-text-const.stdout.txt",
+        "embedded-source-observations.json"
+      ],
+      "interpretation": "These are real stored source definitions, but they do not expose a usable exact-address matcher. Native registered filters and non-text data remain distinct from the readable Scheme layer."
+    }
+  ],
+  "disposition": {
+    "policyCandidate": null,
+    "implementationChange": null,
+    "nextAction": "Preserve this new current-image evidence. No policy probe or production change follows from names, diagnostics or aliases. An actual separately defined matcher contract/implementation would still be needed before proposing an unchanged-matrix experiment.",
+    "stoppingBoundary": "This bounded read inspected image metadata and two small data sections only. It did not disassemble all code, decode native filter tables, inspect linked images or use all_dyld_cache/all_dir. The allowed inspection establishes availability and new frontend evidence, not universal private-selector absence."
+  },
+  "commands": [
+    {
+      "recordedAt": "2026-10-15T19:41:38.320552+00:00",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dyld_info",
+        "-platform",
+        "-uuid",
+        "-segments",
+        "-exports",
+        "-linked_dylibs",
+        "/usr/lib/libsandbox.1.dylib"
+      ],
+      "exitCode": 0,
+      "stdoutBytes": 3494,
+      "stderrBytes": 0,
+      "stdoutSha256": "cd2391f2c65b6b324c917862eec63cb1e98f0129699ff36db071ac14e4603a48",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "One exact running-host cached-image inspection; no dynamic sandbox invocation or extraction"
+    },
+    {
+      "recordedAt": "2026-10-15T19:42:03.706003+00:00",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dyld_info",
+        "-section",
+        "__TEXT",
+        "__cstring",
+        "/usr/lib/libsandbox.1.dylib"
+      ],
+      "exitCode": 0,
+      "stdoutBytes": 202580,
+      "stderrBytes": 0,
+      "stdoutSha256": "e708b02e01bab6009a70ce97fe519e3f9d5e3f5b9f5313e1a8cc0315e0e53577",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "Only128337-byte __TEXT/__cstring section of exact cached sandbox image; no all-cache/image extraction or dynamic invocation"
+    },
+    {
+      "recordedAt": "2026-10-15T19:43:27.339284+00:00",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dyld_info",
+        "-section",
+        "__TEXT",
+        "__const",
+        "/usr/lib/libsandbox.1.dylib"
+      ],
+      "exitCode": 0,
+      "stdoutBytes": 346720,
+      "stderrBytes": 0,
+      "stdoutSha256": "0ae82b39053ea381e241a390328f774de354f9255c21a77b0aa5e833c6bd97ea",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "Only87569-byte __TEXT/__const section of the same sandbox image; inspect for adjacent embedded SBPL definitions, no executable or cache extraction"
+    }
+  ],
+  "notPerformed": [
+    "Cargo/build/customC compilation",
+    "sandbox_compile or builtin_query invocation",
+    "dlopen/FFI execution of the sandbox image",
+    "sandbox/network/provider probes",
+    "policy/entitlement/OS/host changes",
+    "cache extraction or cache-wide scan",
+    "full-image disassembly",
+    "source/Progress edits"
+  ],
+  "limitations": [
+    "No dynamic or kernel enforcement result; all five endpoint gates stay open.",
+    "Image UUID and host metadata identify this observation; no historical build equivalence beyond matching recorded current host version is asserted.",
+    "The dyld_info binary is identified by path/hash; its signature was not separately verified.",
+    "No inference of selector absence from missing loose libraries or absent strings. No fully supported ABI or exact-address implementation was found within the selected boundaries."
+  ],
+  "evidenceManifest": [
+    {
+      "path": "dyld_info.1",
+      "bytes": 3608,
+      "sha256": "73021b3c978396cb8193962278736844d6c7b533fb9ddea32edbfbf03c9f19fe"
+    },
+    {
+      "path": "embedded-source-observations.json",
+      "bytes": 29917,
+      "sha256": "9fcf346231e6d9a70beb85f83d8350687936e8c706a81a932199a58f72ad7ee0"
+    },
+    {
+      "path": "libsandbox-cstring-command.json",
+      "bytes": 632,
+      "sha256": "e4c188f866fc454ec3169b779d9bb947d19b857f381469a5539ff04fe657e1d3"
+    },
+    {
+      "path": "libsandbox-cstring.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "libsandbox-cstring.stdout.txt",
+      "bytes": 202580,
+      "sha256": "e708b02e01bab6009a70ce97fe519e3f9d5e3f5b9f5313e1a8cc0315e0e53577"
+    },
+    {
+      "path": "libsandbox-image-command.json",
+      "bytes": 636,
+      "sha256": "7445d7543774a49861ec90667afce165ff83280bd46d13f862bdd8a0877c3254"
+    },
+    {
+      "path": "libsandbox-image.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "libsandbox-image.stdout.txt",
+      "bytes": 3494,
+      "sha256": "cd2391f2c65b6b324c917862eec63cb1e98f0129699ff36db071ac14e4603a48"
+    },
+    {
+      "path": "libsandbox-text-const-command.json",
+      "bytes": 653,
+      "sha256": "ccc625ac3bb228a3bdb8b63a66275e21c054ba06454dd2efe9203f4adb4862a1"
+    },
+    {
+      "path": "libsandbox-text-const.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "libsandbox-text-const.stdout.txt",
+      "bytes": 346720,
+      "sha256": "0ae82b39053ea381e241a390328f774de354f9255c21a77b0aa5e833c6bd97ea"
+    }
+  ]
+}

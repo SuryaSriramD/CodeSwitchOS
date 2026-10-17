@@ -1,0 +1,27 @@
+{
+  "name": "case-08",
+  "test": "native_activity::external_grant::tests::queued_stop_and_capture_block_worker_before_consent_source_or_store_effect",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::external_grant::tests::queued_stop_and_capture_block_worker_before_consent_source_or_store_effect",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T11:43:58.240Z",
+  "finishedAt": "2026-10-17T11:43:59.454Z",
+  "durationMs": 1213,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 1393,
+  "logSha256": "3547f915e52462f695aafaf9bc0bad7fc349e8f4886a8d876a441c15a8162d7f"
+}

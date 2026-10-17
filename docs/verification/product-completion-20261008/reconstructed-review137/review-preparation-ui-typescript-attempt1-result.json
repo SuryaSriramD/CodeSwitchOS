@@ -1,0 +1,9 @@
+{
+  "status": "failed",
+  "exitCode": 2,
+  "scope": "Isolated full-desktop TypeScript overlay",
+  "errors": 8,
+  "reason": "Overlay omitted docs/fixtures symlink required by eight existing test imports. No diagnostics named the new controls/API/owner/validation files. This does not establish a passing typecheck.",
+  "candidateSource": "v1 differs by two tiny validation/text corrections made after the copied overlay; no current-source qualification claimed.",
+  "retry": "Deferred to parent integrated checks after Cargo; original failed log retained."
+}

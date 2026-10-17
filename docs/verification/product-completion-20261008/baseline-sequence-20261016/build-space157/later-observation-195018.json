@@ -1,0 +1,11 @@
+{
+  "observedAt": "2026-10-15T19:50:18.078329+00:00",
+  "method": "shutil.disk_usage on the existing internal CodeSwitchOS cache volume",
+  "availableBytes": 16711680000,
+  "qualificationSession": 70773,
+  "sessionConfirmedLive": true,
+  "qualificationObservedPassLines": 746,
+  "qualificationObservedFailureLines": 0,
+  "completedNativeTargetSummaries": 0,
+  "interpretation": "Headroom has increased since the earlier point observations. Cause is unmeasured; no cache relocation/deletion was performed by this work. Build/staging peak remains unmeasured."
+}

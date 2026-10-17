@@ -298,7 +298,7 @@ fn removing_original_catalog_membership_refuses_history_and_exact_metadata() {
     let navigate = |operation| {
         let catalog = f.service.project_catalog(&f.session).unwrap();
         f.service
-            .open_project(
+            .open_project_fixture(
                 &f.session,
                 &OpenProjectRequest {
                     command_id: Uuid::new_v4().to_string(),

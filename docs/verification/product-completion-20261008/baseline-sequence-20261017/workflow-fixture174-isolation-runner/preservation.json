@@ -1,0 +1,63 @@
+{
+  "at": "2026-10-17T12:16:51.646806+00:00",
+  "files": [
+    {
+      "source": "target/completion174/fixture-isolation-runner/native174-isolation1-v1.mjs",
+      "copy": "native174-isolation1-v1.mjs",
+      "sha256": "7b2f2b5f3da8e030658378d91fb988aa2eb42968c1db6289c0937954b51d089a",
+      "bytes": 23273,
+      "mode": 448
+    },
+    {
+      "source": "target/completion174/fixture-isolation-runner/configuration-v1.json",
+      "copy": "configuration-v1.json",
+      "sha256": "8f904efe7a652a51f4a1f26b6343e80e172084a66bd1474849915416dda5388d",
+      "bytes": 1826,
+      "mode": 448
+    },
+    {
+      "source": "target/completion174/fixture-isolation-runner/source-validation-v1.json",
+      "copy": "source-validation-v1.json",
+      "sha256": "d4b53feb146e70dbfd037ab6b4a45793651cebade47e5e189c874dfc1a370db8",
+      "bytes": 10197,
+      "mode": 448
+    },
+    {
+      "source": "target/completion174/fixture-isolation-runner/independent-review-v1.json",
+      "copy": "independent-review-v1.json",
+      "sha256": "a145622e9a64452426b770c2ce2d0f31afd6c0c3859b83494804863eb19f1f0b",
+      "bytes": 23332,
+      "mode": 448
+    },
+    {
+      "source": "target/completion174/fixture-isolation-runner/from-native174-v1.patch",
+      "copy": "from-native174-v1.patch",
+      "sha256": "8f11dae6f8c9511be6d33ddf4b2e0f786ce2a1c0320396ea052abbb57fed87c5",
+      "bytes": 25693,
+      "mode": 448
+    },
+    {
+      "source": "target/completion174/fixture-isolation-runner/configuration-active.json",
+      "copy": "configuration-active.json",
+      "sha256": "afb452eb8e800c3c64596ac9e49a62b2a029a79a5ccac77dc3b51758ca4c8908",
+      "bytes": 2011,
+      "mode": 448
+    },
+    {
+      "source": "target/completion174/fixture-isolation-runner/activation.json",
+      "copy": "activation.json",
+      "sha256": "1e230ac58c3b68af7bb307762365efa810ced048d96bd9e291d85048b2ffc3f2",
+      "bytes": 863,
+      "mode": 448
+    }
+  ],
+  "copyObservation": {
+    "originalSession": 75437,
+    "pid": 84576,
+    "outerExit": 0,
+    "terminalChunk": "d3dedc",
+    "sampleFile": "copy84576-sample.txt",
+    "sha256": "921296a1ebbeb5688f3817ca34aaf9c0b190693e2da4b7660faf4e333302255b",
+    "interpretation": "Observed mkdir kernel wait; root cause unproven; original completed without replay or interruption."
+  }
+}

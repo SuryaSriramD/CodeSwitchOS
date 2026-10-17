@@ -1,0 +1,50 @@
+{
+  "at": "2026-10-16T12:28:42.470031+00:00",
+  "command": [
+    "/usr/bin/xcrun",
+    "--sdk",
+    "macosx",
+    "clang",
+    "-std=c11",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-O2",
+    "-isysroot",
+    "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion163/endpoint-shadow-feasibility/shadow_feasibility.c",
+    "-lproc",
+    "-o",
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow163/shadow-feasibility"
+  ],
+  "exitCode": 0,
+  "toolchain": [
+    {
+      "command": [
+        "/usr/bin/xcrun",
+        "--sdk",
+        "macosx",
+        "clang",
+        "--version"
+      ],
+      "exitCode": 0,
+      "stdout": "Apple clang version 21.0.0 (clang-2100.3.34.2)\nTarget: arm64-apple-darwin27.0.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/xcrun",
+        "--sdk",
+        "macosx",
+        "--show-sdk-version"
+      ],
+      "exitCode": 0,
+      "stdout": "27.0\n",
+      "stderr": "2026-10-16 17:58:41.980 xcodebuild[74750:2994483]  DVTFilePathFSEvents: Failed to start fs event stream.\n2026-10-16 17:58:42.175 xcodebuild[74750:2994482] [MT] DVTDeveloperPaths: Failed to get length of DARWIN_USER_CACHE_DIR from confstr(3), error = Error Domain=NSPOSIXErrorDomain Code=5 \"Input/output error\". Using NSCachesDirectory instead.\n"
+    }
+  ],
+  "sourceSha256": "2f14cf1b726670ea5a398d55d2b49a466af0bebeae011359cfc15b1bd633014b",
+  "binarySha256": "d53dabad96e03e3685a448981781ffd4e65eb27683b337d6350e16bba8158d52",
+  "runtime": "not run; awaiting reviewed exact-child owner",
+  "scope": "one-process fixed shadow topology feasibility only; five existing endpoint gates unchanged"
+}

@@ -1,0 +1,38 @@
+{
+  "observedAt": "2026-10-16T07:51:46.565915+00:00",
+  "case": "project-capacity",
+  "originalParentChildAndGroup": {
+    "93318": "absent",
+    "93718": "absent",
+    "-93718": "absent"
+  },
+  "signalsSent": false,
+  "ownedChildScope": "Exact source fixture performs local Store/filesystem project registration; no provider/helper process launch. Source projects_tests.rs Fixture and registration_validates_directory_and_capacity_without_creating_files plus projects_selection.rs.",
+  "sourceSha256": "228145bc858d799e3c3f5498be207836b43d97b99ad456191de18b5b654e24ae",
+  "sourceReference": "docs/verification/product-completion-20261008/baseline-sequence-20261016/drive-restoration160/result.json",
+  "inputs": [
+    {
+      "path": "docs/verification/product-completion-20261008/diagnostic-native-attempt158/project-capacity.log",
+      "bytes": 3611,
+      "sha256": "2d7b4fd8f540566432936659f928269c6fccd55fd8316616d7314f41eb17e7f9"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/diagnostic-native-attempt158/project-capacity.child.json",
+      "bytes": 125,
+      "sha256": "ec43aa3cfe43a6afd8c51208be1bea34114d49b5c7a071d0ddc4d28958553ec6"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/diagnostic-native-attempt158/project-capacity.started.json",
+      "bytes": 806,
+      "sha256": "0ec2777e905d23cfd11d0cd96fed2dcca8e26bf10615e345736c22865c482ca3"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/diagnostic-native-attempt158/project-capacity.prelaunch.json",
+      "bytes": 685,
+      "sha256": "3fb6dd59a713a8ac0d44f00b3d70d139ddedddf910a897a544cc2aff6b6a0481"
+    }
+  ],
+  "limits": [
+    "Original parent exit code, signal and exact completion time are unavailable. Current process absence does not reconstruct them."
+  ]
+}

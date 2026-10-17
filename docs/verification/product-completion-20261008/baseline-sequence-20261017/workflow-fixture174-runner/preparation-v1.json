@@ -1,0 +1,69 @@
+{
+  "kind": "disabled-focused-runner-preparation",
+  "recordedAt": "2026-10-17T10:26:54.278215+00:00",
+  "workItem": "BASE-03",
+  "runner": {
+    "path": "target/completion174/runner/native174-v1.mjs",
+    "sha256": "1136cfea45edc9e3fb5768eeb2963bd193f6fbc4a79b2c0a3b9ddafd499a9282",
+    "bytes": 23145
+  },
+  "configuration": {
+    "path": "target/completion174/runner/configuration-v1.json",
+    "sha256": "89b11ff97df8f6bad005828e823b26f5b71d65ced1771a7eb13c906b5d22b3ce"
+  },
+  "diff": {
+    "path": "target/completion174/runner/native173-to-native174-v1.diff",
+    "sha256": "538c557289763898b9e26668c61e5a05d6585e875b8a44875d6f073294b7eccd"
+  },
+  "sourceValidation": {
+    "path": "target/completion174/runner/source-validation-v1.json",
+    "bytes": 7970,
+    "sha256": "ed4475b8d59c2967ba10bf3b834735771e6d4524267ced99c349c3bb218050fe"
+  },
+  "baseRunner": {
+    "path": "target/completion173/runner/native173-v1.mjs",
+    "bytes": 19507,
+    "sha256": "087e4ad711e43b189c269a35e3bd58a805332502ea848bd52d6224ae91f4cc4b"
+  },
+  "baseReview": {
+    "path": "target/completion173/runner/independent-review-v1.json",
+    "sha256": "6f6fbfa1dc71336857675d7778d0f896f1c9caa2303db44b8bfff79015fcb92a"
+  },
+  "scope": {
+    "commands": 7,
+    "validation": [
+      "format",
+      "strict workspace/all-target Clippy",
+      "actual Rust1.88 workspace/all-target check"
+    ],
+    "exactCases": [
+      "native_activity::github_publication_workflow::tests::actual_original_worker_precedes_release_and_stop_is_independent_of_native_waits",
+      "native_activity::github_publication_workflow::tests::actual_tls_join_never_blocks_status_stop_or_original_slot",
+      "native_activity::github_publication_workflow::tests::original_preparation_retry_and_stop_cannot_manufacture_qualification",
+      "native_activity::github_publication_workflow::tests::replaced_original_resource_entry_never_publishes_or_retires_another_owner"
+    ],
+    "totalDesktopMembership": 1516,
+    "filteredPerExactCase": 1515,
+    "predecessorCommands": 14,
+    "predecessorCases": 11
+  },
+  "outputDirectory": "docs/verification/product-completion-20261008/integrated-native-attempt174",
+  "activationRequirements": [
+    "Keep original configuration disabled and immutable. Original172 must finish and settle, then reviewed173 must pass all14 commands/11 cases on unchanged exact source with separately verified actual outer exit and descendants.",
+    "Parent records the actual successful173 result and focused settlement using existing171 fields; no new outer-result artifact is required. Settlement status accepted-focused-join-fixture, actual session/outer0/completion chunk, source identities/count/stability and independent process observation are mandatory.",
+    "In a separately reviewed activation config, populate final173 source-before/source-after/result/settlement digests, source identities, actual session and all11 retained accounting file digests from actual accepted evidence. No null may be inferred or filled with placeholders.",
+    "Both original172 and predecessor173 activity fences must be absent only after legitimate parent settlement. This runner never clears a fence.",
+    "Integrate only the reviewed174 v2 test-file after-image. Canonical formatting must preserve these bytes; otherwise prepare/preserve/review a new source package and new runner configuration before activation.",
+    "Review all activation values, retain helper/patch/original-selection pins, set enabled true in the new config, and run once under the sole offline one-job Cargo lane.",
+    "Final174 result remains qualificationAccepted false. Parent must separately verify actual outer session/exit and descendants, record matching focused settlement, and remove only a legitimately settled fence. Suggested174 settlement status accepted-focused-workflow-fixture."
+  ],
+  "limitations": [
+    "Static string/data/hash comparisons are not JavaScript syntax/runtime validation.",
+    "Actual173 source/result/session/settlement/accounting pins remain unknown and null; no future acceptance inferred.",
+    "Canonical formatting of the174 source package remains pending; changed after-images require a new reviewed package and runner preparation.",
+    "No syntax command executed. Independent source review pending.",
+    "Retained173 exact logs/accounting are revalidated during future preflight only; nothing reads or predicts unavailable173 artifacts now.",
+    "runCommand closes only its direct child; descendants are never inferred settled from an inner pass. Known explicit101 failures may continue only after exact accounting and unchanged-source capture; unknown outcomes stop.",
+    "This source-only preparation does not integrate code, accept172/173/174 or advance past Step1."
+  ]
+}

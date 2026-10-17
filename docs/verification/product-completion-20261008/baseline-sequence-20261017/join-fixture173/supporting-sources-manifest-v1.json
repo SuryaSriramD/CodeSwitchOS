@@ -1,0 +1,33 @@
+{
+  "purpose": "Immutable read-only contextual source copies for independent review; not candidate changes",
+  "candidateManifestSha256": "3e5909e43a0f830f7290af5fb224096774f8cba9352bfaebcc3a7572f2750f60",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_external_credential.rs",
+      "sha256": "479662329fb8dd800346db2655c078e4263ce0d5bc111d1098caf284ab7a5766",
+      "bytes": 14834,
+      "mode": "0o700"
+    },
+    {
+      "path": "crates/orchestrator/src/external_connections_setup.rs",
+      "sha256": "ae96c6c4ce2eadff5e043060367de9e847152d6aefe51548d70814d5dcf622b1",
+      "bytes": 18811,
+      "mode": "0o700"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_external_broker.rs",
+      "sha256": "0b460b1e6cfff6a05a140e298694fd263700a018c6fd3781544581f98e560fda",
+      "bytes": 15953,
+      "mode": "0o700"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_external_broker_join.rs",
+      "sha256": "0eef33c819d31fe44749613704d8a0d9b71041cc1d6599137d09e93c51388ac5",
+      "bytes": 3372,
+      "mode": "0o700"
+    }
+  ],
+  "rootSourceWritten": false,
+  "candidateChanged": false,
+  "runtimeExecuted": false
+}

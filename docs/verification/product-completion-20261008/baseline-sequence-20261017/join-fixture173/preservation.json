@@ -1,0 +1,129 @@
+{
+  "createdAt": "2026-10-17T08:04:56.093131+00:00",
+  "scope": "BASE-03 prepared join fixture173; source review only",
+  "sourceDirectory": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion173/join-fixture",
+  "files": [
+    {
+      "path": "base/apps/desktop/src-tauri/src/native_activity_external_broker_join_tests.rs",
+      "bytes": 8256,
+      "sha256": "f2584fd933cce5bf7c63c8fd9fb1037c3ad081c550a150d7ebbb02ad35085c8e",
+      "mode": "0o700"
+    },
+    {
+      "path": "base/apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+      "bytes": 18416,
+      "sha256": "66f46a260376288cd32067ad6a3127810dfe7785375ecffc01646681dc1ccd2b",
+      "mode": "0o700"
+    },
+    {
+      "path": "clone-before/apps/desktop/src-tauri/src/native_activity_external_broker_join_tests.rs",
+      "bytes": 8256,
+      "sha256": "f2584fd933cce5bf7c63c8fd9fb1037c3ad081c550a150d7ebbb02ad35085c8e",
+      "mode": "0o700"
+    },
+    {
+      "path": "clone-before/apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+      "bytes": 18416,
+      "sha256": "66f46a260376288cd32067ad6a3127810dfe7785375ecffc01646681dc1ccd2b",
+      "mode": "0o700"
+    },
+    {
+      "path": "clone-status-after.txt",
+      "bytes": 341,
+      "sha256": "0e70a7c69e389fb46a75cd84eb7e038a644e31d861d9c0a08ac8ae5da8198e3e",
+      "mode": "0o700"
+    },
+    {
+      "path": "clone-status-before.txt",
+      "bytes": 201,
+      "sha256": "d8ef2ee86e6a81bd2f18553702050313854e978aadfcb8057fb4ab9e0e2d8db6",
+      "mode": "0o700"
+    },
+    {
+      "path": "independent-review-v1.json",
+      "bytes": 6227,
+      "sha256": "1b4dea71af247ac4ff071a64d6fed3a4dd556cf79472674fb1c523757a42961d",
+      "mode": "0o700"
+    },
+    {
+      "path": "join-fixture-v1.patch",
+      "bytes": 1471,
+      "sha256": "9d252af6937fc9086c2785fe260f94089e321a8d999a85deca078060d4101fcb",
+      "mode": "0o700"
+    },
+    {
+      "path": "manifest-v1.json",
+      "bytes": 4278,
+      "sha256": "3e5909e43a0f830f7290af5fb224096774f8cba9352bfaebcc3a7572f2750f60",
+      "mode": "0o700"
+    },
+    {
+      "path": "preparation.json",
+      "bytes": 1650,
+      "sha256": "4e82ce765762700864318c97bf573830660d279425eea701cbce7ea57f82acd9",
+      "mode": "0o700"
+    },
+    {
+      "path": "source-v1/apps/desktop/src-tauri/src/native_activity_external_broker_join_tests.rs",
+      "bytes": 8276,
+      "sha256": "238e2166c652a6db5faf5a1e9e7f89cca8c435bf3e578e3c5c0950285477bd72",
+      "mode": "0o700"
+    },
+    {
+      "path": "source-v1/apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+      "bytes": 18690,
+      "sha256": "9830ac9ff2ad8000fe6e6c2e8fddbf1fead20ac40751d2265345c5fccb0d7bd7",
+      "mode": "0o700"
+    },
+    {
+      "path": "source-validation-v1.json",
+      "bytes": 2136,
+      "sha256": "d9936eef69d2a2170f174da7d4368d6fc1d53aa1a186ca2fdb1963ee1d42f1a7",
+      "mode": "0o700"
+    },
+    {
+      "path": "supporting-sources-manifest-v1.json",
+      "bytes": 1191,
+      "sha256": "d3d521e51ee3098a8a647b6d8e6bedade438275339feb4732dc8a0553e734013",
+      "mode": "0o700"
+    },
+    {
+      "path": "supporting-sources-v1/apps/desktop/src-tauri/src/native_activity_external_broker.rs",
+      "bytes": 15953,
+      "sha256": "0b460b1e6cfff6a05a140e298694fd263700a018c6fd3781544581f98e560fda",
+      "mode": "0o700"
+    },
+    {
+      "path": "supporting-sources-v1/apps/desktop/src-tauri/src/native_activity_external_broker_join.rs",
+      "bytes": 3372,
+      "sha256": "0eef33c819d31fe44749613704d8a0d9b71041cc1d6599137d09e93c51388ac5",
+      "mode": "0o700"
+    },
+    {
+      "path": "supporting-sources-v1/apps/desktop/src-tauri/src/native_activity_external_credential.rs",
+      "bytes": 14834,
+      "sha256": "479662329fb8dd800346db2655c078e4263ce0d5bc111d1098caf284ab7a5766",
+      "mode": "0o700"
+    },
+    {
+      "path": "supporting-sources-v1/crates/orchestrator/src/external_connections_setup.rs",
+      "bytes": 18811,
+      "sha256": "ae96c6c4ce2eadff5e043060367de9e847152d6aefe51548d70814d5dcf622b1",
+      "mode": "0o700"
+    }
+  ],
+  "leadChecks": {
+    "packageAndReviewPinsMatch": true,
+    "rootStillMatchesBothBaseFiles": true,
+    "fourSupportingRootSourcesMatch": true,
+    "exactHelperInverseAndOneCallChange": true,
+    "preservedCopiesMatchBytesAndModes": true
+  },
+  "rootSourceWritten": false,
+  "formattingCompilationRuntime": "not-run; original172 still live",
+  "acceptance": "pending original172 source/owner settlement, integration and focused validation",
+  "limitations": [
+    "Original172 status refusal does not identify the exact contention branch.",
+    "This preservation covers these 18 preparation artifacts, not all ignored target packages or a full recovery checkpoint."
+  ]
+}

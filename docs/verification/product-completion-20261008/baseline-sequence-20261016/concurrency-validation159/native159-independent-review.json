@@ -1,0 +1,36 @@
+{
+  "kind": "Independent source-only review of native159 focused runner",
+  "createdAtUtc": "2026-10-16T07:00:06.025284+00:00",
+  "reviewer": "/root/review_recovery",
+  "runner": {
+    "path": "target/completion159/lead/native159.mjs",
+    "sha256": "ff57fb94ad15b73660ff76504ac5b1ca464b1966a47a58db44c1802552a9066d"
+  },
+  "baseRunner": {
+    "path": "target/completion156/lead/native156.mjs",
+    "sha256": "218c9aba016f0582b37b8d2c2f667658a04bd80912ebd41776918b39485157bd"
+  },
+  "verdict": "Clear for the prepared five-case concurrency-fixture qualification, subject to lead-owned sequencing prerequisites. Not executed.",
+  "diffScope": [
+    "Fresh output156 to159 only",
+    "Two desktop filters replaced by five exact supervisor_instructions test names on codeswitch-orchestrator --lib",
+    "Scope text updated to concurrency fixture; other failure/gate limits retained"
+  ],
+  "verified": [
+    "All five distinct test names exist once in the inspected source and map to the frozen focused scope.",
+    "Format, strict Clippy, actual Rust1.88, serial offline/locked native wrapper, source-before/source-after comparison, log hashing and nonempty test/filter checks are unchanged.",
+    "Each supervisor test uses --exact --nocapture --test-threads=1. No test deadline or source assertion changes are made by this runner.",
+    "Fresh output mkdir refuses an existing result directory; source drift makes all outcomes failed. Compile/format failures stop subsequent commands and record not-run remainder."
+  ],
+  "operationalPreconditions": [
+    "Full157 and its qualification process/children must finish and settle before starting another Cargo run.",
+    "Exact diagnostic158 on frozen157 source/binary must complete before patch integration.",
+    "Integrate only the reviewed concurrency patch and preserve source frozen through native159.",
+    "These sequencing/patch-identity prerequisites remain lead-owned; this copied focused harness does not automatically enforce completion of157/158 or pin the expected patch source hash."
+  ],
+  "limits": [
+    "Source review only; no Node/Cargo/test execution by reviewer",
+    "The harness reports inherited diagnosticEnvironment values and a caffeinate launch description; actual parent launch/environment still needs its own evidence",
+    "A five-case pass will not qualify unrelated baseline failures or full candidate/installed acceptance"
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-10-15T14:04:24.202992+00:00",
+  "reviewer": "/root/git_recovery",
+  "scope": "Step 1 / BASE-03, candidate C intent-one primary/index historical authentication only",
+  "patch": "target/completion144/storage-intent-pair/changes.patch",
+  "patchSha256": "fee3f91422def432ec27c2b491c2a77839a9ca6b5ec4f57df6f60fdc4bc7ccdd",
+  "manifestSha256": "ff170f4e1b8f99fac4bbd0f42c2113f133fcc431de9c108072572403edf53a24",
+  "result": "source review clear",
+  "blockingFindings": [],
+  "correctionsRequested": [],
+  "reviewedAreas": [
+    {
+      "area": "Closed actual-transaction selector",
+      "assessment": "authenticate_intent_one accepts &rusqlite::Transaction, key, experiment UUID, projection and the existing charge callback. It rejects nil experiment/non-one projection revision; derives fixed intent1 primary, command and mandatory index names internally; it accepts no arbitrary companion key, optional index or caller proof. Primary selection is authenticated before deriving fields. Canonical nonnil/distinct command and attempt UUIDs, exact experiment identity and lowercase64hex digest are required. Derived index is revision1/non-primary, bounded to256 serialized bytes and charged1024 before construction."
+    },
+    {
+      "area": "Complete proof remains authenticated",
+      "assessment": "authenticate_original_proof retains original_charged, original primary key, anchor preflight/authentication, exact authenticated Q ownership/no-event checks, validate_receipt, anchor/original command/key/fingerprint/content bindings, footprint preflight, footprint::read and validate_original. Unchanged footprint::read retains authenticated original/current private equality, exact reference, ownership, bounded ordered unique complete write list, every write shape/revision progression, exactly one correct primary, and execution-content relationship. Both selected writes must match role, after revision and value digest."
+    },
+    {
+      "area": "Content/absence and interruption ordering",
+      "assessment": "finish_original_proof preserves private content charge/authentication/state/reference/execution-footprint checks or all existing content-absence probes, then final charge(0), before returning historical Receipt. Generic single-selection wrappers still validate identifiers, authenticate the complete proof, check the selected write, then authenticate content/absence and final interruption. The new intent1 mandatory-index check moves earlier than later fixed-recipe field/inventory checks; no check is removed and errors return no result."
+    },
+    {
+      "area": "Proof lifetime and authority",
+      "assessment": "OriginalProof is module-private, with no Clone/Serde/persistence and no exported constructor or returned proof. The two call paths create and finish it within one invocation using the same connection; the new path is explicitly Transaction typed. It returns only existing historical Receipt data, never currentness, request absence or execution authority. No cache survives a call, outer source-stamp, source owner, transport, Stop/deadline, schema or activation code is changed."
+    },
+    {
+      "area": "Independent index/inventory/recipe proof",
+      "assessment": "Intent reader retains original source/field/UUID/hash validation, guarded recipe construction with exact mandatory index update, expected inventory comparison, bounded fingerprint matching, command/event census relations, separate public index census/resource authentication and its own final charge. The historical selected-index commitment does not replace mutable/public inventory checks. Legacy recipes remain distinct; no missing inventory fallback or new initializer is added. Intent2 and positive/restricted own-index helpers remain independent."
+    },
+    {
+      "area": "Budgets and performance claim",
+      "assessment": "All retained original/anchor/Q/footprint/content read charges remain in the factored chain; only the second complete intent1 proof invocation is removed. The same aggregate callback flows through nested readers and the new1024 byte derived-index charge. Final charge executes after both selections and content/absence proof. Count tests observe direct Q helper lookup sites, not SQL/crypto totals. Actual runtime benefit and original three-second predicate remain unverified."
+    }
+  ],
+  "callerInventory": [
+    "Intent public Store reader opens Deferred transaction and passes &tx to intent::read_original.",
+    "Positive public Store reader opens Deferred transaction and passes it through positive::read_original and private read_original_with_intent to intent::read_original.",
+    "Restricted public Store reader retains its Deferred transaction and passes &tx to positive::read_restricted_dependencies, which passes that same transaction through private read_original_with_intent to intent::read_original.",
+    "The existing direct intent aggregate-budget fixture already passes &tx. No caller requiring a standalone &Connection remains among the changed private signatures.",
+    "Other general original-companion callers retain existing public/internal signatures; the common refactor preserves their identifier/selection/content/final-check order."
+  ],
+  "testReview": [
+    "New child test module can access the existing intent Fixture; it creates coherent legacy originals with missing, wrong-value or wrong-key required index, then checks helper and complete-reader refusal with zero-write counts.",
+    "Canonical UUID/nil/equal-command-and-attempt, uppercase digest and experiment mismatch cases use coherent originals and require refusal.",
+    "Public index relation corruption intentionally leaves historical pair proof valid but requires full reader rejection, preserving distinct proof obligations.",
+    "An original with an extra unrelated footprint write first passes the pair helper; a later raw mutation of that unselected footprint entry must be rejected. This proves fresh authentication of damaged whole-footprint evidence; no claim that it independently reaches every internal shape predicate after bypassing authentication.",
+    "Budget fixture compares primary-only and combined charges, rejects a limit fitting each retained portion separately but not aggregate, and injects failure at the exact final charge after both selected checks. Zero writes remain required.",
+    "Existing repeated standalone/nested Q-count cases now require one intent Q lookup per fresh call and continue testing corruption between successful reads, including standalone positive/restricted dependency paths.",
+    "Existing receipt/anchor/footprint/index corruption and source-change/Stop/deadline cases are unchanged. They and general companion consumers still need actual regression execution after integration."
+  ],
+  "verification": {
+    "patchHashVerified": true,
+    "candidateSourceHashesVerified": 6,
+    "baseAndCurrentRootHashesVerified": 5,
+    "newFileAbsentFromRoot": true,
+    "gitApplyCheckWhitespaceErrorAll": "passed",
+    "sourceReview": "completed",
+    "cargo": "not run",
+    "compilation": "not run",
+    "tests": "not run",
+    "timing": "not run",
+    "rootSourceEdits": false,
+    "reviewArtifactOnly": true
+  },
+  "limits": [
+    "No acceptance closure or measured speedup is inferred.",
+    "Run affected intent/positive/restricted, general protected-companion, interruption/source-change and original no-outer-EOF/positive-control regressions under unchanged assertions/deadlines.",
+    "Parent owns integration, runtime lane and Progress.md recording."
+  ],
+  "candidateFiles": [
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_intent.rs",
+      "baseSha256": "9f7e2d75065aa2517eb74b6784d1654bffc5dd98c3da5242be6b4fd8e962a998",
+      "sourceSha256": "961df4a0991137e7daf856da8482d4a9d4d2c744022edd4aa7d07402bfc28fda"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_intent_pair_tests.rs",
+      "baseSha256": null,
+      "sourceSha256": "ac41c1135619ae196206a0bbcb4fdec7d5688abc9bb0884e8262c5e054f2e9bb"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_intent_tests.rs",
+      "baseSha256": "0334bcd1c0f839435ed39c07fd54cb67ddc46919334cab5e8390e3b115e63738",
+      "sourceSha256": "9b662c36bfbcc790c55503a376c55ce9489dbb88360b142431a76ab35ca522b5"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_positive.rs",
+      "baseSha256": "542a3c595945e6521782374598df02e5a9ea777b8280bd7fcbf535c6d24c2912",
+      "sourceSha256": "b11e1f31ed080eb8e2cc8f300e7f2a2fc822cef6faf8d5919b8d50e1b6766347"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_q_reuse_tests.rs",
+      "baseSha256": "ba797e1e198eca292367d6f2fe7eff9b04a9f6687197be8fd7842cea1bd82124",
+      "sourceSha256": "8ccff2354db323e0c1c51f601c9135a3c23fa9c25346a619850515cc0849873c"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_original_companion.rs",
+      "baseSha256": "eeaf1de67fdc2a3010d0b0302f9a74d9572fc48b4d082636fffcea7fbc1481b9",
+      "sourceSha256": "173fa09ef76a0688d3c2ee63aa0764379e08c6da8bb4ac5a6a9a7d639b9fe2c8"
+    }
+  ],
+  "additionalInspectedSources": [
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261015/remaining-read-audit/audit.md",
+      "sha256": "63cae797e2d54a6c9d0d8b7244f851d9e273b527d85becb9a94aa851d2c32d0e"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261015/remaining-read-audit/design-clarification.json",
+      "sha256": "cfd14d749c8e053541efed458844cb9e9b1a677735385b9ae1418c344e0a0169"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261015/remaining-read-audit/independent-review.json",
+      "sha256": "d7857814b4ad6fb4acbbd6d6ca28642ffec20eb254a2b23523ee88ec758d406f"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts.rs",
+      "sha256": "915c5fbca791f0561ae7f4300f6fbb4198756cc30351624921de0eeb700a2e84"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_footprint.rs",
+      "sha256": "4b27bc3e1b90e9e4fc7d6c72286add7048718e26a68ebc04b88b6fb6cc6c5359"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment.rs",
+      "sha256": "a06f3c26c25c8972a498529124bbc4c7cd8b126d3ce6096efafdaba396525772"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_restricted.rs",
+      "sha256": "49a222aa572a1dde03ff7d6d301325116389027598e8d77a291c98b76386df4a"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_dependency_reuse_tests.rs",
+      "sha256": "12ae6ddbd5435fe1accafbf35460b4ce176066fe0b7c78e4bf54bec25bf123bc"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_q_read_counts.rs",
+      "sha256": "f29b45f36c96626e74d85456e3f6eafe7116bb3dc7a2f27aa39c15f57b00613b"
+    }
+  ]
+}

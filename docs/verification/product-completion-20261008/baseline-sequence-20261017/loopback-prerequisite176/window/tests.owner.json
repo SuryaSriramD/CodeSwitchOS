@@ -1,0 +1,21 @@
+{
+  "at": "2026-10-17T11:30:20.030Z",
+  "pid": 71562,
+  "ppid": 2003,
+  "operationId": "db9caf09-037c-49a5-bd13-68213bd3d513",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-runner",
+    "--test",
+    "egress_canary",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ]
+}

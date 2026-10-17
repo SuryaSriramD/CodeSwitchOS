@@ -1,0 +1,29 @@
+{
+  "name": "minimum-rust",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "+1.88.0",
+    "check",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked"
+  ],
+  "startedAt": "2026-10-16T12:03:32.466Z",
+  "host": {
+    "loadAverage": [
+      3.9208984375,
+      4.19091796875,
+      4.1435546875
+    ],
+    "freeMemoryBytes": 1654358016
+  },
+  "environment": {
+    "CARGO_NET_OFFLINE": "true",
+    "CARGO_TARGET_DIR": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f",
+    "CARGO_BUILD_JOBS": "1"
+  },
+  "launch": "Lead should use caffeinate -i; idle-sleep inhibition only."
+}

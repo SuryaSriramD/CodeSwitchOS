@@ -1,0 +1,13 @@
+{
+  "assertionBodiesAndTimeoutArgumentsByteIdentical": true,
+  "counts": {
+    "createServer": 1,
+    "launch": 1,
+    "goto": 1,
+    "waitForFunction": 4,
+    "evaluate": 12
+  },
+  "passPredicateSha256": "b6224a7412fa8378196ed86159a053732018c12c698d373e1c19a448bb042042",
+  "pinnedArchiveExtractionSha256": "d9de9015b92d2d6f6c53974de29917c20728089d54bca01f6ef92263c9684124",
+  "scope": "Static TypeScript parser only. Every evaluate callback and original wait/goto/launch/createServer argument, final Boolean pass predicate and pinned archive extraction remains exact. No frontend compile, browser or app execution."
+}

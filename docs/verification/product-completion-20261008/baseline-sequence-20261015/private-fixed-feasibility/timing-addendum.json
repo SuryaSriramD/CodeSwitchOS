@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "proposalSha256": "cd7d3ae00d8d68863af8ee64deee64637307d609695eb31abe15815cf5cd8e7d",
+  "source": {
+    "path": "docs/verification/product-completion-20261008/integrated-native-attempt152/integration-admission-recovery-and-navigation.log",
+    "lines": "38-65",
+    "excerpt": "navigation-excerpt.log",
+    "excerptSha256": "e5851f46879945587964019d26f9c07f2dde7f2659e213fbf9efc1942e3163ac",
+    "limit": "Native152 lane was still running when these already-emitted lines were captured; this is not a complete attempt result."
+  },
+  "measured_us": {
+    "first_refresh": 5717639,
+    "project_open": 25489971,
+    "second_refresh": 8680164,
+    "second_availability_from_inspect_start": 40056310
+  },
+  "censuses": [
+    {
+      "refresh": 1,
+      "namespace": "provider",
+      "prepare_us": 5970,
+      "count_us": 1438,
+      "advance_us": 2835934,
+      "originals": 52,
+      "physical_rows": 976,
+      "advances": 1029
+    },
+    {
+      "refresh": 1,
+      "namespace": "admission",
+      "prepare_us": 9661,
+      "count_us": 1431,
+      "advance_us": 2851491,
+      "originals": 52,
+      "physical_rows": 976,
+      "advances": 1029
+    },
+    {
+      "refresh": 2,
+      "namespace": "provider",
+      "prepare_us": 7384,
+      "count_us": 1838,
+      "advance_us": 4583184,
+      "originals": 53,
+      "physical_rows": 1009,
+      "advances": 1063
+    },
+    {
+      "refresh": 2,
+      "namespace": "admission",
+      "prepare_us": 11171,
+      "count_us": 1629,
+      "advance_us": 4056864,
+      "originals": 53,
+      "physical_rows": 1009,
+      "advances": 1063
+    }
+  ],
+  "conclusions": [
+    "All four retained refresh owners completed genuinely and without interruption. Total advance duration does not separately time original vs physical rows, individual tables, or inner fixed inventory authentication.",
+    "The original approval had already expired when project-open returned; second refresh started with zero remaining time. Refresh-only changes cannot explain away project-open duration.",
+    "Project opening can itself include lower census and current-proof work, but its attribution is being audited independently by Review. No timing share for the proposed fixed inventory reuse is assigned here.",
+    "No production correction is selected by this addendum, and no claim of sufficient savings for the original 20-second deadline is made."
+  ]
+}

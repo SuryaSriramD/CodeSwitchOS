@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "verifiedAt": "2026-10-17T10:21:22.941813+00:00",
+  "workItem": "BASE-03",
+  "scope": "Independent root verification of completed original172 orchestrator target only",
+  "evidencePins": {
+    "orchestrator-target-accounting.json": "501ccde6c669f248439789789e5d5edc134b184059ed5b815a7ecf30a952e7e4",
+    "orchestrator-target-section.log": "65d1001ca57657658fb325a6cfe1e6eee6367a88a26365b730168b66c4527635",
+    "orchestrator-target-outcomes.json": "fb96521772841eee0b509bf1faf3fb8e2b457ce47805e16ee3e2b871994d7291",
+    "orchestrator-target-diagnostics.json": "1924007e52fe52e5f4e0238d4ec6605506190bcb4001b6f91a1e39454140be7b",
+    "original167-controls-observation-v4.json": "2d956d48d9f7fd66f2e64672419fe0e73ce30e314c5bc418b2883f26a2311acf"
+  },
+  "verifiedSourcePrefix": {
+    "path": "docs/verification/product-completion-20261008/baseline-candidate172/native.log",
+    "startLine": 1593,
+    "endLine": 4350,
+    "startByteOffset": 188824,
+    "endByteOffsetExclusive": 526766,
+    "prefixBytes": 526766,
+    "prefixSha256": "7e7750c36cf8a6a07456cf679cfa6363a76f5cff8c50c9aad643b6586266c31d",
+    "prefixRecheckedUnchanged": true,
+    "fullNativeCommandTerminalKnown": false
+  },
+  "independentParsedCounts": {
+    "ok": 2466,
+    "ignored": 3
+  },
+  "uniqueCases": 2469,
+  "diagnosticLinesVerified": 284,
+  "prior167MembersRetained": 2467,
+  "acceptedAdditionalCases": [
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::current_batch_reuses_one_journal_read_and_reauthenticates_each_guard",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::prepared_journal_rejects_foreign_store_and_guard_before_batch_lookup"
+  ],
+  "prior167FailuresExplicitlyPassed": 8,
+  "targetAccountingVerified": true,
+  "candidateAccepted": false,
+  "finalSourceOrOwnerSettlementVerified": false,
+  "limitations": [
+    "The original workspace command and later suites are still running.",
+    "Four desktop failures are retained; ignored cases remain unqualified.",
+    "Earlier intermittent failure causes are not established by this pass.",
+    "No final172 full accounting script was executed; no source or host change."
+  ]
+}

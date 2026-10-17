@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "workItem": "BASE-03",
+  "kind": "independent source-only review of final native167 evidence verifier",
+  "reviewer": "startup_recovery",
+  "verdict": "No material source finding in this bounded fixed-input read-only verifier. A later actual audit and separate lead outer/owner verification remain required.",
+  "verifier": {
+    "path": "target/completion167/final-evidence-verifier-v1.mjs",
+    "bytes": 13046,
+    "sha256": "4035f2f8904def8e8fc27108db587be7ec62f63679ea070a0a86c29239814175"
+  },
+  "manifest": {
+    "path": "target/completion167/final-evidence-verifier-manifest-v1.json",
+    "bytes": 1369,
+    "sha256": "c00d4d62766815417346e3ede2e8b4cc9851c59e508ad759902cdfca319ba761"
+  },
+  "verifiedPinnedImmutableInputs": [
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt167/runner-disabled.mjs",
+      "bytes": 8502,
+      "sha256": "26f6697783a2e077a49a2b297d4c4b55c503c2fd969f1a8050c8451c124ebe36"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt167/runner-active.mjs",
+      "bytes": 8501,
+      "sha256": "521f184696a01f2b66922b17c4ec7dae84cc7ceef372a82eb8eb0c257dcf7729"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt167/launch.json",
+      "bytes": 752,
+      "sha256": "bf8ee03a9e1626a2cd7500031f79b88e701ba2ccb7ef286f174a0c8607f1268f"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt167/independent-review.json",
+      "bytes": 35981,
+      "sha256": "172cebec39e6800402b93b21258abd4307e38b6ad24e8678b121a197d02727b1"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt167/startup-observation.json",
+      "bytes": 3788,
+      "sha256": "247beca26ad56da20a4c3341c8d4b660086e9393a5238f30ec4679990bd8fd03"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt167/project-history-observation.json",
+      "bytes": 1053,
+      "sha256": "5404addb7e75cc5dd28e8d45c0e8b5cc34f5ef0e6faf4f80dc9d6eb719fe4b46"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt167/offline-accounting-v2/interleaved-accounting-v2.mjs",
+      "bytes": 10606,
+      "sha256": "12ef768dfcf901bb8ab002e1187e935a203567e31bf86c48e5a99bd9bdda82e0"
+    },
+    {
+      "path": "scripts/release-evidence.mjs",
+      "bytes": 19798,
+      "sha256": "b5b2372b0c3069a37cf2dc02000176903f66f90557f2fe1b4b3483dcd1c3c959"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt165/result.json",
+      "bytes": 9782,
+      "sha256": "c2875469ef105e8fa1035ee8d5479da3a1f5353d4adcaf0a91f702dbda1f039f"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt165/settlement.json",
+      "bytes": 960,
+      "sha256": "dfe4150bd5c3860c9a08534e648c8bbc60534e29ca385d95f1260a85817cc61b"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt165/source-after.json",
+      "bytes": 549217,
+      "sha256": "6768150c8833836e86978227b9c09df04f54060aa2eeb2acd1bfefc3c4b6db21"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/observation-gap157/orchestrator-incomplete-accounting.json",
+      "bytes": 2294,
+      "sha256": "8f9d15a8c8aa19b7831ff7e52e57dba7a55fa4b8ab32163a2bce7bfa60d60c5d"
+    }
+  ],
+  "checks": {
+    "finalVerifierAndManifestPinsMatch": true,
+    "allTwelveConfiguredImmutablePinsMatch": true,
+    "originalRunnerActivationExactlyOneBoolean": true,
+    "accepted165SettlementFieldsMatchGuard": true,
+    "requiredFinalArtifactsReadBeforeAnyLog": true,
+    "exactLaunchPlanStartCommandBindingsRequired": true,
+    "pinnedValidateSnapshotAndUnchangedAuthenticateSavedSourceOnly": true,
+    "noSourceSnapshotOrCommandFunctionCalled": true,
+    "snapshotModuleImportGuardDoesNotDispatchCLIForVerifier": true,
+    "accountingHelperImportGuardDoesNotDispatchItsCLI": true,
+    "reviewedHelperRequiresExact2467MembershipKnownCommandAndOriginalRefusal": true,
+    "helperReadInputsAreAlreadyCachedAndFinalLogHashCompared": true,
+    "allCachedBytesRecheckedBeforeEvidenceVerified": true,
+    "missingOrDriftThrowsAndRefusesEvidencePass": true,
+    "startupAndHistoryPinsAndNamedSubsetReadBackMatch": true,
+    "prefixByteDigestAndExactFinalStatusLinesBothRequired": true,
+    "nineFailedNamesAndOneStalledNameDistinctAndMappedByExplicitOutcome": true,
+    "fourNamedMissingCasesAnd585UnenumeratedLimitExplicit": true,
+    "targetFailureCannotBecomeExplicitTargetPass": true,
+    "qualificationAcceptedAlwaysFalseOuterAndOwnersNull": true,
+    "originalRunnerStatusAndExpectedOuterExitRemainSeparate": true,
+    "onlyReportStdoutAndExitCodeAreProduced": true
+  },
+  "controlFlowConclusion": [
+    "Final records must exist before logs are read; a live/incomplete directory with missing final artifacts is refused. Existence of final records does not claim the outer process has exited.",
+    "Pinned source validation/imports are limited to the reviewed pure validation/accounting functions. Source capture, process commands, host changes and file writes are not dispatched.",
+    "The original strict parser refusal is retained. A complete separate accounting report may establish explicit target outcomes, but neither that report nor this verifier certifies actual outer exit or native descendant settlement.",
+    "Historical mappings use pinned nine failed names plus the exact stalled/four named missing cases. Remaining585 historical identities are expressly unavailable; the current target name set is not silently treated as exact historical membership."
+  ],
+  "limits": [
+    "Source/pin review only: no verifier import/evaluation, Node syntax check, helper/native/Cargo/browser test, process probe, host operation, source snapshot or root-source edit.",
+    "No live native log or current final result/source-after was opened during review; reviewed startup/history observations are immutable retained records.",
+    "Actual complete native167 audit has not run. Lead must preserve original parser refusal, verify actual outer exit and settle original native owners before qualification acceptance.",
+    "Only the author single authorized syntax check may follow during preparation; no new helper test matrix is needed."
+  ]
+}

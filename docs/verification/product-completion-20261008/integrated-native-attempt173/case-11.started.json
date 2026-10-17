@@ -1,0 +1,20 @@
+{
+  "name": "case-11",
+  "test": "native_activity::external_grant::tests::unregistered_setup_refuses_consent_but_retains_original_for_status_and_stop",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::external_grant::tests::unregistered_setup_refuses_consent_but_retains_original_for_status_and_stop",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T11:44:01.761Z"
+}

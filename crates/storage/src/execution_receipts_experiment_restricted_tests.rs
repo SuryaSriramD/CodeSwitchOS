@@ -1,6 +1,10 @@
 //! Historical fixed recipe fixtures only; no runtime observation or native owner.
 use super::*;
 use serde_json::json;
+#[path = "execution_receipts_experiment_dependency_reuse_tests.rs"]
+mod dependency_reuse_tests;
+#[path = "execution_receipts_experiment_q_reuse_tests.rs"]
+mod q_reuse_tests;
 const KEY: [u8; 32] = [206; 32];
 struct Fixture {
     dir: tempfile::TempDir,

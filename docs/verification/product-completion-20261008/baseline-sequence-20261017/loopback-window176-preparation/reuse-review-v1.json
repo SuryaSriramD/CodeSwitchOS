@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-17T10:35:31.608916+00:00",
+  "workItem": "BASE-03",
+  "kind": "Source-only reuse review for one renewed loopback176 window",
+  "reviewer": "startup_recovery",
+  "launchEnabled": false,
+  "verdict": "The fixed166 commands and ownership/cleanup sequence are reusable with fresh176 evidence. The old activated preparation must not be run unchanged. No current host prerequisite or final172 settlement is established by this review.",
+  "authorization": {
+    "source": "Progress.md 17 October renewed scoped approval entry and direct parent relay of user reply",
+    "scope": "After current172 finishes: one native macOS administrator-authenticated temporary127.0.0.2/32 addition, exactly the two original tests once, then remove only that addition. No new permission request is needed. Credentials remain exclusively in native dialogs.",
+    "ordering": "Actual172 final source and owner settlement, then176 window/cleanup, then sequential173\u2192174\u2192175 source integration."
+  },
+  "canceled166": {
+    "status": "canceled-no-owned-host-change",
+    "actualOuterSession": 12850,
+    "actualOuterExit": 1,
+    "appleScriptError": -128,
+    "rawError": "User cancelled. (-128)",
+    "originalOwnersRecordedAbsent": [
+      23139,
+      23141
+    ],
+    "beforeAfterReadbackEqual": true,
+    "ownedAddition": false,
+    "tests": "not-run",
+    "cleanup": "not-required",
+    "meaning": "Preserve as a completed canceled operation. Its old PIDs, source, executable hashes and absence observation confer no176 authority."
+  },
+  "exactReusableCommands": {
+    "readback": [
+      "/sbin/ifconfig",
+      "lo0"
+    ],
+    "nativeAdministratorAdd": [
+      "/usr/bin/osascript",
+      "-l",
+      "AppleScript",
+      "-s",
+      "e",
+      "-e",
+      "do shell script \"/sbin/ifconfig lo0 inet 127.0.0.2 netmask 0xffffffff alias\" with administrator privileges with prompt \"CodeSwitchOS: temporarily add 127.0.0.2/32 for the approved local tests.\""
+    ],
+    "nativeAdministratorRemove": [
+      "/usr/bin/osascript",
+      "-l",
+      "AppleScript",
+      "-s",
+      "e",
+      "-e",
+      "do shell script \"/sbin/ifconfig lo0 inet 127.0.0.2 -alias\" with administrator privileges with prompt \"CodeSwitchOS: remove only the temporary 127.0.0.2 test address added by this operation.\""
+    ],
+    "noRunCaptureBeforeAlias": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-runner",
+      "--test",
+      "egress_canary",
+      "--no-run",
+      "--offline",
+      "--locked",
+      "--message-format=json-render-diagnostics"
+    ],
+    "twoTestsOnce": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-runner",
+      "--test",
+      "egress_canary",
+      "--offline",
+      "--locked",
+      "--",
+      "--test-threads=1",
+      "--nocapture"
+    ],
+    "environment": {
+      "CARGO_NET_OFFLINE": "true",
+      "CARGO_BUILD_JOBS": "1",
+      "CARGO_TARGET_DIR": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f"
+    },
+    "expectedTests": [
+      "genuine_local_positive_controls_repeat_every_route_after_self_exec",
+      "distinct_loopback_guard_requires_successful_positive_controls_before_route_denials"
+    ],
+    "privilegeBoundary": "Only the two fixed ifconfig commands use administrator privileges. Cargo, tests, binary hashing and source capture run as the ordinary user; never run the test command inside do shell script with administrator privileges. No shell chaining, username/password parameters or automatic authorization retry."
+  },
+  "required176Adaptations": [
+    "Use a fresh exclusive176 output directory, operation identity, intent, logs and owner/start records. Retain canceled166 unchanged. Do not create a fence or activate any script during preparation.",
+    "Replace predecessor165-pass gating with completed172 gating: actual original inner/outer terminal outcomes retained, valid equal before/after source, complete required evidence and independent original owner/descendant settlement.172 is already known to have failures; do not require or invent a pass. Actual final hashes are unavailable now and must remain unfilled until root verifies them.",
+    "Require target/completion172/active-native absent and sole native lane before preparation and window dispatch. Bind the final172 source to accepted171 SHA7cc573269367f58f9549a79ede9073b7c9466e2a0361ce445e7b2167bb2971ab and identity8abe41dce73ceb4035350cb413bbffa82473665d941a7008485562c311647394,2314 inputs. Any actual drift requires explicit reconciliation, not reuse of these expectations as evidence.",
+    "Before any alias add, finish the unprivileged no-run capture, retain known normal build exit0 plus log digest and separate owner settlement, canonical test/helper paths and fresh byte hashes, then validate source equality. The prepare166 build.complete expression also needs !outcome.processOutcomeUnknown in176; missing/negative/signal/interrupted/spawn-error outcomes cannot qualify.",
+    "Pin current helpers and unchanged exact two-test source. Recheck captured executable identity at dispatch; do not trust old166 executable bytes or a prior Cargo path. Preserve exclusive durable result publication and remove signal listeners in finally even if a publication throws. No retry or automatic fence clearing.",
+    "Retain actual176 outer session/exit and each add/test/remove original owner separately. Direct runCommand close is not proof of descendant settlement; use the established lead-only bounded ownership observations and preserve unresolved state."
+  ],
+  "windowAndCleanupRules": [
+    "Establish an exclusive maintenance window and an administrator available for exact cleanup. Fresh successful lo0 readback must show127.0.0.2 absent; if preexisting, refuse the mutation/test window and never adopt or remove it. Historical166 absence is insufficient.",
+    "Persist exact add/rollback intent and fresh before digest before one native-dialog add. Permit tests only after known successful settled add and fresh readback showing solely127.0.0.2 netmask0xffffffff added, with prior IPv4/IPv6/flags/options/MTU preserved. Address presence alone never proves ownership.",
+    "Run only the complete two-name egress_canary target once, serially and unprivileged. Retain explicit unique outcomes, announced2 count, footer and actual exit; a failure remains a failed test even if cleanup succeeds. Original5s helper/10s listener/100ms socket bounds, both self-exec epochs, route-count predicates and provenance assertions remain unchanged.",
+    "Failure, cancellation or lost reply must not suppress cleanup of a proved owned addition or cause replay. First reconcile/settle original add/test/helper/listener owners and any unexplained alias user/interface drift. Unknown add ownership blocks tests and guessed removal; original evidence and responsible operator recovery remain required.",
+    "Invoke the fixed owned removal independently of the test abort signal after settlement, with native credentials if needed. Retain terminal outcome and fresh absence/preserved-baseline readback. A canceled/failed/unknown removal remains unresolved; no automatic repeat, broad interface reset or removal of another address. Observed absence after a lost reply is distinct from a known successful command.",
+    "Only after cleanup, source-after and separate owner settlement may root remove the empty176 activity fence. Neither unprivileged empty lsof output nor absence of one numeric PID proves all descendants/users settled."
+  ],
+  "limitations": [
+    "Files-only review of retained166 preparation/commands/canceled evidence and accepted171 metadata; no privileged script copied or modified.",
+    "No admin prompt, live ifconfig/lsof/ps, host/network mutation, helper execution, Cargo/compiler/tests, sourceSnapshot, root-source or Progress edit occurred.",
+    "Final172 artifacts/pins remain unknown; this JSON cannot activate anything. Runtime privilege availability, fresh address absence and cleanup success require the actual later window.",
+    "The numeric-host SBPL/restricted-route behavior and separate third V2 endpoint gate remain unresolved; assigning an alias does not prove network isolation or candidate acceptance."
+  ],
+  "verifiedInputs": [
+    {
+      "path": "target/completion166/loopback-execution-preparation/execution-plan-v1.json",
+      "sha256": "2bb225bff98edcec0e9f7772bd92d84d126d04ae17f9eafc7dc82e7b710c1450",
+      "bytes": 15349
+    },
+    {
+      "path": "target/completion166/loopback-execution-preparation/osascript-review-v1.json",
+      "sha256": "799eb9db960ee84311caa43d78cdd5b4c46bec5519da3cdbd6165e56df96adfe",
+      "bytes": 5625
+    },
+    {
+      "path": "target/completion166/loopback-execution-preparation/prepare166-v1.mjs",
+      "sha256": "cc4d573b0fc2848f53eaf249e27b5f1b52274dcefcf99a4d1914857250bb224c",
+      "bytes": 7463
+    },
+    {
+      "path": "target/completion166/loopback-execution-preparation/independent-prepare-review-v1.json",
+      "sha256": "722a91a1be0103873c8e8cf618c2e179ceb67a92b410f268187d5ccdd25d6916",
+      "bytes": 4761
+    },
+    {
+      "path": "target/completion166/activated/prepare166.mjs",
+      "sha256": "1afa7955c70a932392bad4ba5a28b6b3d84361e6d265652e9a6a41af272ddced",
+      "bytes": 7462
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/loopback-prerequisite166/window/canceled-settlement.json",
+      "sha256": "f2b374dfc646c82d4b507344a8ad37d26c769608e5e9e1a77b796e77f69f43e5",
+      "bytes": 2097
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/loopback-prerequisite166/window/add.intent.json",
+      "sha256": "8f3b7dd0ae46df3b4af802a1e05b156afa67cd9f51fe51b87125e10cdce26b0e",
+      "bytes": 1188
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/loopback-prerequisite166/window/add.outcome.json",
+      "sha256": "0a67d319ff728bb0942d0ab0e894bfe5ffc9e0ac92e661575d282c057d63d8ce",
+      "bytes": 181
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/loopback-prerequisite166/window/add.log",
+      "sha256": "56c19aad48a7854f08764ca4c2a26e6200c8204f95d0a8878bdbd7712b290435",
+      "bytes": 411
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/loopback-prerequisite166/window/lo0-before-add.json",
+      "sha256": "319f2e765e175d3cbcd125b61c55890bb989f2c6b7cc6864bf1e8d79fde3812b",
+      "bytes": 433
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/loopback-prerequisite166/window/lo0-after-add.json",
+      "sha256": "5f942ed0277bee865c46ad604a7c4389abd6c959f6218998cad6ef9cba41b83a",
+      "bytes": 433
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/loopback-prerequisite166/window/prepare-settlement.json",
+      "sha256": "33b8f78bbd275d36c221602aed8b8ae2fef23d1c3bbbc9cacab89b3a8b7fb845",
+      "bytes": 827
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/loopback-prerequisite166/window/executables.json",
+      "sha256": "6de7774a9dff25e463384a53e25cc22a8bd22adc32c9e89c0f21ae1dbfcfc0c9",
+      "bytes": 551
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt171/source-after.json",
+      "sha256": "4c01c3578821fc16d67fda9381332db6ffcb44a4e1025b935f6f574b2f2c86f7",
+      "bytes": 550267
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt171/settlement.json",
+      "sha256": "5b8d90e9d7558e3eeaddef9dc37e4e206e47970ce7a080699e6b961a65bc0766",
+      "bytes": 2627
+    },
+    {
+      "path": "crates/runner/tests/egress_canary.rs",
+      "sha256": "574e104874fb453f1259273d2b19ed815d2420594a07bcbc76d6429ef523acd6",
+      "bytes": 10145
+    },
+    {
+      "path": "scripts/native.mjs",
+      "sha256": "f05e938c6fa93f4d908987d0abfc3de79f24529ce630168ea2dd94bb9fe2cae3",
+      "bytes": 2347
+    },
+    {
+      "path": "scripts/qualification-run.mjs",
+      "sha256": "767116623839dae2ef20f4f1508e1ce3102e1092a302d3e23cd5eda53d26489d",
+      "bytes": 12647
+    },
+    {
+      "path": "scripts/release-evidence.mjs",
+      "sha256": "b5b2372b0c3069a37cf2dc02000176903f66f90557f2fe1b4b3483dcd1c3c959",
+      "bytes": 19798
+    }
+  ]
+}

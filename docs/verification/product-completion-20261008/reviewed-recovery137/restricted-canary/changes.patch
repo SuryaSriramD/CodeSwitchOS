@@ -1,0 +1,581 @@
+--- a/crates/orchestrator/src/experiment_configuration.rs
++++ b/crates/orchestrator/src/experiment_configuration.rs
+@@ -106,6 +106,28 @@
+             return Err(invalid_configuration());
+         }
+         Ok(saved)
++    }
++
++    /// Fresh authenticated values from this one live dispatch boundary only.
++    pub(super) fn check_live_source<P: Platform>(
++        &self,
++        owner: &ExperimentWorkspaceOwner<'_, NativeBackend<P>>,
++        saved: &ExperimentConfigurationHistory,
++        workspace: &ExperimentWorkspaceHistory,
++    ) -> Result<()> {
++        if self.pending.is_some()
++            || self.committed.as_ref() != Some(saved)
++            || saved.record.phase != ExperimentConfigurationPhase::StagedEvidence
++            || saved.record.stop_requested
++            || owner.stop.is_cancelled()
++            || owner.pending.is_some()
++            || owner.committed.as_ref() != Some(&self.prepared)
++            || workspace != &self.prepared
++            || self.stager.is_none()
++        {
++            return Err(invalid_configuration());
++        }
++        Ok(())
+     }
+ 
+     pub(super) fn verify_for_execution<P: Platform>(
+@@ -493,8 +515,19 @@
+     reserved: &ExperimentReservationHistory,
+     source: &ExperimentPreparationSource,
+ ) -> Result<ExperimentWorkspaceHistory> {
++    authenticate_preparation_in(store, reserved, source, None)
++}
++fn authenticate_preparation_in(
++    store: &Store,
++    reserved: &ExperimentReservationHistory,
++    source: &ExperimentPreparationSource,
++    workspace: Option<&ExperimentWorkspaceHistory>,
++) -> Result<ExperimentWorkspaceHistory> {
+     let id = reserved.record.identity.experiment_id;
+-    let latest = super::super::read_history(store, reserved)?.ok_or_else(invalid_configuration)?;
++    let latest = match workspace {
++        Some(saved) => saved.clone(),
++        None => super::super::read_history(store, reserved)?.ok_or_else(invalid_configuration)?,
++    };
+     if source.revision == 0
+         || source.revision > super::super::MAX_REVISION
+         || source.command_id != super::super::command(id, source.revision)
+@@ -535,6 +568,21 @@
+     store: &Store,
+     reserved: &ExperimentReservationHistory,
+ ) -> Result<Option<ExperimentConfigurationHistory>> {
++    read_configuration_history_in(store, reserved, None)
++}
++/// Only the live boundary supplies an already authenticated current workspace.
++pub(super) fn read_live_configuration(
++    store: &Store,
++    reserved: &ExperimentReservationHistory,
++    workspace: &ExperimentWorkspaceHistory,
++) -> Result<Option<ExperimentConfigurationHistory>> {
++    read_configuration_history_in(store, reserved, Some(workspace))
++}
++fn read_configuration_history_in(
++    store: &Store,
++    reserved: &ExperimentReservationHistory,
++    workspace: Option<&ExperimentWorkspaceHistory>,
++) -> Result<Option<ExperimentConfigurationHistory>> {
+     let id = reserved.record.identity.experiment_id;
+     let key = configuration_key(id);
+     // One extra item makes both inventories fail closed on unknown revisions,
+@@ -587,7 +635,7 @@
+     {
+         return Err(invalid_configuration());
+     }
+-    authenticate_preparation(store, reserved, &record.preparation_source)?;
++    authenticate_preparation_in(store, reserved, &record.preparation_source, workspace)?;
+     let mut previous = None;
+     let mut last = None;
+     let mut sequence = record.preparation_source.event_sequence;
+--- a/crates/orchestrator/src/experiment_execution_intent.rs
++++ b/crates/orchestrator/src/experiment_execution_intent.rs
+@@ -155,6 +155,22 @@
+             return Err(invalid_intent());
+         }
+         Ok(source.clone())
++    }
++    /// Requires the fresh original read from this one live dispatch boundary.
++    pub(super) fn check_live_source(
++        &self,
++        source: &ExperimentExecutionIntentHistory,
++    ) -> Result<()> {
++        if self.pending.is_some()
++            || self.anchor.is_none()
++            || self.committed.as_ref() != Some(source)
++            || self.prepared.as_ref() != Some(&source.record.binding)
++            || source.record.phase != ExperimentExecutionIntentPhase::Intent
++            || source.record.stop_requested
++        {
++            return Err(invalid_intent());
++        }
++        Ok(())
+     }
+     pub(super) fn advance<P: Platform>(
+         &mut self,
+@@ -531,6 +547,14 @@
+     reserved: &ExperimentReservationHistory,
+     record: &ExperimentExecutionIntentRecord,
+ ) -> Result<(ExperimentWorkspaceHistory, ExperimentConfigurationHistory)> {
++    authenticate_sources_in(store, reserved, record, None)
++}
++fn authenticate_sources_in(
++    store: &Store,
++    reserved: &ExperimentReservationHistory,
++    record: &ExperimentExecutionIntentRecord,
++    sources: Option<(&ExperimentWorkspaceHistory, &ExperimentConfigurationHistory)>,
++) -> Result<(ExperimentWorkspaceHistory, ExperimentConfigurationHistory)> {
+     let context = &record.binding.context;
+     let id = reserved.record.identity.experiment_id;
+     if context.reservation_source
+@@ -544,9 +568,14 @@
+     {
+         return Err(invalid_intent());
+     }
+-    let workspace = super::super::read_history(store, reserved)?.ok_or_else(invalid_intent)?;
+-    let configuration =
+-        configuration::read_configuration_history(store, reserved)?.ok_or_else(invalid_intent)?;
++    let (workspace, configuration) = match sources {
++        Some((workspace, configuration)) => (workspace.clone(), configuration.clone()),
++        None => (
++            super::super::read_history(store, reserved)?.ok_or_else(invalid_intent)?,
++            configuration::read_configuration_history(store, reserved)?
++                .ok_or_else(invalid_intent)?,
++        ),
++    };
+     let source = &context.configuration_source;
+     if source.revision != 3
+         || source.revision != context.request.expected_configuration_revision
+@@ -596,6 +625,21 @@
+     store: &Store,
+     reserved: &ExperimentReservationHistory,
+ ) -> Result<Option<ExperimentExecutionIntentHistory>> {
++    read_history_in(store, reserved, None)
++}
++pub(super) fn read_live_history(
++    store: &Store,
++    reserved: &ExperimentReservationHistory,
++    workspace: &ExperimentWorkspaceHistory,
++    configuration: &ExperimentConfigurationHistory,
++) -> Result<Option<ExperimentExecutionIntentHistory>> {
++    read_history_in(store, reserved, Some((workspace, configuration)))
++}
++fn read_history_in(
++    store: &Store,
++    reserved: &ExperimentReservationHistory,
++    sources: Option<(&ExperimentWorkspaceHistory, &ExperimentConfigurationHistory)>,
++) -> Result<Option<ExperimentExecutionIntentHistory>> {
+     let id = reserved.record.identity.experiment_id;
+     let commands = store
+         .command_ids_with_prefix(&format!("experiment-execution-intent:{id}:"), 3)
+@@ -635,7 +679,7 @@
+     {
+         return Err(invalid_intent());
+     }
+-    authenticate_sources(store, reserved, &record)?;
++    authenticate_sources_in(store, reserved, &record, sources)?;
+     let mut previous: Option<ExperimentExecutionIntentRecord> = None;
+     let mut history = None;
+     let mut sequence = record.binding.context.configuration_source.event_sequence;
+--- a/crates/orchestrator/src/experiment_positive_control.rs
++++ b/crates/orchestrator/src/experiment_positive_control.rs
+@@ -219,6 +219,31 @@
+             return Err(invalid());
+         }
+         Ok(saved)
++    }
++    /// Retained-owner checks over values authenticated in this live boundary.
++    pub(super) fn check_live_source(
++        &self,
++        saved: &ExperimentPositiveControlHistory,
++        intent: &ExperimentExecutionIntentHistory,
++    ) -> Result<()> {
++        if !self.finished
++            || !self.spawn_attempted
++            || self.pending.is_some()
++            || self.failure.is_some()
++            || self.client.is_none()
++            || self.terminal.is_none()
++            || self.committed.as_ref() != Some(saved)
++            || saved.record.phase != ExperimentPositiveControlPhase::Observed
++            || self.source.as_ref() != Some(intent)
++        {
++            return Err(invalid());
++        }
++        let mut retained = self.observation()?;
++        retained.postrun_seals_observed = true;
++        if saved.record.observation.as_ref() != Some(&retained) {
++            return Err(invalid());
++        }
++        Ok(())
+     }
+     pub(super) fn record(&self) -> Option<&ExperimentPositiveControlHistory> {
+         self.committed.as_ref()
+@@ -922,7 +947,18 @@
+     reserved: &ExperimentReservationHistory,
+     record: &ExperimentPositiveControlRecord,
+ ) -> Result<ExperimentExecutionIntentHistory> {
+-    let source = execution_intent::read_history(store, reserved)?.ok_or_else(invalid)?;
++    authenticate_source_in(store, reserved, record, None)
++}
++fn authenticate_source_in(
++    store: &Store,
++    reserved: &ExperimentReservationHistory,
++    record: &ExperimentPositiveControlRecord,
++    intent: Option<&ExperimentExecutionIntentHistory>,
++) -> Result<ExperimentExecutionIntentHistory> {
++    let source = match intent {
++        Some(source) => source.clone(),
++        None => execution_intent::read_history(store, reserved)?.ok_or_else(invalid)?,
++    };
+     if source.record.revision != 1
+         || source.record.phase != ExperimentExecutionIntentPhase::Intent
+         || source.record.stop_requested
+@@ -939,6 +975,20 @@
+ pub(super) fn read_history(
+     store: &Store,
+     reserved: &ExperimentReservationHistory,
++) -> Result<Option<ExperimentPositiveControlHistory>> {
++    read_history_in(store, reserved, None)
++}
++pub(super) fn read_live_history(
++    store: &Store,
++    reserved: &ExperimentReservationHistory,
++    intent: &ExperimentExecutionIntentHistory,
++) -> Result<Option<ExperimentPositiveControlHistory>> {
++    read_history_in(store, reserved, Some(intent))
++}
++fn read_history_in(
++    store: &Store,
++    reserved: &ExperimentReservationHistory,
++    intent: Option<&ExperimentExecutionIntentHistory>,
+ ) -> Result<Option<ExperimentPositiveControlHistory>> {
+     let id = reserved.record.identity.experiment_id;
+     let commands = store
+@@ -969,7 +1019,7 @@
+     if record.revision == 0 || record.revision > MAX_REVISION {
+         return Err(invalid());
+     }
+-    let source = authenticate_source(store, reserved, &record)?;
++    let source = authenticate_source_in(store, reserved, &record, intent)?;
+     validate_record(&record, &source)?;
+     let index = index.ok_or_else(invalid)?;
+     if projection.revision != record.revision
+--- a/crates/orchestrator/src/experiment_restricted_canary.rs
++++ b/crates/orchestrator/src/experiment_restricted_canary.rs
+@@ -175,11 +175,18 @@
+     store: &Store,
+     reserved: &ExperimentReservationHistory,
+     record: &ExperimentRestrictedCanaryRecord,
++    sources: Option<(
++        &ExperimentExecutionIntentHistory,
++        &ExperimentPositiveControlHistory,
++    )>,
+ ) -> Result<(
+     ExperimentExecutionIntentHistory,
+     ExperimentPositiveControlHistory,
+ )> {
+-    let source = execution_intent::read_history(store, reserved)?.ok_or_else(invalid)?;
++    let source = match sources {
++        Some((source, _)) => source.clone(),
++        None => execution_intent::read_history(store, reserved)?.ok_or_else(invalid)?,
++    };
+     if source.record.revision != 1
+         || source.record.phase != ExperimentExecutionIntentPhase::Intent
+         || source.record.stop_requested
+@@ -191,7 +198,10 @@
+     {
+         return Err(invalid());
+     }
+-    let positive = positive_control::read_history(store, reserved)?.ok_or_else(invalid)?;
++    let positive = match sources {
++        Some((_, positive)) => positive.clone(),
++        None => positive_control::read_history(store, reserved)?.ok_or_else(invalid)?,
++    };
+     if positive.record.phase != ExperimentPositiveControlPhase::Observed
+         || positive.record.revision != 2
+         || positive_receipt(&positive)? != record.binding.positive_source
+@@ -231,6 +241,16 @@
+     store: &Store,
+     reserved: &ExperimentReservationHistory,
+ ) -> Result<Option<ExperimentRestrictedCanaryHistory>> {
++    read_history_in(store, reserved, None)
++}
++fn read_history_in(
++    store: &Store,
++    reserved: &ExperimentReservationHistory,
++    sources: Option<(
++        &ExperimentExecutionIntentHistory,
++        &ExperimentPositiveControlHistory,
++    )>,
++) -> Result<Option<ExperimentRestrictedCanaryHistory>> {
+     let id = reserved.record.identity.experiment_id;
+     let commands = store
+         .command_ids_with_prefix(&format!("experiment-restricted-canary:{id}:"), 3)
+@@ -260,7 +280,7 @@
+     if record.revision == 0 || record.revision > MAX_REVISION {
+         return Err(invalid());
+     }
+-    let (source, positive) = authenticate_source(store, reserved, &record)?;
++    let (source, positive) = authenticate_source(store, reserved, &record, sources)?;
+     validate_record(&record, &source, &positive)?;
+     let index = index.ok_or_else(invalid)?;
+     if projection.revision != record.revision
+--- a/crates/orchestrator/src/experiment_restricted_canary_tests.rs
++++ b/crates/orchestrator/src/experiment_restricted_canary_tests.rs
+@@ -18,6 +18,7 @@
+     static ROLLBACK: Cell<u64> = const { Cell::new(0) };
+     static BEFORE_ANCHOR: RefCell<Option<Box<dyn FnOnce()>>> = const { RefCell::new(None) };
+     static AFTER_MEASUREMENTS: RefCell<Option<Box<dyn FnOnce()>>> = const { RefCell::new(None) };
++    static AFTER_LIVE_READ: RefCell<Option<Box<dyn FnOnce()>>> = const { RefCell::new(None) };
+     static BEFORE_FINISH: RefCell<Option<Box<dyn FnOnce()>>> = const { RefCell::new(None) };
+     static DIAGNOSTIC: RefCell<Diagnostic> = RefCell::new(Diagnostic::default());
+ }
+@@ -140,6 +141,11 @@
+ }
+ pub(super) fn after_measurements() {
+     if let Some(f) = AFTER_MEASUREMENTS.with(|s| s.borrow_mut().take()) {
++        f();
++    }
++}
++pub(super) fn after_live_read() {
++    if let Some(f) = AFTER_LIVE_READ.with(|s| s.borrow_mut().take()) {
+         f();
+     }
+ }
+@@ -1290,3 +1296,73 @@
+         assert_eq!(native(), before_native);
+     }
+ }
++
++#[test]
++fn live_source_reuse_refuses_raw_write_after_last_read_before_transport() {
++    let f = fixture("good");
++    let (p, mut state) = claimed(&f);
++    let database = f.dir.path().join("state.db");
++    let projection = execution_intent::key(f.command.experiment_id);
++    AFTER_LIVE_READ.with(|hook| {
++        *hook.borrow_mut() = Some(Box::new(move || {
++            let connection = rusqlite::Connection::open(database).unwrap();
++            connection
++                .pragma_update(None, "key", format!("x'{}'", "c5".repeat(32)))
++                .unwrap();
++            assert_eq!(
++                connection
++                    .execute(
++                        "DELETE FROM projections WHERE projection_key=?1",
++                        [projection]
++                    )
++                    .unwrap(),
++                1
++            );
++        }))
++    });
++    assert!(state.advance(&p.0, &p.1, &p.2, &p.3).is_err());
++    assert!(!state.spawn_attempted);
++    assert_eq!(launches(&f), 0);
++    assert!(!f.dir.path().join("received-input").exists());
++    assert_eq!(
++        state.failure,
++        Some(ExperimentRestrictedCanaryFailure::AuthorityLost)
++    );
++}
++#[test]
++fn live_source_reuse_keeps_last_stop_check_before_transport() {
++    let f = fixture("good");
++    let (p, mut state) = claimed(&f);
++    let stop = p.0.stop.clone();
++    AFTER_LIVE_READ.with(|hook| *hook.borrow_mut() = Some(Box::new(move || stop.cancel())));
++    assert!(state.advance(&p.0, &p.1, &p.2, &p.3).is_err());
++    assert!(!state.spawn_attempted);
++    assert_eq!(launches(&f), 0);
++    assert!(!f.dir.path().join("received-input").exists());
++}
++#[test]
++fn live_source_bundle_is_fresh_at_every_boundary() {
++    let f = fixture("good");
++    let (p, state) = claimed(&f);
++    {
++        let gate = f.service.store.dispatch_guard().unwrap();
++        state.current_live(&p.0, &p.1, &p.2, &p.3, &gate).unwrap();
++    }
++    let connection = rusqlite::Connection::open(f.dir.path().join("state.db")).unwrap();
++    connection
++        .pragma_update(None, "key", format!("x'{}'", "c5".repeat(32)))
++        .unwrap();
++    assert_eq!(
++        connection
++            .execute(
++                "DELETE FROM projections WHERE projection_key=?1",
++                [positive_control::key(f.command.experiment_id)]
++            )
++            .unwrap(),
++        1
++    );
++    let gate = f.service.store.dispatch_guard().unwrap();
++    assert!(state.current_live(&p.0, &p.1, &p.2, &p.3, &gate).is_err());
++    assert!(!state.spawn_attempted);
++    assert_eq!(launches(&f), 0);
++}
+--- a/crates/orchestrator/src/experiment_restricted_owner.rs
++++ b/crates/orchestrator/src/experiment_restricted_owner.rs
+@@ -271,7 +271,7 @@
+             let gate = owner.store.dispatch_guard().map_err(storage)?;
+             #[cfg(test)]
+             drop(gate_diagnostic);
+-            if let Err(e) = self.current_live(owner, config, intent, positive) {
++            if let Err(e) = self.current_live(owner, config, intent, positive, &gate) {
+                 drop(gate);
+                 self.fence(owner, ExperimentRestrictedCanaryFailure::AuthorityLost);
+                 return Err(e);
+@@ -323,7 +323,10 @@
+             let gate = owner.store.dispatch_guard().map_err(storage)?;
+             #[cfg(test)]
+             drop(gate_diagnostic);
+-            if self.current_live(owner, config, intent, positive).is_err() {
++            if self
++                .current_live(owner, config, intent, positive, &gate)
++                .is_err()
++            {
+                 drop(gate);
+                 self.fence(owner, ExperimentRestrictedCanaryFailure::AuthorityLost);
+             } else {
+@@ -607,26 +610,47 @@
+         config: &configuration::ConfigurationState,
+         intent: &execution_intent::ExecutionIntentState,
+         positive: &positive_control::PositiveControlState,
++        gate: &DispatchGuard<'_>,
+     ) -> Result<()> {
+         #[cfg(test)]
+         let _diagnostic = tests::diagnostic_span("currentLive", false);
++        self.budget.remaining(&owner.stop).map_err(|_| invalid())?;
++        let scope = owner.store.evidence_read_budget(gate).map_err(storage)?;
+         let (reserved, _) = owner
+             .permit
+             .validate_workspace_owner(owner.store, &owner.session)?;
+-        if Some(&intent.control_source(owner)?) != self.source.as_ref()
+-            || Some(&positive.restricted_source(owner, intent)?) != self.positive.as_ref()
+-            || read_history(owner.store, &reserved)? != self.committed
+-            || config.execution_source(owner)?.record.binding
+-                != self
+-                    .source
+-                    .as_ref()
+-                    .ok_or_else(invalid)?
+-                    .record
+-                    .binding
+-                    .configuration
++        // Each current/protected history is authenticated once in dependency
++        // order. These stack values never survive a transport boundary.
++        let workspace = super::super::read_history(owner.store, &reserved)?.ok_or_else(invalid)?;
++        let configuration =
++            configuration::read_live_configuration(owner.store, &reserved, &workspace)?
++                .ok_or_else(invalid)?;
++        config.check_live_source(owner, &configuration, &workspace)?;
++        let source = execution_intent::read_live_history(
++            owner.store,
++            &reserved,
++            &workspace,
++            &configuration,
++        )?
++        .ok_or_else(invalid)?;
++        intent.check_live_source(&source)?;
++        let control = positive_control::read_live_history(owner.store, &reserved, &source)?
++            .ok_or_else(invalid)?;
++        positive.check_live_source(&control, &source)?;
++        let selected = read_history_in(owner.store, &reserved, Some((&source, &control)))?;
++        if Some(&source) != self.source.as_ref()
++            || Some(&control) != self.positive.as_ref()
++            || selected != self.committed
++            || configuration.record.binding != source.record.binding.configuration
+         {
+             return Err(invalid());
+         }
++        #[cfg(test)]
++        tests::after_live_read();
++        // Includes raw/second-connection writes; a mixed source cut cannot be
++        // used even when each individual original is authentic.
++        scope.check_unchanged().map_err(storage)?;
++        drop(scope);
+         self.budget.remaining(&owner.stop).map_err(|_| invalid())?;
+         Ok(())
+     }
+--- a/crates/storage/src/evidence_read_budget.rs
++++ b/crates/storage/src/evidence_read_budget.rs
+@@ -73,6 +73,7 @@
+     store: &'store Store,
+     dispatch: &'guard DispatchGuard<'store>,
+     budget: Arc<Budget>,
++    source_stamp: (u64, u64),
+     prior_length: i32,
+     prior_busy_timeout: Duration,
+     _thread: PhantomData<Rc<()>>,
+@@ -92,6 +93,7 @@
+             interrupted: AtomicBool::new(false),
+         });
+         let connection = lock_with_budget(self, &budget)?;
++        let source_stamp = crate::namespace_initialization::stamp(&connection)?;
+         let prior_length = connection.limit(Limit::SQLITE_LIMIT_LENGTH)?;
+         let prior_busy_ms: u64 =
+             connection.pragma_query_value(None, "busy_timeout", |row| row.get(0))?;
+@@ -113,6 +115,7 @@
+             store: self,
+             dispatch,
+             budget: Arc::clone(&budget),
++            source_stamp,
+             prior_length,
+             prior_busy_timeout,
+             _thread: PhantomData,
+@@ -134,6 +137,23 @@
+     pub fn check(&self) -> Result<()> {
+         self.store.dispatch_gate.validate(self.dispatch)?;
+         check_store(self.store)
++    }
++    /// Negative consistency check for local reuse during this read scope.
++    /// This does not authenticate records, establish a snapshot or grant an
++    /// effect. Each source still needs its normal protected/current read.
++    pub fn check_unchanged(&self) -> Result<()> {
++        let result = (|| {
++            self.check()?;
++            let connection = self.store.lock()?;
++            if crate::namespace_initialization::stamp(&connection)? != self.source_stamp {
++                return Err(Error::IntegrityFailed);
++            }
++            self.check()
++        })();
++        if result.is_err() {
++            self.budget.interrupted.store(true, Ordering::Relaxed);
++        }
++        result
+     }
+ }
+ impl Drop for EvidenceReadBudget<'_, '_> {
+--- a/crates/storage/src/evidence_read_budget_tests.rs
++++ b/crates/storage/src/evidence_read_budget_tests.rs
+@@ -302,3 +302,34 @@
+         ROW_BYTES as i64 + 1
+     );
+ }
++
++#[test]
++fn unchanged_read_scope_detects_same_connection_and_external_writes_stickily() {
++    for external in [false, true] {
++        let (directory, store) = fixture();
++        store
++            .commit("read", 0, "original", &json!({"value":1}), &[])
++            .unwrap();
++        let peer = Store::open(directory.path().join("evidence.db"), &[218; 32]).unwrap();
++        let dispatch = store.dispatch_guard().unwrap();
++        let budget = store.evidence_read_budget(&dispatch).unwrap();
++        budget.check_unchanged().unwrap();
++        let target = if external { &peer } else { &store };
++        // A real write through the existing connection, bypassing only the
++        // public dispatch gate so the unchanged-source check sees this race.
++        assert_eq!(
++            target
++                .connection
++                .lock()
++                .unwrap()
++                .execute("DELETE FROM projections WHERE projection_key='read'", [])
++                .unwrap(),
++            1
++        );
++        assert!(budget.check_unchanged().is_err());
++        assert!(budget.check().is_err());
++        assert!(store.load_projection("read").is_err());
++        drop(budget);
++        assert!(store.load_projection("read").unwrap().is_none());
++    }
++}

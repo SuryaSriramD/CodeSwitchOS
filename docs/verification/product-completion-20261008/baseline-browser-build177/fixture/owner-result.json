@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "incomplete": false,
+  "interrupted": false,
+  "childPid": 1959,
+  "childClosed": true,
+  "exitCode": 0,
+  "signal": null,
+  "reason": null,
+  "signals": [],
+  "lastStage": "scenario_stop_restart",
+  "cleanupAcknowledged": true,
+  "descendants": "fixture cleanup acknowledged; no independent process census",
+  "checkpointWrites": [
+    {
+      "status": "settled"
+    }
+  ]
+}

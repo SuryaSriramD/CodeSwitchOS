@@ -1,0 +1,10 @@
+--- a/crates/providers/src/ordinary_endpoint_fileport_fixture.c
++++ b/crates/providers/src/ordinary_endpoint_fileport_fixture.c
+@@ -173,7 +173,6 @@
+     competitor_detail = result == 0 ? 0 : error == EPERM ? 1 : 2;
+     if (!close_fd(&fd)) {
+         note_cleanup(CS_CLEAN_COMPETITOR, CS_SET_FD_CLOSE);
+-        return 0;
+     }
+     return ok && (occupied ? result == -1 && error == EADDRINUSE : result == 0);
+ }

@@ -1,0 +1,27 @@
+{
+  "name": "supervisor-4",
+  "test": "supervisor_instructions_desktop::tests::nested_summary_string_and_evidence_bounds_are_independent",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "supervisor_instructions_desktop::tests::nested_summary_string_and_evidence_bounds_are_independent",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T07:01:10.361Z",
+  "finishedAt": "2026-10-17T07:01:13.812Z",
+  "durationMs": 3451,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 988,
+  "logSha256": "1e2878af11bd183d59eab068950a6bbaf48f8df4fc7fb14af96079202acea46c"
+}

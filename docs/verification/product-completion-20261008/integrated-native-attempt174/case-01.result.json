@@ -1,0 +1,27 @@
+{
+  "name": "case-01",
+  "test": "native_activity::github_publication_workflow::tests::actual_original_worker_precedes_release_and_stop_is_independent_of_native_waits",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::github_publication_workflow::tests::actual_original_worker_precedes_release_and_stop_is_independent_of_native_waits",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T11:49:24.106Z",
+  "finishedAt": "2026-10-17T11:50:18.249Z",
+  "durationMs": 54142,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 1534,
+  "logSha256": "02d4e01fad4628c7b90e450d83efb44d6b79989a6ce4c5a7e45e0a006281f9a3"
+}

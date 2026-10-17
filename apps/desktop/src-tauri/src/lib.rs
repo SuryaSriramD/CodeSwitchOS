@@ -1336,6 +1336,10 @@ pub fn run() {
             ide_workspace::ide_service_start,
             ide_workspace::ide_service_request,
             ide_workspace::ide_service_stop,
+            ide_workspace::review_enqueue::ide_review_enqueue_list,
+            ide_workspace::review_enqueue::ide_review_enqueue_project,
+            ide_workspace::review_enqueue::ide_review_enqueue_stop,
+            ide_workspace::review_enqueue::ide_review_enqueue_acknowledge,
             peer_integration::get_peer_integrations,
             peer_integration::prepare_peer_integration,
             peer_integration::get_peer_integration_file,
@@ -1360,6 +1364,12 @@ pub fn run() {
             direct_chat::get_direct_chat_catalogue,
             direct_chat::send_direct_chat_message,
             direct_chat::prepare_direct_chat_message,
+            direct_chat::get_direct_chat_preparation_session,
+            direct_chat::submit_direct_chat_preparation,
+            direct_chat::get_direct_chat_preparation,
+            direct_chat::list_direct_chat_preparations,
+            direct_chat::stop_direct_chat_preparation,
+            direct_chat::acknowledge_direct_chat_preparation,
             direct_chat::stop_direct_chat_turn,
             direct_chat::reply_direct_chat_request,
             codex_demo::get_codex_demo_status,
@@ -1493,6 +1503,11 @@ pub fn run() {
             projects_folder::choose_local_project_folder,
             projects::get_project_catalog,
             projects::open_local_project,
+            projects::submit_project_selection,
+            projects::get_project_selection,
+            projects::list_project_selections,
+            projects::stop_project_selection,
+            projects::acknowledge_project_selection,
             projects::get_project_open_receipt,
             projects::get_project_evidence,
             source_control::get_source_control_status,
@@ -1636,6 +1651,8 @@ pub fn run() {
                 app.state::<Arc<direct_chat::ClaudeLoginBroker>>().shutdown();
                 app.state::<Arc<direct_chat::CodexLoginBroker>>().shutdown();
                 learning_evaluation::stop_all_learning_checks();
+                native_activity::direct_chat_preparation::stop_all(&app.state::<DesktopState>().native_activity);
+                native_activity::project_selection::stop_all(&app.state::<DesktopState>().native_activity);
                 native_activity::learning_evaluation_prepare::stop_all(&app.state::<DesktopState>().native_activity);
                 native_activity::simulation_command::stop_all(&app.state::<DesktopState>().native_activity);
                 native_activity::provider_connections::stop_all(&app.state::<DesktopState>().native_activity);

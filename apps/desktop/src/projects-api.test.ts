@@ -33,3 +33,20 @@ describe("project catalog IPC", () => {
     expect(invoke).not.toHaveBeenCalled();
   });
 });
+
+it("routes retained project selection using exact original identities without fallback", async () => {
+  const api = createCoordinatorApi().projectSelection!;
+  const request = { commandId: "11111111-1111-4111-8111-111111111111", expectedProjectId: null, expectedProjectRevision: 0,
+    expectedCatalogRevision: 0, operation: { kind: "register" as const, name: "Project", rootPath: "/projects/local" } };
+  const identity = { commandId: request.commandId }, acknowledgement = { ...identity, publication: "22222222-2222-4222-8222-222222222222" };
+  vi.mocked(invoke).mockRejectedValue("original unavailable");
+  await expect(api.submit(request)).rejects.toEqual("original unavailable");
+  await expect(api.status(identity)).rejects.toEqual("original unavailable");
+  await expect(api.list()).rejects.toEqual("original unavailable");
+  await expect(api.stop(identity)).rejects.toEqual("original unavailable");
+  await expect(api.acknowledge(acknowledgement)).rejects.toEqual("original unavailable");
+  expect(vi.mocked(invoke).mock.calls).toEqual([
+    ["submit_project_selection", { request }], ["get_project_selection", { request: identity }], ["list_project_selections"],
+    ["stop_project_selection", { request: identity }], ["acknowledge_project_selection", { request: acknowledgement }],
+  ]);
+});

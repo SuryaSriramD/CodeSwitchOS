@@ -1,0 +1,126 @@
+{
+  "format": 1,
+  "scope": "BASE-03; read-only static audit of current cold namespace inspection after native149 navigation/rename failure",
+  "not_performed": [
+    "production edits",
+    "Cargo or compiler",
+    "runtime probes",
+    "new timing measurements",
+    "deadline or fixture-profile changes"
+  ],
+  "measured_evidence": {
+    "log": "docs/verification/product-completion-20261008/integrated-native-attempt149/integration-admission-census-allowance.log",
+    "established": "The navigation/rename case passed its first post-write refresh/availability assertion and failed the second availability assertion at tests/admission/tool_approvals.rs:2034 with Tool approval expired. The live approval was created with its unchanged 20-second limit before the mutations.",
+    "not_established": "The log has no census-phase, per-table, inventory-proof or page timings/counts for this case. It does not show which operation consumed most of the 20 seconds; static duplicate counts below are not timing estimates. The 52-original/948-physical-row log belongs to the different policy/account case and must not be transferred to this case.",
+    "pending": "Reviewer is preparing bounded timing diagnostics; native150 is independently checking the configuration correction."
+  },
+  "retained_owner": [
+    {
+      "source": "crates/storage/src/namespace_current.rs:335",
+      "fact": "prepare validates the dispatch guard; captures Store stamp; opens one Deferred transaction; authenticates the current public candidate and domain constraints. It can complete without scanning only when the Store-local completed cache already has the exact candidate at the exact stamp. A missing candidate returns observation None, not authenticated absence."
+    },
+    {
+      "source": "crates/storage/src/execution_receipts_namespace_census.rs:82",
+      "fact": "A cold scan captures an authenticated FreshStore protected cut and eight physical MAX(rowid) bounds. It retains cursor/cut, bounds, counts, chain digest and selected Binding, not historical payload pages or a long-lived transaction. LegacyUnproven refuses."
+    },
+    {
+      "source": "crates/storage/src/namespace_current.rs:407",
+      "fact": "Each advance validates the actual guard and same Store allocation, marks interrupted before doing work, opens a fresh Deferred transaction after the stamp check, advances one original or physical row, checks completion/current candidate, finishes budget and commits, then rechecks stamp. Any failure keeps interruption sticky. No Store or dispatch lock is retained by the owner between caller invocations."
+    },
+    {
+      "source": "crates/storage/src/namespace_current.rs:429",
+      "fact": "Completion requires scan.latest == freshly authenticated actual candidate == original frozen candidate. Only then is the selected binding/cut/stamp placed in the private bounded cache (capacity 64). A stamp alone does not establish any missing row, current candidate or relation."
+    },
+    {
+      "source": "crates/storage/src/namespace_current.rs:793",
+      "fact": "An already completed cache may follow only the exact ordered originals of an observed Store-owned native transaction, with pre/post stamp and append_batch reauthentication; unrecognized or external writes invalidate rather than carry proof forward."
+    },
+    {
+      "source": "crates/orchestrator/tests/admission/census_allowance.rs:129",
+      "fact": "The fixture refresh performs separate original owners for ProviderConnections and Admission. A completed provider entry does not make Admission ready: cache lookup is by selected key. With both invalidated after each independent write, the two explicit refresh calls entail four full selected-key scans. This is static call-graph cardinality, not measured latency, and sharing completion across selections is outside this audit."
+    }
+  ],
+  "same_invocation_duplicates": [
+    {
+      "id": "original-page",
+      "sources": [
+        "crates/storage/src/execution_receipts_census_range.rs:364",
+        "crates/storage/src/execution_receipts_census_range.rs:237",
+        "crates/storage/src/execution_receipts_namespace_census.rs:144"
+      ],
+      "graph": "Scan.advance -> read_page(limit=1) -> anchor + exact frozen terminal Q/P/full footprint/content + exact next Q/P/full footprint/content -> RangeFact; then Scan.advance -> command_at(next.sequence) -> receipt_charged(next) -> footprint.read(next) before namespace routing.",
+      "exact_work": "For a normal page whose selected original differs from terminal: three receipt_charged calls (terminal, selected, selected again), two full original authentications, and three footprint.read calls. The third Q and footprint repeat the second exact original in the same snapshot. On the final original page terminal and selected also coincide, but eliminating that separate duplication is not included in the smallest proposal.",
+      "materiality": "A footprint.read uses fixed(), which performs full public immutable-original/current projection authentication, JSON decode, inventory proof canonicalization, content digest and all footprint shape checks. It is not merely a duplicate indexed scalar lookup.",
+      "preserve": "Frozen terminal/anchor checks on every page, event continuity, complete RangeFact validation, all footprint writes, selected namespace revision continuity, artifact-check related-original authentication and chain digest remain mandatory. Do not skip terminal checks on later pages using the stamp."
+    },
+    {
+      "id": "event-physical",
+      "sources": [
+        "crates/storage/src/execution_receipts_namespace_census.rs:304",
+        "crates/storage/src/execution_receipts_census_event_relations.rs:386",
+        "crates/storage/src/inventory_census_relations.rs:90"
+      ],
+      "graph": "events/outbox/event_search row -> event_relations.authenticate_sequence -> exact Q + authenticate_original + public_event ownership; search-row equality; inventory_origin -> full selected event inventory/resource checks; original -> same Q + authenticate_original again.",
+      "exact_work": "For a valid ordinary event row, two same-origin Q/P/full footprint/content chains within one physical() call, plus the public event inventory proof in public_event and again in census_relations.authenticate. The second full census relation additionally validates resource references in both directions; it cannot be deleted as equivalent to event_ownership_in.",
+      "limit": "The same event is also reached via separate events/outbox/event_search/inventory/reference pages. That cross-page repetition is not authorized for removal. A future closed event helper would need to own the fresh exact origin, both public relation closures and final checks before emitting only the selected relation; no caller-supplied prior proof."
+    },
+    {
+      "id": "projection-physical-and-candidate",
+      "sources": [
+        "crates/storage/src/execution_receipts_namespace_census.rs:272",
+        "crates/storage/src/execution_receipts_namespace_census.rs:373",
+        "crates/storage/src/execution_receipts_namespace_census.rs:484",
+        "crates/storage/src/execution_receipts_original_companion.rs:173"
+      ],
+      "graph": "A nonprivate projection first runs inventory_origin and original(Q/P/full footprint/content); then actual current projection bytes are read, and original_companion authenticates P/anchor/Q/full footprint/content again while checking the selected write. candidate uses authenticate_selected with the same general two-chain shape.",
+      "exact_work": "Two Q/P/full footprint/content authentications for the same original in a successful ordinary projection relation; the companion path adds an actual anchor check and selected key/primary flag/revision/value-digest checks absent from the first original pass.",
+      "limit": "Cannot simply remove original or substitute historical Receipt data as authority. A combined closed implementation would need all selected/cut/anchor/whole-footprint/content and public inventory checks; deferred because it is broader than the original-page change."
+    },
+    {
+      "id": "private-fixed-inner",
+      "sources": [
+        "crates/storage/src/execution_receipts.rs:239",
+        "crates/storage/src/inventory.rs:357",
+        "crates/storage/src/inventory.rs:474",
+        "crates/storage/src/inventory.rs:1148"
+      ],
+      "graph": "fixed(name,command) -> authenticated_command_projection_bounded_in(command), then authenticated_latest_projection_bounded_in(name) -> latest command locator + current projection -> authenticated_command_projection_bounded_in(latest) + projection_revision_with_ownership_in.",
+      "exact_work": "When present and valid, latest == command: the same immutable command is fully authenticated twice; each command reader and the projection ownership reader creates a distinct ReadBudget and authenticates the same inventory recipe, for three authenticate_inventory_proof executions. The current projection content hash/binding, latest locator, equality, ownership and absent/partial-row checks are independently required.",
+      "limit": "This common helper is used by anchor, footprint and optional content proofs and beyond current-census reads. A generic cache or global rewrite would exceed the smallest scope. A later fixed-private-record-only combined read could share one fresh original inside an actual transaction, but requires explicit current projection, absent-original/stray-current, inventory/binding and all failure semantics tests."
+    },
+    {
+      "id": "private-control-physical",
+      "sources": [
+        "crates/storage/src/execution_receipts_census_controls.rs:50",
+        "crates/storage/src/execution_receipts_census_controls.rs:12"
+      ],
+      "fact": "Private command/footprint/content public rows are not exempt by prefix. They authenticate their exact originating Q/P/footprint/content and reconstruct the selected private command recipe with PreparedCommit::new_internal(continuity=false). This has serialization/hash cost per visited control row. It is necessary distinct recipe evidence; do not omit it under a same-original shortcut."
+    }
+  ],
+  "budget_and_cache_contracts": [
+    "namespace_initialization::Budget is fresh per prepare/advance, capped at 32 MiB and five seconds, and forwards each charge to any active EvidenceReadBudget. The retained current owner does not itself freeze an overall 20-second approval deadline; the caller retains that independent live approval.",
+    "EvidenceReadBudget fixes five seconds/32 MiB, 1 MiB per charged materialized row, progress callback and sticky interruption; check_unchanged is negative consistency only, not a snapshot/proof. New reuse must not reset an existing scope or borrow its stamp as positive authority.",
+    "inventory::ReadBudget retains one private AuthenticatedInventoryProof for repeated attribution use inside its own call. Same-origin hits still charge conservative inventory+binding bytes; switching origins replaces it. Public census helpers currently create separate budgets, so their caches are not shared even when called inside the same transaction. Existing tests explicitly require fresh proof after another transaction or inventory page.",
+    "Removing actual duplicate read/parse work may remove its own byte accounting only if that is an explicit reviewed decision; retain interruption callbacks at original boundaries and final rejection, and charge any additional simultaneously retained scratch before allocation. Conservative charges are the safest initial scope. No increased cap/deadline or caller-configurable limits.",
+    "Existing lower signatures often accept &Connection despite actual Store Deferred callers. A new combined helper should require &Transaction explicitly, return no clonable/authenticated token and take no caller-supplied evidence, skip flag or callback that supplies proof."
+  ],
+  "smallest_actionable_candidate": {
+    "scope": "Closed namespace original-page reader only; no implementation in this artifact.",
+    "shape": "Keep the existing public/general range read_page behavior. Privately factor authentication so an actual-Transaction, fixed limit-one namespace entry performs the existing anchor, frozen terminal, selected original/full footprint/content and RangeFact/event continuity checks, then uses that same freshly authenticated selected footprint for namespace routing. Return only the bounded next cursor/fact and required original identifiers/writes within the immediate Scan.advance invocation, after final budget acceptance; do not retain them in Scan across calls.",
+    "saving_to_verify": "Exactly one duplicate selected Q read and one duplicate selected footprint fixed read per original page, plus repeated next command locator. No claim of eliminating terminal work or any physical row. Retain full contents until all proof checks have completed, then discard after chain update.",
+    "custody": "No generic proof object/API. No Clone/Serde/Store cache or cross-page reuse. Original owner, cut, stamp, one-page progression, complete candidate equality and interrupt-sticky semantics remain unchanged.",
+    "before_implementation": "Parent selects only after reviewing actual timing diagnostics and this static graph. Confirm caller inventory for Scan.advance (current, initialization, lifecycle, desktop selection) and preserve their shared behavior. Do not silently move append_batch/general review/fresh archive readers to the new helper.",
+    "required_regressions": [
+      "Real per-command Q/footprint counters showing one removal for selected != terminal; final selected==terminal still receives all currently required independent checks unless explicitly separately approved.",
+      "Exact original/footprint corruption, missing public original with protected witness, malformed/omitted companion write, wrong cut/anchor and event range continuity reject.",
+      "Fresh-call or next-page mutation is not served from old proof; interruption remains sticky after stamp change or final budget rejection.",
+      "Full namespace chain/progress/terminal completion remains identical on genuine primary/companion histories and all eight reverse surfaces; related artifact-check validation remains active.",
+      "First, inner, post-authentication and final budget callbacks; aggregate byte limit and scratch accounting; original 20-second and three-second tests unchanged."
+    ]
+  },
+  "decision_limits": [
+    "Physical rows may dominate the number of pages, but no per-stage timing in native149 establishes their time share. Original-page-only reuse may be insufficient.",
+    "Repeated whole scans for different selected namespaces, cross-page proofs, batching more rows per advance, trusting unchanged source stamps, broad publishing changes, lifetime history redesign and approval/test-profile changes are outside scope.",
+    "No repaired deadline, runtime speedup, acceptance or completed BASE gate is claimed."
+  ]
+}

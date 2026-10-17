@@ -1,0 +1,89 @@
+{
+  "originalMembership": {
+    "path": "docs/verification/product-completion-20261008/baseline-candidate172/desktop-case-outcomes.json",
+    "sha256": "231f8d2bb0e19da6fea987350d7feedde89b4796b53c65e6a2de50cd5a563a1b",
+    "bytes": 437288,
+    "mode": 448
+  },
+  "totalOriginalTests": 1516,
+  "selectedCount": 15,
+  "grantCount": 11,
+  "workflowCount": 4,
+  "selected": [
+    {
+      "test": "native_activity::github_publication_grant::tests::actual_worker_handle_precedes_release_and_status_stop_never_wait_for_runtime_or_owner",
+      "status": "ok",
+      "line": "test native_activity::github_publication_grant::tests::actual_worker_handle_precedes_release_and_status_stop_never_wait_for_runtime_or_owner ... ok"
+    },
+    {
+      "test": "native_activity::github_publication_grant::tests::delayed_original_inspection_failure_keeps_observed_revocation_visible",
+      "status": "ok",
+      "line": "test native_activity::github_publication_grant::tests::delayed_original_inspection_failure_keeps_observed_revocation_visible ... ok"
+    },
+    {
+      "test": "native_activity::github_publication_grant::tests::delayed_positive_metadata_cannot_replace_an_independently_observed_revocation",
+      "status": "ok",
+      "line": "test native_activity::github_publication_grant::tests::delayed_positive_metadata_cannot_replace_an_independently_observed_revocation ... ok"
+    },
+    {
+      "test": "native_activity::github_publication_grant::tests::explicit_read_only_inspection_after_join_gets_distinct_poll_identity_without_retrying_approval",
+      "status": "ok",
+      "line": "test native_activity::github_publication_grant::tests::explicit_read_only_inspection_after_join_gets_distinct_poll_identity_without_retrying_approval ... ok"
+    },
+    {
+      "test": "native_activity::github_publication_grant::tests::join_regressions::original_consent_result_survives_ledger_contention_without_another_observer",
+      "status": "ok",
+      "line": "test native_activity::github_publication_grant::tests::join_regressions::original_consent_result_survives_ledger_contention_without_another_observer ... ok"
+    },
+    {
+      "test": "native_activity::github_publication_grant::tests::join_regressions::status_list_and_stop_return_before_original_consent_tls_teardown",
+      "status": "ok",
+      "line": "test native_activity::github_publication_grant::tests::join_regressions::status_list_and_stop_return_before_original_consent_tls_teardown ... ok"
+    },
+    {
+      "test": "native_activity::github_publication_grant::tests::negative_revocation_retains_one_original_worker_and_cannot_replay_approval",
+      "status": "ok",
+      "line": "test native_activity::github_publication_grant::tests::negative_revocation_retains_one_original_worker_and_cannot_replay_approval ... ok"
+    },
+    {
+      "test": "native_activity::github_publication_grant::tests::queued_stop_and_capture_block_worker_before_consent_source_or_store_effect",
+      "status": "ok",
+      "line": "test native_activity::github_publication_grant::tests::queued_stop_and_capture_block_worker_before_consent_source_or_store_effect ... ok"
+    },
+    {
+      "test": "native_activity::github_publication_grant::tests::repeated_concurrent_approval_cannot_spawn_another_original_stage",
+      "status": "ok",
+      "line": "test native_activity::github_publication_grant::tests::repeated_concurrent_approval_cannot_spawn_another_original_stage ... ok"
+    },
+    {
+      "test": "native_activity::github_publication_grant::tests::unknown_setup_closed_admission_and_ledger_contention_refuse_without_backend_wait",
+      "status": "ok",
+      "line": "test native_activity::github_publication_grant::tests::unknown_setup_closed_admission_and_ledger_contention_refuse_without_backend_wait ... ok"
+    },
+    {
+      "test": "native_activity::github_publication_grant::tests::unregistered_setup_refuses_consent_but_retains_original_for_status_and_stop",
+      "status": "ok",
+      "line": "test native_activity::github_publication_grant::tests::unregistered_setup_refuses_consent_but_retains_original_for_status_and_stop ... ok"
+    },
+    {
+      "test": "native_activity::github_publication_workflow::tests::actual_original_worker_precedes_release_and_stop_is_independent_of_native_waits",
+      "status": "FAILED",
+      "line": "test native_activity::github_publication_workflow::tests::actual_original_worker_precedes_release_and_stop_is_independent_of_native_waits ... FAILED"
+    },
+    {
+      "test": "native_activity::github_publication_workflow::tests::actual_tls_join_never_blocks_status_stop_or_original_slot",
+      "status": "ok",
+      "line": "test native_activity::github_publication_workflow::tests::actual_tls_join_never_blocks_status_stop_or_original_slot ... ok"
+    },
+    {
+      "test": "native_activity::github_publication_workflow::tests::original_preparation_retry_and_stop_cannot_manufacture_qualification",
+      "status": "ok",
+      "line": "test native_activity::github_publication_workflow::tests::original_preparation_retry_and_stop_cannot_manufacture_qualification ... ok"
+    },
+    {
+      "test": "native_activity::github_publication_workflow::tests::replaced_original_resource_entry_never_publishes_or_retires_another_owner",
+      "status": "ok",
+      "line": "test native_activity::github_publication_workflow::tests::replaced_original_resource_entry_never_publishes_or_retires_another_owner ... ok"
+    }
+  ]
+}

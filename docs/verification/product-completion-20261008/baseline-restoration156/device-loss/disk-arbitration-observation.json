@@ -1,0 +1,17 @@
+{
+  "observedAt": "2026-10-15T18:52:43.915556+00:00",
+  "command": [
+    "/usr/bin/log",
+    "show",
+    "--style",
+    "json",
+    "--last",
+    "5m",
+    "--predicate",
+    "process == \"diskarbitrationd\" AND (eventMessage CONTAINS \"disk4s1\" OR eventMessage CONTAINS \"HD-B1\")"
+  ],
+  "scope": "Only recent disk-arbitration records naming the affected project volume; no mutation or additional mount.",
+  "exitCode": 0,
+  "stdout": "[]",
+  "stderr": ""
+}

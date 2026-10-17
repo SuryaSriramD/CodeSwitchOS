@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "reviewedUtc": "2026-10-15T14:24:26.059078+00:00",
+  "reviewer": "git_recovery",
+  "scope": "Step1 BASE-03 independent source review of conditional workspace/configuration Q audit; no implementation",
+  "auditSha256": "e78d266c6dbfd6499d875ab1381078a40aa06905640ef874108d8b4af9a79423",
+  "sourceManifestSha256": "7511bde044b8be76e528a018cdfdd94f6f082b92afadfc01270847184192f13d",
+  "sourceHashesVerified": 21,
+  "status": "clear within stated scope",
+  "findings": [],
+  "checks": [
+    "All21 manifest source/evidence hashes match the integrated-C current source. Native144 retained diagnostics match11 currentLive calls totaling3.130527626s, max287.645458ms, EOF attempted but no EOF receipt; original deadline test failed.",
+    "Workspace fixed reader at execution_receipts_experiment.rs109 authenticates primary then immediately charges/reads the same HEAD Q at122-124. Configuration fixed reader has the same pattern at320-327. Both original_receipt and authenticate_original_proof use the same authenticated_command_projection_in HEAD lookup, application ownership/event-range checks and validate_receipt.",
+    "authenticate_primary only discards authenticate_primary_receipt return. The latter authenticates original plus anchor, Q identity/fingerprint/content digest, complete footprint/reference and selected primary; finish_original_proof authenticates execution content or rejects any content witnesses when absent and performs final charge(0) before returning Receipt.",
+    "Workspace public reader owns an actual Deferred Transaction. Configuration private read_configuration_original has exactly two production callers: its public Store reader and metadata fixed reader; both pass their actual Deferred Transaction and existing aggregate callback. No caller inventory gap was found.",
+    "Workspace retains16MiB/5s local accounting; configuration and metadata retain64MiB/5s local accounting. Active EvidenceReadBudget independently applies32MiB/5s, per-charge row limits, same-Store/guard checks and final source stamp. That scope is not a shared read transaction and cannot justify cross-reader proof reuse.",
+    "The proposed change can reuse the existing returned historical Receipt solely within each originating transaction, preserving original command and before/after checks, all fixed recipe fields, exactly-one legal workspace-guard fingerprint match, inventory/resource relations, input-size accounting and final reader charge(0). Only the redundant HEAD read and its own precharge are eliminated.",
+    "Structural counts are correctly limited to instrumentation sites. In the stated successful live shape,5 workspace history reads plus1 exact preparation-source read produce6 present workspace calls;3 configuration history reads plus1 intent configuration-source read produce4 configuration calls. Two instrumented Q lookups per call become one, giving20->10 for those families alone.",
+    "Permit validates reservation/Core without extra workspace-family reads; live configuration/intent validators consume the passed upper values, while protected lower dependency reads remain. Missing-successor/orphan probes, other histories, metadata family work and stopped/reconciliation shapes are outside the20->10 estimate.",
+    "Audit keeps aggregate budgeting, protected original/anchor/Q/footprint/content corruption tests, fresh-call authentication and zero writes as required evidence; original source-change/Stop checks and three-second predicate remain unchanged. No authority, currentness certificate, public proof input or request-replay permission is proposed.",
+    "Larger primary/index, original-decode and cross-transaction dependency alternatives are explicitly deferred pending measured stage evidence, with their additional proof obligations named."
+  ],
+  "limitations": [
+    "This validates a conditional source design, not an implementation. No patch, Cargo, runtime test, probe or root source edit was performed.",
+    "20->10 is neither SQL statement/cryptographic operation count nor measured time reduction. Native145 source-stage measurements must establish relevance before implementation; no claim that this is sufficient to meet the deadline.",
+    "Receipt reuse must stay in the same actual read transaction and original aggregate callback. Existing source-stamp scope or upper value equality cannot authorize reuse across separate Store calls.",
+    "Future implementation still needs exact source review and all proposed regressions, including nested metadata configuration caller coverage and fresh-call damaged-witness refusal."
+  ],
+  "parentAction": "Record this review in Progress.md with the audit; choose any implementation only after native145 measured evidence."
+}

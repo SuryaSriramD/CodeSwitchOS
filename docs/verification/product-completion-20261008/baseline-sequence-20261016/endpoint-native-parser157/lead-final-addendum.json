@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-15T20:04:11.344344+00:00",
+  "leadVerification": "lead-verification.json",
+  "clarification": "The14 cstring line citations were verified using Path.read_text universal-newline normalization followed by LF splitting. Two bare CR bytes precede that region; literal byte-LF positions are two lower. Start-address arithmetic and semantic findings are unchanged.",
+  "literalByteLFCitations": {
+    "unix": 5089,
+    "localhost": 5099,
+    "host must be * or localhost in network address": 5101
+  },
+  "rawEvidence": "target/completion157/endpoint-native-parser and target/completion157/endpoint-compiler-inspection; retained machine-local; do not discard as disposable build cache.",
+  "copiedSummaries": [
+    {
+      "path": "network-filter-routine-review.json",
+      "bytes": 13859,
+      "sha256": "a187be38cabc166d5c75122f4e56e1d845b9a4cfb54daf1b4b90bbdecbfe7f3f"
+    },
+    {
+      "path": "lead-verification.json",
+      "bytes": 1062,
+      "sha256": "2b018ee29c28922ceda3d47dae7fab72bd1ca6b2427fca3f450fbbfe804f2d5b"
+    },
+    {
+      "path": "independent-review.json",
+      "bytes": 5400,
+      "sha256": "7ecc69b109381375d37057c6dc9143063bdc946d876ee7b7a814c46c90b815f0"
+    },
+    {
+      "path": "independent-review-line-convention-addendum.json",
+      "bytes": 2278,
+      "sha256": "f2c98511d3e53f01bbccabe5be422d4af37a7d6a1200849d49f9814e3720e89d"
+    }
+  ]
+}

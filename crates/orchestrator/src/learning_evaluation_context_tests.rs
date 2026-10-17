@@ -630,11 +630,13 @@ fn fresh_project_registration_companion_is_atomic_owned_and_never_resets_existin
             root_path: f.root.to_string_lossy().into(),
         },
     };
-    f.service.open_project(&f.session, &request).unwrap();
+    f.service
+        .open_project_fixture(&f.session, &request)
+        .unwrap();
     assert_eq!(f.service.store.load_projection(&name).unwrap(), before);
     assert!(
         f.service
-            .open_project(&f.session, &request)
+            .open_project_fixture(&f.session, &request)
             .unwrap()
             .duplicate
     );
@@ -644,7 +646,7 @@ fn fresh_project_registration_companion_is_atomic_owned_and_never_resets_existin
     let catalog = f.service.project_catalog(&f.session).unwrap();
     let receipt = f
         .service
-        .open_project(
+        .open_project_fixture(
             &f.session,
             &OpenProjectRequest {
                 command_id: Uuid::new_v4().to_string(),

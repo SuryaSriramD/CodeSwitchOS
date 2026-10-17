@@ -1,0 +1,9 @@
+{
+  "observedAt": "2026-10-16T07:51:23.650Z",
+  "sourceStable": true,
+  "sourceSha256": "228145bc858d799e3c3f5498be207836b43d97b99ad456191de18b5b654e24ae",
+  "identitySha256": "34052b92bf0b6f2cbaaa12c6a2264b0c952ed018043cfb28063f1667af8537a0",
+  "entries": 2308,
+  "error": null,
+  "scope": "Source bytes and provenance after user-confirmed drive restoration; not runtime or installed acceptance."
+}

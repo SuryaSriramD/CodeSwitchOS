@@ -1,0 +1,26 @@
+{
+  "scope": "Six exact native140 failed cases selected; source stable; no full-workspace or installed qualification.",
+  "passed": 5,
+  "failed": 1,
+  "ignored": 0,
+  "allFourFixtureCorrectionsPassed": true,
+  "positivePrerequisite": "Passed on this rerun; native140 failure remains unexplained and is not declared repaired.",
+  "remainingFailure": "reported_command_success_does_not_replace_missing_outer_eof",
+  "currentLive": {
+    "calls": 9,
+    "totalSeconds": 3.203733791,
+    "maximumMilliseconds": 434.634833
+  },
+  "transportGap": {
+    "calls": 8,
+    "totalSeconds": 2.770629333
+  },
+  "deadlines": "Unchanged; no background heartbeat or assertion relaxation.",
+  "notRunOutsideScope": [
+    "full Rust workspace tests",
+    "complete pnpm check",
+    "minimum Rust on this diagnostic source",
+    "installed/live provider acceptance",
+    "production optimization"
+  ]
+}

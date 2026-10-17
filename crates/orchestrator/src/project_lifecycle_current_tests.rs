@@ -292,3 +292,46 @@ fn completed_owner_cannot_publish_later_state_but_new_inspection_reports_it_with
     assert!(!read.proven_absent());
     assert_eq!(counts(&dir), before);
 }
+
+#[test]
+fn finished_original_rechecks_without_reissuing_inspection_and_rejects_changed_source() {
+    let (dir, service, session) = fixture();
+    let project = Uuid::new_v4();
+    let mut owner = prepare(&service, &session, project);
+    assert!(service
+        .recheck_finished_project_lifecycle_inspection(&session, &owner)
+        .is_err());
+    complete(&service, &session, &mut owner);
+    assert!(service
+        .recheck_finished_project_lifecycle_inspection(&session, &owner)
+        .is_err());
+    service
+        .finish_project_lifecycle_inspection(&session, &mut owner)
+        .unwrap();
+    let before = counts(&dir);
+    service
+        .recheck_finished_project_lifecycle_inspection(&session, &owner)
+        .unwrap();
+    service
+        .recheck_finished_project_lifecycle_inspection(&session, &owner)
+        .unwrap();
+    assert_eq!(counts(&dir), before);
+    assert!(service
+        .finish_project_lifecycle_inspection(&session, &mut owner)
+        .is_err());
+    owner.stop.store(true, Ordering::Release);
+    assert!(service
+        .recheck_finished_project_lifecycle_inspection(&session, &owner)
+        .is_err());
+    let mut owner = prepare(&service, &session, project);
+    complete(&service, &session, &mut owner);
+    service
+        .finish_project_lifecycle_inspection(&session, &mut owner)
+        .unwrap();
+    write(&service, project, 0, "deleting");
+    let before = counts(&dir);
+    assert!(service
+        .recheck_finished_project_lifecycle_inspection(&session, &owner)
+        .is_err());
+    assert_eq!(counts(&dir), before);
+}

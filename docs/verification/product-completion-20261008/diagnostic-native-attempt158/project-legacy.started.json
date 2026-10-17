@@ -1,0 +1,23 @@
+{
+  "id": "project-legacy",
+  "name": "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+  "externalCeilingMs": 600000,
+  "startedAt": "2026-10-16T07:09:28.459Z",
+  "phase": "prelaunch verification; no child yet",
+  "cwd": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator",
+  "command": [
+    "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-215471f29cbe98bd",
+    "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+    "--exact",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "host": {
+    "loadAverage": [
+      2.88134765625,
+      3.25,
+      3.6025390625
+    ],
+    "freeMemoryBytes": 1126678528
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "at": "2026-10-17T12:44:43.450409+00:00",
+  "actualOuterSession": 81923,
+  "actualOuterExit": 0,
+  "outerCompletionChunk": "6b76ee",
+  "independentReviewer": "/root/browser_recovery",
+  "review": "All9 original browser phases/predicates and180000ms bounds verified, normal browser/owner close and no pending operation; final two-suite plan/results/logs and source integrity verified. Build completed editor host preparation, TypeScript, Vite production and10unchangedtheme asset checks.",
+  "sourceSha256": "ad419300ae03dfb109651c0dc883710c540b8fbcbaaeb86f6ffddd10f902b321",
+  "sourceIdentitySha256": "ce45e1a2180365f312e9f3d6585a5188ea2fef1a14abf1bb31823f7c51493d42",
+  "sourceInputs": 2314,
+  "sourceStable": true,
+  "processObservation": {
+    "at": "2026-10-17T12:42:26.891667+00:00",
+    "psExit": 0,
+    "originalGroup": 99270,
+    "originalPids": [
+      1958,
+      1959,
+      99270
+    ],
+    "scopeTokens": [
+      "baseline-browser-build177",
+      "codeswitch-editor-webkit-JzoLsI",
+      "/ms-playwright/webkit-2336/",
+      "editor-browser-smoke.cjs",
+      "scripts/qualification-run.mjs",
+      "--port 61853"
+    ],
+    "excludedInspectionPids": [
+      6048
+    ],
+    "matches": [],
+    "signalsSent": false
+  },
+  "browserRuntime": {
+    "node": "v25.5.0",
+    "platform": "darwin",
+    "architecture": "arm64",
+    "playwright": {
+      "module": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright",
+      "version": "1.62.1"
+    },
+    "browserVersion": "26.5"
+  },
+  "retainedWarnings": [
+    "4 node:fs/promises externalizations from @vscode/diff",
+    "1 >500kB chunk warning",
+    "2 plugin timing notices",
+    "1 intentional cancelled extension-host request retained separately"
+  ],
+  "preservation": "6 original fixture files copied; archive preserves original modes where ExFAT copies report0700. No generated fixture caches/packages, timestamps/xattrs beyond archive member metadata are claimed.",
+  "qualificationAccepted": false
+}

@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-17T07:43:36.241137+00:00",
+  "actualPsExit": 0,
+  "columns": "PID  PPID  PGID STARTED                          ELAPSED      TIME STAT COMM",
+  "originalGroup": 63650,
+  "rows": [
+    "63650  2003 63650 Sat Oct 17 12:54:35 2026           19:01   0:01.47 Ss   node",
+    "63651 63650 63650 Sat Oct 17 12:54:35 2026           19:01   0:00.01 S    /usr/bin/caffeinate",
+    "65367 63650 63650 Sat Oct 17 12:57:22 2026           16:14   0:00.07 S    node",
+    "65376 65367 63650 Sat Oct 17 12:57:23 2026           16:13   0:00.45 S    /Users/suryasriramduvvuri/.rustup/toolchains/stable-aarch64-apple-darwin/bin/cargo",
+    "68323 65376 63650 Sat Oct 17 13:01:39 2026           11:57  10:00.75 S    /Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-1dae2e316e83a75f"
+  ],
+  "status": "running",
+  "settlementConfirmed": false
+}

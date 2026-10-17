@@ -1,0 +1,165 @@
+{
+  "createdAt": "2026-10-16T10:43:40.537822+00:00",
+  "files": [
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/diagnostic-native-attempt158/source-before.json",
+      "bytes": 545965,
+      "sha256": "6a348cce30f98d5f866a72cdf1ecee0cc18a19739aca7b1f8dce5f3bcfb4fca1"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/source-before.json",
+      "bytes": 546104,
+      "sha256": "22b660c0f72ac304fbb03b018f37929629b052daba766b98b45380826b7d748e"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/source-after.json",
+      "bytes": 546104,
+      "sha256": "a1546817fae4e3f59dc1f62e4e9566fbaba4b5d7b4de3d67dc58c74442288840"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/result.json",
+      "bytes": 8258,
+      "sha256": "f2cdd0f67867f14171d9c018de3e83a93dd9eb9e7225f98504413aa391764c1f"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/harness.mjs",
+      "bytes": 4993,
+      "sha256": "ff57fb94ad15b73660ff76504ac5b1ca464b1966a47a58db44c1802552a9066d"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion158/supervisor-concurrency-fixture/focused-scope.json",
+      "bytes": 2355,
+      "sha256": "13e61b0ba5a0e4fa648d0d18b2445b76edac57596dc24962e60aaa8df19baa73"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/format.result.json",
+      "bytes": 585,
+      "sha256": "dfbd4dfc4bb4cf925831d86df88460a9b9a4293213f9aeea80e66bf7c1028139"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/format.started.json",
+      "bytes": 551,
+      "sha256": "54b981a4e13790a4daa922cbee24c947fd407e5d17aa421bd2b2eedc3984f611"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/format.log",
+      "bytes": 175,
+      "sha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/clippy.result.json",
+      "bytes": 679,
+      "sha256": "44502025bc4787571e0e7f5337cbb8287397f779c49d56c05bad79852ffe476f"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/clippy.started.json",
+      "bytes": 638,
+      "sha256": "d8d40b1f665a74ae1b8ca4fa22504839e4addba50ec5db0733b7ebd2881e9fe0"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/clippy.log",
+      "bytes": 770,
+      "sha256": "00bb4361342aea8b57a6c02e5d428decc84e5b2a0c4bbb637d395808386915ef"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/minimum-rust.result.json",
+      "bytes": 643,
+      "sha256": "208ae64c41bedbc21cbbb492162c642159afe519b8fd8778d4d1a94ab92af8ef"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/minimum-rust.started.json",
+      "bytes": 600,
+      "sha256": "7e5bd2efa5a9ceb3109428bc659aad54fcdccd6151d654fb5a58af973231c8bd"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/minimum-rust.log",
+      "bytes": 728,
+      "sha256": "8e2eedf656c3161611cc70544c4d696c5774d6e346ceed76bf05722ea154ac60"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/supervisor-1.result.json",
+      "bytes": 982,
+      "sha256": "31e816eca1e3ef36f188dfa474485ed9bcdd24a82b2b799e849d12a364550230"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/supervisor-1.started.json",
+      "bytes": 770,
+      "sha256": "3d9c383952bc96c139e880216289903cc4c6fe16effa743acb8e08fff2ade2f0"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/supervisor-1.log",
+      "bytes": 1107,
+      "sha256": "db9c34bbddba1751289f0d04eb2c88f648e836906530504488b04f454dc74392"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/supervisor-2.result.json",
+      "bytes": 1007,
+      "sha256": "9a4203bd9dfc20cedf376b86cdc2c6f751695bd7e01cf6db3ad7ae8e9b31460c"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/supervisor-2.started.json",
+      "bytes": 782,
+      "sha256": "128b7eaf8d405b001b3783f65d0d5d17c1593c855f5869e57880904ab3918df3"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/supervisor-2.log",
+      "bytes": 1025,
+      "sha256": "eb41925200580bf747dfa8cb674e039de69f0a310e4a125d2394cea790bed144"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/supervisor-3.result.json",
+      "bytes": 980,
+      "sha256": "254acb3a320e84f2e016ffc089c009b0c935dccbac6ce2758d5e789e0d482055"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/supervisor-3.started.json",
+      "bytes": 770,
+      "sha256": "eb1ac78fa1ecf77e2b359fa6dd8fe7cffc320e58ccac532256553f40354ddd5e"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/supervisor-3.log",
+      "bytes": 997,
+      "sha256": "3cf74548112142fb65645ea8d59e0cc8ca39861f902dca075d03342918e21b7b"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/supervisor-4.result.json",
+      "bytes": 1005,
+      "sha256": "51f942541059bc9ff3be322e01d054d9d287b51f4b843d5f71dc2ccca77a2086"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/supervisor-4.started.json",
+      "bytes": 775,
+      "sha256": "7aad9d9d059d4c050ee3147fda144f4819cc70581a0ffdf20eab134d1a2c9fb1"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/supervisor-4.log",
+      "bytes": 1023,
+      "sha256": "5178554110eb37bd5835a53eabe8313cf881af9ebc6f1280962770a9a716abe5"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/supervisor-5.result.json",
+      "bytes": 1013,
+      "sha256": "b294c3fceb0788594b16c4fc55d3406262dfe67446f81c2ca4938e3ae3773f84"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/supervisor-5.started.json",
+      "bytes": 783,
+      "sha256": "10fc2b3d0383b8fbb5579ccbe640db92f59765e5aceb2cf92e4a3b43186298dd"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/supervisor-5.log",
+      "bytes": 1031,
+      "sha256": "6da049c9cc516bf60c5e3d8c5d9b91e43443e2749fbb2ffdfa5bc0acae65adaf"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion158/supervisor-concurrency-fixture/base/crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "bytes": 68004,
+      "sha256": "ec3239b3e9a14bb73d82b030fa048fecf832e27ecdbeff942c4a2f506591f153"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion158/supervisor-concurrency-fixture/source/crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "bytes": 68227,
+      "sha256": "f8d68d507626e218177ae92023470ee4062bc48486e8cca330c0b150041dac3c"
+    }
+  ]
+}

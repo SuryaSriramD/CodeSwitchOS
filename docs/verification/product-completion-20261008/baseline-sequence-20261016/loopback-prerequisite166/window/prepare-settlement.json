@@ -1,0 +1,20 @@
+{
+  "kind": "loopback166 prepare separate owner settlement",
+  "at": "2026-10-16T13:55:22.299Z",
+  "status": "settled",
+  "outerSession": {
+    "id": 92532,
+    "exitCode": 0
+  },
+  "originalOwnerAbsent": 21784,
+  "matchingNativeOwners": [],
+  "knownInterruptions": [],
+  "sourceSha256": "2c18d180818ccf1bb9f3f4c5d4ee1266b05e386b4d2530976617c795725f2d1d",
+  "sourceIdentitySha256": "47a6ecca2e5ed2fe288dc0cac4036e6faaa2813ae595b7a23eebb633621f86a7",
+  "prepareResultSha256": "7b3cf399fbaef3d903579aeba4588a019ea2a205d548594fac10573da9f09f15",
+  "executablesSha256": "6de7774a9dff25e463384a53e25cc22a8bd22adc32c9e89c0f21ae1dbfcfc0c9",
+  "sourceBeforeSha256": "9b20bc75b68a44d1e06a648d6eac36ec9d00940aa9d55542c4bfb2609902141f",
+  "sourceStable": true,
+  "buildLogsAndExecutableDigestsVerified": true,
+  "aliasAttempted": false
+}

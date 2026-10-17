@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "id": "prior-audit",
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261015/endpoint-audit/audit-v3.md",
+      "sha256": "75afcac4613e8fabe719c3b819368a074998f5069dd2e21139bf0fa338a07ffa",
+      "bytes": 13067
+    },
+    {
+      "id": "v2-policy",
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers/src/ordinary_coordinator_guard.sb",
+      "sha256": "7509bacada141a87aab795c6b09a2890f3e013b432fbe096a8900f35729bf4f0",
+      "bytes": 2065
+    },
+    {
+      "id": "v2-parameters",
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers/src/ordinary_coordinator_recipe.rs",
+      "sha256": "209b40abff2e5ace2a80ddb0f001bc3fa03617e366f83b338091025ec9a65afd",
+      "bytes": 3296
+    },
+    {
+      "id": "wrapper",
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers/src/ordinary_startup_recipe.rs",
+      "sha256": "36f9e257898b0695fa6f13f90064e7037659a1c187e143b1cdba8fcf99d56033",
+      "bytes": 4998
+    },
+    {
+      "id": "v2-helper",
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner/src/egress_canary_v2.rs",
+      "sha256": "89c349d57f7b5f34a3b07574fde82f2e891525e602ae0a519492fbd55c053909",
+      "bytes": 9778
+    },
+    {
+      "id": "v2-collector",
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner/src/egress_canary_v2_collector.rs",
+      "sha256": "d4b7a7739e019acc7437dcbda5ecf1c73e70396ddbf688759fdfd957083dc372",
+      "bytes": 4989
+    },
+    {
+      "id": "v2-matrix",
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner/tests/egress_canary_v2.rs",
+      "sha256": "ee34968e6bbbb735da242b92811da67906f0be1abcd077a46f9f6eec5c23c55b",
+      "bytes": 11389
+    },
+    {
+      "id": "parser-failure55",
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt55/runner-egress-v2-process.log",
+      "sha256": "ac64684a06dcc6a83099689de117321f6ef3df340ad5dced5e2f0e093a8315b6",
+      "bytes": 1579
+    },
+    {
+      "id": "route-failure131",
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt131/native-full.log",
+      "sha256": "13c4b6b80a9bcc366716285f0dd0e66df683e25a155b4bc2502d0b30e6c932f9",
+      "bytes": 827686
+    },
+    {
+      "id": "sandbox-header",
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sandbox.h",
+      "sha256": "a2321eb6f1d41fcc7fd8b260d5c3cef985df9e4cf0a6a7c23d91bbfd7c8f26e0",
+      "bytes": 2245
+    },
+    {
+      "id": "sandbox-exec-man",
+      "path": "/usr/share/man/man1/sandbox-exec.1",
+      "sha256": "0d264f72dc6a8e0db5474840f33b512542c469beb109ed146c17055da287336b",
+      "bytes": 1102
+    },
+    {
+      "id": "sandbox-man",
+      "path": "/usr/share/man/man7/sandbox.7",
+      "sha256": "9043d9296715714f95b4de6c5f88a5436c5cc3b83b62641327212078c5c69b04",
+      "bytes": 2495
+    },
+    {
+      "id": "shipped-commcenter",
+      "path": "/usr/share/sandbox/com.apple.CommCenter.sb",
+      "sha256": "706a1c9638b8adaee58d625794fafc746c60ee358aa51ab3c203ee3b85d1d293",
+      "bytes": 10004
+    },
+    {
+      "id": "shipped-container",
+      "path": "/System/Library/Sandbox/Profiles/container.sb",
+      "sha256": "a54631e320c0b0359544944e09a0fe4f3c7fe60c9c8b230dab1b8e745b9ecec3",
+      "bytes": 40452
+    },
+    {
+      "id": "shipped-system",
+      "path": "/System/Library/Sandbox/Profiles/system.sb",
+      "sha256": "180a0356611b5de7a7db84b800ed47a1d2f15ec884d0fb960445366ededac7c8",
+      "bytes": 12041
+    },
+    {
+      "id": "shipped-assetcache",
+      "path": "/System/Library/Sandbox/Profiles/com.apple.AssetCacheTetheratorService.sb",
+      "sha256": "c3971494352ab5165ad5f83c733f8ad6d9524b111739a370a454acbeb24facc3",
+      "bytes": 2933
+    },
+    {
+      "id": "ne-network-rule",
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/NetworkExtension.framework/Headers/NENetworkRule.h",
+      "sha256": "7937614818d584c698ba1c1ee494bf3ba463b7846aa9048164c441d78879d7c8",
+      "bytes": 17428
+    },
+    {
+      "id": "ne-filter-settings",
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/NetworkExtension.framework/Headers/NEFilterSettings.h",
+      "sha256": "64da2fee0c4a7178cfdfdd90c5c1af59ad7896c91aa63a1041c79233ffbb7208",
+      "bytes": 3002
+    },
+    {
+      "id": "ne-filter-manager",
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/NetworkExtension.framework/Headers/NEFilterManager.h",
+      "sha256": "114dfe4d707a9a867ab561395ff594ed7a134a2b8a5a0e0b5e38edc1a5595d03",
+      "bytes": 7015
+    },
+    {
+      "id": "sdk-settings",
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/SDKSettings.json",
+      "sha256": "7b93ad7e534cc4b31c6a4e39d19b5e0288acf2168c2649479a796d1cb51939fb",
+      "bytes": 7948
+    },
+    {
+      "id": "os-version",
+      "path": "/System/Library/CoreServices/SystemVersion.plist",
+      "sha256": "bd61e19dd67dd97ce9a27c79a2148d42cc9685a71c6f17ff27d62b819f39f983",
+      "bytes": 604
+    }
+  ]
+}

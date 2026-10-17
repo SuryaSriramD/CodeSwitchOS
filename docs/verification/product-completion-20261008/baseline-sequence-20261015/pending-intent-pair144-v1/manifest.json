@@ -1,0 +1,67 @@
+{
+  "scope": "Step 1 BASE-03 only; candidate C intent-one-only primary/index proof reuse",
+  "patchSha256": "fee3f91422def432ec27c2b491c2a77839a9ca6b5ec4f57df6f60fdc4bc7ccdd",
+  "files": [
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_intent.rs",
+      "baseSha256": "9f7e2d75065aa2517eb74b6784d1654bffc5dd98c3da5242be6b4fd8e962a998",
+      "sourceSha256": "961df4a0991137e7daf856da8482d4a9d4d2c744022edd4aa7d07402bfc28fda"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_intent_pair_tests.rs",
+      "baseSha256": null,
+      "sourceSha256": "ac41c1135619ae196206a0bbcb4fdec7d5688abc9bb0884e8262c5e054f2e9bb"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_intent_tests.rs",
+      "baseSha256": "0334bcd1c0f839435ed39c07fd54cb67ddc46919334cab5e8390e3b115e63738",
+      "sourceSha256": "9b662c36bfbcc790c55503a376c55ce9489dbb88360b142431a76ab35ca522b5"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_positive.rs",
+      "baseSha256": "542a3c595945e6521782374598df02e5a9ea777b8280bd7fcbf535c6d24c2912",
+      "sourceSha256": "b11e1f31ed080eb8e2cc8f300e7f2a2fc822cef6faf8d5919b8d50e1b6766347"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_q_reuse_tests.rs",
+      "baseSha256": "ba797e1e198eca292367d6f2fe7eff9b04a9f6687197be8fd7842cea1bd82124",
+      "sourceSha256": "8ccff2354db323e0c1c51f601c9135a3c23fa9c25346a619850515cc0849873c"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_original_companion.rs",
+      "baseSha256": "eeaf1de67fdc2a3010d0b0302f9a74d9572fc48b4d082636fffcea7fbc1481b9",
+      "sourceSha256": "173fa09ef76a0688d3c2ee63aa0764379e08c6da8bb4ac5a6a9a7d639b9fe2c8"
+    }
+  ],
+  "contract": [
+    "Closed authenticate_intent_one accepts actual Transaction and derives canonical primary/command/index selectors from experiment UUID.",
+    "Three private signatures pass the existing actual Transaction. General single-selection wrappers retain selected-write-before-content order.",
+    "Whole original/anchor/Q/footprint proof, selected validator and content-or-absence/final-charge stages remain private. New proof container is non-Clone/non-Serde and never escapes helper.",
+    "Mandatory index derives only from protected primary with canonical non-nil distinct UUIDs and lowercase64hex binding digest; 256-byte serialized bound and conservative1024-byte scratch charge.",
+    "Fixed intent reader retains all original field checks, guarded recipe/index, inventory/census/resource proofs. Only revision-one later repeated companion helper is removed.",
+    "No cache, source stamp, Stop/deadline, transport, schema or authority change. Intent2 and positive/restricted own-index helpers remain independent."
+  ],
+  "ordering": "New intent1 path checks mandatory index before its later field/recipe validations, within the same actual transaction; all checks remain and failures return no receipt. General single-selection helper order is preserved.",
+  "tests": [
+    "Existing repeated standalone/nested lookup counts now expect exactly one intent Q lookup per call; fresh-call corruption cases retained.",
+    "Coherent missing/wrong-value/wrong-key mandatory index refusal at closed helper and full reader.",
+    "Canonical UUID, nil, alias, uppercase digest and identity mismatch refusal.",
+    "Historical helper remains separate from public index inventory/resource relations.",
+    "Whole-footprint corruption outside primary/index is refused on a later invocation.",
+    "Derived-index retained work remains accounted; aggregate and final-charge errors prevent receipt return."
+  ],
+  "verification": {
+    "rustfmt": "passed",
+    "applyCheck": "pending",
+    "independentReview": "pending",
+    "cargo": "not run by specialist",
+    "runtime": "not run by specialist",
+    "performance": "unmeasured",
+    "rootSourcesUntouched": true
+  },
+  "limitations": [
+    "Native143 current result remains parent-owned evidence.",
+    "No deadline success, whole workspace, candidate or installed gate claimed.",
+    "Parent records integration and limitations in Progress.md."
+  ]
+}

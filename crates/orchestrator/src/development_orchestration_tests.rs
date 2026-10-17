@@ -693,7 +693,7 @@ fn original_native_claim_reports_to_its_project_after_visible_project_changes() 
     let catalog = f.service.project_catalog(&f.session).unwrap();
     let selected = f
         .service
-        .open_project(
+        .open_project_fixture(
             &f.session,
             &OpenProjectRequest {
                 command_id: Uuid::new_v4().to_string(),

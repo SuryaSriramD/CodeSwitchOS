@@ -1,0 +1,56 @@
+{
+  "kind": "Independent source-only readback of native160-retry2 qualification runner",
+  "createdAtUtc": "2026-10-16T11:07:39.870201+00:00",
+  "verdict": "No blocking runner finding; admissible only after actual browser and native owner settlement and lead exact fixture integration. Runtime not executed.",
+  "runner": {
+    "path": "target/completion160/ack-validation-followup/native160-retry2.mjs",
+    "sha256": "21a485f694133b86c93491b7cf75760b8f57564a9ed5fd828f95c1dc7e6809c4"
+  },
+  "manifest": {
+    "path": "target/completion160/ack-validation-followup/manifest.json",
+    "sha256": "2b276e6a128016db1f8afec943569bff4668bb3bd621486625672c494f27f15b"
+  },
+  "parentHarness": {
+    "path": "docs/verification/product-completion-20261008/integrated-native-attempt160-retry1/harness.mjs",
+    "sha256": "5cccc2ed68a4c5ff20e2d1adac7543b5ec5c7a71a04097c331638f2c249595cc"
+  },
+  "combinedPatch": {
+    "path": "target/completion160/ack-validation-followup/combined-ack.patch",
+    "sha256": "60c9ea1e6a7641edb0a31ad436ba5b1c52880d039e0a1b6e1b559837c552afd3"
+  },
+  "overlayReview": {
+    "path": "target/completion161/ack-reference-review.json",
+    "sha256": "eea8de108d42ed4ca7660ac25241427ffbfa3c59d61cd2a6fc00b99561712d03"
+  },
+  "checks": {
+    "parentRunnerHashMatches": true,
+    "runnerHashMatches": true,
+    "sevenReplacementsEachExactlyOnce": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "replacementsReconstructEntireRunner": true,
+    "combinedPatchHashAndBaseAfterMatch": true,
+    "inMemoryCombinedPatchReconstructsFinalAfterImage": true,
+    "combinedPatchHunks": 5
+  },
+  "guardReadback": [
+    "Fresh output is exclusively integrated-native-attempt160-retry2; no original160 or retry1 write path is changed.",
+    "Original159 exact completepass/harness/source/log/result guards remain byte-identical. Only the one reviewed inventory file may differ from159; Git/dependencies/toolchains/mode checks remain.",
+    "Combined patch pins original159 inventory bytes through both reviewed fixture corrections to exact final062b35dc after-image; it does not admit history or capacity changes.",
+    "Exact full27-case selection, one summary27pass0fail0ignored0filtered, stopped-on-failure behavior and unchanged source-finalization remain byte-identical.",
+    "Launch record additionally requires native160Retry1Settled and browser160Settled, with actual retained settlement evidence digest. Browser pass is neither required nor inferred.",
+    "Interruptions/missing attempted outcome remain incomplete; all unstarted scopes are explicitly not-run. No deadline changes, ignored cases or automatic retry."
+  ],
+  "limitations": [
+    "Syntax-only check is recorded by lead as0; this independent review performed readback and in-memory text verification only, no runner import/invocation, Cargo, test, snapshot, compiler or process probe.",
+    "Actual browser parent final source capture and owner settlement remain lead-controlled prerequisites; booleans alone must not be supplied until established.",
+    "Inherited usage-error string mentions the older native160 invocation; the enforced directory and output are correctly retry2. This is cosmetic and not a launch authority.",
+    "Parent must record review and actual focused outcomes in Progress.md; this review does not establish runtime or step acceptance."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "clippy",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "startedAt": "2026-10-17T05:37:35.191Z",
+  "finishedAt": "2026-10-17T05:38:22.843Z",
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 750,
+  "logSha256": "f1e940b1fdfebb72c15a980a982b61140cbf9f045c5227f7074ef4d38ac9bbf2"
+}

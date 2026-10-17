@@ -1,0 +1,27 @@
+{
+  "name": "supervisor-3",
+  "test": "supervisor_instructions::tests::large_decided_backlog_advances_in_bounded_bookkeeping_without_model_decisions",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "supervisor_instructions::tests::large_decided_backlog_advances_in_bounded_bookkeeping_without_model_decisions",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T07:00:19.487Z",
+  "finishedAt": "2026-10-17T07:00:36.940Z",
+  "durationMs": 17453,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 1013,
+  "logSha256": "7b64d32caf45bd1cc23b4a56237b1ca256a1ce4589d364502789ad23645f5b25"
+}

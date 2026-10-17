@@ -1,0 +1,13 @@
+{
+  "createdAt": "2026-10-16T06:54:55.621824+00:00",
+  "sectionMatches": true,
+  "panicMatches": true,
+  "sourceHashesMatched": 5,
+  "targetAccounting": {
+    "passed": 26,
+    "failed": 1,
+    "ignored": 0
+  },
+  "wholeNativeCompleted": false,
+  "sourceChanged": false
+}

@@ -1,0 +1,90 @@
+--- a/apps/desktop/src-tauri/src/ide_review_enqueue.rs
++++ b/apps/desktop/src-tauri/src/ide_review_enqueue.rs
+@@ -500,7 +500,7 @@
+         .map_err(|error| codeswitch_storage::redact_text(&error.to_string()))
+ }
+ 
+-#[derive(Clone, Deserialize)]
++#[derive(Clone, Serialize, Deserialize)]
+ #[serde(tag = "kind", rename_all = "camelCase", deny_unknown_fields)]
+ pub enum ReviewEnqueueOwner {
+     Service {
+@@ -572,3 +572,48 @@
+ #[cfg(test)]
+ #[path = "ide_review_enqueue_tests.rs"]
+ mod tests;
++
++#[derive(Deserialize)]
++#[serde(rename_all = "camelCase", deny_unknown_fields)]
++pub struct ReviewEnqueueProjectQuery {
++    project_id: Uuid,
++}
++#[derive(Serialize)]
++#[serde(rename_all = "camelCase")]
++pub struct ReviewEnqueueItem {
++    owner: ReviewEnqueueOwner,
++    view: ReviewEnqueueView,
++}
++#[tauri::command]
++pub async fn ide_review_enqueue_project(
++    terminal: State<'_, Arc<IdeWorkspaceBroker>>,
++    services: State<'_, Arc<IdeServiceBroker>>,
++    request: ReviewEnqueueProjectQuery,
++) -> Result<Vec<ReviewEnqueueItem>, String> {
++    if request.project_id.is_nil() {
++        return Err("Review metadata project is missing".into());
++    }
++    let mut result = terminal
++        .review_enqueues
++        .list(request.project_id)?
++        .into_iter()
++        .map(|view| ReviewEnqueueItem {
++            owner: ReviewEnqueueOwner::Terminal,
++            view,
++        })
++        .collect::<Vec<_>>();
++    // Copy the bounded retained registry identities first. No service map lock
++    // is held while observing a worker; observation only polls its async join.
++    for (session_id, registry) in services.review_registry_entries()? {
++        result.extend(registry.list(request.project_id)?.into_iter().map(|view| {
++            ReviewEnqueueItem {
++                owner: ReviewEnqueueOwner::Service { session_id },
++                view,
++            }
++        }));
++    }
++    if result.len() > 512 {
++        return Err("Review metadata listing exceeds its retained bound".into());
++    }
++    Ok(result)
++}
+--- a/apps/desktop/src-tauri/src/ide_services.rs
++++ b/apps/desktop/src-tauri/src/ide_services.rs
+@@ -271,6 +271,17 @@
+         }
+         controls.insert(original.id, Arc::clone(original));
+         Ok(())
++    }
++    pub(super) fn review_registry_entries(
++        &self,
++    ) -> Result<Vec<(Uuid, Arc<super::review_enqueue::Registry>)>, String> {
++        Ok(self
++            .controls
++            .lock()
++            .map_err(err)?
++            .iter()
++            .map(|(id, owner)| (*id, Arc::clone(&owner.review_enqueues)))
++            .collect())
+     }
+     pub(super) fn review_registry(
+         &self,
+--- a/apps/desktop/src-tauri/src/lib.rs
++++ b/apps/desktop/src-tauri/src/lib.rs
+@@ -1337,6 +1337,7 @@
+             ide_workspace::ide_service_request,
+             ide_workspace::ide_service_stop,
+             ide_workspace::review_enqueue::ide_review_enqueue_list,
++            ide_workspace::review_enqueue::ide_review_enqueue_project,
+             ide_workspace::review_enqueue::ide_review_enqueue_stop,
+             ide_workspace::review_enqueue::ide_review_enqueue_acknowledge,
+             peer_integration::get_peer_integrations,

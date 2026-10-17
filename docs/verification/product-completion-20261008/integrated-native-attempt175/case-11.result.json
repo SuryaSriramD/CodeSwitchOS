@@ -1,0 +1,27 @@
+{
+  "name": "case-11",
+  "test": "native_activity::learning_review::tests::stop_of_actual_store_blocked_original_prevents_metadata_write_without_replacement",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::learning_review::tests::stop_of_actual_store_blocked_original_prevents_metadata_write_without_replacement",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T12:31:00.669Z",
+  "finishedAt": "2026-10-17T12:31:01.760Z",
+  "durationMs": 1090,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 1409,
+  "logSha256": "a09540c8453f28a473f95c085eb407c9d19bd608b50b0c02e01e3fa8a8330272"
+}

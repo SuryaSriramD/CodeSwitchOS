@@ -1,0 +1,76 @@
+{
+  "launchPath": "target/completion176/launch.json",
+  "launchSha256": "efec3771da85cb27df253cb99f0a8c294a6f223fb6fca302bad596d5e2ef7f66",
+  "launch": {
+    "at": "2026-10-17T11:18:28.591985+00:00",
+    "kind": "loopback176 preparation prerequisites",
+    "final172Settled": true,
+    "soleNativeLane": true,
+    "sourceFrozen": true,
+    "noConcurrentHeavyFrontend": true,
+    "settlementPath": "docs/verification/product-completion-20261008/baseline-candidate172/settlement.json",
+    "settlementSha256": "f5f6b2eb8f713521aed4c13081e4fb09a236eb6b5b6116a8cc78d8c6ebb19694",
+    "sourceSha256": "7cc573269367f58f9549a79ede9073b7c9466e2a0361ce445e7b2167bb2971ab",
+    "sourceIdentitySha256": "8abe41dce73ceb4035350cb413bbffa82473665d941a7008485562c311647394",
+    "approval": "User explicitly renewed one temporary127.0.0.2/32 test window and exact owned cleanup after172; credentials only in native macOS dialogs.",
+    "prepareScriptSha256": "3d43bb3c688f086c3562e8803208483ad56a371bdc97a816f1625ed9a147974f",
+    "scope": "One normal-user no-run compilation and exact executable capture; no administrator/address/test operation in this helper.",
+    "qualificationAccepted": false
+  },
+  "configurationSha256": "700b94d5972b648a6f732588bfb94d67ca6e5b0c51eeeef040c1ce063544e986",
+  "predecessorPins": {
+    "source-before.json": "7ccd4e9435d526b6b6f37d46c0214a83cf914f50e892b7f73167d3d818f0d1d0",
+    "source-after.json": "036cd152a8157af2856e7048c3a6b57ab2dfc290c18e5da9d69f516753735610",
+    "result.json": "c323fa81127437393347bfb8a36a5d8e8ee52ef17e502cb92284c87bfaffe932",
+    "checks.json": "13112f467692d310387c57041d28a226731e188eeaf30d2af590f56e47095d8a",
+    "native.result.json": "5c645bf73a3d187c2a35bb71d33bd05aaa1ae5970f4b128b4e2d896cf81faf25",
+    "outer-result.json": "f236cb4181d0e896e558099e3eefb96c73cf94700ab55c2f4f8dd3ab1a9dc510",
+    "settlement.json": "f5f6b2eb8f713521aed4c13081e4fb09a236eb6b5b6116a8cc78d8c6ebb19694",
+    "native.log": "e5d2742593a4d26ad106570d8fbbba5adcd601fe70edbed8b17ba68007e4c476",
+    "final-process-observation.json": "f3fcf391641c8725df3466331e01d95936aed300176c16d0fb5fe66048dadee2",
+    "browser-failure/report.json": "f12d7cabf4cde7d65770aa366e902c8610cf0f4ceb130652bb8455ce7ea198d5",
+    "browser-failure/owner-result.json": "70670e73accb241b545348b30ecbcd022ab330724dfc934a496dde02f22d9950"
+  },
+  "predecessorStatus": "failed",
+  "currentInputs": [
+    {
+      "path": "crates/runner/tests/egress_canary.rs",
+      "bytes": 10145,
+      "sha256": "574e104874fb453f1259273d2b19ed815d2420594a07bcbc76d6429ef523acd6"
+    },
+    {
+      "path": "scripts/native.mjs",
+      "bytes": 2347,
+      "sha256": "f05e938c6fa93f4d908987d0abfc3de79f24529ce630168ea2dd94bb9fe2cae3"
+    },
+    {
+      "path": "scripts/qualification-run.mjs",
+      "bytes": 12647,
+      "sha256": "767116623839dae2ef20f4f1508e1ce3102e1092a302d3e23cd5eda53d26489d"
+    },
+    {
+      "path": "scripts/release-evidence.mjs",
+      "bytes": 19798,
+      "sha256": "b5b2372b0c3069a37cf2dc02000176903f66f90557f2fe1b4b3483dcd1c3c959"
+    }
+  ],
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-runner",
+    "--test",
+    "egress_canary",
+    "--no-run",
+    "--offline",
+    "--locked",
+    "--message-format=json-render-diagnostics"
+  ],
+  "expectedTests": [
+    "genuine_local_positive_controls_repeat_every_route_after_self_exec",
+    "distinct_loopback_guard_requires_successful_positive_controls_before_route_denials"
+  ],
+  "qualificationAccepted": false
+}

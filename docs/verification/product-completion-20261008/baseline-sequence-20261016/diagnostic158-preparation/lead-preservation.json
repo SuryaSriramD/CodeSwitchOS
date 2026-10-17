@@ -1,0 +1,41 @@
+{
+  "createdAt": "2026-10-16T06:33:05.722298+00:00",
+  "entries": [
+    {
+      "path": "native158-v4.mjs",
+      "source": "target/completion158/diagnostic158-preparation/native158-v4.mjs",
+      "bytes": 19964,
+      "sha256": "d1e31250c349e00588f5446f26de8ac597734f447488b3be7b7d8b049a91bd0e"
+    },
+    {
+      "path": "preparation-v4.json",
+      "source": "target/completion158/diagnostic158-preparation/preparation-v4.json",
+      "bytes": 7504,
+      "sha256": "6d71aa49a1da5869895f4d3d7410709c84ca28177f82e3f1e76d2fe6ed771ab5"
+    },
+    {
+      "path": "independent-review-v4.json",
+      "source": "target/completion158/diagnostic158-preparation/independent-review-v4.json",
+      "bytes": 5205,
+      "sha256": "f73c0e2dd08f0cf4f5231b8ad59972cba5f76581e38ebf522f0cbcf60426476b"
+    },
+    {
+      "path": "launch-record.example.json",
+      "source": "target/completion158/diagnostic158-preparation/launch-record.example.json",
+      "bytes": 847,
+      "sha256": "9ef740b7990262e938262d8a6b58f14f9f91621618d77e420470772e9372f828"
+    }
+  ],
+  "leadSyntaxCheck": {
+    "command": [
+      "node",
+      "--check",
+      "target/completion158/diagnostic158-preparation/native158-v4.mjs"
+    ],
+    "exitCode": 0
+  },
+  "runtimeExecuted": false,
+  "full157StillRunning": true,
+  "sourceIntegrationPerformed": false,
+  "next": "Wait for full157 terminal result, final source comparison and owner settlement; supply actual pinned executable/helper hashes and reviewed environment, then init/case/finish against original binary before fixture integration."
+}

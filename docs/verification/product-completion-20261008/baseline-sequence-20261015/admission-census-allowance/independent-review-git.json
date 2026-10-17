@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "reviewedUtc": "2026-10-15T14:51:41.295308+00:00",
+  "reviewer": "git_recovery",
+  "scope": "Step1 BASE-03 admission-only finite fixture census allowance",
+  "patchSha256": "1c1ffd983c172a823fcfe630800b86342c15bcba361aeed4ddf639a311858dc7",
+  "manifestSha256": "c9f71cb4c6b17071677f24121b9b3e4cf3f66c0873710d877c6b7a1162824d84",
+  "status": "clear within stated scope",
+  "findings": [],
+  "checks": [
+    "All three source/base/root or new-file-absence hashes match; exact patch/manifest and unchanged support/provider_current hash verified. git apply --check --whitespace=error-all passes.",
+    "The admission-only support module opens the caller exact fixture path/key SQLITE_OPEN_READ_ONLY and counts HEAD-original command rows plus all eight actual census physical tables in one deferred read transaction. Table names/order match lower Scan; checked u64 sums and fallible usize conversion prevent overflow.",
+    "N+P+1 is the exact cold-valid-cut work formula: one advance per protected original, one per physical row, plus one terminal table-exhaustion/candidate/stamp call. Empty tables skip within the same call. Counts are explicitly effort limits and never treated as native completion proof.",
+    "Each helper prepares one actual owner then freezes one allowance. The count transaction/connection ends before native advances. No failed owner is replaced, no allowance is recomputed after failure, and every native error is retained as failure. Final real complete&&!interrupted is mandatory.",
+    "Actual provider, Admission and Store owner APIs, Core/session and dispatch guard remain. Per-page budgets and source stamp checks are unchanged. Original default1000 helpers and unrelated call sites are untouched.",
+    "Large fixture uses existing real fresh/cohort/provider/Admission initializer, retains its application lock, writes64 small genuine inventoried originals/events through the common transaction and opens a cold Store. It fabricates no currentness token or skipped physical survivor.",
+    "The new success regression requires actual native counters beyond1000 and both namespaces subsequently readable. The allowance-1 regression requires full N/P counters but still unavailable currentness, then exactly one original final advance establishes completion without changing counters.",
+    "The source-write regression freezes original owner and allowance, commits a real second-Store inventoried write, and requires original IntegrityFailed plus sticky interrupted status and continued current-read refusal. It never retries with a new owner or larger allowance.",
+    "Only affected positive-scope, original-Store refresh and save_scope final warm paths opt into the fixture bound. Exact stale-proof assertions remain before original-Store refresh.",
+    "Actual-pipe refresh is ApproveOnce-only and after all original Written/resolved/invalidated/one-reply/effect/context-delivery assertions; its final attempts count is unchanged. Removing just that block reconstructs the original test body byte-for-byte. All original Duration expressions remain identical and ordered.",
+    "Module placement/imports and existing dependency availability checked: crate::provider_fixture is the same integration-test support module, KEY/path are explicit, and rusqlite/serde_json/uuid/Store inventory APIs are available. New key formatting uses standard formatting without undeclared dependency or secret logging."
+  ],
+  "limits": [
+    "No Cargo/compiler/runtime tests by reviewer. Actual healthy fixture validity, >1000 completion and affected approval/native deadlines need the lead focused run.",
+    "Readonly raw counts cannot authenticate density, ownership or currentness. Missing records, tampering, wrong fixture input or concurrent changes remain failures through native inspection; exhaustion is not permission to rebudget.",
+    "This changes test setup work allowance only; it does not qualify production scalability or extend any runtime/approval deadline. Readonly count work itself consumes elapsed time within existing live tests.",
+    "The fixed eight counts bound loop work for the disposable test database; this is not an arbitrary production database query-budget API."
+  ],
+  "rootEdits": false,
+  "cargoRun": false,
+  "runtimeRun": false
+}

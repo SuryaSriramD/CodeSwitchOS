@@ -1,0 +1,12 @@
+{
+  "observedAt": "2026-10-16T10:41:49.212224+00:00",
+  "run": "integrated-native-attempt159",
+  "parentToolExitCode": 0,
+  "parentSession": 26630,
+  "allEightCommandsClosedWithoutSignal": true,
+  "matchingNativeBuildOrTestProcesses": [],
+  "signalsSent": false,
+  "resultSha256": "f2cdd0f67867f14171d9c018de3e83a93dd9eb9e7225f98504413aa391764c1f",
+  "scope": "Five selected supervisor tests use local Store/filesystem state and Rust threads. Read-only named Cargo/compiler/orchestrator process observation; no claim about unrelated renamed processes.",
+  "sourceStable": true
+}

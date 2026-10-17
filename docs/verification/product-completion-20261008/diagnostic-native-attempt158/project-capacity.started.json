@@ -1,0 +1,23 @@
+{
+  "id": "project-capacity",
+  "name": "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+  "externalCeilingMs": 1800000,
+  "startedAt": "2026-10-16T07:11:09.690Z",
+  "phase": "prelaunch verification; no child yet",
+  "cwd": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator",
+  "command": [
+    "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-215471f29cbe98bd",
+    "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+    "--exact",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "host": {
+    "loadAverage": [
+      2.67333984375,
+      3.05126953125,
+      3.478515625
+    ],
+    "freeMemoryBytes": 147734528
+  }
+}

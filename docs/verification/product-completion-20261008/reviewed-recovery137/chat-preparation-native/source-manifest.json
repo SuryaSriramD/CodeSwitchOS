@@ -1,0 +1,56 @@
+{
+  "base": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat.rs",
+      "baseSha256": "1d564e070424c160d65546847ea8e596ecc8815f1bbf69fe0ac86976cdd200cc",
+      "sourceSha256": "6a79426dafa6868fd59a57587fab06159d242dda2021fe4e5fa5f8c1358d0424"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_service.rs",
+      "baseSha256": "1f6eef2e714d5900193a837fa22b08528732fc6c89087c48eb3d3a56c6a2ad32",
+      "sourceSha256": "6e4a57cfc7dedb50f17b8d0887c6f95bf717b328934309962a67c4f574ea20a3"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_preparation.rs",
+      "baseSha256": "7700bab43b11ac20dda1fa24c1396de2b7b53cbca98a0de42d388364813eceeb",
+      "sourceSha256": "cf9bd658ecc9716c58aa18090e0f08f2cac66820a67b0b1618b784a82b17ee55"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lib.rs",
+      "baseSha256": "ad5b39eef895afd35d5ac2782e1ee75b7f3f3b3ffd4e90b314bd4a5812e011ff",
+      "sourceSha256": "29f49e5df01933d402f597c8557dd7c4a194bc0789d1bdf059e598d792aa4bbb"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity.rs",
+      "baseSha256": "e66ad9ed56f880641cbe27eaeb6f5ca36fd4dbf099e13f0c3e228cfabf313299",
+      "sourceSha256": "5dee0c83cea2ff46069e8a816acfd634def2daa1e7477f6b915d850f747c6eb9"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_direct_chat_preparation.rs",
+      "baseSha256": null,
+      "sourceSha256": "9e797b14c895af763f8f2452531750cc231e42ef704653fbfe643f9eb57ce22b"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_direct_chat_preparation_tests.rs",
+      "baseSha256": null,
+      "sourceSha256": "cfa54ecc234a3fc85b43d8faebbc7d65613f97d1813c72e248de82a8e7778f15"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_resources.rs",
+      "baseSha256": "075106cb2fcdf2a058660e8d37975b08698dcb63924be1dec0dc2d96178c7379",
+      "sourceSha256": "e6558baa6600064857803c2091df222164ad69be219840bf379e877cc4afdfe4"
+    },
+    {
+      "path": "crates/orchestrator/src/project_lifecycle_current.rs",
+      "baseSha256": "8b4b3167c3a94c25767bf9b241ca7b8e80ffb2e6027846a35b036b82c178d85b",
+      "sourceSha256": "d386e0b0aeb76dce827b4a7a8b5dfadf9d068d16d8b1134ae61f4d83c276a30e"
+    },
+    {
+      "path": "crates/orchestrator/src/project_lifecycle_current_tests.rs",
+      "baseSha256": "5bd98c34137248ff0870b86705bc6146468ca7ea9e7695e159264657a77074a2",
+      "sourceSha256": "43c1e265e6bf28b02448f56d42e37ae8a2f7ae318883ade852afa591f99a6f35"
+    }
+  ],
+  "patchSha256": "dfa94f2712a9f89de9567961117f87689ab5b06d0aebcfb125c6c4d25d1636ac"
+}

@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "kind": "independent-source-review",
+  "workItem": "BASE-03",
+  "reviewer": "git_recovery",
+  "recordedAt": "2026-10-15T17:47:38.171157+00:00",
+  "verdict": "CLEAR for bounded integration and focused validation; source review only",
+  "blockingFindings": [],
+  "reviewedPatch": {
+    "path": "changes-v2.patch",
+    "sha256": "8a5ba7bf628d6423212a6b84d214f4033c125172c6c210ad301b5608c83b3e12"
+  },
+  "reviewedManifest": {
+    "path": "manifest-v2.json",
+    "sha256": "435c8f43ce1d5a5b567f6029769a49a198b39d3e1aef2b228d4d65c11065cfde"
+  },
+  "diagnosis": {
+    "path": "target/completion155/desktop-failure-diagnosis.json",
+    "sha256": "26b448f0408e214b26dfcfd78bd8835e5bd35e770bf23f5b1cf1e0bc01e4b750"
+  },
+  "scope": "Exactly two test files; genuine missing startup metadata prerequisites and the existing typed no-activation oracle. No production implementation, endpoint policy, inference authority or archive activation change.",
+  "findings": [
+    {
+      "topic": "Fresh fixture custody and order",
+      "assessment": "Private canonical application directory is created at0700; genuine RetainedApplicationLock is acquired before Store::open. Its Arc-backed sealed lease remains in Fixture.metadata_lock after the local owner drops. The exact fresh creation/cohort/provider derivative is retained before Core begins; actual provider startup initialization and current inspection then precede actual admission initialization and all project/team/plan/capture/job writes. The provider registry is explicitly checked empty. The production CoordinatorService::new trust is retained; the broader synthetic runtime_policy fixture is not used.",
+      "sources": [
+        "apps/desktop/src-tauri/src/release_cohort_startup.rs:58-182",
+        "apps/desktop/src-tauri/src/provider_connections_startup.rs:35-158",
+        "apps/desktop/src-tauri/src/admission_startup.rs:30-135",
+        "crates/storage/src/backup_live_source.rs:20-78",
+        "crates/orchestrator/src/service.rs:39-52"
+      ]
+    },
+    {
+      "topic": "Actual current prerequisites",
+      "assessment": "Worker fresh context still loads authenticated current provider metadata and positive admission after original job/Core/project/plan validation. The fixture invokes those genuine native readers/initializers; it does not inject public rows, fake current cache, skip guards or install a permissive policy. Empty accounts/policies, qualification unavailable, execution unavailable, empty qualification history and unchanged required gates remain asserted in the original wire journey.",
+      "sources": [
+        "crates/orchestrator/src/worker_tool_scope.rs:522-694",
+        "crates/orchestrator/src/connections.rs:132-145",
+        "crates/storage/src/namespace_provider_connections.rs:528-565",
+        "crates/orchestrator/src/admission_initialization.rs:48-54"
+      ]
+    },
+    {
+      "topic": "Lock and permit behavior",
+      "assessment": "The metadata lease is separate from the original temp/application.lock File. Held continues to clone only that original File into LegacyFixture; probe opens the same original path. Their helper block and all original in-flight/permit/lock-release/panic/Stop tests are byte-identical. The new metadata lock therefore does not make the lock probes permanently locked or replace the original worker custody under test.",
+      "sources": [
+        "apps/desktop/src-tauri/src/application_lock.rs:26-76",
+        "worker fixture held/probe methods and abandoned/panic/read tests"
+      ]
+    },
+    {
+      "topic": "Cold-history recovery and new Core",
+      "assessment": "The wire journey reopens Store and performs original receipt/current/conflict/absent reads without any added warm-up. In the separate restart-conflict case, the sole added reinspection occurs only after changed-payload conflict custody and old-job save_available=false assertions. It supplies no creation derivative and reuses the retained metadata lease with the fresh Core; existing provider current inspection and admission current inspection perform the real scan. Only the distinct second assignment is then created. Old job rejection precedes current registry reads in fresh(), so this ordering preserves the intended negative control.",
+      "sources": [
+        "crates/orchestrator/src/worker_tool_scope.rs:522-545",
+        "worker fixture source:900-943",
+        "apps/desktop/src-tauri/src/provider_connections_startup.rs:73-96",
+        "apps/desktop/src-tauri/src/admission_startup.rs:70-94"
+      ]
+    },
+    {
+      "topic": "Typed archive absence",
+      "assessment": "read_archive_activation_with_dispatch returns Result<Option<_>> under the real dispatch guard and a Deferred transaction. Its documented unactivated default-format result is Ok(None); corrupt/mismatched activation is an error. unwrap().is_none() now requires that authenticated absence and rejects both Ok(Some) and Err. The old is_err() incorrectly required a failure and could accept corruption as evidence of no activation. Both normal/lost-ACK iterations retain exact original identity/stage, no freeze, no repeated preparation and unchanged command-count assertions. No persistence/cutover call is added.",
+      "sources": [
+        "crates/storage/src/ordinary_archive_activation.rs:426-496",
+        "crates/storage/src/ordinary_archive_fresh_bootstrap.rs:286-349",
+        "apps/desktop/src-tauri/src/release_cohort_startup_tests.rs:223-268"
+      ]
+    }
+  ],
+  "structuralChecks": [
+    {
+      "path": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs",
+      "baseSha256": "85a8684d917416bda521e9e6cb6a4fb860fa342ef2302da80b0d733112c77eff",
+      "sourceSha256": "efc0759d62b1a25af60737e91eb2267e450955b9abf1f3170ccc5e63fbe7f061",
+      "currentRootEqualsBase": true,
+      "orderedDurationExpressionsIdentical": true,
+      "allOriginalTestBodiesIdenticalAfterRemovingOnlyThreeLineSetupInsertion": true,
+      "legacyHeldContextRequestSaveLookupProbeHelpersByteIdentical": true,
+      "unchangedTestCount": 17
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/release_cohort_startup_tests.rs",
+      "baseSha256": "270106fc398b011acfd215d79a1e74f03a9f17e75ba08de097aa0505a8236f04",
+      "sourceSha256": "e72d3aa8a54f501d05694d4fda4bf22f277f710f4eb019d679f2f557acc97432",
+      "currentRootEqualsBase": true,
+      "orderedDurationExpressionsIdentical": true,
+      "entireFileRestoresAfterReversingOnlyTypedAbsenceAssertion": true
+    }
+  ],
+  "checks": {
+    "patchHashMatchesAssigned": true,
+    "manifestHashMatchesAssigned": true,
+    "gitApplyCheckWhitespace": "PASS, read-only against current unchanged root",
+    "allDiagnosisSourceHashesMatch": true,
+    "cargo": "NOT RUN",
+    "runtimeTests": "NOT RUN",
+    "independentRustfmt": "NOT RUN; author explicit-path result retained in manifest"
+  },
+  "sourceChecks": [
+    {
+      "path": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs",
+      "sha256": "85a8684d917416bda521e9e6cb6a4fb860fa342ef2302da80b0d733112c77eff",
+      "matchesDiagnosis": true
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/worker_tool_scope.rs",
+      "sha256": "4198b3726a5e597d2404c176b10def7b57225e29f261cadb43c36579006fb683",
+      "matchesDiagnosis": true
+    },
+    {
+      "path": "crates/orchestrator/src/worker_tool_scope.rs",
+      "sha256": "3b5b14243e70c38c16966ae3fd2242df4351f51b9e4a8eaf9b8b86df2d707976",
+      "matchesDiagnosis": true
+    },
+    {
+      "path": "crates/orchestrator/src/connections.rs",
+      "sha256": "699e45fb4c3b3f225662206e33edcad768146e96e7b7cdcdf385243391220195",
+      "matchesDiagnosis": true
+    },
+    {
+      "path": "crates/storage/src/namespace_provider_connections.rs",
+      "sha256": "d2a27bf8c015cdd375cd072e00ed780e49522b8ce7b63885e40cfa1ea8ac48a5",
+      "matchesDiagnosis": true
+    },
+    {
+      "path": "crates/storage/src/namespace_current.rs",
+      "sha256": "a706a1ffbeb9b41efbb5a9a84dc8af6e9d5bc3f5fc3c89af79e57448ef86fd1b",
+      "matchesDiagnosis": true
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "sha256": "17189ba4a255b5ebf0ea86f0aa393e90c6e606b8c12b694fafbb9a1aaff69de4",
+      "matchesDiagnosis": true
+    },
+    {
+      "path": "crates/orchestrator/src/admission.rs",
+      "sha256": "16c2ef02572d0c5678618e966d7a7b9fc7f59dfee7ce3627eb98b34ec713d09c",
+      "matchesDiagnosis": true
+    },
+    {
+      "path": "crates/orchestrator/src/admission_initialization.rs",
+      "sha256": "860adb20433db01eb7f65ed3e217154039003ba578bbff1aeeaca918ce531707",
+      "matchesDiagnosis": true
+    },
+    {
+      "path": "crates/orchestrator/src/service.rs",
+      "sha256": "ee9f8a59625b36868aa4f69bf2e044190b1c93a0eff72ce3ca583bcb933b4c25",
+      "matchesDiagnosis": true
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/release_cohort_startup_tests.rs",
+      "sha256": "270106fc398b011acfd215d79a1e74f03a9f17e75ba08de097aa0505a8236f04",
+      "matchesDiagnosis": true
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/release_cohort_startup.rs",
+      "sha256": "597fb9072730da5632159eb9838f0c3e6f1f8a17d18442eacf92bc96a8178016",
+      "matchesDiagnosis": true
+    },
+    {
+      "path": "crates/storage/src/ordinary_archive_activation.rs",
+      "sha256": "c9aaadee59226d757c5cba12664f91b48ece53a8e35383accc689b1342cd9bec",
+      "matchesDiagnosis": true
+    },
+    {
+      "path": "crates/storage/src/ordinary_archive_fresh_bootstrap.rs",
+      "sha256": "f12c2722905f20ee240ae7c00dd123f9c82af83e70de75a07eb10db54aab01ab",
+      "matchesDiagnosis": true
+    },
+    {
+      "path": "crates/storage/src/ordinary_archive_fresh_bootstrap_tests.rs",
+      "sha256": "3025b7f70430818d14be28c7c85cf1f682520c1f40391b408446c1994baaa03f",
+      "matchesDiagnosis": true
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/provider_connections_startup.rs",
+      "sha256": "67fa85fca16846e523c558cd49d2824c60d4e87d4c61ea611fbe9f7375e3a627",
+      "matchesDiagnosis": true
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/provider_connections_startup_tests.rs",
+      "sha256": "1556ba622293172f9b4580ff62ed7f4b845efd2e847ddaef5b47104016022370",
+      "matchesDiagnosis": true
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/admission_startup.rs",
+      "sha256": "29a0281c8c639dceed709ff68242744f96723b5c8eab59ea6c015927436e8862",
+      "matchesDiagnosis": true
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/runtime_policy_fixture.rs",
+      "sha256": "5c91946af843d308e2e41f45e2d85a3b7d9651118325fba6ba2adee16daf6a69",
+      "matchesDiagnosis": true
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/application_lock.rs",
+      "sha256": "e884884e89ffed7af114d1d021e8f9f0ef4964074cdc7c9e151427e4d79c21a9",
+      "matchesDiagnosis": true
+    },
+    {
+      "path": "crates/orchestrator/src/connections_current_tests.rs",
+      "sha256": "b75f5b152d7323dd0da9534c805e3931e7b7a0f56d2a11f4c66d13a681e5634b",
+      "matchesDiagnosis": true
+    }
+  ],
+  "limits": [
+    "The original155 failures remain evidence; no eventual runtime pass or performance result is inferred.",
+    "Actual fixture initialization/reinspection may expose subsequent defects; validation must exercise all worker-tool-scope cases and both existing release positive-loop paths with unchanged deadlines.",
+    "The sealed metadata lease is an added fixture prerequisite, not proof that the existing LegacyFixture worker uses production backup custody. Its separate historical lock behavior is deliberately preserved.",
+    "No root source/Progress, profile, app, key or host modification; only this review artifact is written. Parent records the result in Progress."
+  ]
+}

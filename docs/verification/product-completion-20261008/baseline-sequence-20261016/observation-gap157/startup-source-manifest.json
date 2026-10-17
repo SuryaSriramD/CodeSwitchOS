@@ -1,0 +1,99 @@
+{
+  "scope": "Only listed source files, not a whole-source stability attestation",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/ordinary_history_send_startup_tests.rs",
+      "bytes": 32161,
+      "sha256": "26228951ef9193def0be3013fe9d9d575b74debf980f2283c3e9c2f809e56559",
+      "matches155SourceBefore": true,
+      "matches157SourceBefore": true
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_send_output_tests.rs",
+      "bytes": 39237,
+      "sha256": "4018948b9cd359be3063f52a49b3f7317a2ac4987ddfb44be51358a01aa45398",
+      "matches155SourceBefore": true,
+      "matches157SourceBefore": true
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_send_responses_tests.rs",
+      "bytes": 9955,
+      "sha256": "99fe8880ce825e0e403b44483db35fe6a3ab0e7af330e5792f4396907a7473d3",
+      "matches155SourceBefore": true,
+      "matches157SourceBefore": true
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_send_retained_cleanup_tests.rs",
+      "bytes": 4915,
+      "sha256": "ffa775bf02b2720a570a5043ca00aaff10411d54a55d35edfc7e14bcdd2431ec",
+      "matches155SourceBefore": true,
+      "matches157SourceBefore": true
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_send_startup.rs",
+      "bytes": 45509,
+      "sha256": "64ce6dac1c9b0efc1e91822e3f7fdc802a7cb2ac5ddf510e5b8cf8f0c7d783f1",
+      "matches155SourceBefore": true,
+      "matches157SourceBefore": true
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_reads_tests.rs",
+      "bytes": 25812,
+      "sha256": "aec928f47ddfa334cfd14ae56c6ed256e0fa0af3269313904da0fe247010ec2a",
+      "matches155SourceBefore": true,
+      "matches157SourceBefore": true
+    },
+    {
+      "path": "crates/providers/src/ordinary_runtime_owner.rs",
+      "bytes": 23076,
+      "sha256": "f5330bed1e2012d648633c5da59ddd4a886c1006fa2976b0ef9f7a929db318b7",
+      "matches155SourceBefore": true,
+      "matches157SourceBefore": true
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_egress/responses_gate.rs",
+      "bytes": 23957,
+      "sha256": "acf02c4c1235c0c0882dec4ed7637b611be10a1831d5b22d4c5ee9235817a8aa",
+      "matches155SourceBefore": true,
+      "matches157SourceBefore": true
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_egress/mod.rs",
+      "bytes": 25741,
+      "sha256": "9623a3fd06cffb980b2fdc419fbaa8062a1613850db9e77743abbab89517027a",
+      "matches155SourceBefore": true,
+      "matches157SourceBefore": true
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_egress/responses_tls_fixture.rs",
+      "bytes": 6060,
+      "sha256": "c0cc996cedd1caa0730db7ec5251c407f02c6441804e03619e661075dc074315",
+      "matches155SourceBefore": true,
+      "matches157SourceBefore": true
+    },
+    {
+      "path": "crates/orchestrator/src/admission_initialization.rs",
+      "bytes": 11488,
+      "sha256": "860adb20433db01eb7f65ed3e217154039003ba578bbff1aeeaca918ce531707",
+      "matches155SourceBefore": true,
+      "matches157SourceBefore": true
+    },
+    {
+      "path": "crates/orchestrator/src/conversation_admission.rs",
+      "bytes": 38284,
+      "sha256": "b328374b06fcdb249323342eb5b7c65702e6c2b1b1cecb550ea431b1800d20a3",
+      "matches155SourceBefore": true,
+      "matches157SourceBefore": true
+    }
+  ],
+  "snapshotInputs": [
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate155/source-before.json",
+      "sha256": "6b18a2103da53be5cfb2424ac183f63a5887ac230a75edff267f3e388555c4b8"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/source-before.json",
+      "sha256": "a3cd8e03bdfcdf622e5152e51ac23d5ac02bfe2ddb57212896b468d0991cdb80"
+    }
+  ]
+}

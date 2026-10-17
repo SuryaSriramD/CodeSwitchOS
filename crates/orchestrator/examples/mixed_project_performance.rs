@@ -1,5 +1,7 @@
 //! Opt-in native read benchmark over mixed, synthetic project activity persisted
 //! by the real public coordinator APIs. No model, app data, Keychain or GUI.
+#[path = "../tests/support/project_selection.rs"]
+mod project_selection_fixture;
 use codeswitch_orchestrator::{
     execution::{CoreSession, ExecutionAuthority},
     project_activity::ProjectRunInput,
@@ -12,6 +14,7 @@ use codeswitch_orchestrator::{
 };
 use codeswitch_storage::{EventRecord, Store};
 use codeswitch_workspace::source_control::{GitEngine, HistoryPage};
+use project_selection_fixture::ProjectSelectionFixture as _;
 use serde::Serialize;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -536,7 +539,7 @@ fn benchmark(run: &mut Run) -> Result<Value> {
     let shadow_root = run.output.join("shadow-project");
     fs::create_dir(&shadow_root)?;
     let catalog = service.project_catalog(&session)?;
-    let shadow_receipt = service.open_project(
+    let shadow_receipt = service.open_project_fixture(
         &session,
         &OpenProjectRequest {
             command_id: Uuid::new_v4().to_string(),
@@ -560,7 +563,7 @@ fn benchmark(run: &mut Run) -> Result<Value> {
             &format!("nativefixture rankprobe rarecanaryomega shadow exclusion {i:02}"),
         )?;
     }
-    service.open_project(
+    service.open_project_fixture(
         &session,
         &OpenProjectRequest {
             command_id: Uuid::new_v4().to_string(),

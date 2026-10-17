@@ -1,0 +1,82 @@
+{
+  "workItem": "BASE-03",
+  "scope": "Candidate A only: private same-transaction reuse of already authenticated historical Q in existing fixed experiment readers. No B/C dependency/footprint reuse.",
+  "rootHead": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+  "patchSha256": "03d3fe0ce0102f66088d2c7e15ac0616f1a6cf2a416e06133462001f7e466ae7",
+  "files": [
+    {
+      "path": "crates/storage/src/execution_receipts.rs",
+      "baseSha256": "d6763fec73d7e6de4d2e9b01b737cc4a040d3ce4cf0df12a81994e2906e27bfd",
+      "sourceSha256": "915c5fbca791f0561ae7f4300f6fbb4198756cc30351624921de0eeb700a2e84"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_intent.rs",
+      "baseSha256": "3f4a01316bca0cb1eca5d31021404a1d6b924eab29103ac07055e7d0ce7e7817",
+      "sourceSha256": "9f7e2d75065aa2517eb74b6784d1654bffc5dd98c3da5242be6b4fd8e962a998"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_positive.rs",
+      "baseSha256": "502c25675787743bdf191869cbcb29f06f6ad7c9e69e566534db1c80f27207fc",
+      "sourceSha256": "a12a76dcfa679c92ce35423f69caa399432ed5dd15c3ae0f31637b80080856eb"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_q_reuse_tests.rs",
+      "baseSha256": null,
+      "sourceSha256": "72cb2ab66947b3e1e78be2906732454d9735c317bc7f6a78986d33f1aa54cd25"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_restricted.rs",
+      "baseSha256": "51c1689993ba69b2430ffa52d65d75d126b0371844eafd9c2d709d83aa439765",
+      "sourceSha256": "a6061158f3fddfe06a23318be0245c879b2a60fa2ce26f6809504756765bc266"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_restricted_tests.rs",
+      "baseSha256": "ff96c849b347c500c8b0e7dea17d71fd0eb712c0ed881a4381364b597819f971",
+      "sourceSha256": "1acf45f04a46bdf58d6a5be4516d1282788e860497a7f5b901985c0fa5c5fc99"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_original_companion.rs",
+      "baseSha256": "91983a8c998e4af9cd44ae4aa8da4fd10b1795739c25e9d16b054a2eb5500cf2",
+      "sourceSha256": "eeaf1de67fdc2a3010d0b0302f9a74d9572fc48b4d082636fffcea7fbc1481b9"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_q_read_counts.rs",
+      "baseSha256": null,
+      "sourceSha256": "f29b45f36c96626e74d85456e3f6eafe7116bb3dc7a2f27aa39c15f57b00613b"
+    }
+  ],
+  "productionBehavior": [
+    "Existing primary/companion wrappers preserve all validation and charges. Receipt return follows final charge(0).",
+    "Only intent, positive and restricted fixed readers consume the returned historical Q in their current transaction for unchanged guard recipes.",
+    "No source cache, cross-call retention, selectors, schema, deadline, transport or authority changes.",
+    "Companion validation and repeated restricted intent dependency remain unchanged."
+  ],
+  "addedTests": [
+    "q_reuse_is_local_and_next_fixed_read_authenticates_every_dependency_again",
+    "next_fixed_read_refuses_changed_primary_or_standalone_positive_intent_q",
+    "authenticated_q_is_not_returned_after_terminal_or_byte_budget_rejection"
+  ],
+  "readCounterScope": "cfg(test), thread-local capture only, counts the two exact Q lookup call sites; not SQL/crypto counts.",
+  "verification": {
+    "rustfmt": "passed",
+    "applyCheck": "passed",
+    "independentReview": "source review clear; Cargo/runtime/performance not run",
+    "cargo": "not run by specialist",
+    "runtimeTests": "not run by specialist",
+    "rootSourcesUnchangedFromOverlayBase": true,
+    "whitespaceApplyCheck": "passed"
+  },
+  "limitations": [
+    "Performance effect and unchanged deadline success are unmeasured.",
+    "Existing corruption, source-stamp, Stop and deadline suites remain required; no native or product gate is closed."
+  ],
+  "progressRecorder": "Parent integration lead; no separate tracker created.",
+  "packagingDraft": {
+    "sha256": "4acfa179cf74e5316ed1df4f4018f82fae64a77057ffd876550eb548b9f9161e",
+    "applyCheck": "failed because new-file mode metadata was absent; no source changed"
+  },
+  "independentReview": {
+    "path": "independent-review.json",
+    "sha256": "78b6ff429893eeb48852c1ac991d00c1c86d55dd4a7322f3fc0bd2865ea5361d"
+  }
+}

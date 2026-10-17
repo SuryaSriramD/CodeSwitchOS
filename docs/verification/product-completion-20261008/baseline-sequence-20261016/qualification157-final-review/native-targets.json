@@ -1,0 +1,1152 @@
+[
+  {
+    "header": "Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-1dae2e316e83a75f)",
+    "announced": 1516,
+    "individualOutcomes": {
+      "passed": 1506,
+      "failed": 0,
+      "ignored": 10
+    },
+    "failedCases": [],
+    "ignoredCases": [
+      "direct_chat::models::tests::installed_model_discovery_uses_official_metadata_without_turns",
+      "direct_chat::provider::claude::tests::installed_claude_edits_checks_resumes_and_stops",
+      "direct_chat::tests::installed_codex_acknowledges_an_automatic_context_boundary",
+      "direct_chat::tests::installed_codex_edits_checks_resumes_after_reopen_and_stops",
+      "direct_chat::tests::installed_independent_conversations_share_context_without_enabling_delegation",
+      "direct_chat::tests::installed_selected_model_edit_check_and_default_reset_after_reopen",
+      "direct_chat::tests::provider_acceptance::installed_claude_broker_edits_checks_reopens_and_stops",
+      "direct_chat::tests::provider_acceptance::installed_metadata_requires_both_qualified_provider_accounts",
+      "direct_chat::tests::qualification::installed_helpers_integrate_reviewed_results_preserving_user_edits",
+      "direct_chat::tests::qualification::installed_paired_learning_has_actual_checks_reviewed_promotion_and_rollback"
+    ],
+    "sectionSha256": "b271bf43ad59c17a04e736a75a34632f12abd77c16e972b6bb75a2d025d84d76",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 1506,
+      "failed": 0,
+      "ignored": 10,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "1630.78s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running unittests src/main.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-08eb81979dbd4514)",
+    "announced": 0,
+    "individualOutcomes": {
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "27ce8d9f91c273d92d658d5f344be08ff28e56e101e2b3b498f014c2b1e37871",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.00s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-215471f29cbe98bd)",
+    "announced": 2466,
+    "individualOutcomes": {
+      "passed": 1865,
+      "failed": 9,
+      "ignored": 3
+    },
+    "failedCases": [
+      "ordinary_history::append::send_origin::startup::tests::output_tests::genuine_native_batch_publishes_format_two_and_lost_ack_never_releases_or_recreates_it",
+      "ordinary_history::append::send_origin::startup::tests::output_tests::native_frame_source_freezes_exact_input_and_rejects_crossed_original_receipts_without_release",
+      "ordinary_history::append::send_origin::startup::tests::output_tests::only_the_same_live_batch_can_prepare_original_bookkeeping",
+      "ordinary_history::append::send_origin::startup::tests::responses_tests::original_stop_closes_retained_local_tls_and_foreign_control_cannot_substitute",
+      "ordinary_history::append::send_origin::startup::tests::responses_tests::responses_input_revocation_or_replaced_transmission_cannot_reuse_armed_listener",
+      "ordinary_history::append::send_origin::startup::tests::retained_cleanup_tests::successful_negative_cleanup_keeps_original_after_account_or_core_revocation",
+      "ordinary_history::append::send_origin::startup::tests::same_process_account_or_configuration_drift_retains_stage_and_sends_no_frame",
+      "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+      "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files"
+    ],
+    "ignoredCases": [
+      "file_operations::crash_campaign::file_entry_crash_child",
+      "file_operations::crash_campaign::seeded_file_entry_crash_campaign",
+      "native_qualification_experiment::tests::experiment_crash_child"
+    ],
+    "sectionSha256": "da549c1d2b762730a8de7b4e044f7c10509a4d21afeca4f61ad996e44f49b4dc",
+    "completedSummary": null,
+    "splitStatusOutcomes": [],
+    "stalledCase": "supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record",
+    "externallyTerminated": true,
+    "noCompletedOutcome": 589,
+    "neverReached": 588
+  },
+  {
+    "header": "Running tests/admission.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/admission-595478646d13977a)",
+    "announced": 105,
+    "individualOutcomes": {
+      "passed": 105,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "a20856867750912b876dcd184ec62a7024b95ea464b0f4b94ddbcbed1587dcce",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 105,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "1539.86s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/backup_recovery.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/backup_recovery-ac5a3d199afa0b8d)",
+    "announced": 2,
+    "individualOutcomes": {
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "aaf1c985fc58a3889e1d9ea4b77a2dd98b29762db4f962a794ab3e0e4315aa9f",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.96s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/capture_archive.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/capture_archive-2b761d651c9073c4)",
+    "announced": 35,
+    "individualOutcomes": {
+      "passed": 35,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "0aba3bf1d4054a503b1873fa02d11cbf7da30e5682058a7b4568742792608bf9",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 35,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "78.52s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/capture_desktop.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/capture_desktop-cb77b6f449649c03)",
+    "announced": 4,
+    "individualOutcomes": {
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "ffe9cb5eec3234460ca68c2365f32743b346c677e8e643790e672fc22d8c93c7",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.49s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/connections.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/connections-d0f24ef0469da010)",
+    "announced": 6,
+    "individualOutcomes": {
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "c7230cb5f698664cfd8ffcd752fab73573e5f812534c0e3114995eae1cf171d6",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "9.93s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/context.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/context-b30102a59bf41b06)",
+    "announced": 8,
+    "individualOutcomes": {
+      "passed": 8,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "66c5294558e6a1b88e444c7c4b1616d837b5bc1ae56e53409803bb9729b168df",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 8,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.76s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/context_delivery.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/context_delivery-eac94dfe4bd271c0)",
+    "announced": 16,
+    "individualOutcomes": {
+      "passed": 16,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "9e68957699a313c1f6bcfe661fb6789a1bc621d2941547b686a6dd2b43183839",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 16,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "4.02s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/coordination.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/coordination-97b67355ebe6fe4b)",
+    "announced": 6,
+    "individualOutcomes": {
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "a642d03839beae58ba58d00ec8fa2fbb7a2cd1d6b4089f96ebe398b7ab256717",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.00s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/execution.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/execution-4508ef213014663a)",
+    "announced": 10,
+    "individualOutcomes": {
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "c43fc579ceaed805770722a444b2bbdaa4aaeab0bced32ad1a78b192b6074467",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.48s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/managed_workspace.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/managed_workspace-5df6018ffb7e56a9)",
+    "announced": 11,
+    "individualOutcomes": {
+      "passed": 10,
+      "failed": 0,
+      "ignored": 1
+    },
+    "failedCases": [],
+    "ignoredCases": [
+      "native_managed_apfs_repositories_roundtrip"
+    ],
+    "sectionSha256": "f74bbd2162566681f7831076aa00ead2b73b7668d0c74837b64a293ab2ebb9e9",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 10,
+      "failed": 0,
+      "ignored": 1,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "2.97s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/native_transport.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/native_transport-ca743a8278b56259)",
+    "announced": 31,
+    "individualOutcomes": {
+      "passed": 31,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "7d6b3dc7b347980263c39906790fb913500ceeb263af09a684a5903951e68bb6",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 31,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "23.40s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/persistence.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/persistence-3258a742b7d89f98)",
+    "announced": 6,
+    "individualOutcomes": {
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "00ca8515cde2e9d34b9912230c03275e5ba3a177d79a2e1858cf0beaace07a87",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.69s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/plans.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/plans-8eddc15bf6583fff)",
+    "announced": 29,
+    "individualOutcomes": {
+      "passed": 29,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "dbddd94836f584c277c1fae82fcee8f77a028fc5cddc5809ea1056c578b6ea9d",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 29,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "1.52s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/project_diff_desktop.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/project_diff_desktop-d05a888fdcba832f)",
+    "announced": 3,
+    "individualOutcomes": {
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "2851bb6b08a8c1bf9dd0e9c369f121ad51d930b953c49df2e6fe2e4e6997ea47",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.12s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/qualification_canary_contract.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/qualification_canary_contract-b14246993fc6075a)",
+    "announced": 1,
+    "individualOutcomes": {
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "67ba577041db392cd21480b7fb94b95566ae0dec6513f83be52f29e02189aca8",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.11s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/qualification_fixture_contract.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/qualification_fixture_contract-1285835768c06c39)",
+    "announced": 1,
+    "individualOutcomes": {
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "5859b960ff4685edce5afe24a4a43e7c12d354355bbda09b7d5baf588d030d6f",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.00s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/supervisor_context_delivery.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/supervisor_context_delivery-9c4b9388363e7020)",
+    "announced": 10,
+    "individualOutcomes": {
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "5b5c9f46cbfda0e843930c066a76a39befa882d853f7f1ba294381cdbc4bb01f",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "1.10s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/supervisor_execution.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/supervisor_execution-945eeb9f93ecd638)",
+    "announced": 11,
+    "individualOutcomes": {
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "fcbe131ce7d6484d097680ef7bfc0766c12531f826cd67a7ec18d9ed31e20e33",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.75s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/workspace_observation.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/workspace_observation-25b67b491d0b43a5)",
+    "announced": 27,
+    "individualOutcomes": {
+      "passed": 26,
+      "failed": 1,
+      "ignored": 0
+    },
+    "failedCases": [
+      "inventory::exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills"
+    ],
+    "ignoredCases": [],
+    "sectionSha256": "1b7e3d2ba9a7edc40cc9c6ff05aa2fb6db23d0b00735bddef7002a7fa64a0053",
+    "completedSummary": {
+      "status": "FAILED",
+      "passed": 26,
+      "failed": 1,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "17.00s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/workspace_storage.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/workspace_storage-05c99298f8bc7202)",
+    "announced": 15,
+    "individualOutcomes": {
+      "passed": 15,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "5ccc8587945777427ae071578c38a28387b7a79009d21456ea137946db28933c",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 15,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "1.66s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_providers-d1a3e3acf8ab8ce6)",
+    "announced": 153,
+    "individualOutcomes": {
+      "passed": 151,
+      "failed": 2,
+      "ignored": 0
+    },
+    "failedCases": [
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::helper_exit_keeps_original_port_reserved_without_desktop_descriptor",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::ordinary_fileport_is_socket_capability_not_inert_provider_custody"
+    ],
+    "ignoredCases": [],
+    "sectionSha256": "8b2141353daaac7be0b7925e95c581c2a303a29cb443a205ac37cd90427af5bb",
+    "completedSummary": {
+      "status": "FAILED",
+      "passed": 151,
+      "failed": 2,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "26.48s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/codex_named_permissions.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codex_named_permissions-a1115cff9e37fbb6)",
+    "announced": 11,
+    "individualOutcomes": {
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "05974f240c01c67cea3640064360ca9c585e08790a4dc72fe0ed49e544da4aef",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.01s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/codex_supervisor_reads.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codex_supervisor_reads-4b0e20654b8e92f1)",
+    "announced": 17,
+    "individualOutcomes": {
+      "passed": 17,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "1e24b0381a8a24b4fd5eb530bdfe23b527810ddf6a69ceec6f5d88872f309724",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 17,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.13s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/codex_worker_context_reads.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codex_worker_context_reads-6c40d0fe83644265)",
+    "announced": 11,
+    "individualOutcomes": {
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "dfaae98f80c2443011943e36934d5a5a9c7d7214c63461dbf13e275e99ed8279",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.14s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/session_input_answers.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/session_input_answers-6f79b96125c74db5)",
+    "announced": 10,
+    "individualOutcomes": {
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "96eb74f41ddec709253977004c6984ea5cfbcbf0fca642655e7d5be5c0ec5859",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.01s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/session_questions.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/session_questions-ccc634a0dce69588)",
+    "announced": 6,
+    "individualOutcomes": {
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "2873e8d380842cbf3575c62bf047e525c234c1d3ad91ca2b760f511c9ec25a30",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.01s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/sessions.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/sessions-6d1ade66056c6797)",
+    "announced": 28,
+    "individualOutcomes": {
+      "passed": 28,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "25af7499d3307fb6461e860d670929eac9f3609321c12c909d3806ee5643ecfb",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 28,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.19s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_runner-2282172bbdce13db)",
+    "announced": 50,
+    "individualOutcomes": {
+      "passed": 50,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "a2267748e59fe80e78bd3e95ec7aa27aec790930856b0b40c038f74838450dcc",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 50,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.06s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running unittests src/main.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_runner-b3b8058a02d7e908)",
+    "announced": 0,
+    "individualOutcomes": {
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "49ce1cbddfd9d6d1719b0fbfec158dd84f5e7ffc9bd1b3ef25d11549b5dd3215",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.00s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/anchored.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/anchored-6e92e782ae9b61b7)",
+    "announced": 5,
+    "individualOutcomes": {
+      "passed": 5,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "72acf4e2a54c46d8d0a79940417ec6bfde8eebc3b60a05d709f5d8ffae4ed9b4",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 5,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.46s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/client.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/client-723c467fc8559d17)",
+    "announced": 15,
+    "individualOutcomes": {
+      "passed": 15,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "96cacc10a23670391efb20c22530d6085dc53236d2dd32b9db2a8a7f24730780",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 15,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "27.78s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/duplex.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/duplex-83c1214525995637)",
+    "announced": 6,
+    "individualOutcomes": {
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "1bbb99a7c3302ae043bacb1efb278f2ecfd5a19ead5a1ba491473f25bf5d943c",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "3.68s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/egress_canary.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/egress_canary-d720a425810a7e9c)",
+    "announced": 2,
+    "individualOutcomes": {
+      "passed": 0,
+      "failed": 2,
+      "ignored": 0
+    },
+    "failedCases": [
+      "distinct_loopback_guard_requires_successful_positive_controls_before_route_denials",
+      "genuine_local_positive_controls_repeat_every_route_after_self_exec"
+    ],
+    "ignoredCases": [],
+    "sectionSha256": "ddaee971da9dc95b52c22cb51eb74f30aedb4e4afda5ab409a948b747e796634",
+    "completedSummary": {
+      "status": "FAILED",
+      "passed": 0,
+      "failed": 2,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.01s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/egress_canary_v2.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/egress_canary_v2-d4041798044f8074)",
+    "announced": 2,
+    "individualOutcomes": {
+      "passed": 1,
+      "failed": 1,
+      "ignored": 0
+    },
+    "failedCases": [
+      "coordinator_guard_requires_reachable_same_port_ipv4_before_restricting_every_epoch"
+    ],
+    "ignoredCases": [],
+    "sectionSha256": "ecba7aaf1de438fc6df0b9d08f5f4231c710693b26c0ea7a3ea11c59b88addb8",
+    "completedSummary": {
+      "status": "FAILED",
+      "passed": 1,
+      "failed": 1,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.12s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/qualification_canary.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/qualification_canary-e4ffe0208d3c8953)",
+    "announced": 4,
+    "individualOutcomes": {
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "c57c7771b5481dd555d3eab09afcad9174e17b6cf506a260a716df92861c52db",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.11s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/qualification_experiment_protocol.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/qualification_experiment_protocol-163e0fe5fe4b2955)",
+    "announced": 9,
+    "individualOutcomes": {
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "c4924664edcc45328ea1f91e09779daf7792229a7bf20618ab6fef56907c653c",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.12s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/runtime_probe_protocol.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/runtime_probe_protocol-9f30177011a32996)",
+    "announced": 8,
+    "individualOutcomes": {
+      "passed": 8,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "b0565dd43221771352fea324cb7ad8cc4c2e2d36514d9f12fe57063f5bc9e626",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 8,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.01s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/startup_canary.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/startup_canary-aa62f6a3eadba6f8)",
+    "announced": 2,
+    "individualOutcomes": {
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "250f2276457d8d578351f85992601937da4277c8b7257d2024ae0b7d58c129b8",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.07s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running tests/watchdog.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/watchdog-2bfb705a5b64ebd4)",
+    "announced": 15,
+    "individualOutcomes": {
+      "passed": 14,
+      "failed": 0,
+      "ignored": 1
+    },
+    "failedCases": [],
+    "ignoredCases": [
+      "coordinator_fixture_entry"
+    ],
+    "sectionSha256": "c902f872bb2697f9b20f161ff8d12034dd436e6eaaf1a3d4da5d882b2d8b77be",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 14,
+      "failed": 0,
+      "ignored": 1,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "4.19s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d890ba51e74a548d)",
+    "announced": 1123,
+    "individualOutcomes": {
+      "passed": 1117,
+      "failed": 0,
+      "ignored": 6
+    },
+    "failedCases": [],
+    "ignoredCases": [
+      "dispatch_gate::tests::child_process",
+      "dispatch_gate::workspace_lifecycle_guard_tests::child_process",
+      "request_claims::reviewer_namespace::import::tests::reservation_campaign::reviewer_reservation_crash_child",
+      "request_claims::reviewer_namespace::import::tests::reservation_campaign::seeded_reviewer_reservation_crash_campaign",
+      "request_claims::tests::campaign::request_claim_crash_child",
+      "request_claims::tests::campaign::seeded_request_claim_crash_campaign"
+    ],
+    "sectionSha256": "7bb441b2cfac8a7881042ce9ae9e053f69045a415f8cf8315db9d796d1f00a04",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 1117,
+      "failed": 0,
+      "ignored": 6,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "606.99s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_workspace-7042d485f6b96ccc)",
+    "announced": 403,
+    "individualOutcomes": {
+      "passed": 401,
+      "failed": 0,
+      "ignored": 2
+    },
+    "failedCases": [],
+    "ignoredCases": [
+      "volume::tests::encrypted_apfs_fixture_roundtrip",
+      "volume::tests::pending_intent_crash_child"
+    ],
+    "sectionSha256": "51bbbccc9fd9259818768fb341f7ab7ea10912fefa715918bc78795ab951dfff",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 401,
+      "failed": 0,
+      "ignored": 2,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "140.12s"
+    },
+    "splitStatusOutcomes": [
+      [
+        "agent_copy::tests::packed_linked_worktree_capture_and_existing_destination_are_safe",
+        "ok"
+      ]
+    ]
+  },
+  {
+    "header": "Doc-tests codeswitch_desktop",
+    "announced": 0,
+    "individualOutcomes": {
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "a53d29ae9b5ad5d70a6006f0ef851314ca70fb1b14460ecf29a7ed1da711f68a",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.00s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Doc-tests codeswitch_orchestrator",
+    "announced": 9,
+    "individualOutcomes": {
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "b163a81ff14dc34ea69ea8fe028165ba2a4d60eb0b04a98d5f537bf5c394e4e7",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "2.42s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Doc-tests codeswitch_providers",
+    "announced": 0,
+    "individualOutcomes": {
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "060fab86b4c1092e56615339b9298876b8cb43ac558dce463f1747a058e1aedb",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.00s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Doc-tests codeswitch_runner",
+    "announced": 0,
+    "individualOutcomes": {
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "77bc42bb9298697e51f0d363af2453943213974054e67890cc9faa814ea5123b",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.00s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Doc-tests codeswitch_storage",
+    "announced": 4,
+    "individualOutcomes": {
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "3bfc32efef2b8f12b4943dd68ef6a8d6e0167d99fb4b2a1749438fffdcd5ed94",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.72s"
+    },
+    "splitStatusOutcomes": []
+  },
+  {
+    "header": "Doc-tests codeswitch_workspace",
+    "announced": 4,
+    "individualOutcomes": {
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0
+    },
+    "failedCases": [],
+    "ignoredCases": [],
+    "sectionSha256": "5c0f336359c431ad78166ca67d803b13f8899b957d723dc333f13da27274dd98",
+    "completedSummary": {
+      "status": "ok",
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 0,
+      "duration": "0.73s"
+    },
+    "splitStatusOutcomes": []
+  }
+]

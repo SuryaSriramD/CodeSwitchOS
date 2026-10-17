@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-15T20:03:07.785280+00:00",
+  "observationSha256": "0fd7f2ef6fccee1011f7c005d19fce3a37ac840b64aa56f9a3eeb8cd8833878f",
+  "sectionDigestVerified": true,
+  "independentResultCounts": {
+    "passed": 1506,
+    "failed": 0,
+    "ignored": 10,
+    "uniqueNames": 1516
+  },
+  "repairCasesPassedExactlyOnce": 18,
+  "limits": "Completed desktop target only. Whole native command, source-after and later qualification suites remain pending."
+}

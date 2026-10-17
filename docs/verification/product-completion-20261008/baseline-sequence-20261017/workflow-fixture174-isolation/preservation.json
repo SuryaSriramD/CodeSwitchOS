@@ -1,0 +1,104 @@
+{
+  "at": "2026-10-17T12:08:05.194266+00:00",
+  "files": [
+    {
+      "source": "target/completion174/fixture-isolation/base/apps/desktop/src-tauri/src/native_activity_github_publication_grant.rs",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174-isolation/base/apps/desktop/src-tauri/src/native_activity_github_publication_grant.rs",
+      "bytes": 23175,
+      "sha256": "0572fb92fbe2f08dae7384edefddbe964fdf8bdaf7f9db799efabd1085321b66",
+      "mode": 448
+    },
+    {
+      "source": "target/completion174/fixture-isolation/base/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174-isolation/base/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+      "bytes": 11176,
+      "sha256": "f83f438e68edd4325d542600bb4b3cfe330d6972d5c10aaf567c7b23e6d62bbd",
+      "mode": 448
+    },
+    {
+      "source": "target/completion174/fixture-isolation/fixture-isolation-v1.patch",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174-isolation/fixture-isolation-v1.patch",
+      "bytes": 1888,
+      "sha256": "50ba3ba0a7223d9cef51fd815c6b27977fdfc1df9757a8c57cfa1cb2241559af",
+      "mode": 448
+    },
+    {
+      "source": "target/completion174/fixture-isolation/independent-review-v1.json",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174-isolation/independent-review-v1.json",
+      "bytes": 8226,
+      "sha256": "b02a824a2a1dceee4754986809931e1e85ed16e55bb31bbd55e626e059d96d52",
+      "mode": 448
+    },
+    {
+      "source": "target/completion174/fixture-isolation/manifest-v1.json",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174-isolation/manifest-v1.json",
+      "bytes": 6100,
+      "sha256": "d9e1e7a80d7b9a17036da803599cc738a3912a1f74dd13acfb50db80c20d31d0",
+      "mode": 448
+    },
+    {
+      "source": "target/completion174/fixture-isolation/selected-tests.json",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174-isolation/selected-tests.json",
+      "bytes": 5428,
+      "sha256": "886569a72468868ef159510cc5d7c18499dcc85f3d52c4f9d9fd005bff000811",
+      "mode": 448
+    },
+    {
+      "source": "target/completion174/fixture-isolation/source-v1/apps/desktop/src-tauri/src/native_activity_github_publication_grant.rs",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174-isolation/source-v1/apps/desktop/src-tauri/src/native_activity_github_publication_grant.rs",
+      "bytes": 23450,
+      "sha256": "835d446eedb75c8e18dc3928bb57c74947ca588357745de642c129b84823e801",
+      "mode": 448
+    },
+    {
+      "source": "target/completion174/fixture-isolation/source-v1/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174-isolation/source-v1/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+      "bytes": 11181,
+      "sha256": "d5b9e0d72803a4a8e401ce18d18551dc2ac2dba99481b38a763117dc91ac8369",
+      "mode": 448
+    },
+    {
+      "source": "target/completion174/fixture-isolation/source-validation-v1.json",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174-isolation/source-validation-v1.json",
+      "bytes": 2172,
+      "sha256": "b8920e8ca5025164970d0cb15f25a515a6007944874f0a5fb0f8c431e5d10f90",
+      "mode": 448
+    },
+    {
+      "source": "target/completion174/fixture-isolation/support/apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174-isolation/support/apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+      "bytes": 18690,
+      "sha256": "9830ac9ff2ad8000fe6e6c2e8fddbf1fead20ac40751d2265345c5fccb0d7bd7",
+      "mode": 448
+    },
+    {
+      "source": "target/completion174/fixture-isolation/support/apps/desktop/src-tauri/src/native_activity_github_publication_credential.rs",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174-isolation/support/apps/desktop/src-tauri/src/native_activity_github_publication_credential.rs",
+      "bytes": 15301,
+      "sha256": "a0609ba516436362625074053f400854e4a42768841d25c31bd9cb615dab25db",
+      "mode": 448
+    },
+    {
+      "source": "target/completion174/fixture-isolation/support/apps/desktop/src-tauri/src/native_activity_github_publication_workflow.rs",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174-isolation/support/apps/desktop/src-tauri/src/native_activity_github_publication_workflow.rs",
+      "bytes": 27333,
+      "sha256": "8a2e6e1c6dcca1527820efe6f60779d75c1db1317a7e0964d4f83c76834765fb",
+      "mode": 448
+    },
+    {
+      "source": "target/completion174/fixture-isolation/support/crates/orchestrator/src/external_connections_publication_grant.rs",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174-isolation/support/crates/orchestrator/src/external_connections_publication_grant.rs",
+      "bytes": 33238,
+      "sha256": "a333d9d008a3f5486e9b3840abe0b9e65f03d9b7594896f44a8b22b07691bb12",
+      "mode": 448
+    },
+    {
+      "source": "target/completion174/fixture-isolation/support/crates/orchestrator/src/external_connections_publication_setup.rs",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174-isolation/support/crates/orchestrator/src/external_connections_publication_setup.rs",
+      "bytes": 18570,
+      "sha256": "813e2da04ed5866abcf5ce507cb6caf5fa42eccedfc7634b2f0d44e96ff12a1d",
+      "mode": 448
+    }
+  ],
+  "limits": "Payload bytes/modes only; generated AppleDouble metadata, timestamps and xattrs excluded."
+}

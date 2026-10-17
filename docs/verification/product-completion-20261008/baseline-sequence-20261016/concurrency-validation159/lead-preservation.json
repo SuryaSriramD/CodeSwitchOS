@@ -1,0 +1,18 @@
+{
+  "createdAt": "2026-10-16T07:05:39.419466+00:00",
+  "scope": "Reviewed BASE-03 package preservation only; not integrated, compiled or runtime-qualified.",
+  "files": [
+    {
+      "file": "native159.mjs",
+      "source": "target/completion159/lead/native159.mjs",
+      "sha256": "ff57fb94ad15b73660ff76504ac5b1ca464b1966a47a58db44c1802552a9066d",
+      "bytes": 4993
+    },
+    {
+      "file": "native159-independent-review.json",
+      "source": "target/completion159/lead/native159-independent-review.json",
+      "sha256": "16cbb89f55c6708cc6886e719db4188b26e4580bc455aaf0480d429b0f874e84",
+      "bytes": 2412
+    }
+  ]
+}

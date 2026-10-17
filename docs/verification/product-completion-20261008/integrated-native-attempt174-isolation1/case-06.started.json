@@ -1,0 +1,20 @@
+{
+  "name": "case-06",
+  "test": "native_activity::github_publication_grant::tests::join_regressions::status_list_and_stop_return_before_original_consent_tls_teardown",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::github_publication_grant::tests::join_regressions::status_list_and_stop_return_before_original_consent_tls_teardown",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T12:19:53.845Z"
+}

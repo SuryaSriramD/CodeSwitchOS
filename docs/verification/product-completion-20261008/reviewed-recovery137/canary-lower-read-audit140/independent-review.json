@@ -1,0 +1,73 @@
+{
+  "reviewer": "/root/storage_recovery",
+  "reviewDate": "2026-10-15",
+  "scope": "Independent bounded source review of the lower authentication audit; no implementation, root-source edits, Cargo, runtime, or performance qualification.",
+  "audit": {
+    "path": "target/completion137/git-canary-lower-audit140/audit.md",
+    "sha256": "c898baa01ae04cf90d9aa582c137b26ee52ad23ef65ef738826be0a6c7bdad5f",
+    "hashVerified": true,
+    "allTwelveSourceManifestHashesMatch": true
+  },
+  "outcome": "No source blocker found in the audit's narrow candidate A. This is approval of its stated boundary for implementation review, not approval of an implementation or evidence that any deadline will pass.",
+  "verifiedClaims": [
+    {
+      "claim": "Intent, positive and restricted exact readers authenticate Q through authenticate_primary and then read the same Q again for guard-recipe data.",
+      "sources": [
+        "crates/storage/src/execution_receipts_experiment_intent.rs:135",
+        "crates/storage/src/execution_receipts_experiment_positive.rs:155",
+        "crates/storage/src/execution_receipts_experiment_restricted.rs:146",
+        "crates/storage/src/execution_receipts_original_companion.rs:29",
+        "crates/storage/src/execution_receipts.rs:815"
+      ],
+      "detail": "The primary helper already applies authenticated_command_projection_in for HEAD/Q, application ownership and no-event checks, Receipt validation, original fingerprint/content and anchor binding, authenticated complete footprint with selected-primary comparison, optional content validation, and terminal charge(0). The subsequent original_receipt performs the same Q ownership/no-event/decode/validate_receipt subset before the caller's additional before/after checks."
+    },
+    {
+      "claim": "Restricted authenticates intent revision one twice within its one actual Deferred transaction and one aggregate charge callback.",
+      "sources": [
+        "crates/storage/src/execution_receipts_experiment_restricted.rs:171",
+        "crates/storage/src/execution_receipts_experiment_restricted.rs:201",
+        "crates/storage/src/execution_receipts_experiment_positive.rs:172"
+      ],
+      "detail": "Restricted directly calls intent::read_original(..., 1), then positive::read_original(..., 2), whose dependency read calls intent::read_original(..., 1) with the same connection and callback. Standalone positive needs its full dependency authentication."
+    },
+    {
+      "claim": "Revision-one index validation repeats primary helper authentication work through authenticate_write.",
+      "detail": "For revision one, authenticate_primary and authenticate both call authenticate_write. Q is therefore authenticated three times including the intervening original_receipt. The complete original/anchor/footprint/content helper chain runs twice, not three times; the audit's 'third time' is precise for Q but should not be read as three complete helper executions. These are source call counts, not measured SQL or cryptographic costs."
+    },
+    {
+      "claim": "Upper configuration and intent validation still reopen historical workspace and configuration originals across separate lower transactions.",
+      "sources": [
+        "crates/orchestrator/src/experiment_configuration.rs:541",
+        "crates/orchestrator/src/experiment_execution_intent.rs:587"
+      ],
+      "detail": "These cannot be removed by accepting arbitrary caller CommandEvidence as proof for another transaction."
+    },
+    {
+      "claim": "The final source stamp, scope destruction, and original negative control checks remain in the expected order.",
+      "sources": [
+        "crates/orchestrator/src/experiment_restricted_owner.rs:607",
+        "crates/storage/src/evidence_read_budget.rs:144"
+      ],
+      "detail": "current_live calls check_unchanged, explicitly drops the scope, then checks the original budget/Stop. check_unchanged validates the dispatch/budget and exact current source stamp, and marks interruption sticky on error. This is a negative consistency guard, not positive authority."
+    }
+  ],
+  "candidateAConditions": [
+    "Keep receipt production private to the original-companion implementation and fixed experiment readers; consume the returned historical Receipt locally within the same actual transaction. No public proof argument, retained cache, generic callback, new selector, schema change or execution authority.",
+    "Return the receipt only after all existing original, anchor, Q ownership/authentication, complete footprint, selected-write, optional content and terminal charge(0) checks succeed. Keep existing unit-return wrappers for unaffected consumers.",
+    "Preserve each fixed reader's before/after/Core-recipe comparisons, event and identity checks, fixed fingerprint recipe, inventory relations, companion checks and final budget charge. Removing the duplicate Q read does not permit removing a companion or dependency proof.",
+    "Do not reset aggregate budgets or deadlines. The primary helper's preflight accounting must still cover its actual Q read; final interruption checks remain mandatory even when no second Q read occurs.",
+    "Each new invocation must authenticate anew. No return value may survive across transport boundaries or become currentness, namespace absence, request availability, or writer permission."
+  ],
+  "limits": [
+    "No proposed implementation was reviewed. Candidate B needs a separate closed same-transaction dependency design and source review; candidate C is broader still.",
+    "The native140 measured source interval dominates that failing test's measured transport work, but the log does not attribute time to individual lower calls. No performance gain or three-second success is established for candidate A.",
+    "The native140 positive prerequisite failure is distinct from the restricted no-EOF failure. Its cause cannot be inferred from the native140 log reviewed here.",
+    "Native141 results were reported by the parent during review but were not independently rerun or inspected for this artifact. The parent retains responsibility for current test status and Progress.md.",
+    "Implementation acceptance still needs unchanged corruption assertions, exact test-only reuse/reauthentication counters, standalone-positive dependency checks, original Stop/deadline/stamp regressions, and unchanged-deadline native reruns."
+  ],
+  "blockingFindings": [],
+  "commandsRun": ["Read-only source/log reads and searches", "SHA-256 verification of the audit and all twelve manifest entries"],
+  "cargoRun": false,
+  "testsRun": false,
+  "productionFilesEdited": false
+}

@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-16T13:35:56.495980+00:00",
+  "workItem": "BASE-03",
+  "reviewer": "browser_recovery",
+  "verdict": "No blocking finding in the final disabled native165 runner delta. Lead activation requires the separately documented integration and actual sole-lane/owner prerequisites.",
+  "runner": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/custody-validation/native165-v2.mjs",
+    "bytes": 22716,
+    "sha256": "04b299daf5f04a862b3cfc42e1628a4b315f2a4ade6d046aa55ff4b3f4b95917"
+  },
+  "manifest": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/custody-validation/manifest-v2.json",
+    "bytes": 2478,
+    "sha256": "38ce7bcd9f0ef75afa2c95af9e03320d6036c7d447730df8ce9cd4bf78db8577"
+  },
+  "checks": {
+    "manifest pin": true,
+    "pin target/completion165/endpoint-resource-set/manifest-v4.json": true,
+    "pin target/completion165/endpoint-resource-set/independent-implementation-review-v4.json": true,
+    "pin target/completion162/runner-preparation/native162-v2.mjs": true,
+    "pin target/completion165/custody-validation/manifest-v1.json": true,
+    "pin target/completion165/custody-validation/configuration-v2.json": true,
+    "pin target/completion165/custody-validation/native165-v2.mjs": true,
+    "pin target/completion165/custody-validation/native165-v1-to-v2.diff": true,
+    "pin target/completion165/custody-validation/checks-v2.json": true,
+    "pin target/completion165/custody-validation/activation-v2.json": true,
+    "accepted162 to provisional165 exact diff reconstruction": true,
+    "provisional165 to final165 exact diff reconstruction": true,
+    "recorded config exact": true,
+    "all postconfiguration controls unchanged from165v1": true,
+    "imports and root constants unchanged": true,
+    "only admitted final config changes": true,
+    "disabled reviewed config": true,
+    "exact14 test configuration": true,
+    "all three exact package increments": true,
+    "configured package pin manifest-v4.json": true,
+    "configured package pin resource-set-v4.patch": true,
+    "retained browser163 pin source-before.json": true,
+    "retained browser163 pin source-after.json": true,
+    "retained browser163 pin result.json": true,
+    "retained browser163 pin editor-browser.result.json": true,
+    "retained browser163 pin lead-verification.json": true,
+    "retained browser163 pin settlement.json": true,
+    "retained browser163 pin checks.json": true,
+    "retained browser163 pin editor-browser.log": true,
+    "shadow164 settlement pin": true,
+    "source review pin": true,
+    "exact four suite entries": true,
+    "original format strictClippy actual188 commands": true,
+    "exact provider module serial offline locked command": true,
+    "complete outcome rejects unknown exit": true,
+    "final acceptance includes abort fence": true,
+    "sync final write and listener removal tail unchanged": true,
+    "catch and snapshot-finalization unchanged": true,
+    "activity fence retained for lead": true,
+    "zero empty/duplicate/missing/ignored module acceptance": true
+  },
+  "verifiedInputs": [
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/manifest-v4.json",
+      "bytes": 8776,
+      "sha256": "0c6ab3cf17911fb703979847ac3d707db56e2e1b77dd79ffa77090a586de6e74"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/independent-implementation-review-v4.json",
+      "bytes": 11184,
+      "sha256": "544cfeb27b31a798597775a17f06afb431f482a8618a43149e478cadff85e7c5"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion162/runner-preparation/native162-v2.mjs",
+      "bytes": 27535,
+      "sha256": "4725c88ee15130c7d9257120c8c127f2aef04365244e52d1132cccd3ebd4415c"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/custody-validation/manifest-v1.json",
+      "bytes": 1766,
+      "sha256": "f75760ec1a94d238ca6a2def07e6769a55ff438fed1882619d54c463536704dd"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/custody-validation/configuration-v2.json",
+      "bytes": 5039,
+      "sha256": "353239220655f77d72fa0e18a041141370d897a8c1fe402ec5c9f2c05f12ed96"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/custody-validation/native165-v2.mjs",
+      "bytes": 22716,
+      "sha256": "04b299daf5f04a862b3cfc42e1628a4b315f2a4ade6d046aa55ff4b3f4b95917"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/custody-validation/native165-v1-to-v2.diff",
+      "bytes": 3604,
+      "sha256": "e6d55db79b19b223a95ff6fef6b555fe8e869a1782787657cb87be60ef0c16df"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/custody-validation/checks-v2.json",
+      "bytes": 808,
+      "sha256": "34ab11176837af3bd807325f9a03b261c61ee6ad6a34be87718e2563c788bc1b"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/custody-validation/activation-v2.json",
+      "bytes": 2547,
+      "sha256": "54f9ee26ce350d394c09f373388dc736827e34cdf807deaac77faffbd597dc0a"
+    }
+  ],
+  "reviewedDelta": [
+    "Accepted162 control template changes the named predecessor to accepted browser163, additionally pins settled shadow164, and admits only the three reviewed custody file after-images and three corresponding clean-to-unstaged-M Git entries. Dependencies/toolchains and all other source entries must remain identical.",
+    "The first three commands retain formatting, strict workspace/all-target Clippy and actual Rust1.88 checks. The fourth executes the full provider fileport module once, offline/locked/serial, with exact14 unique-name, one announcement/summary, zero failed/ignored/measured acceptance.",
+    "Final165v2 changes only the five named configuration fields: reviewed v4 package/after-images, independent source-review pin, reviewComplete and limitation wording. All execution/parsing/abort/finalization controls after config are byte-identical to provisional165v1.",
+    "Launch remains false and fixed argv/output identity rejects reuse. Before commands, actual hashed lead prerequisites, browser accepted outcomes/outer exit/process settlement, shadow settlement and exact source/Git/provenance guards are required.",
+    "Signal handling remains installed through final asynchronous source/result work. A missing, negative, interrupted, signaled, spawn-error or unknown outcome cannot pass; a failed command prevents later commands. Attempted commands without retained outcomes remain incomplete, unattempted commands are not-run.",
+    "Final source equality and all four passes with no fatal error/abort are required before synchronous exclusive final result persistence and intended exit0. No claim that this file write proves actual outer process exit or descendant settlement. The activity fence stays for separate lead observation."
+  ],
+  "limits": [
+    "Files-only independent review; no runner import/evaluation, syntax command, test, native fixture, compiler, source snapshot, process inspection or host mutation performed.",
+    "Author syntax result is retained/pinned, not rerun by this review. Runtime outcomes and root integration are not inferred from prepared source.",
+    "Synchronous final write is not fsync-backed power-loss durability; a missing/failed final write or later abnormal outer termination remains unaccepted. Actual terminal completion and separate owner settlement are still required.",
+    "Current actual sole-lane/launch prerequisites must be supplied by the lead. Historical pinned browser/shadow evidence is not a new process observation.",
+    "No V1/V2 egress, complete-candidate, provider, installed or production-containment acceptance is granted."
+  ]
+}

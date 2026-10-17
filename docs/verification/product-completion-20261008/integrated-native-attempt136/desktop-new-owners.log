@@ -1,0 +1,94 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "native_activity::simulation_command::tests::",
+    "native_activity::learning_evaluation_prepare::tests::",
+    "support_bundle::tests::",
+    "support_bundle::save::tests::"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.12s
+Private runner staged: 7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `codeswitch-desktop` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 27s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 28 tests
+test native_activity::learning_evaluation_prepare::tests::actual_tls_join_hides_result_and_keeps_status_stop_and_original_resources ... ok
+test native_activity::learning_evaluation_prepare::tests::original_worker_waits_for_each_source_lock_without_retrying_effects ... ok
+test native_activity::learning_evaluation_prepare::tests::poisoned_source_lock_is_not_retried_as_contention ... 
+thread '<unnamed>' (7831577) panicked at apps/desktop/src-tauri/src/native_activity_learning_evaluation_prepare_tests.rs:174:17:
+fixture source lock poison
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+test native_activity::learning_evaluation_prepare::tests::replaced_original_resources_or_control_never_publish_result_or_create_another_task ... ok
+test native_activity::learning_evaluation_prepare::tests::source_wait_revalidates_exact_resources_after_contention ... ok
+test native_activity::learning_evaluation_prepare::tests::stopped_original_retains_one_worker_and_cannot_be_replaced_or_write ... ok
+test native_activity::learning_evaluation_prepare::tests::stopped_source_wait_exits_without_waiting_for_the_activity_lock ... ok
+test native_activity::learning_evaluation_prepare::tests::store_blocked_original_keeps_status_and_stop_independent_with_no_fresh_work ... ok
+test native_activity::simulation_command::tests::actual_tls_join_keeps_status_and_stop_responsive_before_metadata_ack ... ok
+test native_activity::simulation_command::tests::actual_transition_and_lost_reply_recover_one_original_without_second_write ... 
+thread 'native_activity::simulation_command::tests::actual_transition_and_lost_reply_recover_one_original_without_second_write' (7831622) panicked at apps/desktop/src-tauri/src/native_activity_simulation_command_tests.rs:111:5:
+assertion `left == right` failed
+  left: 26
+ right: 24
+FAILED
+test native_activity::simulation_command::tests::independent_stop_during_known_boundary_contention_never_enters_transition ... ok
+test native_activity::simulation_command::tests::joined_unknown_effect_cannot_acknowledge_or_release_the_original_scope ... ok
+test native_activity::simulation_command::tests::partial_original_and_replaced_control_cannot_be_rebound_or_acknowledged ... ok
+test native_activity::simulation_command::tests::poisoned_or_replaced_control_is_invalid_not_retryable_contention ... 
+thread 'native_activity::simulation_command::tests::poisoned_or_replaced_control_is_invalid_not_retryable_contention' (7831865) panicked at apps/desktop/src-tauri/src/native_activity_simulation_command_tests.rs:346:17:
+fixed negative control poison fixture
+ok
+test native_activity::simulation_command::tests::same_original_status_contention_waits_before_one_fixed_transition ... 
+thread 'native_activity::simulation_command::tests::same_original_status_contention_waits_before_one_fixed_transition' (7831964) panicked at apps/desktop/src-tauri/src/native_activity_simulation_command_tests.rs:313:9:
+assertion `left == right` failed
+  left: 26
+ right: 24
+FAILED
+test native_activity::simulation_command::tests::stopped_before_release_and_replaced_source_never_apply_a_new_transition ... ok
+test native_activity::simulation_command::tests::stopped_historical_original_survives_status_contention_without_new_write ... ok
+test support_bundle::save::tests::actual_tls_cleanup_keeps_status_responsive_and_saved_outcome_unpublished_until_real_join ... ok
+test support_bundle::save::tests::lost_reply_retains_exact_native_worker_and_original_file_without_second_write ... ok
+test support_bundle::save::tests::native_join_survives_status_slot_contention_without_another_observer ... ok
+test support_bundle::tests::bounded_preview_churn_keeps_pending_work_and_forgets_without_authority ... ok
+test support_bundle::tests::cancellation_and_partial_failure_require_a_new_review ... ok
+test support_bundle::tests::changed_unknown_and_expired_previews_cannot_save ... ok
+test support_bundle::tests::exact_preview_bytes_are_bounded_and_manifested ... ok
+test support_bundle::tests::lost_reply_concurrent_save_and_restart_never_reopen_chooser ... ok
+test support_bundle::tests::platform_release_cannot_embed_paths_names_or_credential_strings ... ok
+test support_bundle::tests::recovery_metrics_bound_codes_and_omit_original_operation_identities ... ok
+test support_bundle::tests::uncertain_originals_are_not_evicted_by_preview_churn ... ok
+
+failures:
+
+failures:
+    native_activity::simulation_command::tests::actual_transition_and_lost_reply_recover_one_original_without_second_write
+    native_activity::simulation_command::tests::same_original_status_contention_waits_before_one_fixed_transition
+
+test result: FAILED. 26 passed; 2 failed; 0 ignored; 0 measured; 1463 filtered out; finished in 14.71s
+
+error: test failed, to rerun pass `-p codeswitch-desktop --lib`

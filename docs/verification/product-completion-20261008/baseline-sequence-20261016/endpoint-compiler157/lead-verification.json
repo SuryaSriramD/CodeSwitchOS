@@ -1,0 +1,19 @@
+{
+  "recordedAt": "2026-10-15T19:49:15.496417+00:00",
+  "kind": "lead-static-evidence-verification",
+  "inspectionSha256": "4bae4879de1b9e10aa132d3acec6c3730e9b931923ba6155e3f5ab9dd399c3a1",
+  "allEvidenceDigestsMatch": true,
+  "contiguousSectionReconstructionBytes": 87569,
+  "sectionSha256": "64cb1c1e0945a5e712317fb05bc8457d9db648eba13a1901e9c5f2db783209d9",
+  "sourceRuns": 7,
+  "sourceRunBytes": 54588,
+  "allRecordedDiagnosticLinesMatch": true,
+  "lineConvention": "LF-delimited, matching original inspector/rg line references; not Python splitlines Unicode separators.",
+  "rawEvidenceDirectory": "target/completion157/endpoint-compiler-inspection",
+  "rawEvidenceDisposition": "Preserved machine-local in ignored target. Do not remove this directory as disposable build output. Frozen inspection manifest paths resolve against this raw directory.",
+  "reviewHarnessCorrections": [
+    "Initial parser omitted address colon, rejected zero rows before writing evidence.",
+    "Second parser reconstructed section correctly but Unicode splitlines did not match LF-delimited original references; corrected to explicit LF, with every line matched."
+  ],
+  "limitations": "Static evidence only; no full native parser control-flow or exact-address matcher contract, enforcement pass or source change."
+}

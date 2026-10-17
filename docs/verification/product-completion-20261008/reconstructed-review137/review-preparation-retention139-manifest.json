@@ -1,0 +1,18 @@
+{
+  "patch": "review-preparation-retention139.patch",
+  "sha256": "4284f837644920350a031fc0179e3c1920b1af1a2a4c22dd45a088ff84d08b4c",
+  "files": [
+    {
+      "path": "apps/desktop/src/review-enqueue-owner.ts",
+      "beforeSha256": "a83cb9f106f34d23687e89ceff484bddc539a39bb60d193ada410c13d7a25867",
+      "afterSha256": "a882019643b553a5f985d8ced93fb9b0b211c57c453f703ab884270c38c4c2cb"
+    },
+    {
+      "path": "apps/desktop/src/review-enqueue-retention.test.ts",
+      "beforeSha256": null,
+      "afterSha256": "8bf620f6f7d291792857eb44524c69efcb2e86dfa19a3f39006ac074bf4177fc"
+    }
+  ],
+  "scope": "Retire absent UI projections only after complete validated list, original native ACK and rendered incorporation. Pending, uncertain, unacknowledged, unincorporated and in-flight Stop/ACK records remain retained. No native record deletion or new work.",
+  "tests": "Six new regression groups written; not run. Parent owns integrated checks."
+}

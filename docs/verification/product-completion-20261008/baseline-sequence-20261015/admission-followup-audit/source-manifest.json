@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "workspace": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS",
+  "sources": [
+    {
+      "id": "instructions",
+      "path": "AGENTS.md",
+      "sha256": "5dd31c5223accebb3c1b6e6adb3346607d811d0b26b8fbc81e29f32f785688f4",
+      "bytes": 2094,
+      "role": "instruction/context snapshot; parent may subsequently update"
+    },
+    {
+      "id": "progress-context",
+      "path": "Progress.md",
+      "sha256": "56178bc74b7a4dd69f3e2e1f6f9a89664c53cf3ef22524487055926b2d77733c",
+      "bytes": 927168,
+      "role": "instruction/context snapshot; parent may subsequently update"
+    },
+    {
+      "id": "native149-summary",
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt149/summary.json",
+      "sha256": "10cd3a86035846e1c345a39145ab49aac1e8f6c942fbaf057f03e9381cafc22d",
+      "bytes": 3183,
+      "role": "source or completed native149 evidence"
+    },
+    {
+      "id": "native149-log",
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt149/integration-admission-census-allowance.log",
+      "sha256": "b0c7be30b40f356932ab61bc4689024d0f83f39a006edd17e23f38bc2b20be5a",
+      "bytes": 5933,
+      "role": "source or completed native149 evidence"
+    },
+    {
+      "id": "fixture",
+      "path": "crates/orchestrator/tests/admission.rs",
+      "sha256": "9b4b5fad5a52c278584bf820ca6681d574b6030e4347d8d5a1e768baeee59120",
+      "bytes": 69997,
+      "role": "source or completed native149 evidence"
+    },
+    {
+      "id": "approval-tests",
+      "path": "crates/orchestrator/tests/admission/tool_approvals.rs",
+      "sha256": "a38b5b1adc862e4b9061c2e52ac87d4eb61574b5d5ac70d10d4604b22e7debd2",
+      "bytes": 98609,
+      "role": "source or completed native149 evidence"
+    },
+    {
+      "id": "default-inspection",
+      "path": "crates/orchestrator/tests/support/provider_current.rs",
+      "sha256": "ed651ee418382381fb0720469450439612153ee05777959d106c571cba2a3167",
+      "bytes": 4937,
+      "role": "source or completed native149 evidence"
+    },
+    {
+      "id": "finite-inspection",
+      "path": "crates/orchestrator/tests/admission/census_allowance.rs",
+      "sha256": "e7bf785228a76d8111cf23f14398341a57c9f064023dc792d8fba993dd08c45d",
+      "bytes": 11894,
+      "role": "source or completed native149 evidence"
+    },
+    {
+      "id": "approval-service",
+      "path": "crates/orchestrator/src/tool_approvals.rs",
+      "sha256": "c9780d5c468a9ce80924e9f9c19821cb5d344eafde376024819ab5e76da005e5",
+      "bytes": 79520,
+      "role": "source or completed native149 evidence"
+    },
+    {
+      "id": "managed-admission",
+      "path": "crates/orchestrator/src/admission.rs",
+      "sha256": "16c2ef02572d0c5678618e966d7a7b9fc7f59dfee7ce3627eb98b34ec713d09c",
+      "bytes": 92204,
+      "role": "source or completed native149 evidence"
+    },
+    {
+      "id": "admission-current",
+      "path": "crates/orchestrator/src/admission_initialization.rs",
+      "sha256": "860adb20433db01eb7f65ed3e217154039003ba578bbff1aeeaca918ce531707",
+      "bytes": 11488,
+      "role": "source or completed native149 evidence"
+    },
+    {
+      "id": "native-broker",
+      "path": "crates/orchestrator/src/native_dispatch_approvals.rs",
+      "sha256": "36a6f2149b21b06f10c2f094b7683730b90b36d7f35153c598825578e4dbfdc0",
+      "bytes": 22302,
+      "role": "source or completed native149 evidence"
+    },
+    {
+      "id": "native-approval-tests",
+      "path": "crates/orchestrator/tests/admission/native_approvals.rs",
+      "sha256": "7ea659e5ec015657dd4bb7fa3e4673d39f93c5a15c83c2d809dbcc07e2ab5b15",
+      "bytes": 19459,
+      "role": "source or completed native149 evidence"
+    },
+    {
+      "id": "protected-tool-reader",
+      "path": "crates/storage/src/execution_receipts_tool_approval.rs",
+      "sha256": "d60071b268c24d4d8883a788244afc34d22b51c91e172cad96ee26c1c107d813",
+      "bytes": 11074,
+      "role": "source or completed native149 evidence"
+    },
+    {
+      "id": "protected-tool-tests",
+      "path": "crates/storage/src/execution_receipts_tool_approval_tests.rs",
+      "sha256": "6710b8e311c7ab212877feb0a2b143a563378a792205e5757951589bc62c7276",
+      "bytes": 11629,
+      "role": "source or completed native149 evidence"
+    },
+    {
+      "id": "project-selection-fixture",
+      "path": "crates/orchestrator/tests/support/project_selection.rs",
+      "sha256": "97fbb983fafbf93bd1c5c03a31700e4b9a522400c013aa10ce5a8354c95b97fa",
+      "bytes": 1136,
+      "role": "source or completed native149 evidence"
+    },
+    {
+      "id": "project-selection-owner",
+      "path": "crates/orchestrator/src/projects_selection.rs",
+      "sha256": "ae64bcd1f039d703cdf65f09bddf922350e6858a8ca1acb32c6a90b281650f9a",
+      "bytes": 25707,
+      "role": "source or completed native149 evidence"
+    }
+  ]
+}

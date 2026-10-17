@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-17T11:56:17.012367+00:00",
+  "workItem": "BASE-03",
+  "kind": "Negative GitHub workflow fixture custody isolation",
+  "checkout": "/private/tmp/codeswitch-workflow-fixture174-ejo_o2rs/CodeSwitchOS",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_github_publication_grant.rs",
+      "base": {
+        "sha256": "0572fb92fbe2f08dae7384edefddbe964fdf8bdaf7f9db799efabd1085321b66",
+        "bytes": 23175,
+        "mode": 448
+      },
+      "after": {
+        "sha256": "835d446eedb75c8e18dc3928bb57c74947ca588357745de642c129b84823e801",
+        "bytes": 23450,
+        "mode": 448
+      }
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+      "base": {
+        "sha256": "f83f438e68edd4325d542600bb4b3cfe330d6972d5c10aaf567c7b23e6d62bbd",
+        "bytes": 11176,
+        "mode": 448
+      },
+      "after": {
+        "sha256": "d5b9e0d72803a4a8e401ce18d18551dc2ac2dba99481b38a763117dc91ac8369",
+        "bytes": 11181,
+        "mode": 448
+      }
+    }
+  ],
+  "patch": {
+    "path": "fixture-isolation-v1.patch",
+    "sha256": "50ba3ba0a7223d9cef51fd815c6b27977fdfc1df9757a8c57cfa1cb2241559af",
+    "bytes": 1888,
+    "mode": 448
+  },
+  "selection": {
+    "path": "selected-tests.json",
+    "sha256": "886569a72468868ef159510cc5d7c18499dcc85f3d52c4f9d9fd005bff000811",
+    "bytes": 5428,
+    "mode": 448
+  },
+  "sourceValidation": {
+    "path": "source-validation-v1.json",
+    "sha256": "b8920e8ca5025164970d0cb15f25a515a6007944874f0a5fb0f8c431e5d10f90",
+    "bytes": 2172,
+    "mode": 448
+  },
+  "supportingSources": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_github_publication_credential.rs",
+      "copy": "support/apps/desktop/src-tauri/src/native_activity_github_publication_credential.rs",
+      "sha256": "a0609ba516436362625074053f400854e4a42768841d25c31bd9cb615dab25db",
+      "bytes": 15301,
+      "mode": 448
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_github_publication_workflow.rs",
+      "copy": "support/apps/desktop/src-tauri/src/native_activity_github_publication_workflow.rs",
+      "sha256": "8a2e6e1c6dcca1527820efe6f60779d75c1db1317a7e0964d4f83c76834765fb",
+      "bytes": 27333,
+      "mode": 448
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+      "copy": "support/apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+      "sha256": "9830ac9ff2ad8000fe6e6c2e8fddbf1fead20ac40751d2265345c5fccb0d7bd7",
+      "bytes": 18690,
+      "mode": 448
+    },
+    {
+      "path": "crates/orchestrator/src/external_connections_publication_setup.rs",
+      "copy": "support/crates/orchestrator/src/external_connections_publication_setup.rs",
+      "sha256": "813e2da04ed5866abcf5ce507cb6caf5fa42eccedfc7634b2f0d44e96ff12a1d",
+      "bytes": 18570,
+      "mode": 448
+    },
+    {
+      "path": "crates/orchestrator/src/external_connections_publication_grant.rs",
+      "copy": "support/crates/orchestrator/src/external_connections_publication_grant.rs",
+      "sha256": "a333d9d008a3f5486e9b3840abe0b9e65f03d9b7594896f44a8b22b07691bb12",
+      "bytes": 33238,
+      "mode": 448
+    }
+  ],
+  "original174": {
+    "settlement": {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/settlement.json",
+      "sha256": "3343305b51437488370e9c7fdd62131ac0736e153678ae1cd251326b213b3d8f",
+      "bytes": 1628,
+      "mode": 448
+    },
+    "failureLog": {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/case-03.log",
+      "sha256": "462e9e6c69f59675c17d6a92b84828abda53d3610fc699ce4e0a31ecd28be744",
+      "bytes": 2196,
+      "mode": 448
+    },
+    "failure": "Original start unwrap at workflow tests line96; generic UNAVAILABLE does not identify the historical holder."
+  },
+  "changes": [
+    "Add cfg(test) pub(super) retain_for_workflow_test forwarding to the existing retain(...).view(); production prepare remains unchanged.",
+    "Only retained() uses the new helper, with its pre-test comment updated. All four full current test bodies are byte-identical, including every existing assertion/deadline/retry and Stop/ownership gate."
+  ],
+  "sourceReasoning": [
+    "Credential prepare54\u2013119 constructs retained setup with handleNone/submittedfalse/attachedfalse; start316\u2013350 is separate and never invoked by this fixture. NativeAllocation::new100\u2013119 and bind132\u2013148 only validate/create custody; no credential worker starts.",
+    "Grant retain97\u2013165 allocates bounded original custody, setup references, controls/resources and Workers::default, then returns. NativeGrantAllocation::new138\u2013156 only validates/creates original identity/control. view449\u2013471 reads retained metadata; neither starts a worker.",
+    "Production grant prepare92\u201396 additionally calls start(Stage::Preview). Removing that call only in the negative workflow fixture removes its unrelated preview worker; workflow start468\u2013515 still owns the original worker and observer and uses its original nonblocking exact checks.",
+    "The retained grant remains unapproved and credential setup unregistered. validate_publication_sources569\u2013581 still requires approved phase/observed commit and valid setup; the negative tests cannot gain qualification or remote effects."
+  ],
+  "remainingRisks": [
+    "The historical lock holder for174 line96 remains inferred, not proven by its generic error.",
+    "Compilation, canonical formatting and runtime tests are not run here. Independent source review and focused15-case validation remain required.",
+    "Existing case01 retry comment is kept verbatim with its entire test body; its original assertion/deadline behavior is deliberately untouched.",
+    "No production prepare, provider/GitHub activation, root application source or Progress change is included."
+  ],
+  "validationPerformed": "Static byte/hash/inverse/membership checks only; no formatter/compiler/Cargo/native/host/provider execution."
+}

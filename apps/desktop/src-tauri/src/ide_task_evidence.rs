@@ -463,7 +463,7 @@ fn retain_and_ack(
             .filter(|s| s.receipt.process_run_id == frame.run_id)
             .ok_or("Task owner changed")?;
         if receipt.revision >= state.receipt.revision {
-            state.receipt = receipt;
+            state.receipt = receipt.clone();
             state.terminal_retained = terminal(&frame.data);
         }
         state.ack_pending = true;
@@ -472,6 +472,18 @@ fn retain_and_ack(
             event_id: frame.event_id,
             sequence: frame.sequence,
         });
+    }
+    if terminal(&frame.data) {
+        // The independent registry retains both actual handles before private
+        // process ACK. Its Store pages and queue result never hold TaskDelivery
+        // or delay foreground acknowledgement/new task admission.
+        // Optional capacity/error is an omission; it cannot delay private ACK.
+        let _optional_review = service.original.review_enqueues.submit(
+            &service.original.backend,
+            service.original.resources.clone(),
+            Arc::clone(&service.original.stop),
+            &receipt,
+        );
     }
     // This bounded write never waits for an ACK or response, and holds no Store,
     // task-state, or request-reply lock. A lost ACK yields an exact host retry.

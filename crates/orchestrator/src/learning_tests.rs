@@ -38,7 +38,7 @@ pub(super) fn after_work(
     if SWITCH.get().is_some_and(|(at, _)| at == name) {
         let (_, project) = SWITCH.take().unwrap();
         let c = service.project_catalog(session)?;
-        service.open_project(
+        service.open_project_fixture(
             session,
             &OpenProjectRequest {
                 command_id: Uuid::new_v4().to_string(),
@@ -101,7 +101,7 @@ impl Fixture {
         std::fs::create_dir_all(&path).unwrap();
         let c = self.service.project_catalog(&self.session).unwrap();
         self.service
-            .open_project(
+            .open_project_fixture(
                 &self.session,
                 &OpenProjectRequest {
                     command_id: Uuid::new_v4().to_string(),
@@ -120,7 +120,7 @@ impl Fixture {
     fn select(&self, project: Uuid) {
         let c = self.service.project_catalog(&self.session).unwrap();
         self.service
-            .open_project(
+            .open_project_fixture(
                 &self.session,
                 &OpenProjectRequest {
                     command_id: Uuid::new_v4().to_string(),

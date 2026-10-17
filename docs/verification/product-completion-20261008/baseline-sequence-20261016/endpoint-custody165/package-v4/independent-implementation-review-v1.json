@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-16T13:12:32.771395+00:00",
+  "workItem": "BASE-03",
+  "reviewer": "browser_recovery",
+  "inputs": [
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/manifest-v1.json",
+      "bytes": 6453,
+      "sha256": "879078665f6a8977d4e3d2623cad0f74e4bfe5cc2c65a1018847c138288ce908"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/resource-set-v1.patch",
+      "bytes": 25602,
+      "sha256": "594d2522cac2b6b4e034fcfced69d65e124d53dff6cee062387c7c891bb02eee"
+    }
+  ],
+  "verdict": "Hold integration for bounded cleanup/evidence corrections; core three-resource protocol is otherwise coherent.",
+  "staticChecks": {
+    "competitorExact": true,
+    "assigned_ipv4Exact": true,
+    "stop_and_reapExact": true,
+    "single_threadedExact": true,
+    "readyExact": true,
+    "cloexec_nonblockingExact": true,
+    "local_addressExact": true,
+    "exact_peerExact": true,
+    "spawn_childExact": true,
+    "outerOnlyTwoBounds": true,
+    "original8RustTestsExact": true,
+    "newModuleTestCount": 14
+  },
+  "blockingFindings": [
+    {
+      "id": "unchecked-ipc-cleanup",
+      "file": "crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+      "scope": "fileport_parent done and child done",
+      "finding": "Channel/listener/directory close return values are ignored. An expected malformed transfer can set result0 and then return0 despite uncertain cleanup of these owned descriptors. Check each close once and prevent any negative pass when cleanup fails."
+    },
+    {
+      "id": "primary-and-cleanup-evidence",
+      "file": "crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+      "scope": "receive_original and fileport_parent done",
+      "finding": "Receiver replaces primary framing/count failure with CS_SET_FD_CLOSE on cleanup failure; parent done records cleanup/reap/release failure only when result0. Preserve primary/expected rejection separately from accumulated cleanup substages, with no false pass. Root approved one fixed numeric failure-only stderr record and explicit outer stderr inheritance; no broader protocol is required."
+    }
+  ],
+  "formattingFinding": "Copied Rust needs rustfmt: long new diagnostic tuples and extra blank line before module close. Preserve v1; format a separate candidate.",
+  "supportedCore": [
+    "Fixed24-byte v3 frame and exactly3 rights; extra installed rights close, malformed/truncated/EOF failures reject.",
+    "All received FDs close before death; partial conversion leaves acquired references tracked.",
+    "Minimal valid kernel tuples are compared for duplication before strict roles; mode5 and mode6 reach different guards.",
+    "Count/version/address faults cannot supply custody; modes0/1 retain6+6/capability checks and exact before/after identities.",
+    "Reference release attempts every acquired port before released loop; consumed local slots prevent repeated closes/deallocations."
+  ],
+  "platformEvidence": {
+    "source": {
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/share/man/man3/posix_spawn_file_actions_adddup2.3",
+      "bytes": 7014,
+      "sha256": "6ef6b3dd0b138a0fcaecfb3f2c3263c4cf7ff6bb81fa5b0348740905f25a929f"
+    },
+    "lines": "118-168",
+    "finding": "Same-fd adddup2 cloexec behavior is not explicit here. Public macOS addinherit_np explicitly marks inheritedFD and clears FD_CLOEXEC in the child under CLOEXEC_DEFAULT. Prefer one outer addinherit_np(STDERR_FILENO) action; keep stdin/stdout null and inner child standard streams unchanged."
+  },
+  "reviewCheckLimitation": "Initial read-only preservation checker failed because its character-literal regex treated Rust lifetimes as characters; corrected lexical mask completed all checks above. Neither attempt ran target code.",
+  "notPerformed": [
+    "C/Rust compile or formatting",
+    "Cargo/runtime/probes",
+    "Root source/Progress edit",
+    "Source snapshot"
+  ],
+  "next": "Review separately preserved corrected/formatted package; lead alone integrates and qualifies."
+}

@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-17T11:18:28.591985+00:00",
+  "kind": "loopback176 preparation prerequisites",
+  "final172Settled": true,
+  "soleNativeLane": true,
+  "sourceFrozen": true,
+  "noConcurrentHeavyFrontend": true,
+  "settlementPath": "docs/verification/product-completion-20261008/baseline-candidate172/settlement.json",
+  "settlementSha256": "f5f6b2eb8f713521aed4c13081e4fb09a236eb6b5b6116a8cc78d8c6ebb19694",
+  "sourceSha256": "7cc573269367f58f9549a79ede9073b7c9466e2a0361ce445e7b2167bb2971ab",
+  "sourceIdentitySha256": "8abe41dce73ceb4035350cb413bbffa82473665d941a7008485562c311647394",
+  "approval": "User explicitly renewed one temporary127.0.0.2/32 test window and exact owned cleanup after172; credentials only in native macOS dialogs.",
+  "prepareScriptSha256": "3d43bb3c688f086c3562e8803208483ad56a371bdc97a816f1625ed9a147974f",
+  "scope": "One normal-user no-run compilation and exact executable capture; no administrator/address/test operation in this helper.",
+  "qualificationAccepted": false
+}

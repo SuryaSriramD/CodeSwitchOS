@@ -252,7 +252,8 @@ fn actual_startup_creation_cohort_and_blob_join_prepares_without_freezing_consum
         assert!(f
             .store
             .read_archive_activation_with_dispatch(&gate)
-            .is_err());
+            .unwrap()
+            .is_none());
         drop(gate);
         assert!(f
             .control

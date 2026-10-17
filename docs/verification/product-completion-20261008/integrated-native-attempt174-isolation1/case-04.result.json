@@ -1,0 +1,27 @@
+{
+  "name": "case-04",
+  "test": "native_activity::github_publication_grant::tests::explicit_read_only_inspection_after_join_gets_distinct_poll_identity_without_retrying_approval",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::github_publication_grant::tests::explicit_read_only_inspection_after_join_gets_distinct_poll_identity_without_retrying_approval",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T12:19:51.793Z",
+  "finishedAt": "2026-10-17T12:19:52.850Z",
+  "durationMs": 1057,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 1453,
+  "logSha256": "72f58daae9c706937daecbc8e49cfaad40933b2d5cc082ac16798bfd7de259aa"
+}

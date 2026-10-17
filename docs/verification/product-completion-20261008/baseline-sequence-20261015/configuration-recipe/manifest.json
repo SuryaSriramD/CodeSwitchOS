@@ -1,0 +1,65 @@
+{
+  "patchSha256": "17bd97ad0c464cd63a1bed74bd6b48f342ca34840aa2805beeb4f8fbf8f230b0",
+  "files": [
+    {
+      "path": "crates/storage/src/execution_receipts_experiment.rs",
+      "beforeSha256": "5db0bee51dcafea9d52109a71da30bbc6654efe0b6e37c597c6158e53719ac02",
+      "afterSha256": "5745ce4d6a68e1ef0fc121e2aaeceb3e2052f527e9ed98565fb89383adb2df5a",
+      "rootMatchesBefore": true
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_configuration_recipe.rs",
+      "beforeSha256": null,
+      "afterSha256": "104e57545b86ddefe4783ce97164dd8133d61c7f382f8e991a673a572d97f3d0",
+      "rootMatchesBefore": true
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_configuration_tests.rs",
+      "beforeSha256": "ff1d2e085fb5442cdaebc8f3eff44576b46836e359b9dd597ae56a6314af62f4",
+      "afterSha256": "4ce92f3f23944a2408aebd2728fcfea8798f8e234dfac05cbea844466482e04e",
+      "rootMatchesBefore": true
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_configuration_recipe_tests.rs",
+      "beforeSha256": null,
+      "afterSha256": "cb292eaf6c46293d07d233f0b2df6af0ee295906af54407f758bccd2610f81b8",
+      "rootMatchesBefore": true
+    }
+  ],
+  "designSha256": "07105a2e9f01baaf2c557c1f4438dd4be697d21c970aebec641c1707a42d066b",
+  "unchangedDependencies": [
+    {
+      "path": "crates/storage/src/commit_engine.rs",
+      "sha256": "e4a133d6bed2b4f9ef839f1526971172a5bede6df69525f6384934fed8cf316d"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts.rs",
+      "sha256": "915c5fbca791f0561ae7f4300f6fbb4198756cc30351624921de0eeb700a2e84"
+    },
+    {
+      "path": "crates/storage/src/inventory.rs",
+      "sha256": "5abab2feac24377dc310eb71fc99faa9b0ddba5295d45a0a3c3a75366e6dc3c1"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_metadata.rs",
+      "sha256": "afee3f67f7a88b0f53dcd28cf155d5bf856c397741014fe7a2377840ba1b75f0"
+    },
+    {
+      "path": "crates/storage/src/redaction.rs",
+      "sha256": "e9c156c15cb62018d5516a3e3ad0e32451ead3e461906822f529521d0157c14c"
+    }
+  ],
+  "checks": {
+    "rustfmt": "pass",
+    "applyCheck": "pass",
+    "cargo": "not run",
+    "runtime": "not run",
+    "independentReview": "pending"
+  },
+  "rootEdits": false,
+  "focusedFilters": [
+    "execution_receipts::experiment::configuration_tests",
+    "execution_receipts::experiment::metadata::tests",
+    "evidence_read_budget"
+  ]
+}

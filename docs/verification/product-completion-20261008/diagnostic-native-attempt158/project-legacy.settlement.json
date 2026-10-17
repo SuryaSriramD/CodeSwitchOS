@@ -1,0 +1,10 @@
+{
+  "observedAt": "2026-10-16T07:11:06.514557+00:00",
+  "case": "project-legacy",
+  "directChildAndOriginalGroupAbsent": true,
+  "logStable": true,
+  "ownedChildScope": "Source-read exact projects_tests.rs793-899 plus Fixture1-48: temporary filesystem/Store/service receipt operations only; no provider/helper or external process launch in this case.",
+  "sourceSha256": "ded0f187b3af6bd0bbd5c849d9689758d619b1849b11e021f7bec09006c344f6",
+  "nextCaseAuthorizedByLead": "project-capacity",
+  "signalsSent": false
+}

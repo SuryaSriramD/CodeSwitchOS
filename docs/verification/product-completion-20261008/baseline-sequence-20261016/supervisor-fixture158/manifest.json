@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "createdAt": "2026-10-16T06:19:11.701969+00:00",
+  "scope": "Step1 BASE-03 single test-only setup relocation for observed orphaned pre-barrier failure. No production change, fixture current-proof bypass, endpoint work or later-feature activation.",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "baseSha256": "ec3239b3e9a14bb73d82b030fa048fecf832e27ecdbeff942c4a2f506591f153",
+      "sourceSha256": "f8d68d507626e218177ae92023470ee4062bc48486e8cca330c0b150041dac3c",
+      "basePath": "base/crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "sourcePath": "source/crates/orchestrator/src/supervisor_instructions_tests.rs"
+    }
+  ],
+  "patch": {
+    "path": "changes.patch",
+    "sha256": "1fbd85447f0872bec985a2956123eda417f33abd57de51f356053e3f157c9b91"
+  },
+  "validation": {
+    "rustfmtCheck": {
+      "command": "/Users/suryasriramduvvuri/.rustup/toolchains/stable-aarch64-apple-darwin/bin/rustfmt --edition 2021 --check source/crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "exitCode": 0
+    },
+    "rootApplyCheck": {
+      "command": "git apply --check --whitespace=error-all changes.patch",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "rootBaseUnchanged": true,
+    "inverseSingleSetupRelocationReconstructsBaseExactly": true,
+    "originalInspectionHelperByteIdentical": true,
+    "originalDecisionCallsJoinsAndAllResultEventAssertionsByteIdentical": true,
+    "orderedDurationExpressionsUnchanged": true,
+    "compiled": false,
+    "runtimeTestsRun": false
+  },
+  "custody": {
+    "actualOwners": "Both independent Store::open calls complete on main test thread before either currentness inspection; each exact Store is then inspected using the unchanged native helper and moved into its own spawned worker. No same-path reopen in worker, no copied cache, no new synthetic proof.",
+    "storeOwnedProof": "Store fields are connection Mutex, archive_instance UUID and namespace_current Mutex cache (crates/storage/src/lib.rs297\u2013303). Cache has stamp, cut and entries, no thread identifier (namespace_current.rs24\u201330). Native completed scans populate that exact Store cache (namespace_current.rs444\u2013460).",
+    "droppedThreadBoundOwners": "The unchanged helper1790\u20131808 has local DispatchGuard and local NativeNamespaceCurrent per selection. Each inspection Result/complete assertion remains, and helper returns before Store transfer. EvidenceReadBudget ACTIVE is scoped thread-local, not completed currentness cache; no read-budget owner is constructed or retained by this helper.",
+    "revalidationUnchanged": "Worker record_decision uses the same actual Store/session/command after original Barrier(2), and all current Core/source/recipe/receipt checks remain production-owned. Native current reads still compare exact candidate and source stamp; moving a Store does not create a freshness exemption."
+  },
+  "boundsAndPredicatePreservation": [
+    "Original helper1000 real advances per selected namespace unchanged; Store dispatch5s and all underlying budgets unchanged.",
+    "Original two-party barrier still releases two concurrent record_decision calls. Both exact returned records must match and only one supervisorDecisionRecorded event may exist.",
+    "Cold setup failures now panic in the main test before any worker waits; no worker exists yet to be orphaned by that setup failure. The correction is justified independently of the lost worker payload.",
+    "No new wrapper hides a failed preparation or converts unavailable/failed current proof to success.",
+    "This does not diagnose the actual vanished worker error, prove performance or establish a passing test. Root owns focused Cargo/runtime verification after integration."
+  ],
+  "evidence": "target/completion157/orchestrator-failure-triage/stall-review-v1.json; original sample and interrupted target evidence remain preserved."
+}

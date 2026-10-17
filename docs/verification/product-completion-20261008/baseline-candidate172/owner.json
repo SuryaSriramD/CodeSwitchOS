@@ -1,0 +1,27 @@
+{
+  "pid": 63650,
+  "ppid": 2003,
+  "at": "2026-10-17T07:24:36.055Z",
+  "output": "docs/verification/product-completion-20261008/baseline-candidate172",
+  "suites": [
+    "format",
+    "clippy",
+    "msrv",
+    "native",
+    "packaging",
+    "typecheck",
+    "frontend",
+    "ide-services",
+    "editor-browser",
+    "build"
+  ],
+  "sourceSha256": "7cc573269367f58f9549a79ede9073b7c9466e2a0361ce445e7b2167bb2971ab",
+  "sourceIdentitySha256": "8abe41dce73ceb4035350cb413bbffa82473665d941a7008485562c311647394",
+  "runnerSha256": "ba6ec71c77dec0baa78eb2691d190172ec344e59719ad36c055a956cf5def522",
+  "environment": {
+    "CARGO_NET_OFFLINE": "true",
+    "CARGO_BUILD_JOBS": "1",
+    "CARGO_TARGET_DIR": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f"
+  },
+  "limitation": "No administrator operation. Known endpoint prerequisites remain unresolved. Activity fence retained for separate outer/process settlement."
+}

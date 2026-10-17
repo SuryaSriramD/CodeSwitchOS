@@ -1,0 +1,47 @@
+{
+  "workItems": [
+    "LEARN-03",
+    "LEARN-04",
+    "TERM-01",
+    "LIFE-02"
+  ],
+  "fixedPublisher": {
+    "path": "fixed-queue-and-owner.patch",
+    "freshBoundary": "Immediate transaction; protected lifecycle Active and exact generation/revision; actual completed current enabled Settings; own and parent Stop; original deadline",
+    "recovery": "Exact original receipt lookup precedes current policy and negative controls",
+    "authority": "Queue metadata only; no reviewer inference or promotion"
+  },
+  "registry": {
+    "path": "retained-metadata-registry-v2.patch",
+    "dependency": "fixed-queue-and-owner.patch",
+    "bound": "4 active per retained IDE service; 4 across shared terminal broker; 32 recent metadata views",
+    "custody": "Native worker retained through OriginalJoin; actual async spawn_blocking join observer attached before release; foreground only polls the actual observer future; result requires completed join observer.",
+    "foreground": "No metadata page or queue result is awaited by process receipt/private ACK; saturation omits only optional work",
+    "retirement": "Exact normal joined queue receipt or proven no-effect omission; pending/unknown original remains retained",
+    "triggers": [
+      "LaunchNotStarted",
+      "SpawnFailed",
+      "LeaderExited"
+    ],
+    "processSemantics": "Evidence only; output remains omitted; descendant settlement remains unverified; executionAvailable false",
+    "sha256": "63301b0ee6495738552b17370d78d43da2ce6ae739725f13a34be9adeca0be05",
+    "replay": "Active duplicate requires exact service/session/resources/parent Stop Arc bindings; acknowledged recent results are explicit history-only metadata."
+  },
+  "validation": {
+    "rustfmt": "passed",
+    "gitApplyCheck": "passed against current root",
+    "cargo": "not run",
+    "tests": "Four lower, four orchestrator owner and five registry test groups written; not executed.",
+    "installed": "not run"
+  },
+  "limitations": [
+    "Frontend controls for new metadata IPC are not yet wired. Existing queue UI is unchanged.",
+    "No genuine reviewer runtime qualification or automatic inference.",
+    "No new outcome trigger categories or automatic promotion.",
+    "No global native activity census/activation claimed.",
+    "No guarantee that a crash before optional metadata submission is automatically caught up.",
+    "Later task/memory/job deletion and physical cleanup remain separate work."
+  ],
+  "progressRecord": "Parent integration lead records the increment and actual results in Progress.md per AGENTS.md.",
+  "sourceReview": "Lower publisher and parent Stop source reviews clear. V1 registry rejected; v2 independent review pending."
+}

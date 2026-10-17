@@ -1,0 +1,72 @@
+{
+  "status": "passed",
+  "launchPath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-validation-followup/lead-launch-record.json",
+  "launchSha256": "f95cdbde4de06a712528fe3a1cfea9c0802d514ed1b5807a6f1faf9e77db8ae0",
+  "launch": {
+    "kind": "native160-retry2 first-ACK launch prerequisites",
+    "observedAt": "2026-10-16T11:09:47.349850+00:00",
+    "native159Settled": true,
+    "native160Retry1Settled": true,
+    "browser160Settled": true,
+    "soleNativeLane": true,
+    "noConcurrentSourceWrites": true,
+    "noConcurrentHeavyFrontend": true,
+    "settlementEvidence": "docs/verification/product-completion-20261008/integrated-native-attempt160-retry1/settlement.json",
+    "settlementEvidenceSha256": "2039f416591f4bf204c50e408a37e945c0cae38d60713b2413be7268843412b6",
+    "browserSettlementEvidence": "docs/verification/product-completion-20261008/baseline-browser160/settlement.json",
+    "browserSettlementEvidenceSha256": "6732903fdcdce088417648a16c234f8ebb7d5564da56766ff950ddf52fa91c6d",
+    "scope": "Previous native and browser owners settled; specialist work is source-only in target overlays. Browser remains failed/incomplete, no pass inferred."
+  },
+  "settlementPath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt160-retry1/settlement.json",
+  "settlementSha256": "2039f416591f4bf204c50e408a37e945c0cae38d60713b2413be7268843412b6",
+  "native159ResultSha256": "f2cdd0f67867f14171d9c018de3e83a93dd9eb9e7225f98504413aa391764c1f",
+  "priorSourceSha256": "cf9651e5a89e7d3fb849a6403acd181166eddd8c606b6c585e546ab0ec4d6a05",
+  "priorSourceIdentitySha256": "593119b855a33f2185683aff55e24e36f7b40e1712908729d1ec0d28b99ef17a",
+  "currentSourceSha256": "0a287291d71daef6b82ddc4e0cf41c8ca8d665dfa561f88f38f94f374de3673b",
+  "currentSourceIdentitySha256": "593119b855a33f2185683aff55e24e36f7b40e1712908729d1ec0d28b99ef17a",
+  "changed": [
+    "crates/orchestrator/tests/workspace_observation/inventory.rs"
+  ],
+  "priorLogs": [
+    {
+      "name": "format",
+      "bytes": 175,
+      "sha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662"
+    },
+    {
+      "name": "clippy",
+      "bytes": 770,
+      "sha256": "00bb4361342aea8b57a6c02e5d428decc84e5b2a0c4bbb637d395808386915ef"
+    },
+    {
+      "name": "minimum-rust",
+      "bytes": 728,
+      "sha256": "8e2eedf656c3161611cc70544c4d696c5774d6e346ceed76bf05722ea154ac60"
+    },
+    {
+      "name": "supervisor-1",
+      "bytes": 1107,
+      "sha256": "db9c34bbddba1751289f0d04eb2c88f648e836906530504488b04f454dc74392"
+    },
+    {
+      "name": "supervisor-2",
+      "bytes": 1025,
+      "sha256": "eb41925200580bf747dfa8cb674e039de69f0a310e4a125d2394cea790bed144"
+    },
+    {
+      "name": "supervisor-3",
+      "bytes": 997,
+      "sha256": "3cf74548112142fb65645ea8d59e0cc8ca39861f902dca075d03342918e21b7b"
+    },
+    {
+      "name": "supervisor-4",
+      "bytes": 1023,
+      "sha256": "5178554110eb37bd5835a53eabe8313cf881af9ebc6f1280962770a9a716abe5"
+    },
+    {
+      "name": "supervisor-5",
+      "bytes": 1031,
+      "sha256": "6da049c9cc516bf60c5e3d8c5d9b91e43443e2749fbb2ffdfa5bc0acae65adaf"
+    }
+  ]
+}

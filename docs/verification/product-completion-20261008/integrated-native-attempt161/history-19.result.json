@@ -1,0 +1,53 @@
+{
+  "name": "history-19",
+  "exactTest": "service::projects::selection::tests::lost_fixed_commit_result_recovers_original_without_another_write",
+  "crate": "codeswitch-orchestrator",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "service::projects::selection::tests::lost_fixed_commit_result_recovers_original_without_another_write",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--exact",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-16T11:49:07.945Z",
+  "finishedAt": "2026-10-16T11:49:08.754Z",
+  "durationMs": 808,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logBytes": 1015,
+  "logSha256": "1356c4564552c1651829e6c6079719e5ce82da515c540a8b8cea023d114d9c7c",
+  "nativeResults": {
+    "expected": "service::projects::selection::tests::lost_fixed_commit_result_recovers_original_without_another_write",
+    "announced": [
+      1
+    ],
+    "selected": [
+      "service::projects::selection::tests::lost_fixed_commit_result_recovers_original_without_another_write"
+    ],
+    "summaries": [
+      {
+        "outcome": "ok",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0,
+        "measured": 0,
+        "filtered": 2466,
+        "duration": "0.30s"
+      }
+    ],
+    "passed": true
+  },
+  "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+}

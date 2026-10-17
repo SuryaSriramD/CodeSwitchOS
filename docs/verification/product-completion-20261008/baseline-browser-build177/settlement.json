@@ -1,0 +1,128 @@
+{
+  "at": "2026-10-17T12:44:43.450409+00:00",
+  "status": "accepted-focused-browser-and-frontend-build",
+  "actualOuterSession": 81923,
+  "actualOuterExit": 0,
+  "outerCompletionChunk": "6b76ee",
+  "sourceStable": true,
+  "sourceSha256": "ad419300ae03dfb109651c0dc883710c540b8fbcbaaeb86f6ffddd10f902b321",
+  "sourceIdentitySha256": "ce45e1a2180365f312e9f3d6585a5188ea2fef1a14abf1bb31823f7c51493d42",
+  "sourceInputs": 2314,
+  "passedSuites": [
+    "editor-browser",
+    "build"
+  ],
+  "browserScenarios": 9,
+  "processObservation": {
+    "at": "2026-10-17T12:42:26.891667+00:00",
+    "psExit": 0,
+    "originalGroup": 99270,
+    "originalPids": [
+      1958,
+      1959,
+      99270
+    ],
+    "scopeTokens": [
+      "baseline-browser-build177",
+      "codeswitch-editor-webkit-JzoLsI",
+      "/ms-playwright/webkit-2336/",
+      "editor-browser-smoke.cjs",
+      "scripts/qualification-run.mjs",
+      "--port 61853"
+    ],
+    "excludedInspectionPids": [
+      6048
+    ],
+    "matches": [],
+    "signalsSent": false
+  },
+  "evidence": [
+    {
+      "path": "result.json",
+      "sha256": "bf1703a0099206e579d79900baab86c4b384c888c973c1378a83306ec811d4f4"
+    },
+    {
+      "path": "checks.json",
+      "sha256": "f65c1c1d790c8ed987d0ca081cf2dae3e0806c08f63751f380116fc9b59bc05f"
+    },
+    {
+      "path": "plan.json",
+      "sha256": "814bb3f3499531412a6ddee214dc2dca200fe69598b3731be315e89e770de0c0"
+    },
+    {
+      "path": "source-before.json",
+      "sha256": "37aa551bce963bc357f3f67561d389a032417d395a06ea867ccbacd762aae2aa"
+    },
+    {
+      "path": "source-after.json",
+      "sha256": "9a494de2eec3ec6edb51384296f126394aed0734e3c18e2cc4926238d829dac6"
+    },
+    {
+      "path": "editor-browser.result.json",
+      "sha256": "ce9e40463df33430991274e88304c886962ebf23756668c81b0f7305d51cca15"
+    },
+    {
+      "path": "editor-browser.log",
+      "sha256": "d7a42fc64412a7ae7251101a271ec42e56e0ab25aba67206c9bfeadb521248b0"
+    },
+    {
+      "path": "build.result.json",
+      "sha256": "792a76613e9f99fcf10de73c17e14d9c552fddfc383bed9931818746063b2dae"
+    },
+    {
+      "path": "build.log",
+      "sha256": "ba7ec0ba0894507da29c852685db908e78556d8aaa63c5a3f1836e65af9e718a"
+    },
+    {
+      "path": "launch-intent.json",
+      "sha256": "0c24e94864b4c0a0431ea415533c4e9ba50358f769b38b98c78d728a6bbf4fa6"
+    },
+    {
+      "path": "launch-session.json",
+      "sha256": "88f59fc6f5970a5945e7fdcbda8b0a6b83706a7e165770301d723a9ec5d2dd36"
+    },
+    {
+      "path": "fixture-preservation.json",
+      "sha256": "0d10a62c75c62de62307b492f21b9db47d7f9315a8e15ea456a791ef51fd7363"
+    },
+    {
+      "path": "fixture-originals.tar.gz",
+      "sha256": "378f7248f09b6912a395743885dc7c20eaa1854e21060af474cfeef92f5b00e0"
+    },
+    {
+      "path": "fixture/report.json",
+      "sha256": "19dbc28fc02d48a6016106a1fb6130ce910e964a82dcbb147c1ba100bae38884"
+    },
+    {
+      "path": "fixture/owner-start.json",
+      "sha256": "6c8d8dd1584e366dd301bfe25f99bef6375b2e6cd88bde3c05f978672507c1f9"
+    },
+    {
+      "path": "fixture/owner-result.json",
+      "sha256": "3e2db713b72e5d29307b7a8b325e12e26f192ee1e36c70152ee6613ff6bfc71c"
+    },
+    {
+      "path": "fixture/source-before.json",
+      "sha256": "e7a58148c810c54ab544afb1138d6355c52fd19cea3f7e7bfacf1698970e5010"
+    },
+    {
+      "path": "fixture/source-after.json",
+      "sha256": "715491f3920daa71098927e2344817801371b80be814fab8590da61422a73c80"
+    },
+    {
+      "path": "fixture/editor.png",
+      "sha256": "6e73d9cce7159237a24c10009d211503ad01b981b66dd25671a8b882c2065df8"
+    },
+    {
+      "path": "process-settlement-observation.json",
+      "sha256": "46947fe36e307c76bbbea8a5158ee33b938db298213e94fe0c97d0e603978c1a"
+    },
+    {
+      "path": "lead-verification.json",
+      "sha256": "baa0c556b6e6ac3105609333b5d32502f400932e6ef4a83507f05c25e36b1c0e"
+    }
+  ],
+  "activityFenceReleaseAuthorized": true,
+  "qualificationAccepted": false,
+  "limitation": "Source-browser and frontend-build acceptance only. No native full-candidate, Tauri bundle, installed/provider or production-signing acceptance. Original172 failures/not-run outcomes remain preserved."
+}

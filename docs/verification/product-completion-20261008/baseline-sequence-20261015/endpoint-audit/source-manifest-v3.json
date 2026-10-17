@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-10-15T13:39:39.847887+00:00",
+  "scope": "Read-only BASE-03 endpoint diagnosis; per-file hashes do not assert a frozen entire workspace. Parent may concurrently update Progress.md.",
+  "performed": [
+    "source and retained log inspection",
+    "local public SDK option inspection",
+    "per-file digest"
+  ],
+  "notPerformed": [
+    "Cargo",
+    "compilation",
+    "tests",
+    "network/socket probes",
+    "downloads",
+    "host network changes",
+    "source edits",
+    "provider or production activation"
+  ],
+  "audit": {
+    "path": "audit-v3.md",
+    "sha256": "75afcac4613e8fabe719c3b819368a074998f5069dd2e21139bf0fa338a07ffa",
+    "bytes": 13067
+  },
+  "sources": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "5dd31c5223accebb3c1b6e6adb3346607d811d0b26b8fbc81e29f32f785688f4",
+      "bytes": 2094
+    },
+    {
+      "path": "Progress.md",
+      "sha256": "dc66ca123d7129a1fadef2be26ae4571a996e67a5a0a1fd12936bcae10aba638",
+      "bytes": 895155
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261015/qualification-command-audit.json",
+      "sha256": "7594a813fc6efb038291d3a4177a88ad83f207b2455565f1b344af91165fa208",
+      "bytes": 15626
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261015/historical-failure-observations.json",
+      "sha256": "033157cc1a471e3ac2b459f26b7936d7b2d8dae2b4af85ca77210c7e5888c34e",
+      "bytes": 14993
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt131/native-full.log",
+      "sha256": "13c4b6b80a9bcc366716285f0dd0e66df683e25a155b4bc2502d0b30e6c932f9",
+      "bytes": 827686
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt55/runner-egress-v2-process.log",
+      "sha256": "ac64684a06dcc6a83099689de117321f6ef3df340ad5dced5e2f0e093a8315b6",
+      "bytes": 1579
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/fileport-private-transport-20261012/result.json",
+      "sha256": "85b99bfe7b145aaf84f170b7aa37b645ca4f957b309b6a8accdb53c68ef32e48",
+      "bytes": 4276
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/fileport-private-transport-20261012/codeswitch-fileport-fixture-fd-control.c",
+      "sha256": "a581d2ea691c444c80f5060256c3f6644768ff09310632964850551dada976d4",
+      "bytes": 19676
+    },
+    {
+      "path": "docs/design/ordinary-endpoint-fileport-probe.md",
+      "sha256": "afbfa5941546b16369f340bf514b547b02432478c41ae4b02d0eabf9083e1d29",
+      "bytes": 4639
+    },
+    {
+      "path": "docs/design/ordinary-coordinator-policy-repair.md",
+      "sha256": "eb258082e6cfe38a0a09aac533daca1f35d407bb2d5ba8002198a2e1dc23761e",
+      "bytes": 1571
+    },
+    {
+      "path": "docs/design/ordinary-endpoint-route-assessment.md",
+      "sha256": "3b5c9a2fe5a00958710bd37ba684e6d858e38ea8a020367bcb6c638747ff1e08",
+      "bytes": 6044
+    },
+    {
+      "path": "docs/security/ordinary-stronger-isolation-feasibility-20261009.md",
+      "sha256": "9431275a88e1d36da5aade642df168da249d904badbddb95d8b9270b11523369",
+      "bytes": 11027
+    },
+    {
+      "path": "crates/providers/build.rs",
+      "sha256": "3351aef3a0809b9b3013c567bafa3072e2e6337aaa06bcfc3743ac3a9d4e6ca8",
+      "bytes": 2056
+    },
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+      "sha256": "98fe78579724f0b8918c80ae5176e15f4891875c4fcc4d07d364ab5aa127db60",
+      "bytes": 19723
+    },
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_probe.c",
+      "sha256": "8c515049cdcb06dd5a507e76ba03691c6d30b9226a717dc05de7e8605e9b5f65",
+      "bytes": 5353
+    },
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_probe.rs",
+      "sha256": "22c109db2857a6ce5f93e29bba3a40cd87246ebc630cfaa6bc7f0bb015263ccc",
+      "bytes": 15862
+    },
+    {
+      "path": "crates/providers/src/ordinary_egress_recipe.rs",
+      "sha256": "536eeaa778870b77c4ddc67bbbb76c177940250d7977b61ee0822bf6f05b1b84",
+      "bytes": 2182
+    },
+    {
+      "path": "crates/providers/src/ordinary_egress_guard.sb",
+      "sha256": "e5eda6cb8b543c1ce900069d4757bede1d7fa130526a9954625dc31b04d031d7",
+      "bytes": 1908
+    },
+    {
+      "path": "crates/providers/src/ordinary_coordinator_recipe.rs",
+      "sha256": "209b40abff2e5ace2a80ddb0f001bc3fa03617e366f83b338091025ec9a65afd",
+      "bytes": 3296
+    },
+    {
+      "path": "crates/providers/src/ordinary_coordinator_guard.sb",
+      "sha256": "7509bacada141a87aab795c6b09a2890f3e013b432fbe096a8900f35729bf4f0",
+      "bytes": 2065
+    },
+    {
+      "path": "crates/runner/tests/egress_canary.rs",
+      "sha256": "574e104874fb453f1259273d2b19ed815d2420594a07bcbc76d6429ef523acd6",
+      "bytes": 10145
+    },
+    {
+      "path": "crates/runner/tests/egress_canary_v2.rs",
+      "sha256": "ee34968e6bbbb735da242b92811da67906f0be1abcd077a46f9f6eec5c23c55b",
+      "bytes": 11389
+    },
+    {
+      "path": "crates/runner/src/egress_canary_v2.rs",
+      "sha256": "89c349d57f7b5f34a3b07574fde82f2e891525e602ae0a519492fbd55c053909",
+      "bytes": 9778
+    },
+    {
+      "path": "crates/runner/src/egress_canary_v2_collector.rs",
+      "sha256": "d4b7a7739e019acc7437dcbda5ecf1c73e70396ddbf688759fdfd957083dc372",
+      "bytes": 4989
+    },
+    {
+      "path": "crates/runner/src/egress_owned_ipv4.rs",
+      "sha256": "7b5510d205a6da3da9feadb1ca9a6986027fd1049ac41c73726ca4e2bebb96a0",
+      "bytes": 5914
+    },
+    {
+      "path": "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/socket.h",
+      "sha256": "14405cbcbbdf72944e0425f95e5f3627b534f25eefd0e93ba9544a31c9f85cd7",
+      "bytes": 32635
+    }
+  ],
+  "supersedes": {
+    "audits": [
+      "audit.md",
+      "audit-v2.md"
+    ],
+    "reason": "Preserve original source-only findings; narrow retained-FD/control and table claims to measured alternatives; fix manifest reference."
+  }
+}

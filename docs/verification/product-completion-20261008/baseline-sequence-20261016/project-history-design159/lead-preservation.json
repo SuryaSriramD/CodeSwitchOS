@@ -1,0 +1,74 @@
+{
+  "createdAt": "2026-10-16T06:54:22.102614+00:00",
+  "kind": "Lead preservation of bounded BASE-03 evidence",
+  "files": [
+    {
+      "name": "history-only-api-proposal.json",
+      "source": "target/completion159/project-legacy/history-only-api-proposal.json",
+      "bytes": 4661,
+      "sha256": "18755253bcbc0fe8a5212ef8aed032fe88f1178170d775f632a7f543f6694eac"
+    },
+    {
+      "name": "history-only-api-independent-review.json",
+      "source": "target/completion159/project-legacy/history-only-api-independent-review.json",
+      "bytes": 1503,
+      "sha256": "86bc9a8600a4b7cdcbe819f755e77c8b788ab220a52eddbf069a126bb1ae542a"
+    },
+    {
+      "name": "history-only-boundary-review.json",
+      "source": "target/completion159/project-legacy/history-only-boundary-review.json",
+      "bytes": 9388,
+      "sha256": "b5cc0821cc9a3eba86ee3e476391ec7ae5c27c2363d3b270daaadc100ca8fe03"
+    },
+    {
+      "name": "history-only-lower-proof-review.json",
+      "source": "target/completion159/project-legacy/history-only-lower-proof-review.json",
+      "bytes": 8376,
+      "sha256": "c13d8a13abdf59901bb406a2209624f941f53b38f54186525b329fea8edab956"
+    },
+    {
+      "name": "history-only-lower-source-manifest.json",
+      "source": "target/completion159/project-legacy/history-only-lower-source-manifest.json",
+      "bytes": 2911,
+      "sha256": "cd60de9ce3f78f68accfc0cb7623990b7c03a442b87aa85526eb6a15b3756700"
+    },
+    {
+      "name": "history-only-source-manifest.json",
+      "source": "target/completion159/project-legacy/history-only-source-manifest.json",
+      "bytes": 2587,
+      "sha256": "ac26c6ea2c3a82a86021d574e7d76111e8e75a3d60366688d4626eb3a7fce222"
+    },
+    {
+      "name": "source-limitation-review-v2.json",
+      "source": "target/completion159/project-legacy/source-limitation-review-v2.json",
+      "bytes": 13191,
+      "sha256": "ee253977676f72dcea68d65dccb000273ab3c69c122844b4b22ffc4c11f0835b"
+    },
+    {
+      "name": "source-limitation-citation-addendum.json",
+      "source": "target/completion159/project-legacy/source-limitation-citation-addendum.json",
+      "bytes": 471,
+      "sha256": "676eb8426330c6c4538d885c203bdca35db3325235034b9033b34f16aa10df91"
+    },
+    {
+      "name": "source-manifest.json",
+      "source": "target/completion159/project-legacy/source-manifest.json",
+      "bytes": 4210,
+      "sha256": "5d2e230ba7e6b70c24e67217a004a892b7ff521bc160a5c3248460292949e224"
+    },
+    {
+      "name": "historical-project-recipe-65927695.txt",
+      "source": "target/completion159/project-legacy/historical-project-recipe-65927695.txt",
+      "bytes": 12574,
+      "sha256": "7a947ca6beef9c0a3550f46614fbbb75f371bf676b1687de8e86ad4fd9b528f1"
+    },
+    {
+      "name": "independent-limitation-review.json",
+      "source": "target/completion159/project-legacy/independent-limitation-review.json",
+      "bytes": 2779,
+      "sha256": "777963a64543611475659286e9d9d0d44f754b2f75a65f87c4285be7da9a067f"
+    }
+  ],
+  "sourceOrRuntimeChanged": false,
+  "limits": "Evidence/design preservation only; proposed source repairs are not integrated or runtime qualified."
+}

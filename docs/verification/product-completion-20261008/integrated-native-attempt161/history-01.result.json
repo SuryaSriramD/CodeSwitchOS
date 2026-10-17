@@ -1,0 +1,53 @@
+{
+  "name": "history-01",
+  "exactTest": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_does_not_classify_damaged_public_inventory",
+  "crate": "codeswitch-storage",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_does_not_classify_damaged_public_inventory",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--exact",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-16T11:46:41.954Z",
+  "finishedAt": "2026-10-16T11:47:15.113Z",
+  "durationMs": 33159,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logBytes": 1076,
+  "logSha256": "97d0b38198a761fbe8ade98bfd5165b3af09a9cf3682707d6343d88fa0f7bdce",
+  "nativeResults": {
+    "expected": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_does_not_classify_damaged_public_inventory",
+    "announced": [
+      1
+    ],
+    "selected": [
+      "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_does_not_classify_damaged_public_inventory"
+    ],
+    "summaries": [
+      {
+        "outcome": "ok",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0,
+        "measured": 0,
+        "filtered": 1124,
+        "duration": "0.55s"
+      }
+    ],
+    "passed": true
+  },
+  "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+}

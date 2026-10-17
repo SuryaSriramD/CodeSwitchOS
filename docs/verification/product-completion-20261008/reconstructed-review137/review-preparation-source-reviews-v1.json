@@ -1,0 +1,17 @@
+{
+  "nativeDiscovery": {
+    "patchSha256": "3da647ad7e9a36c514fc4e7f6f2a02d6b332ed1b7413bd608923c710c58a0a4a",
+    "reviewer": "git_recovery",
+    "result": "clear by source inspection",
+    "scope": "12 retained service controls; each registry4active+32recent plus terminal is bounded below512, map released before observer polling, actual owner exact Stop/ACK, no new worker/inference",
+    "runtimeTests": "not run by reviewer"
+  },
+  "frontendV1": {
+    "patchSha256": "19b0361a5c340d932f0f6a31d86db3f4eb99cd7d5c2f5906c044990a6b2605ed",
+    "reviewer": "storage_recovery",
+    "result": "one functional gap",
+    "finding": "No manual exact ACK for native-proven noWorkerStarted omission, although native permits safe no-effect ACK",
+    "otherScope": "original identity, independent Stop, missing-row uncertainty, remount and late replies appeared consistent",
+    "resolution": "review-preparation-ui-v2.patch adds exact omission ACK and rendered regression; further source review pending"
+  }
+}

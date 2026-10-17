@@ -1,0 +1,29 @@
+{
+  "kind": "Syntax-only check of reviewed native167 final verifier",
+  "recordedAt": "2026-10-16T17:20:42.514784+00:00",
+  "command": [
+    "/opt/homebrew/bin/node",
+    "--check",
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion167/final-evidence-verifier-v1.mjs"
+  ],
+  "exitCode": 0,
+  "stdout": "",
+  "stderr": "",
+  "verifier": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion167/final-evidence-verifier-v1.mjs",
+    "bytes": 13046,
+    "sha256": "4035f2f8904def8e8fc27108db587be7ec62f63679ea070a0a86c29239814175"
+  },
+  "manifest": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion167/final-evidence-verifier-manifest-v1.json",
+    "bytes": 1369,
+    "sha256": "c00d4d62766815417346e3ede2e8b4cc9851c59e508ad759902cdfca319ba761"
+  },
+  "sourceReview": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion167/final-verifier-review/review-v1.json",
+    "bytes": 6464,
+    "sha256": "d737f84eff2ae738f291e31ca1da271a8e330bba699074d73c1496b8b4335071"
+  },
+  "runtimeAuditExecuted": false,
+  "limits": "Node --check only; no imports evaluated, live artifact reads, source snapshots, native/Cargo/browser/process/host actions or active runner changes."
+}

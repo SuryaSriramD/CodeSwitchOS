@@ -1,0 +1,62 @@
+{
+  "kind": "independent source-only design audit review",
+  "reviewer": "/root/review_recovery",
+  "date": "2026-10-15",
+  "scope": "Step 1 / BASE-03; option C intent revision one only",
+  "audit": "target/completion143/remaining-read-audit/audit.md",
+  "auditSha256": "63cae797e2d54a6c9d0d8b7244f851d9e273b527d85becb9a94aa851d2c32d0e",
+  "sourceManifestSha256": "fe465e2360ce69db381f0f472e36b18427748a1a9ebcebe72e7d2f5f8b4b1fff",
+  "result": "audit and bounded design clear; implementation requires its own review",
+  "blockers": [],
+  "sourceHashesVerified": 13,
+  "findings": [
+    {
+      "area": "repeated proof chain",
+      "assessment": "The primary and later index helpers for intent1 use the same connection, command and charge callback. Both perform original, anchor, authenticated Q, full footprint and optional content/absence authentication. The necessary distinct selected-write comparisons remain. Optional content decoding is not claimed to occur for the unchanged-execution valid records."
+    },
+    {
+      "area": "structural call counts",
+      "assessment": "For present originals the complete helper counts are intent1=2, intent2=1, positive1=4, positive2=3, restricted1=5, restricted2=4. Combining intent1 only yields 1,1,3,2,4,3 respectively. These are source-level complete helper invocations, not SQL/crypto counts or measured elapsed time."
+    },
+    {
+      "area": "closed minimal selection",
+      "assessment": "The new entry derives canonical intent1 primary/command/index from experiment UUID, authenticates the supplied primary against its protected original, derives the exact mandatory index from canonical non-nil request/attempt UUIDs and validated binding digest, and validates both selected writes before returning historical Receipt. No arbitrary write keys, optional companion, caller proof, cache or authority type is needed."
+    },
+    {
+      "area": "whole footprint",
+      "assessment": "Keep footprint reference authentication, exact original/current private projection equality, application ownership, bounded nonempty write count, sorted uniqueness, every write shape/revision progression, exactly one matching primary, and execution-content relation. Matching only the selected primary/index entries is insufficient. Damaged unrelated entries must remain rejected."
+    },
+    {
+      "area": "distinct public-index obligations",
+      "assessment": "Keep later expected fixed inventory object, namespace fingerprint, command/event/index census relations and exact resource associations. Historical selected-index digest authentication does not replace those public inventory checks. Legacy and inventoried recipes remain distinct."
+    },
+    {
+      "area": "budgets and temporal boundaries",
+      "assessment": "Share the existing aggregate charge callback; account for all retained reads/decode/derived-index work and bound every retained value. Remove only charges attributable to eliminated work, and require final charge(0) after both selected checks and complete content/absence authentication. No bundle or proof survives the lower read or transport boundary. Outer source-stamp, restoration, original Stop and deadline checks remain unchanged."
+    }
+  ],
+  "agreedImplementationRefinements": [
+    "Prefer &rusqlite::Transaction for the new combined helper. The smallest threading changes are signature-only changes to intent::read_original, positive::read_original and private positive::read_original_with_intent; all inspected production callers and the one direct budget fixture already hold actual transactions.",
+    "If factoring the general single-write helper, retain its existing selected-write-before-content ordering: a module-private whole-proof stage, selected validator, and content/absence/final-charge stage can serve both paths. No generic callback or arbitrary batch API should escape.",
+    "Any new authenticated internal proof container remains module-private and non-Clone/non-Serde/non-storable within one invocation. This restriction does not change existing Receipt serialization/cloning as historical data.",
+    "The fixed intent reader retains all canonical UUID/hash/field validation and recipe construction even if index derivation occurs earlier. Document first-error ordering changes limited to the new intent1 path."
+  ],
+  "requiredEvidenceBeforeIntegration": [
+    "Fresh repeated standalone/nested reads with exact direct-Q or complete-helper count semantics clearly identified.",
+    "Coherently wrong or omitted index recipe; changed public index inventory/resource relation; damaged unrelated footprint entry; original/Q/anchor/footprint/content/index corruption; corruption between successful calls; zero writes.",
+    "Combined-helper terminal charge rejection and aggregate-byte rejection that accounts for retained work, plus unchanged source-change/Stop/deadline regressions.",
+    "Fresh original no-outer-EOF and positive-prerequisite execution without deadline/assertion/heartbeat changes. Structural duplication alone does not establish performance improvement."
+  ],
+  "verification": {
+    "rootSourceEdits": false,
+    "implementationIncluded": false,
+    "cargo": "not run",
+    "testsOrTiming": "not run",
+    "newAuthorityOrFeatureActivation": false
+  },
+  "limits": [
+    "This is design/source review, not approval of an unseen implementation.",
+    "Native143 is an ongoing parent-owned batch; no full result or resolved deadline is inferred.",
+    "Parent owns integration scope and Progress.md recording."
+  ]
+}

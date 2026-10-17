@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-15T17:00:57.697255+00:00",
+  "scope": "Read-only BASE-03 endpoint review; source/log snapshots only; Progress is a point-in-time instruction snapshot, not another tracker.",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "5dd31c5223accebb3c1b6e6adb3346607d811d0b26b8fbc81e29f32f785688f4",
+      "bytes": 2094
+    },
+    {
+      "path": "Progress.md",
+      "sha256": "a00eb903ac67a00956311553b691e2117f1dff7d8eb956a72551d80c5fd69e1e",
+      "bytes": 952532
+    },
+    {
+      "path": "docs/design/ordinary-endpoint-route-assessment.md",
+      "sha256": "3b5c9a2fe5a00958710bd37ba684e6d858e38ea8a020367bcb6c638747ff1e08",
+      "bytes": 6044
+    },
+    {
+      "path": "docs/design/ordinary-endpoint-fileport-probe.md",
+      "sha256": "afbfa5941546b16369f340bf514b547b02432478c41ae4b02d0eabf9083e1d29",
+      "bytes": 4639
+    },
+    {
+      "path": "target/completion143/endpoint-audit/audit-v3.md",
+      "sha256": "75afcac4613e8fabe719c3b819368a074998f5069dd2e21139bf0fa338a07ffa",
+      "bytes": 13067
+    },
+    {
+      "path": "target/completion149/endpoint-address-evidence/audit-v3.json",
+      "sha256": "363e01f79812401ca0e1955385022bac07eda009e4f293f2a9978fec8cf06c86",
+      "bytes": 7406
+    },
+    {
+      "path": "target/completion149/endpoint-address-evidence/source-manifest-v2.json",
+      "sha256": "6f7cf21044f2ca3640502850209c923b3fc9ee8e7bd0af6d5e3ddf5685a75ae4",
+      "bytes": 5693
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261015/qualification-command-audit.json",
+      "sha256": "7594a813fc6efb038291d3a4177a88ad83f207b2455565f1b344af91165fa208",
+      "bytes": 15626
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt131/native-full.log",
+      "sha256": "13c4b6b80a9bcc366716285f0dd0e66df683e25a155b4bc2502d0b30e6c932f9",
+      "bytes": 827686
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt55/runner-egress-v2-process.log",
+      "sha256": "ac64684a06dcc6a83099689de117321f6ef3df340ad5dced5e2f0e093a8315b6",
+      "bytes": 1579
+    },
+    {
+      "path": "crates/runner/tests/egress_canary.rs",
+      "sha256": "574e104874fb453f1259273d2b19ed815d2420594a07bcbc76d6429ef523acd6",
+      "bytes": 10145
+    },
+    {
+      "path": "crates/runner/tests/egress_canary_v2.rs",
+      "sha256": "ee34968e6bbbb735da242b92811da67906f0be1abcd077a46f9f6eec5c23c55b",
+      "bytes": 11389
+    },
+    {
+      "path": "crates/runner/src/startup_canary.rs",
+      "sha256": "253628eb761a2385f354aa585b8a6453d37312f76bd92212f6f6a62795f5e5f6",
+      "bytes": 10763
+    },
+    {
+      "path": "crates/runner/src/egress_canary.rs",
+      "sha256": "a6592a5c55d5a57a7f51dc037906a51b0a98c9b5b053581678daa3fbc3f9e606",
+      "bytes": 12540
+    },
+    {
+      "path": "crates/runner/src/egress_canary_v2.rs",
+      "sha256": "89c349d57f7b5f34a3b07574fde82f2e891525e602ae0a519492fbd55c053909",
+      "bytes": 9778
+    },
+    {
+      "path": "crates/runner/src/egress_canary_v2_collector.rs",
+      "sha256": "d4b7a7739e019acc7437dcbda5ecf1c73e70396ddbf688759fdfd957083dc372",
+      "bytes": 4989
+    },
+    {
+      "path": "crates/providers/src/ordinary_egress_recipe.rs",
+      "sha256": "536eeaa778870b77c4ddc67bbbb76c177940250d7977b61ee0822bf6f05b1b84",
+      "bytes": 2182
+    },
+    {
+      "path": "crates/providers/src/ordinary_egress_guard.sb",
+      "sha256": "e5eda6cb8b543c1ce900069d4757bede1d7fa130526a9954625dc31b04d031d7",
+      "bytes": 1908
+    },
+    {
+      "path": "crates/providers/src/ordinary_coordinator_recipe.rs",
+      "sha256": "209b40abff2e5ace2a80ddb0f001bc3fa03617e366f83b338091025ec9a65afd",
+      "bytes": 3296
+    },
+    {
+      "path": "crates/providers/src/ordinary_coordinator_guard.sb",
+      "sha256": "7509bacada141a87aab795c6b09a2890f3e013b432fbe096a8900f35729bf4f0",
+      "bytes": 2065
+    },
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+      "sha256": "98fe78579724f0b8918c80ae5176e15f4891875c4fcc4d07d364ab5aa127db60",
+      "bytes": 19723
+    },
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_probe.c",
+      "sha256": "8c515049cdcb06dd5a507e76ba03691c6d30b9226a717dc05de7e8605e9b5f65",
+      "bytes": 5353
+    },
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_probe.rs",
+      "sha256": "22c109db2857a6ce5f93e29bba3a40cd87246ebc630cfaa6bc7f0bb015263ccc",
+      "bytes": 15862
+    },
+    {
+      "path": "target/completion143/endpoint-fd-control/manifest.json",
+      "sha256": "a4f62e35939cbf7a3b66793b6783d9208017548c421f03bbc80e0582537e34e2",
+      "bytes": 2732
+    },
+    {
+      "path": "target/completion143/endpoint-fd-control/fd-control-fixture.c",
+      "sha256": "9290d5f1cfcf86b13385770fd40587ff51fa238e5df2696c743b582b663b72ce",
+      "bytes": 18910
+    },
+    {
+      "path": "target/completion143/endpoint-fd-control/fd-control-probe.c",
+      "sha256": "f9f80e3bea8367a8a8fde9c4415cb106debe672e420e2a7bf32740b996f58ba7",
+      "bytes": 5355
+    },
+    {
+      "path": "target/completion143/endpoint-fd-control/run-1/result.json",
+      "sha256": "d340850eda17318375c93e535c34f9498f8af81dc6514b28b754d2101e0ef947",
+      "bytes": 5300
+    },
+    {
+      "path": "target/completion143/endpoint-fd-control/run-1/probe.log",
+      "sha256": "ffa0af4f7816d67335de7c8e487ea02b30aec7e21f39ee62131d398dc2c5ad0f",
+      "bytes": 77
+    }
+  ]
+}

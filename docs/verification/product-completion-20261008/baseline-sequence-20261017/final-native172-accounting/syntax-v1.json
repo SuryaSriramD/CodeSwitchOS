@@ -1,0 +1,12 @@
+{
+  "command": [
+    "node",
+    "--check",
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion172/final-accounting/final-native-accounting-v1.mjs"
+  ],
+  "exitCode": 0,
+  "output": "",
+  "toolChunk": "f52557",
+  "scriptSha256": "9d673e635b395f20ce015bc8484db1a8409d19f0a32678ed92879f0e99c78838",
+  "limitations": "Syntax only. Accounting script and parser have not executed against live, final, historical or synthetic native output."
+}

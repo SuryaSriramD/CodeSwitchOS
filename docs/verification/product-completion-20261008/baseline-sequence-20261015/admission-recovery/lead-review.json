@@ -1,0 +1,12 @@
+{
+  "scope": "Step1 BASE-03; test-only affected finite disconnect and explicit original receipt recovery",
+  "patchSha256": "4463f6e2ebc9f653a3bae5bf2ccc9a080d538977ba5cbfb9e16c7a28053b7057",
+  "reviewSha256": "29be8d364619dc8ee90935ade80728e68538405b0aa63724d022667ea3f6d0ea",
+  "decision": "integrated after native151 final stable snapshot; two separately reviewed pieces of one bounded admission regression increment",
+  "checks": {
+    "exactBaseAndDependencyHashes": "passed",
+    "strictApply": "passed",
+    "exactIntegratedHashes": "passed"
+  },
+  "runtime": "pending native152 original three cases, finite-scan and protected-original regressions"
+}

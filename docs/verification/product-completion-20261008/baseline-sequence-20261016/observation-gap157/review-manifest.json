@@ -1,0 +1,22 @@
+{
+  "entries": [
+    {
+      "path": "independent-stall-review.json",
+      "source": "target/completion157/qualification-stall-review/independent-review.json",
+      "bytes": 6304,
+      "sha256": "57b9e87ff5be946003de035dff3ba85365c9b32469fef763f3f71b5e3256bfc3"
+    },
+    {
+      "path": "continuation-observation.json",
+      "source": "target/completion157/qualification-stall-review/continuation-observation-addendum.json",
+      "bytes": 1522,
+      "sha256": "2e93def4102fc04775b4d73ac49409a2e08cfcd2ca76fb09092c10633e03e517"
+    },
+    {
+      "path": "fixture-stall-review.json",
+      "source": "target/completion157/orchestrator-failure-triage/stall-review-v1.json",
+      "bytes": 11767,
+      "sha256": "286507736944af187db64ad636ace751d11db71c687c2a3873af5abb640be8a2"
+    }
+  ]
+}

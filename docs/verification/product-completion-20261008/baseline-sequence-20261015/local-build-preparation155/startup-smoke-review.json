@@ -1,0 +1,354 @@
+{
+  "schemaVersion": 1,
+  "kind": "bounded-source-review",
+  "workItem": "BASE-02",
+  "createdAt": "2026-10-15T17:25:40.426300+00:00",
+  "profile": "core-beta-20261005-0c05941-workbench",
+  "scope": "Normal launch of an identified new debug candidate, then Context and saved-history inspection; no Send, continuation, permission answer, provider sign-in, task/terminal launch, review/evaluation or recovery mutation selected.",
+  "verdict": {
+    "automaticProviderInferenceOrResumeFound": false,
+    "automaticReviewerInferenceFound": false,
+    "sourceLevelInferenceBlockerForBoundedSmoke": false,
+    "strictlyReadOnlyStartup": false,
+    "zeroProviderProcessStartup": false,
+    "runtimeQualified": false
+  },
+  "findings": [
+    {
+      "id": "startup",
+      "conclusion": "The automatic renderer action opens the native store once from a verified cold choice. Native startup retains the application lock, authenticates any upgrade backup, opens/migrates storage, begins a fresh Core, restores pending capture metadata, then starts recovery and inbox metadata workers. It does not recreate a chat or reviewer process owner.",
+      "sources": [
+        "useAutomaticWorkspaceStartup.ts:24",
+        "lib.rs:1003",
+        "lib.rs:1096",
+        "lib.rs:1127",
+        "project_capture.rs:92"
+      ]
+    },
+    {
+      "id": "interrupted-turn",
+      "conclusion": "For legacy storage, opening ChatService turns active phases into Interrupted and expires all unresolved requests, explicitly saying the turn was not restarted. The new live active map is empty. Already-interrupted history stays historical. Core restart fences unreleased execution leases and marks dispatched work unknown; restored handoff verification/source settlement cannot authorize continuation. A fresh answer to an old permission request fails without a current live owner. Exact already-recorded reply lookup is history, not a recreated transport.",
+      "sources": [
+        "direct_chat.rs:493",
+        "direct_chat.rs:535",
+        "direct_chat.rs:559",
+        "direct_chat.rs:2191",
+        "direct_chat_continuation.rs:339",
+        "execution.rs:696"
+      ]
+    },
+    {
+      "id": "refresh",
+      "conclusion": "Chat mounting and uncertain-turn polling call refresh/status. Preparation discovery may read original status or acknowledge exact metadata cleanup; it never resubmits an original Send. continuePreparation is a separate explicit action. Activated archive status uses read-only routing, while frozen storage refuses; its constructor also has an empty active map. No automatic inference is reconstructed from saved history.",
+      "sources": [
+        "DirectConversation.tsx:208",
+        "direct-chat-owner.ts:388",
+        "direct-chat-owner.ts:582",
+        "direct-chat-owner.ts:614",
+        "direct_chat_archive_status.rs:58",
+        "direct_chat_archive_service.rs:89"
+      ]
+    },
+    {
+      "id": "background-jobs",
+      "conclusion": "Startup recovery interrupts obsolete approval metadata and reconciles authenticated context/worker history; inbox polling routes saved observations and coalesces supervisor-trigger records. Both report execution unavailable and neither dispatches a provider. Pending capture and assignment-workspace restore are metadata-only. The reviewer task table starts empty; genuine review launch requires a retained native task plus QualifiedReviewerRegistration, with no positive production caller or IPC start issuer. Optional automatic review enqueue follows newly persisted terminal/task observations, creates queue metadata only, and does not run on historical evidence search.",
+      "sources": [
+        "startup_recovery.rs:492",
+        "startup_recovery.rs:588",
+        "team_inbox_pump.rs:149",
+        "team_inbox_pump.rs:335",
+        "workspace_executor.rs:349",
+        "native_activity_learning_reviewer.rs:206",
+        "ide_task_evidence.rs:475",
+        "ide_terminal_evidence.rs:118"
+      ]
+    },
+    {
+      "id": "automatic-provider-probes",
+      "conclusion": "Ordinary startup automatically probes both provider versions. An active chat additionally inspects its selected supported runtime with --version and Codex login status or Claude auth status --json. When signed in, its model selector can automatically spawn Codex app-server or Claude stream-json discovery. The emitted control protocol is Codex initialize/initialized/account-read(refreshToken:false)/model-list or Claude initialize; no prompt, thread/turn start, session resume or review input is emitted in this discovery path. Discovery has a 15-second deadline and cleanup. This is source-level intent, not a guarantee about all side effects inside an installed third-party CLI.",
+      "sources": [
+        "App.tsx:482",
+        "lib.rs:686",
+        "discovery.rs:22",
+        "direct_chat.rs:691",
+        "DirectConversation.tsx:193",
+        "direct_chat_models.rs:286",
+        "direct_chat_claude.rs:4"
+      ]
+    },
+    {
+      "id": "context-history",
+      "conclusion": "Context mounting refreshes saved plan/team observation lanes; supported history panels search and read exact saved evidence. Native process history explicitly cannot resume or rerun its process. Legacy chat history lookup does not canonicalize the project root; therefore the known missing temporary repositories do not by themselves require recreation to read that history. Current source authentication/project visibility must still succeed.",
+      "sources": [
+        "App.tsx:820",
+        "NativeTeamWorkspace.tsx:50",
+        "native-team-workspace-owner.ts:74",
+        "ImportedHistoryContext.tsx:14",
+        "NativeProcessEvidence.tsx:40",
+        "direct_chat.rs:650"
+      ]
+    }
+  ],
+  "smokeConditions": [
+    "Use the explicitly named debug verification profile and verify its window title; profile parsing rejects release-build usage. This profile has separate native directories but derives its key from the ordinary app Keychain master; separate webview data isolation is not established.",
+    "Limit UI interaction to startup, Context navigation and exact saved-history reads. Do not answer/resume/retry the historical interrupted turn, send a message, select Continue prepared message, launch terminal/tasks, or select recovery/conversion/export mutations.",
+    "A history-only UI smoke permits normal startup bookkeeping/upgrade backup and the automatic non-inference probes described above. If the requirement is zero provider subprocess/authentication/network activity or byte-for-byte unchanged storage, ordinary startup does not meet it.",
+    "No source-based replay blocker was found. Actual startup still depends on the profile lock, Keychain availability, authenticated compatible storage/backup and successful current-history reads. Their state was not inspected; any failure is a smoke failure or limitation, never evidence permitting retry/resume of old work."
+  ],
+  "verification": {
+    "performed": [
+      "Read AGENTS.md and current Progress.md scope/baseline",
+      "Read startup-reachable source and exact automatic call boundaries",
+      "Computed local source SHA-256 manifest"
+    ],
+    "notPerformed": [
+      "No source or Progress edit",
+      "No Cargo, build, test or running-suite poll",
+      "No application/UI launch",
+      "No credential, Keychain or profile database access",
+      "No provider call or network probe"
+    ],
+    "limits": [
+      "Source review only; does not qualify the new binary or installed profile",
+      "The supplied historical interrupted-unknown state is contextual evidence, not reread from the database",
+      "No general security or complete third-party CLI side-effect audit"
+    ]
+  },
+  "sourceManifest": [
+    {
+      "path": "apps/desktop/src-tauri/src/application_profile.rs",
+      "sha256": "200bf40153ddeef32e46eeb3ee4eefee8d0ea3df02c2b1bc2b6f3c42ca8a851b",
+      "sourceReferences": [
+        "profile_from 8-31: debug-only validated profile",
+        "ownership_directory/key 79-126: isolated native directory, derived master Keychain key"
+      ]
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lib.rs",
+      "sha256": "15b84a46a3f008473c0e943403e693b57e440aa17e363fbcdff4b49c391523b9",
+      "sourceReferences": [
+        "open_service 1003-1144: ownership, safe upgrade, fresh Core, two metadata jobs",
+        "provider_readiness 686-706",
+        "run/setup 1168-1218"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/useAutomaticWorkspaceStartup.ts",
+      "sha256": "3a65695917c04f5f83e5a6c5ee99ea3163db7b36ae01310205b1213fea559fc6",
+      "sourceReferences": [
+        "24-60: one cold open, no automatic retry"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/App.tsx",
+      "sha256": "35019ee882e54420aeb83424142b00e53d3d473e370dbce53e543164f027da1a",
+      "sourceReferences": [
+        "414-517: startup/status/readiness",
+        "820-824: Context route"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/DirectConversation.tsx",
+      "sha256": "765ab4e548dbcb13cca67788f5bc119a6467ca2565505553364c547c37d5fa5a",
+      "sourceReferences": [
+        "193-216: automatic status and conditional model discovery"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/direct-chat-owner.ts",
+      "sha256": "d5fe0bcf65a1e35dbf2563cb3c7aa36426ffc3b969c7b3d9e3c282c941d034b5",
+      "sourceReferences": [
+        "388-442: refresh",
+        "582-619: recovery versus explicit continuation"
+      ]
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat.rs",
+      "sha256": "a99ca2de6b9729694f9f9fa37133aca6f9f02d9faaa150e1b18bf2408e572b09",
+      "sourceReferences": [
+        "493-588: recovered journal/empty active map",
+        "650-682: history path does not require repository canonicalization",
+        "691-815: version/account status",
+        "2191-2253: old reply requires live owner for new answer"
+      ]
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_continuation.rs",
+      "sha256": "34dceedda246a7617ca2d0a2a033c29832b9848b9f23216e1c258c1f80585349",
+      "sourceReferences": [
+        "339-366: invalidate restored handoff authority"
+      ]
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_service.rs",
+      "sha256": "6e4a57cfc7dedb50f17b8d0887c6f95bf717b328934309962a67c4f574ea20a3",
+      "sourceReferences": [
+        "68-112: archive constructor creates no active workers"
+      ]
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_status.rs",
+      "sha256": "e0258e1e00f7dd948d0436cff890a364c862ce4ac4a7a5e2beced5248b63ef05",
+      "sourceReferences": [
+        "12-88: legacy/frozen/activated read routing"
+      ]
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_models.rs",
+      "sha256": "693e502a42fbc27aa33f8dcb882cec228e590757461a555529c878c48b3d7222",
+      "sourceReferences": [
+        "143-201: conditional discovery/cache",
+        "286-464: bounded control-only protocol"
+      ]
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_claude.rs",
+      "sha256": "c37d0ea03fd4b2fecd5c136ef6da7a07c1c0e99bf8b1d3d05e37a66d691ccb65",
+      "sourceReferences": [
+        "4-44: auth status probe"
+      ]
+    },
+    {
+      "path": "crates/providers/src/discovery.rs",
+      "sha256": "89a19070025ab821da77e69734d2859bcabc46d8dece7ad8d347f10419444e13",
+      "sourceReferences": [
+        "22-96: version-only readiness probes"
+      ]
+    },
+    {
+      "path": "crates/orchestrator/src/execution.rs",
+      "sha256": "aaf582d5888666106d28066c3d0d095abe044903e2f64433080e7030fde4af8f",
+      "sourceReferences": [
+        "696-759: fresh Core fences unresolved prior ownership"
+      ]
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/recovery.rs",
+      "sha256": "c443640a241899331297e78e36f3d2c26e980f8d8d030ffddef86fc75d4e2021",
+      "sourceReferences": [
+        "CoreBackend and run: startup-recovery metadata calls only"
+      ]
+    },
+    {
+      "path": "crates/orchestrator/src/startup_recovery.rs",
+      "sha256": "4ba2a75825895489df4f6350a2b569613d77786b16744a84cd1aa65d8202b232",
+      "sourceReferences": [
+        "1-2: bounded bookkeeping service",
+        "492-667: approval/context/history reconciliation without provider input",
+        "730: execution_available false"
+      ]
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/inbox_ingestion.rs",
+      "sha256": "b7c6fc709a1e258b140f6daafd1c9640f218bb1218420cbc48c75bee03389f98",
+      "sourceReferences": [
+        "82-95: exact poll_team_inboxes backend",
+        "124-209: retained automatic metadata worker"
+      ]
+    },
+    {
+      "path": "crates/orchestrator/src/team_inbox_pump.rs",
+      "sha256": "61342a975eb79f5188b245b7399000a38e864af97d1e6972b5d1f6086f3eb80e",
+      "sourceReferences": [
+        "149-235: bounded metadata poll, execution_available false",
+        "335-375: coalesced trigger metadata"
+      ]
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/project_capture.rs",
+      "sha256": "0458d6dd9f883af0a7779cc75618fb6849b4539dacc28505f16757097f197886",
+      "sourceReferences": [
+        "90-110: pending capture metadata restore, running None"
+      ]
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/workspace_executor.rs",
+      "sha256": "251b850d80b85e045b0fbcd30e2ff043bc9f9974da779999419c22e100aed16f",
+      "sourceReferences": [
+        "349-365: metadata-only restore"
+      ]
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity.rs",
+      "sha256": "d305b3fd783aca9fd1f5a7baf66810a9d06c610688aa22c78789122ba2b9fdc2",
+      "sourceReferences": [
+        "299-319: empty reviewer controls/tasks"
+      ]
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_learning_reviewer.rs",
+      "sha256": "73b81ac8b89e4b56a5c0be293aef2b7dc7f793796e7f6909e17da50b61300120",
+      "sourceReferences": [
+        "1-3: no IPC start/issuer",
+        "78-171: native retained owner",
+        "206-214: qualified registration required, no positive production caller"
+      ]
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/learning_review.rs",
+      "sha256": "e77cbf97745f00f12db6ef4b186d9867e8cfcbe03cdb5a9f39bff4d64c885a48",
+      "sourceReferences": [
+        "1-45: explicit metadata IPC only"
+      ]
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/ide_task_evidence.rs",
+      "sha256": "4b2df75ad0d1650d9df6b6454929b3b39835a2b23cdad1e46c8fdea9a0fc8a5f",
+      "sourceReferences": [
+        "475-486: optional metadata enqueue after actual new terminal evidence"
+      ]
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/ide_terminal_evidence.rs",
+      "sha256": "883b1ba0bec0fd7a517bebf01c92964189ad1cdb6f57f8ba2d68b392616cd3cc",
+      "sourceReferences": [
+        "118-150: optional metadata enqueue after new persisted observation"
+      ]
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/ide_review_enqueue.rs",
+      "sha256": "a19367e7e0ea25b5906a5b1ecc24e0aed2943e388ee078cc67e4a49053f0b2a0",
+      "sourceReferences": [
+        "194-300: retained bounded metadata worker",
+        "452-503: queue preparation, not inference"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/NativeTeamWorkspace.tsx",
+      "sha256": "53e08455d1c28ceb0ebf26652906649c154af9c91995760ed5bea44c12ec0b6c",
+      "sourceReferences": [
+        "50-60: Context mount reads owner"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/native-team-workspace-owner.ts",
+      "sha256": "657f258f448733e3a8363167a9fa5e592effb7bd5a1e084480b502f36af253c5",
+      "sourceReferences": [
+        "68-110: read-only lanes"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/ImportedHistoryContext.tsx",
+      "sha256": "30c00c1c8a80ae38e67fa480ae65b5bffc4b1fc057974a750983979bb96a2884",
+      "sourceReferences": [
+        "14-16: evidence panels",
+        "30-49: explicit saved selection/preview reads"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/NativeProcessEvidence.tsx",
+      "sha256": "65ef8b0944be19e69ee4490253bd06d593a2c1fcedceb641d255f73db1856928",
+      "sourceReferences": [
+        "40-58: search/exact reads",
+        "103: no resume/rerun"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/ChatArchive.tsx",
+      "sha256": "b931b7f46872681a1c0a22991f61504ee5eca9359fd46f344a1b4484802cb8ac",
+      "sourceReferences": [
+        "38-79: explicit search/read/recovery controls"
+      ]
+    }
+  ]
+}

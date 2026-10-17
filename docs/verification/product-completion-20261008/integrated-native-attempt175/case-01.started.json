@@ -1,0 +1,20 @@
+{
+  "name": "case-01",
+  "test": "native_activity::learning_review::tests::altered_original_request_and_poisoned_reply_never_release_retained_resources",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::learning_review::tests::altered_original_request_and_poisoned_reply_never_release_retained_resources",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T12:30:06.346Z"
+}

@@ -54,6 +54,15 @@ pub(super) fn commit<T: Serialize>(
     project: Uuid,
     write: Write<'_, T>,
 ) -> Result<()> {
+    commit_controlled(service, gate, project, write, None)
+}
+pub(super) fn commit_controlled<T: Serialize>(
+    service: &CoordinatorService,
+    gate: &DispatchGuard<'_>,
+    project: Uuid,
+    write: Write<'_, T>,
+    control: Option<&codeswitch_storage::ReviewerEnqueueControl<'_>>,
+) -> Result<()> {
     let Write {
         key,
         revision,
@@ -87,9 +96,26 @@ pub(super) fn commit<T: Serialize>(
         return Err(unavailable());
     }
     let receipt = if key.starts_with("learning.review.job.v1.") {
-        service.store.commit_reviewer_job_with_dispatch(
-            gate, project, key, revision, command, &value, updates, &guards, &inventory,
-        )
+        if let Some(control) = control {
+            service.store.commit_reviewer_job_controlled_with_dispatch(
+                gate,
+                codeswitch_storage::ReviewerJobWrite {
+                    project,
+                    name: key,
+                    revision,
+                    command,
+                    value: &value,
+                    updates,
+                    guards: &guards,
+                    inventory: &inventory,
+                },
+                control,
+            )
+        } else {
+            service.store.commit_reviewer_job_with_dispatch(
+                gate, project, key, revision, command, &value, updates, &guards, &inventory,
+            )
+        }
     } else {
         service.store.commit_with_inventory_with_dispatch(
             gate,

@@ -901,13 +901,13 @@ impl ReadBudget {
     }
     fn check(&self) -> Result<()> {
         if Instant::now() >= self.deadline {
-            #[cfg(test)]
-            eprintln!(
-                "inventory ReadBudget expired: bytes={} byte_limit_reached={} deadline_overrun={:?}",
+            #[cfg(any(test, feature = "fault-injection"))]
+            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!(
+                "inventory ReadBudget expired: bytes={} byte_limit_reached={} deadline_overrun={:?}\n",
                 self.bytes,
                 self.byte_limit_reached,
                 Instant::now().saturating_duration_since(self.deadline)
-            );
+            ));
             Err(Error::InvalidInput)
         } else {
             Ok(())
@@ -918,6 +918,11 @@ impl ReadBudget {
         let next = self.bytes.checked_add(n).filter(|n| *n <= READ_BYTES);
         let Some(next) = next else {
             self.byte_limit_reached = true;
+            #[cfg(any(test, feature = "fault-injection"))]
+            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!(
+                "inventory ReadBudget bytes refused: prior_bytes={} requested_bytes={} byte_limit={}\n",
+                self.bytes, n, READ_BYTES
+            ));
             return Err(Error::InvalidInput);
         };
         self.bytes = next;

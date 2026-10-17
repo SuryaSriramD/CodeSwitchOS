@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-15T14:08:05.401019+00:00",
+  "scope": "Step1 BASE-03 test-only admission fixture prerequisites and damaged-current refusal oracle",
+  "patchSha256": "2eb08e5081899d6e09507fd2e09a3cd59e9ac19dec33fd725dd6b7215e7551f8",
+  "files": [
+    {
+      "path": "crates/orchestrator/tests/admission/tool_approvals.rs",
+      "baseSha256": "65e366ab3e5abcef2f2e7387f71e72f7f001535a401987928d829e31dfd87254",
+      "sourceSha256": "36bf193177ded7ff84d82898a9eb7af590dc9dbb0c8ee05dc0591206de274909"
+    }
+  ],
+  "diagnosis": {
+    "path": "target/completion143/admission-expiry-audit/audit.json",
+    "sha256": "b54550b7f652546c4486c370fc5c5d25b72e0eeab240170ae32293e70e8ecd65",
+    "groups": [
+      "A: actual-pipe prerequisite ordering",
+      "B: cold positive user-scope context",
+      "C: independent rename/navigation refresh",
+      "D: intentionally damaged current-proof refusal"
+    ]
+  },
+  "changes": [
+    "Move only actual_pipe ApproveOnce qualification before native_session/submit. Original4s approval,5s loop and runner policy remain unchanged; Deny branch remains unqualified.",
+    "Extract existing genuine Provider/Admission inspection setup verbatim and reuse for positive scope replacement/narrowing on the exact new Store. Existing1000 page bound unchanged. Revoke keeps its original binding and never receives this positive refresh.",
+    "After independent rename/navigation/narrowing, require original Provider/Admission proof unavailable, then complete genuine original-Store inspection. Reuse the same original live token/deadline, with no changed decision pin or automatic dispatch.",
+    "Deliberate wrong/missing/later-scope projection still blocks prepare/claim. Current authenticated snapshot must return the exact integrity refusal. Retain protected original decision receipt equality; add unchanged physical command/event/outbox counts, unchanged damaged current bytes, explicit missing attempted claim receipt, and original Intent/no-claim shape only as negative fixture bytes."
+  ],
+  "validation": {
+    "rustfmt": "passed on isolated source",
+    "rootBaseUnchanged": "checked before package creation",
+    "cargo": "not run",
+    "runtime": "not run",
+    "independentReview": "pending"
+  },
+  "untouchedFailures": [
+    "provider_current1000-page exhaustion or missing final completion check (parent separate diagnostic)",
+    "native queue-revocation Runner(FinishTimeout)",
+    "artifact dependency-invalidation census IntegrityFailed",
+    "original no-outer-EOF deadline and endpoint cases"
+  ],
+  "limits": [
+    "No production source, shared support helper, deadline, assertion bypass, activation fence or authority changes.",
+    "Real inspections may still fail or exceed original live approval bounds; this patch does not claim they pass.",
+    "No automatic inference or native operation is added; parent owns integration/runtime qualification/Progress.md."
+  ]
+}

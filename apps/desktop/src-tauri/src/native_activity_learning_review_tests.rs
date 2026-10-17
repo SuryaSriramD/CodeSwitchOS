@@ -224,8 +224,29 @@ fn stop_of_actual_store_blocked_original_prevents_metadata_write_without_replace
     let task = admit(&f.activity, &f.runtime, request.clone()).unwrap();
     let store = f.store();
     let gate = store.dispatch_guard().unwrap();
+    // Keep the original off its runtime until the retained join observer has
+    // taken its handle and released the reply slot.
+    let runtime = f.runtime.lock().unwrap();
     task.spawn().unwrap();
     let end = Instant::now() + Duration::from_secs(5);
+    while !task
+        .slot
+        .try_lock()
+        .is_ok_and(|slot| slot.joining && slot.handle.is_none())
+    {
+        assert!(
+            Instant::now() < end,
+            "original join observer did not take its handle"
+        );
+        std::thread::yield_now();
+    }
+    assert!(
+        Instant::now() < end,
+        "original join observer did not take its handle"
+    );
+    drop(runtime);
+    // The observer now waits on the original native join and cannot take the
+    // slot again before the original returns. Both waits share one deadline.
     // Runtime is acquired before the reply slot. Wait for the slot that the
     // original retains across its actual Store wait; runtime alone leaves a
     // scheduling interval where status can still return a pending view.
@@ -236,11 +257,14 @@ fn stop_of_actual_store_blocked_original_prevents_metadata_write_without_replace
         );
         std::thread::yield_now();
     }
+    assert!(
+        Instant::now() < end,
+        "original never reached its Store wait"
+    );
     assert!(f.runtime.try_lock().is_err());
     stop(&f.activity, request.request_id).unwrap();
-    // The retained join observer can briefly own the same reply slot before
-    // the original worker takes it. A responsive pending view is truthful;
-    // neither that view nor slot contention means this original has settled.
+    // Status stays nonblocking. A pending view must retain the stopped
+    // original without publishing a result before its actual join.
     if let Ok(pending) = status(&f.activity, request.request_id) {
         assert_eq!(pending.request_id, request.request_id);
         assert_eq!(pending.project, request.operation.project());

@@ -1,0 +1,60 @@
+--- prepare176-v1.mjs
++++ prepare176-v2.mjs
+@@ -29,10 +29,10 @@
+   const bytes = await readFile(resolve(root, path));
+   assert(hash(bytes) === digest, `Changed evidence: ${path}`); return bytes;
+ }
+-const configPath = resolve(dirname(fileURLToPath(import.meta.url)), process.argv[2] ?? 'configuration-v1.json');
++const configPath = resolve(dirname(fileURLToPath(import.meta.url)), process.argv[2] ?? 'configuration-v2.json');
+ const configBytes = await readFile(configPath), config = JSON.parse(configBytes);
+ assert(config.prepareEnabled === true, 'Disabled preparation: actual final172 evidence and lead activation required.');
+-assert(process.argv.length <= 3, 'Use prepare176-v1.mjs [reviewed-configuration.json].');
++assert(process.argv.length <= 3, 'Use prepare176-v2.mjs [reviewed-configuration.json].');
+ const controller = new AbortController(), interruptSignals = [];
+ const onInt = () => { interruptSignals.push('SIGINT'); controller.abort(); };
+ const onTerm = () => { interruptSignals.push('SIGTERM'); controller.abort(); };
+@@ -56,24 +56,38 @@
+   const accepted = JSON.parse(await pinned('docs/verification/product-completion-20261008/integrated-native-attempt171/source-after.json', config.accepted171.sourceAfterSha256));
+   validateSnapshot(accepted);
+   assert(accepted.sha256 === '7cc573269367f58f9549a79ede9073b7c9466e2a0361ce445e7b2167bb2971ab' && accepted.identitySha256 === '8abe41dce73ceb4035350cb413bbffa82473665d941a7008485562c311647394' && accepted.inputs.length === 2314, 'Accepted171 source identity differs.');
+-  const predecessor = {};
+-  for (const name of ['source-before.json', 'source-after.json', 'result.json', 'checks.json', 'native.result.json', 'settlement.json']) {
++  const predecessor = {}; // Original failed172 remains failed; only independently settled custody permits this separate preparation.
++  for (const name of ['source-before.json', 'source-after.json', 'result.json', 'checks.json', 'native.result.json', 'final-process-observation.json', 'settlement.json']) {
+     predecessor[name] = JSON.parse(await pinned(`${previous}/${name}`, config.final172[name]));
+   }
+   const outer = JSON.parse(await pinned('target/completion172/outer-result.json', config.final172['outer-result.json']));
+   const before = predecessor['source-before.json'], after = predecessor['source-after.json'];
+   validateSnapshot(before); validateSnapshot(after); unchanged(before, after); unchanged(accepted, after);
+   const result = predecessor['result.json'], checks = predecessor['checks.json'], native = predecessor['native.result.json'], settled = predecessor['settlement.json'];
+-  assert(result.schema === 1 && ['passed', 'failed'].includes(result.status) && result.sourceStable === true && result.interrupted === false && !result.recoveryRequired && typeof result.finishedAt === 'string' && result.checksPath === `${previous}/checks.json`, 'Final172 is not a complete known stable outcome.');
++  assert(result.schema === 1 && result.status === 'failed' && result.sourceStable === true && result.interrupted === false && result.recoveryRequired === true && typeof result.finishedAt === 'string' && result.checksPath === `${previous}/checks.json`, 'Original failed172 source/recovery outcome differs.');
+   assert(same(outer.result, result) && !outer.error && outer.interrupted === false && same(outer.signals, []), 'Final172 outer outcome is unknown or interrupted.');
+   const suiteNames = ['format', 'clippy', 'msrv', 'native', 'packaging', 'typecheck', 'frontend', 'ide-services', 'editor-browser', 'build'];
+   assert(Array.isArray(checks) && checks.length === 11 && same(checks.slice(0, 10).map(check => check.name), suiteNames), 'Final172 check selection differs.');
+-  for (const check of checks.slice(0, 10)) assert(['passed', 'failed'].includes(check.status) && Number.isInteger(check.exitCode) && check.exitCode >= 0 && check.interrupted === false && check.signal === null && !check.spawnError && !check.processOutcomeUnknown, 'Final172 contains an unrun or unknown process outcome.');
+-  assert(same(native, checks[3]) && [0, 101].includes(native.exitCode) && same(native.command, ['node', 'scripts/native.mjs', 'cargo', 'test', '--workspace', '--no-fail-fast', '--locked', '--', '--test-threads=1']), 'Original172 native result differs or lacks a known terminal exit.');
++  const expectedExits = [0, 0, 0, 101, 0, 0, 0, 0, 70];
++  for (const [index, check] of checks.slice(0, 9).entries()) assert(check.status === (expectedExits[index] === 0 ? 'passed' : 'failed') && check.exitCode === expectedExits[index] && check.interrupted === false && check.signal === null && !check.spawnError && !check.processOutcomeUnknown, 'Final172 completed suite outcome differs or is unknown.');
++  assert(same(checks[9], { name: 'build', command: ['pnpm', 'build'], scope: 'Desktop frontend production build; no signed application is produced', status: 'not-run', reason: 'Browser fixture ownership is unresolved; reconcile retained owner evidence before another suite.' }), 'Original172 build must remain exactly not-run.');
++  assert(same(checks[8].command, ['pnpm', 'test:editor-browser']), 'Original172 browser command differs.');
++  assert(same(native, checks[3]) && native.exitCode === 101 && same(native.command, ['node', 'scripts/native.mjs', 'cargo', 'test', '--workspace', '--no-fail-fast', '--locked', '--', '--test-threads=1']), 'Original172 native result differs or lacks a known terminal exit.');
++  const nativeLog = await pinned(`${previous}/native.log`, config.final172['native.log']);
++  assert(native.evidence.length === 1 && native.evidence[0].path === `${previous}/native.log` && native.evidence[0].sha256 === hash(nativeLog) && same(native.nativeResults, { summaries: 50, passed: 6199, failed: 7, ignored: 23, failedSummaries: 3, valid: false }), 'Original172 native log/outcomes differ.');
++  const observedOwners = predecessor['final-process-observation.json'];
++  assert(observedOwners.psExit === 0 && same(observedOwners.matches, []) && same(observedOwners.signalsSent, []) && observedOwners.originalGroup === 63650 && observedOwners.recordedOwnerIds.includes(62667), 'Original172 independent owner observation differs.');
++  const recovery = settled.browserRecovery;
++  assert(recovery?.status === 'settled' && recovery.originalRecoveryRequired === true && recovery.buildRemainsNotRun === true && recovery.actualChildPid === 62667 && recovery.actualParentPid === 62666 && recovery.noBrowserOrServerAcquired === true, 'Original172 browser recovery is not explicitly settled.');
++  assert(recovery.reportPath === `${previous}/browser-failure/report.json` && recovery.reportSha256 === config.final172['browser-failure/report.json'] && recovery.ownerResultPath === `${previous}/browser-failure/owner-result.json` && recovery.ownerResultSha256 === config.final172['browser-failure/owner-result.json'], 'Browser recovery evidence identities differ.');
++  const browserReport = JSON.parse(await pinned(recovery.reportPath, recovery.reportSha256));
++  const browserOwner = JSON.parse(await pinned(recovery.ownerResultPath, recovery.ownerResultSha256));
++  assert(browserReport.status === 'failed' && browserReport.passed === false && browserReport.incomplete === true && browserReport.harnessError.startsWith("Error: Cannot find module 'playwright'\n") && browserReport.cleanup?.outcome === 'settled' && same(browserReport.cleanup.resources, []) && browserReport.cleanup.pendingOperations === 0 && same(browserReport.phases, []) && same(browserReport.bootstrap.map(row => row.stage), ['source_capture_started', 'source_capture_completed']) && browserReport.source?.beforeRecorded === true && browserReport.source.sha256 === after.sha256 && browserReport.source.identitySha256 === after.identitySha256, 'Original browser failure/empty cleanup/source evidence differs.');
++  assert(browserOwner.status === 'failed' && browserOwner.incomplete === true && browserOwner.childPid === 62667 && browserOwner.childClosed === true && browserOwner.exitCode === 1 && browserOwner.signal === null && browserOwner.interrupted === false && same(browserOwner.signals, []), 'Original browser child terminal evidence differs.');
+   const integrity = checks[10];
+   assert(integrity.name === 'Source identity remained unchanged' && integrity.status === 'passed' && integrity.evidence.some(item => item.path === `${previous}/source-before.json` && item.sha256 === config.final172['source-before.json']) && integrity.evidence.some(item => item.path === `${previous}/source-after.json` && item.sha256 === config.final172['source-after.json']), 'Final172 source integrity evidence differs.');
+   assert((checks.every(check => check.status === 'passed') ? 'passed' : 'failed') === result.status, 'Final172 aggregate outcome differs.');
+-  assert(settled.actualOuterSession === 71041 && settled.actualOuterExit === (result.status === 'passed' ? 0 : 1) && settled.sourceStable === true && settled.sourceSha256 === after.sha256 && settled.sourceIdentitySha256 === after.identitySha256 && settled.processObservation?.psExit === 0 && same(settled.processObservation.matches, []), 'Actual original172 outer/independent owner settlement missing.');
++  assert(settled.actualOuterSession === 71041 && settled.actualOuterExit === 1 && settled.sourceStable === true && settled.sourceSha256 === after.sha256 && settled.sourceIdentitySha256 === after.identitySha256 && settled.processObservation?.psExit === 0 && same(settled.processObservation.matches, []), 'Actual original172 outer/independent owner settlement missing.');
+   assert(!controller.signal.aborted && !existsSync(priorFence), 'Interrupted or original172 active before output creation.');
+   assert(await realpath(dirname(output)) === dirname(output), 'Evidence parent must be canonical.');
+   await mkdir(output, { mode: 0o700 }); outputCreated = true; // Exclusive: never reuse an attempt.

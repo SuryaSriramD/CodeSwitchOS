@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "reviewedUtc": "2026-10-15T14:18:56.493560+00:00",
+  "reviewer": "git_recovery",
+  "scope": "Step1 BASE-03 independent source review",
+  "patchSha256": "03da0c81196e06d396ac00945dda9147861dbe3dfad6aa73987f6b87550d87fd",
+  "status": "clear within stated scope",
+  "findings": [],
+  "checks": [
+    "Verified exact patch/source/base/root hashes and git apply --check --whitespace=error-all.",
+    "Six added spans use fixed labels and cfg(test); permit, workspace, configuration, intent, positive-control and restricted-source calls keep the same arguments and order.",
+    "Each existing question-mark propagation, missing-source conversion and paired state validator remains in its original relative order. Blocks return the same owned values without extending evidence across boundaries.",
+    "All trailing current-state comparisons, after_live_read hook, scope.check_unchanged, drop(scope), final Stop/deadline check and return are byte-identical.",
+    "All Duration expressions remain identical. Original test, three-second deadline and Stop controls are untouched.",
+    "Existing recorder retains at most16 labels and8 errors; actual call sites now have14 distinct timing labels, including cancel and stoppingPoll. New spans all use transport:false, so they do not update the transport-gap clock.",
+    "The recorder logs no output in the timed boundary; drop only accumulates bounded test-thread metadata. No production cache, authority or transport behavior is added."
+  ],
+  "limitations": [
+    "Source review only: no Cargo/runtime tests or performance qualification.",
+    "Instrumentation has small measurement overhead; stage totals include their existing validators and error paths, and are diagnostic rather than a speedup claim."
+  ],
+  "rootEdits": false,
+  "cargoRun": false,
+  "runtimeRun": false
+}

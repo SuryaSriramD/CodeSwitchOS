@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-16T12:39:05.854396+00:00",
+  "workItem": "BASE-03",
+  "selectedExperiment": "fixed-shadow-feasibility-v1",
+  "native162Settled": true,
+  "noConcurrentRuntimeLane": true,
+  "ownerSha256": "e0ca3b47edc53225d1b0d7798a2515597d35d3c28e2c5ebf8eda95c7a64eea57",
+  "syntax": "node --check passed",
+  "configSha256": "6292f4fd74448d91051f2a5417f428a47cdb0eafa99caa51e19329037a18d52f",
+  "changes": "separate config launchEnabled false to true and exact review reference only; original retained",
+  "durabilityLimit": "exclusive synchronous owner records are not fsync-backed; actual result/outer exit and separate settlement required",
+  "scope": "exact one-process 6+6 feasibility only; no host configuration or external connection; no automatic retry"
+}

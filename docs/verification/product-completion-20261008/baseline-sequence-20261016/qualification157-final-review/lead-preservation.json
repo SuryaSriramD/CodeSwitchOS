@@ -1,0 +1,36 @@
+{
+  "createdAt": "2026-10-16T07:13:10.156172+00:00",
+  "scope": "Completed157 independent evidence review; no repair integration or new test execution.",
+  "files": [
+    {
+      "file": "review.json",
+      "original": "target/completion157/final-review/review.json",
+      "sha256": "4670a5ce36466a6b28bd1a698ef7198df437b41a638a2833995223137c4f917a",
+      "bytes": 17163
+    },
+    {
+      "file": "manifest.json",
+      "original": "target/completion157/final-review/manifest.json",
+      "sha256": "91ec67e6aca161d13e3614a69f26950c6e089f0444ef83fc155df29d103c5cf3",
+      "bytes": 6315
+    },
+    {
+      "file": "native-targets.json",
+      "original": "target/completion157/final-review/native-targets.json",
+      "sha256": "92c52cd78255ec308a326bfdc10b95bf9b165b1fcfc862343995c95d5491be6d",
+      "bytes": 36466
+    },
+    {
+      "file": "editor-browser-report.json",
+      "original": "target/completion157/final-review/editor-browser-report.json",
+      "sha256": "7fba239732a48b33219e341de380f3bdae5a9b6ffa0ddc14c2066a1a7e66f50d",
+      "bytes": 24507
+    },
+    {
+      "file": "parser-first-attempt.json",
+      "original": "target/completion157/final-review/parser-first-attempt.json",
+      "sha256": "b89bd97b7f7e6dd2abba1c03d5360f179ff81ecdca17c09a1ad41e29c5fe9058",
+      "bytes": 466
+    }
+  ]
+}

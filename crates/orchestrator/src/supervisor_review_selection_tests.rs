@@ -29,7 +29,7 @@ impl Desktop {
         let mut fixture = Fixture::new(ChargeExposure::SubscriptionOnly, 4);
         let service = CoordinatorService::new(Store::open(fixture.path(), &[97; 32]).unwrap());
         let project = service
-            .open_project(
+            .open_project_fixture(
                 &fixture.session,
                 &OpenProjectRequest {
                     command_id: "selected-project".into(),
@@ -367,7 +367,7 @@ fn navigation_and_same_core_plan_stop_reject_old_selection() {
     let other = f.fixture.directory.path().join("other");
     std::fs::create_dir(&other).unwrap();
     f.service
-        .open_project(
+        .open_project_fixture(
             &f.fixture.session,
             &OpenProjectRequest {
                 command_id: "navigation".into(),
@@ -569,7 +569,7 @@ fn well_shaped_original_selection_requires_exact_reserved_source_event() {
         std::fs::create_dir(&path).unwrap();
         let project = f
             .service
-            .open_project(
+            .open_project_fixture(
                 &f.fixture.session,
                 &OpenProjectRequest {
                     command_id: "second-original-project".into(),

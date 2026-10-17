@@ -1,0 +1,92 @@
+{
+  "at": "2026-10-16T16:37:30.835961+00:00",
+  "kind": "read-only exact original native167 runtime observation",
+  "originalOwnersStillLive": [
+    {
+      "pid": 84272,
+      "ppid": 2003,
+      "pgid": 84272,
+      "started": "Fri Oct 16 21:31:44 2026",
+      "state": "Ss",
+      "executable": "node"
+    },
+    {
+      "pid": 84273,
+      "ppid": 84272,
+      "pgid": 84272,
+      "started": "Fri Oct 16 21:31:44 2026",
+      "state": "S",
+      "executable": "/usr/bin/caffeinate"
+    },
+    {
+      "pid": 86176,
+      "ppid": 84272,
+      "pgid": 84272,
+      "started": "Fri Oct 16 21:34:36 2026",
+      "state": "S",
+      "executable": "node"
+    },
+    {
+      "pid": 86200,
+      "ppid": 86176,
+      "pgid": 84272,
+      "started": "Fri Oct 16 21:34:38 2026",
+      "state": "S",
+      "executable": "/Users/suryasriramduvvuri/.rustup/toolchains/stable-aarch64-apple-darwin/bin/cargo"
+    },
+    {
+      "pid": 86201,
+      "ppid": 86200,
+      "pgid": 84272,
+      "started": "Fri Oct 16 21:34:38 2026",
+      "state": "R",
+      "executable": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b"
+    }
+  ],
+  "ownedTreeOrGroup": [
+    {
+      "pid": 84272,
+      "ppid": 2003,
+      "pgid": 84272,
+      "started": "Fri Oct 16 21:31:44 2026",
+      "state": "Ss",
+      "executable": "node"
+    },
+    {
+      "pid": 84273,
+      "ppid": 84272,
+      "pgid": 84272,
+      "started": "Fri Oct 16 21:31:44 2026",
+      "state": "S",
+      "executable": "/usr/bin/caffeinate"
+    },
+    {
+      "pid": 86176,
+      "ppid": 84272,
+      "pgid": 84272,
+      "started": "Fri Oct 16 21:34:36 2026",
+      "state": "S",
+      "executable": "node"
+    },
+    {
+      "pid": 86200,
+      "ppid": 86176,
+      "pgid": 84272,
+      "started": "Fri Oct 16 21:34:38 2026",
+      "state": "S",
+      "executable": "/Users/suryasriramduvvuri/.rustup/toolchains/stable-aarch64-apple-darwin/bin/cargo"
+    },
+    {
+      "pid": 86201,
+      "ppid": 86200,
+      "pgid": 84272,
+      "started": "Fri Oct 16 21:34:38 2026",
+      "state": "R",
+      "executable": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b"
+    }
+  ],
+  "originalSession": 40897,
+  "sessionConfirmedLive": true,
+  "noSignalOrMutation": true,
+  "finalAcceptance": false
+}

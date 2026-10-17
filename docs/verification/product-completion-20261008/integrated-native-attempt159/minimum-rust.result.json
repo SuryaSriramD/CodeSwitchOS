@@ -1,0 +1,24 @@
+{
+  "name": "minimum-rust",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "+1.88.0",
+    "check",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked"
+  ],
+  "startedAt": "2026-10-16T10:37:01.991Z",
+  "finishedAt": "2026-10-16T10:38:11.418Z",
+  "durationMs": 69426,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "8e2eedf656c3161611cc70544c4d696c5774d6e346ceed76bf05722ea154ac60",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

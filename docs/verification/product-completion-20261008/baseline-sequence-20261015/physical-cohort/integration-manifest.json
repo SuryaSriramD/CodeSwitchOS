@@ -1,0 +1,102 @@
+{
+  "scope": "One BASE-03 physical-only cohort increment; not integrated or runtime verified yet",
+  "sourceDirectory": "integrated-source-v2",
+  "files": [
+    {
+      "path": "crates/storage/src/execution_receipts_namespace_census.rs",
+      "beforeSha256": "fec1e696788609dd4988380c82d980cd301fa35c8cff82c9a8c6d606e76cd0a4",
+      "afterSha256": "82de073ca1cacc24bb3a01931a86d371f33d9356fd5d72059501dfd78d3df7d9",
+      "package": "storage-cohort"
+    },
+    {
+      "path": "crates/storage/src/namespace_current.rs",
+      "beforeSha256": "d09f593c19bb8c2128aab437f527b2b91625165aef08d492b06de09232b12044",
+      "afterSha256": "a706a1ffbeb9b41efbb5a9a84dc8af6e9d5bc3f5fc3c89af79e57448ef86fd1b",
+      "package": "storage-cohort",
+      "exportMerge": true
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "beforeSha256": "65d8f8f9e580ad00325e40d0b6ea600bc0bf4a00ca32108da1bf2bc3ced023d7",
+      "afterSha256": "17189ba4a255b5ebf0ea86f0aa393e90c6e606b8c12b694fafbb9a1aaff69de4",
+      "package": "storage-cohort",
+      "exportMerge": true
+    },
+    {
+      "path": "crates/storage/src/namespace_cohort.rs",
+      "beforeSha256": null,
+      "afterSha256": "210c8d04363f6d716b8c956647b122531449d11c397905c284595ac09dd9bc98",
+      "package": "storage-cohort"
+    },
+    {
+      "path": "crates/storage/src/namespace_cohort_tests.rs",
+      "beforeSha256": null,
+      "afterSha256": "dc862df80183eb7f9cf27884bc14f0a8e6b6c8fb78303aaf98e21ccad11ccc69",
+      "package": "storage-cohort"
+    },
+    {
+      "path": "crates/storage/src/namespace_desktop_selection.rs",
+      "beforeSha256": "170c9f559cec6a6207a2b5936f7ad8cfd300df992b7524749416d5814addada3",
+      "afterSha256": "d5d6c421fea55a1f747dd76de498061b8df3c137bbdb7e890a8a5618ef4b6cbc",
+      "package": "desktop-cohort"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection_tests.rs",
+      "beforeSha256": "a5fb15c329ea3ff1613ba8759a175241e44b1e5c8d56d26bba0f953c312a9cda",
+      "afterSha256": "878a1cce6aee6241330236ca3ded78b8841d49485ec11abf49446457c58410f2",
+      "package": "desktop-cohort"
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection.rs",
+      "beforeSha256": "ae64bcd1f039d703cdf65f09bddf922350e6858a8ca1acb32c6a90b281650f9a",
+      "afterSha256": "9a060e5209af014c8883323eca16690730dcc93df578a6691b8b846f2b4cba78",
+      "package": "desktop-cohort"
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection_tests.rs",
+      "beforeSha256": "755952c24bb5d2d2789ff10e819cfdb5cb5afee6f6a33353293c4b9a8665d0bd",
+      "afterSha256": "31a545c86b7578dc9ac3c757c86fa2e0d0f03229c08f711dd2855db69ee982eb",
+      "package": "desktop-cohort"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/census_allowance.rs",
+      "beforeSha256": "44702ca2ab6a0d790639e76bae7f79f151091cde46e64a7144613b0783a05d3e",
+      "afterSha256": "7ec2cd71145b018a878a7e0e35e95e3c8960bc7b36fbcfc36b0f614efb8be5c6",
+      "package": "admission-pair"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/tool_approvals.rs",
+      "beforeSha256": "901d12f912e3be7d666a960b8a37907538c21260d6750762f46315db419eb5f3",
+      "afterSha256": "d50372b0ec7a27502aab293b6ecc9fa23ad2cbc787ec5515e3a5a0e4ca48cef2",
+      "package": "admission-pair"
+    }
+  ],
+  "packages": [
+    {
+      "package": "storage-cohort",
+      "manifest": "target/completion154/storage-cohort/source-manifest-v2.json",
+      "manifestSha256": "2ae85a6e9a42e0ae69d1f04f4df712f20573f02e9e1889bf658269fa1bc0829a",
+      "patchSha256": "539ac03c86dacfd43a2c82ceaad53c1386f9fe2a0d907ac5daa68c0c62cd7ef8"
+    },
+    {
+      "package": "desktop-cohort",
+      "manifest": "target/completion154/desktop-cohort/manifest-v2.json",
+      "manifestSha256": "7a9d2628f9058e2cd6fdfa4795e07c7efe29f1fac8880b9c9a7b5d94ac2ccf98",
+      "patchSha256": "c9002674705434bd07f06b9e46132e8054e0f47cd6fb978976c942218a0f0062"
+    },
+    {
+      "package": "admission-pair",
+      "manifest": "target/completion154/admission-pair/manifest.json",
+      "manifestSha256": "c4c1a0c87a2f4d596d769e32b35d52eed3ba4c02f49498167fd6b13011f9ef9d",
+      "patchSha256": "8c6e7ba6477750243f6b4f9ae0fd91f6fc63d659925471cbaa04781c657b92e6"
+    }
+  ],
+  "combinedPatchSha256": "db6d1e5a1bfa0f3e63583ded3b706f3ebecd0a52eb29262f7ce756e51f851c84",
+  "mergedExportsDeltaSha256": "c13deb71a4404fa9bbe70d4c3774805f662afb137241c9fcd7aa4fe5e656ccfc",
+  "checks": [
+    "all package patch and final source hashes",
+    "all current root base hashes including absent new files",
+    "strict combined git apply check"
+  ],
+  "initialAssembly": "Stopped before root edits when desktop source-v1 did not match v2 manifest; corrected explicit sourceDirectory in this fresh assembly. Original partial target folder retained."
+}

@@ -1,0 +1,14 @@
+{
+  "scope": "BASE-03 existing failed fixture diagnostics only",
+  "patchSha256": "602d94c94c9037f404553f7eca634b635a0c0a8c7503362ffc2e5478deae69aa",
+  "files": [
+    {
+      "path": "crates/orchestrator/tests/support/provider_current.rs",
+      "baseSha256": "055733d74d8cddfe4e81ffdf469d3f542dc4e40e8020906596f442f06a450aba",
+      "sourceSha256": "ed651ee418382381fb0720469450439612153ee05777959d106c571cba2a3167"
+    }
+  ],
+  "change": "Check real final progress after the last allowed provider advance; retain final typed completeness/interruption/original/physical counts on both existing failure paths. The existing 1000 advances, real inspection methods and native/approval deadlines are unchanged.",
+  "runtime": "not run; source isolated from active native144",
+  "sourceReview": "pending"
+}

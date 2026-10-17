@@ -1,0 +1,2386 @@
+{
+  "kind": "immutable-read-only-recovery-package-inspection",
+  "workItem": "BASE-01",
+  "createdAt": "2026-10-17T08:20:34.612145+00:00",
+  "reviewer": "/root/browser_recovery",
+  "input": {
+    "path": "Progress.md",
+    "sha256": "f46ff8ebe393aa22b098df016e1aa87cc4c223670cca9574b61ecd25957aec96",
+    "scopeBoundary": "Before ## Archived implementation plan",
+    "explicitTargetReferences": 21
+  },
+  "scope": "Only explicit Progress target references, associated exact manifests/reviews and named preservation copies. No recursive target/docs scan, live-log audit, source snapshot, source/index edit, copying or execution.",
+  "explicitTargetReferences": [
+    {
+      "progressLine": 136,
+      "path": "target/completion172/active-native",
+      "inspection": "Live ownership fence, not a recovery package; not inspected."
+    },
+    {
+      "progressLine": 156,
+      "path": "target/completion171/initialization-diagnostics/integration-v2.json",
+      "observation": {
+        "path": "target/completion171/initialization-diagnostics/integration-v2.json",
+        "exists": true,
+        "bytes": 1117,
+        "sha256": "f972f4e8b1d65567f1913262a0099ce7f8887558235ec784e790d2024986b60b",
+        "mode": "0o700"
+      }
+    },
+    {
+      "progressLine": 158,
+      "path": "target/completion171/initialization-diagnostics/manifest-v2.json",
+      "observation": {
+        "path": "target/completion171/initialization-diagnostics/manifest-v2.json",
+        "exists": true,
+        "bytes": 2720,
+        "sha256": "649ff294fc8b54ff37773e7048e0244b7f51f185afebc830ff858496e0ff9139",
+        "mode": "0o700"
+      }
+    },
+    {
+      "progressLine": 158,
+      "path": "target/completion171/initialization-diagnostics/independent-review-v2.json",
+      "observation": {
+        "path": "target/completion171/initialization-diagnostics/independent-review-v2.json",
+        "exists": true,
+        "bytes": 3014,
+        "sha256": "ec5d063c7da1a8cd6a8d3a7f7eb1c7b626f961cc5521c44bed0d39bb102daca9",
+        "mode": "0o700"
+      }
+    },
+    {
+      "progressLine": 168,
+      "path": "target/completion171/initialization-diagnostics/manifest-v1.json",
+      "observation": {
+        "path": "target/completion171/initialization-diagnostics/manifest-v1.json",
+        "exists": true,
+        "bytes": 1815,
+        "sha256": "4c465d1fb1c78701189e13642f7b2251b84a992bde2ba552fa933f1db458e817",
+        "mode": "0o700"
+      }
+    },
+    {
+      "progressLine": 168,
+      "path": "target/completion171/initialization-diagnostics/independent-review-v1.json",
+      "observation": {
+        "path": "target/completion171/initialization-diagnostics/independent-review-v1.json",
+        "exists": true,
+        "bytes": 5240,
+        "sha256": "a8ca3e966f651ddb807976614e2d2b9e8400f9054a41a666926d6dbfc2e597da",
+        "mode": "0o700"
+      }
+    },
+    {
+      "progressLine": 174,
+      "path": "target/completion170/runner/retry1-activation.json",
+      "observation": {
+        "path": "target/completion170/runner/retry1-activation.json",
+        "exists": true,
+        "bytes": 670,
+        "sha256": "18451e58064d28cee3a3e23bcd35cc16d1d4f74ca1e793d0a288bfea6e20376d",
+        "mode": "0o700"
+      }
+    },
+    {
+      "progressLine": 178,
+      "path": "target/completion170/profile-diagnostics/integration-v2.json",
+      "observation": {
+        "path": "target/completion170/profile-diagnostics/integration-v2.json",
+        "exists": true,
+        "bytes": 1377,
+        "sha256": "37a4b585cfbb92cba7b3fed1337b9778d1943b3c29f4e94968dcb296705ca7b3",
+        "mode": "0o700"
+      }
+    },
+    {
+      "progressLine": 178,
+      "path": "target/completion170/profile-diagnostics/independent-review-v2.json",
+      "observation": {
+        "path": "target/completion170/profile-diagnostics/independent-review-v2.json",
+        "exists": true,
+        "bytes": 7026,
+        "sha256": "69b196e848a5867b15170f2fbc67ab2426ede1e1fc3f0e584cb74a531d232812",
+        "mode": "0o700"
+      }
+    },
+    {
+      "progressLine": 180,
+      "path": "target/completion170/runner/independent-runner-review-v1.json",
+      "observation": {
+        "path": "target/completion170/runner/independent-runner-review-v1.json",
+        "exists": true,
+        "bytes": 6240,
+        "sha256": "b05ee89e68a59bf43ddb918c8dc23cdb3e668d52b68397c0a86de831a2787225",
+        "mode": "0o700"
+      }
+    },
+    {
+      "progressLine": 180,
+      "path": "target/completion170/runner/activation.json",
+      "observation": {
+        "path": "target/completion170/runner/activation.json",
+        "exists": true,
+        "bytes": 513,
+        "sha256": "ebbb449212389aab92d09d4c5d0fd5b43525e6d3ff2fe7abe677994d0c400fce",
+        "mode": "0o700"
+      }
+    },
+    {
+      "progressLine": 198,
+      "path": "target/completion170/profile-diagnostics/checkout.json",
+      "observation": {
+        "path": "target/completion170/profile-diagnostics/checkout.json",
+        "exists": true,
+        "bytes": 746,
+        "sha256": "b58f708b1815363e87c87fa06ff4ed8e7408152e6263607ae4aece923cc43411",
+        "mode": "0o700"
+      }
+    },
+    {
+      "progressLine": 200,
+      "path": "target/completion170/profile-diagnostics/independent-review-v2.json",
+      "observation": {
+        "path": "target/completion170/profile-diagnostics/independent-review-v2.json",
+        "exists": true,
+        "bytes": 7026,
+        "sha256": "69b196e848a5867b15170f2fbc67ab2426ede1e1fc3f0e584cb74a531d232812",
+        "mode": "0o700"
+      }
+    },
+    {
+      "progressLine": 220,
+      "path": "target/completion167/{supervisor-triage,consumption-triage,check-timeout-triage}",
+      "inspection": "Grouped directory reference; no exact manifest or artifact name, not expanded."
+    },
+    {
+      "progressLine": 456,
+      "path": "target/completion160/browser-overdue-review/static-diagnosis.json",
+      "observation": {
+        "path": "target/completion160/browser-overdue-review/static-diagnosis.json",
+        "exists": true,
+        "bytes": 15893,
+        "sha256": "a0e038ba7296a9a22a14330afc8b0961e114f6f7477dcda40f8cc2eadc628f61",
+        "mode": "0o700"
+      }
+    },
+    {
+      "progressLine": 468,
+      "path": "target/completion160/ack-reference-repair/findings.json",
+      "observation": {
+        "path": "target/completion160/ack-reference-repair/findings.json",
+        "exists": true,
+        "bytes": 7211,
+        "sha256": "a780add872bb9693896d901d7b4822b7cbb359542cfd6b43e55cc6c2897f0bbd",
+        "mode": "0o700"
+      }
+    },
+    {
+      "progressLine": 468,
+      "path": "target/completion160/ack-reference-repair/manifest.json",
+      "observation": {
+        "path": "target/completion160/ack-reference-repair/manifest.json",
+        "exists": true,
+        "bytes": 3005,
+        "sha256": "d4474a2e82bc83182548aa01a69bad6448b5908c23425d6a908197abb664fa5d",
+        "mode": "0o700"
+      }
+    },
+    {
+      "progressLine": 470,
+      "path": "target/completion161/manifest.json",
+      "observation": {
+        "path": "target/completion161/manifest.json",
+        "exists": true,
+        "bytes": 864,
+        "sha256": "799cb6a8239d486effba3b152b01c495b88f6ca91382ea6792b6d26fd6fdd924",
+        "mode": "0o700"
+      }
+    },
+    {
+      "progressLine": 470,
+      "path": "target/completion160/capacity-recovery/diagnostic-v5-manifest.json",
+      "observation": {
+        "path": "target/completion160/capacity-recovery/diagnostic-v5-manifest.json",
+        "exists": true,
+        "bytes": 10368,
+        "sha256": "1350301968922c8f8b71430a83e0e66d5e7935dacd67cc9dcf19bbfd0082c530",
+        "mode": "0o700"
+      }
+    },
+    {
+      "progressLine": 602,
+      "path": "target/completion157/endpoint-native-parser",
+      "observation": {
+        "path": "target/completion157/endpoint-native-parser",
+        "exists": true,
+        "kind": "directory; not enumerated"
+      }
+    },
+    {
+      "progressLine": 610,
+      "path": "target/completion157/endpoint-compiler-inspection",
+      "observation": {
+        "path": "target/completion157/endpoint-compiler-inspection",
+        "exists": true,
+        "kind": "directory; not enumerated"
+      }
+    }
+  ],
+  "verifiedPreservationRecords": [
+    {
+      "manifest": {
+        "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/preservation.json",
+        "exists": true,
+        "bytes": 4725,
+        "sha256": "ebaeab3b7188400d288235cc6535f994bbfbdcace6a2f41ba112f292793e2a39",
+        "mode": "0o700"
+      },
+      "copies": [
+        {
+          "original": {
+            "path": "target/completion173/join-fixture/base/apps/desktop/src-tauri/src/native_activity_external_broker_join_tests.rs",
+            "exists": true,
+            "bytes": 8256,
+            "sha256": "f2584fd933cce5bf7c63c8fd9fb1037c3ad081c550a150d7ebbb02ad35085c8e",
+            "mode": "0o700",
+            "expectedSha256": "f2584fd933cce5bf7c63c8fd9fb1037c3ad081c550a150d7ebbb02ad35085c8e",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/base/apps/desktop/src-tauri/src/native_activity_external_broker_join_tests.rs",
+            "exists": true,
+            "bytes": 8256,
+            "sha256": "f2584fd933cce5bf7c63c8fd9fb1037c3ad081c550a150d7ebbb02ad35085c8e",
+            "mode": "0o700",
+            "expectedSha256": "f2584fd933cce5bf7c63c8fd9fb1037c3ad081c550a150d7ebbb02ad35085c8e",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion173/join-fixture/base/apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+            "exists": true,
+            "bytes": 18416,
+            "sha256": "66f46a260376288cd32067ad6a3127810dfe7785375ecffc01646681dc1ccd2b",
+            "mode": "0o700",
+            "expectedSha256": "66f46a260376288cd32067ad6a3127810dfe7785375ecffc01646681dc1ccd2b",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/base/apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+            "exists": true,
+            "bytes": 18416,
+            "sha256": "66f46a260376288cd32067ad6a3127810dfe7785375ecffc01646681dc1ccd2b",
+            "mode": "0o700",
+            "expectedSha256": "66f46a260376288cd32067ad6a3127810dfe7785375ecffc01646681dc1ccd2b",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion173/join-fixture/clone-before/apps/desktop/src-tauri/src/native_activity_external_broker_join_tests.rs",
+            "exists": true,
+            "bytes": 8256,
+            "sha256": "f2584fd933cce5bf7c63c8fd9fb1037c3ad081c550a150d7ebbb02ad35085c8e",
+            "mode": "0o700",
+            "expectedSha256": "f2584fd933cce5bf7c63c8fd9fb1037c3ad081c550a150d7ebbb02ad35085c8e",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/clone-before/apps/desktop/src-tauri/src/native_activity_external_broker_join_tests.rs",
+            "exists": true,
+            "bytes": 8256,
+            "sha256": "f2584fd933cce5bf7c63c8fd9fb1037c3ad081c550a150d7ebbb02ad35085c8e",
+            "mode": "0o700",
+            "expectedSha256": "f2584fd933cce5bf7c63c8fd9fb1037c3ad081c550a150d7ebbb02ad35085c8e",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion173/join-fixture/clone-before/apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+            "exists": true,
+            "bytes": 18416,
+            "sha256": "66f46a260376288cd32067ad6a3127810dfe7785375ecffc01646681dc1ccd2b",
+            "mode": "0o700",
+            "expectedSha256": "66f46a260376288cd32067ad6a3127810dfe7785375ecffc01646681dc1ccd2b",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/clone-before/apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+            "exists": true,
+            "bytes": 18416,
+            "sha256": "66f46a260376288cd32067ad6a3127810dfe7785375ecffc01646681dc1ccd2b",
+            "mode": "0o700",
+            "expectedSha256": "66f46a260376288cd32067ad6a3127810dfe7785375ecffc01646681dc1ccd2b",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion173/join-fixture/clone-status-after.txt",
+            "exists": true,
+            "bytes": 341,
+            "sha256": "0e70a7c69e389fb46a75cd84eb7e038a644e31d861d9c0a08ac8ae5da8198e3e",
+            "mode": "0o700",
+            "expectedSha256": "0e70a7c69e389fb46a75cd84eb7e038a644e31d861d9c0a08ac8ae5da8198e3e",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/clone-status-after.txt",
+            "exists": true,
+            "bytes": 341,
+            "sha256": "0e70a7c69e389fb46a75cd84eb7e038a644e31d861d9c0a08ac8ae5da8198e3e",
+            "mode": "0o700",
+            "expectedSha256": "0e70a7c69e389fb46a75cd84eb7e038a644e31d861d9c0a08ac8ae5da8198e3e",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion173/join-fixture/clone-status-before.txt",
+            "exists": true,
+            "bytes": 201,
+            "sha256": "d8ef2ee86e6a81bd2f18553702050313854e978aadfcb8057fb4ab9e0e2d8db6",
+            "mode": "0o700",
+            "expectedSha256": "d8ef2ee86e6a81bd2f18553702050313854e978aadfcb8057fb4ab9e0e2d8db6",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/clone-status-before.txt",
+            "exists": true,
+            "bytes": 201,
+            "sha256": "d8ef2ee86e6a81bd2f18553702050313854e978aadfcb8057fb4ab9e0e2d8db6",
+            "mode": "0o700",
+            "expectedSha256": "d8ef2ee86e6a81bd2f18553702050313854e978aadfcb8057fb4ab9e0e2d8db6",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion173/join-fixture/independent-review-v1.json",
+            "exists": true,
+            "bytes": 6227,
+            "sha256": "1b4dea71af247ac4ff071a64d6fed3a4dd556cf79472674fb1c523757a42961d",
+            "mode": "0o700",
+            "expectedSha256": "1b4dea71af247ac4ff071a64d6fed3a4dd556cf79472674fb1c523757a42961d",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/independent-review-v1.json",
+            "exists": true,
+            "bytes": 6227,
+            "sha256": "1b4dea71af247ac4ff071a64d6fed3a4dd556cf79472674fb1c523757a42961d",
+            "mode": "0o700",
+            "expectedSha256": "1b4dea71af247ac4ff071a64d6fed3a4dd556cf79472674fb1c523757a42961d",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion173/join-fixture/join-fixture-v1.patch",
+            "exists": true,
+            "bytes": 1471,
+            "sha256": "9d252af6937fc9086c2785fe260f94089e321a8d999a85deca078060d4101fcb",
+            "mode": "0o700",
+            "expectedSha256": "9d252af6937fc9086c2785fe260f94089e321a8d999a85deca078060d4101fcb",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/join-fixture-v1.patch",
+            "exists": true,
+            "bytes": 1471,
+            "sha256": "9d252af6937fc9086c2785fe260f94089e321a8d999a85deca078060d4101fcb",
+            "mode": "0o700",
+            "expectedSha256": "9d252af6937fc9086c2785fe260f94089e321a8d999a85deca078060d4101fcb",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion173/join-fixture/manifest-v1.json",
+            "exists": true,
+            "bytes": 4278,
+            "sha256": "3e5909e43a0f830f7290af5fb224096774f8cba9352bfaebcc3a7572f2750f60",
+            "mode": "0o700",
+            "expectedSha256": "3e5909e43a0f830f7290af5fb224096774f8cba9352bfaebcc3a7572f2750f60",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/manifest-v1.json",
+            "exists": true,
+            "bytes": 4278,
+            "sha256": "3e5909e43a0f830f7290af5fb224096774f8cba9352bfaebcc3a7572f2750f60",
+            "mode": "0o700",
+            "expectedSha256": "3e5909e43a0f830f7290af5fb224096774f8cba9352bfaebcc3a7572f2750f60",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion173/join-fixture/preparation.json",
+            "exists": true,
+            "bytes": 1650,
+            "sha256": "4e82ce765762700864318c97bf573830660d279425eea701cbce7ea57f82acd9",
+            "mode": "0o700",
+            "expectedSha256": "4e82ce765762700864318c97bf573830660d279425eea701cbce7ea57f82acd9",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/preparation.json",
+            "exists": true,
+            "bytes": 1650,
+            "sha256": "4e82ce765762700864318c97bf573830660d279425eea701cbce7ea57f82acd9",
+            "mode": "0o700",
+            "expectedSha256": "4e82ce765762700864318c97bf573830660d279425eea701cbce7ea57f82acd9",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion173/join-fixture/source-v1/apps/desktop/src-tauri/src/native_activity_external_broker_join_tests.rs",
+            "exists": true,
+            "bytes": 8276,
+            "sha256": "238e2166c652a6db5faf5a1e9e7f89cca8c435bf3e578e3c5c0950285477bd72",
+            "mode": "0o700",
+            "expectedSha256": "238e2166c652a6db5faf5a1e9e7f89cca8c435bf3e578e3c5c0950285477bd72",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/source-v1/apps/desktop/src-tauri/src/native_activity_external_broker_join_tests.rs",
+            "exists": true,
+            "bytes": 8276,
+            "sha256": "238e2166c652a6db5faf5a1e9e7f89cca8c435bf3e578e3c5c0950285477bd72",
+            "mode": "0o700",
+            "expectedSha256": "238e2166c652a6db5faf5a1e9e7f89cca8c435bf3e578e3c5c0950285477bd72",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion173/join-fixture/source-v1/apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+            "exists": true,
+            "bytes": 18690,
+            "sha256": "9830ac9ff2ad8000fe6e6c2e8fddbf1fead20ac40751d2265345c5fccb0d7bd7",
+            "mode": "0o700",
+            "expectedSha256": "9830ac9ff2ad8000fe6e6c2e8fddbf1fead20ac40751d2265345c5fccb0d7bd7",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/source-v1/apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+            "exists": true,
+            "bytes": 18690,
+            "sha256": "9830ac9ff2ad8000fe6e6c2e8fddbf1fead20ac40751d2265345c5fccb0d7bd7",
+            "mode": "0o700",
+            "expectedSha256": "9830ac9ff2ad8000fe6e6c2e8fddbf1fead20ac40751d2265345c5fccb0d7bd7",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion173/join-fixture/source-validation-v1.json",
+            "exists": true,
+            "bytes": 2136,
+            "sha256": "d9936eef69d2a2170f174da7d4368d6fc1d53aa1a186ca2fdb1963ee1d42f1a7",
+            "mode": "0o700",
+            "expectedSha256": "d9936eef69d2a2170f174da7d4368d6fc1d53aa1a186ca2fdb1963ee1d42f1a7",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/source-validation-v1.json",
+            "exists": true,
+            "bytes": 2136,
+            "sha256": "d9936eef69d2a2170f174da7d4368d6fc1d53aa1a186ca2fdb1963ee1d42f1a7",
+            "mode": "0o700",
+            "expectedSha256": "d9936eef69d2a2170f174da7d4368d6fc1d53aa1a186ca2fdb1963ee1d42f1a7",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion173/join-fixture/supporting-sources-manifest-v1.json",
+            "exists": true,
+            "bytes": 1191,
+            "sha256": "d3d521e51ee3098a8a647b6d8e6bedade438275339feb4732dc8a0553e734013",
+            "mode": "0o700",
+            "expectedSha256": "d3d521e51ee3098a8a647b6d8e6bedade438275339feb4732dc8a0553e734013",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/supporting-sources-manifest-v1.json",
+            "exists": true,
+            "bytes": 1191,
+            "sha256": "d3d521e51ee3098a8a647b6d8e6bedade438275339feb4732dc8a0553e734013",
+            "mode": "0o700",
+            "expectedSha256": "d3d521e51ee3098a8a647b6d8e6bedade438275339feb4732dc8a0553e734013",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion173/join-fixture/supporting-sources-v1/apps/desktop/src-tauri/src/native_activity_external_broker.rs",
+            "exists": true,
+            "bytes": 15953,
+            "sha256": "0b460b1e6cfff6a05a140e298694fd263700a018c6fd3781544581f98e560fda",
+            "mode": "0o700",
+            "expectedSha256": "0b460b1e6cfff6a05a140e298694fd263700a018c6fd3781544581f98e560fda",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/supporting-sources-v1/apps/desktop/src-tauri/src/native_activity_external_broker.rs",
+            "exists": true,
+            "bytes": 15953,
+            "sha256": "0b460b1e6cfff6a05a140e298694fd263700a018c6fd3781544581f98e560fda",
+            "mode": "0o700",
+            "expectedSha256": "0b460b1e6cfff6a05a140e298694fd263700a018c6fd3781544581f98e560fda",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion173/join-fixture/supporting-sources-v1/apps/desktop/src-tauri/src/native_activity_external_broker_join.rs",
+            "exists": true,
+            "bytes": 3372,
+            "sha256": "0eef33c819d31fe44749613704d8a0d9b71041cc1d6599137d09e93c51388ac5",
+            "mode": "0o700",
+            "expectedSha256": "0eef33c819d31fe44749613704d8a0d9b71041cc1d6599137d09e93c51388ac5",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/supporting-sources-v1/apps/desktop/src-tauri/src/native_activity_external_broker_join.rs",
+            "exists": true,
+            "bytes": 3372,
+            "sha256": "0eef33c819d31fe44749613704d8a0d9b71041cc1d6599137d09e93c51388ac5",
+            "mode": "0o700",
+            "expectedSha256": "0eef33c819d31fe44749613704d8a0d9b71041cc1d6599137d09e93c51388ac5",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion173/join-fixture/supporting-sources-v1/apps/desktop/src-tauri/src/native_activity_external_credential.rs",
+            "exists": true,
+            "bytes": 14834,
+            "sha256": "479662329fb8dd800346db2655c078e4263ce0d5bc111d1098caf284ab7a5766",
+            "mode": "0o700",
+            "expectedSha256": "479662329fb8dd800346db2655c078e4263ce0d5bc111d1098caf284ab7a5766",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/supporting-sources-v1/apps/desktop/src-tauri/src/native_activity_external_credential.rs",
+            "exists": true,
+            "bytes": 14834,
+            "sha256": "479662329fb8dd800346db2655c078e4263ce0d5bc111d1098caf284ab7a5766",
+            "mode": "0o700",
+            "expectedSha256": "479662329fb8dd800346db2655c078e4263ce0d5bc111d1098caf284ab7a5766",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion173/join-fixture/supporting-sources-v1/crates/orchestrator/src/external_connections_setup.rs",
+            "exists": true,
+            "bytes": 18811,
+            "sha256": "ae96c6c4ce2eadff5e043060367de9e847152d6aefe51548d70814d5dcf622b1",
+            "mode": "0o700",
+            "expectedSha256": "ae96c6c4ce2eadff5e043060367de9e847152d6aefe51548d70814d5dcf622b1",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/supporting-sources-v1/crates/orchestrator/src/external_connections_setup.rs",
+            "exists": true,
+            "bytes": 18811,
+            "sha256": "ae96c6c4ce2eadff5e043060367de9e847152d6aefe51548d70814d5dcf622b1",
+            "mode": "0o700",
+            "expectedSha256": "ae96c6c4ce2eadff5e043060367de9e847152d6aefe51548d70814d5dcf622b1",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        }
+      ],
+      "allNamedCopiesMatch": true,
+      "scope": "Only enumerated files; no inference about unlisted after-images or dependency closure."
+    },
+    {
+      "manifest": {
+        "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173-runner/preservation.json",
+        "exists": true,
+        "bytes": 1985,
+        "sha256": "85df72acfc025647ccd451f182168583ffe632aed32223efdba741957f22396f",
+        "mode": "0o700"
+      },
+      "copies": [
+        {
+          "original": {
+            "path": "target/completion173/runner/configuration-v1.json",
+            "exists": true,
+            "bytes": 1428,
+            "sha256": "78394c913c02d762c1e6623ce53696891c0aa22578cbe92dc899087546c43a81",
+            "mode": "0o700",
+            "expectedSha256": "78394c913c02d762c1e6623ce53696891c0aa22578cbe92dc899087546c43a81",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173-runner/configuration-v1.json",
+            "exists": true,
+            "bytes": 1428,
+            "sha256": "78394c913c02d762c1e6623ce53696891c0aa22578cbe92dc899087546c43a81",
+            "mode": "0o700",
+            "expectedSha256": "78394c913c02d762c1e6623ce53696891c0aa22578cbe92dc899087546c43a81",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion173/runner/independent-review-v1.json",
+            "exists": true,
+            "bytes": 7087,
+            "sha256": "6f6fbfa1dc71336857675d7778d0f896f1c9caa2303db44b8bfff79015fcb92a",
+            "mode": "0o700",
+            "expectedSha256": "6f6fbfa1dc71336857675d7778d0f896f1c9caa2303db44b8bfff79015fcb92a",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173-runner/independent-review-v1.json",
+            "exists": true,
+            "bytes": 7087,
+            "sha256": "6f6fbfa1dc71336857675d7778d0f896f1c9caa2303db44b8bfff79015fcb92a",
+            "mode": "0o700",
+            "expectedSha256": "6f6fbfa1dc71336857675d7778d0f896f1c9caa2303db44b8bfff79015fcb92a",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion173/runner/native171-to-native173-v1.diff",
+            "exists": true,
+            "bytes": 19794,
+            "sha256": "311935e41cb9eef4a3f6552677adbe00955f927f54762dcf3f2770a71a0b12f9",
+            "mode": "0o700",
+            "expectedSha256": "311935e41cb9eef4a3f6552677adbe00955f927f54762dcf3f2770a71a0b12f9",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173-runner/native171-to-native173-v1.diff",
+            "exists": true,
+            "bytes": 19794,
+            "sha256": "311935e41cb9eef4a3f6552677adbe00955f927f54762dcf3f2770a71a0b12f9",
+            "mode": "0o700",
+            "expectedSha256": "311935e41cb9eef4a3f6552677adbe00955f927f54762dcf3f2770a71a0b12f9",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion173/runner/native173-v1.mjs",
+            "exists": true,
+            "bytes": 19507,
+            "sha256": "087e4ad711e43b189c269a35e3bd58a805332502ea848bd52d6224ae91f4cc4b",
+            "mode": "0o700",
+            "expectedSha256": "087e4ad711e43b189c269a35e3bd58a805332502ea848bd52d6224ae91f4cc4b",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173-runner/native173-v1.mjs",
+            "exists": true,
+            "bytes": 19507,
+            "sha256": "087e4ad711e43b189c269a35e3bd58a805332502ea848bd52d6224ae91f4cc4b",
+            "mode": "0o700",
+            "expectedSha256": "087e4ad711e43b189c269a35e3bd58a805332502ea848bd52d6224ae91f4cc4b",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion173/runner/preparation-v1.json",
+            "exists": true,
+            "bytes": 5217,
+            "sha256": "c147c899dcee2897107e7773d22824180ccce771bce2af46a355aa9196ca1c9e",
+            "mode": "0o700",
+            "expectedSha256": "c147c899dcee2897107e7773d22824180ccce771bce2af46a355aa9196ca1c9e",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173-runner/preparation-v1.json",
+            "exists": true,
+            "bytes": 5217,
+            "sha256": "c147c899dcee2897107e7773d22824180ccce771bce2af46a355aa9196ca1c9e",
+            "mode": "0o700",
+            "expectedSha256": "c147c899dcee2897107e7773d22824180ccce771bce2af46a355aa9196ca1c9e",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion173/runner/syntax-v1.json",
+            "exists": true,
+            "bytes": 402,
+            "sha256": "2ea728bb568c7399ff5dc66180a686cb3c949c0383461b0ce9b9693eee61f7c8",
+            "mode": "0o700",
+            "expectedSha256": "2ea728bb568c7399ff5dc66180a686cb3c949c0383461b0ce9b9693eee61f7c8",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173-runner/syntax-v1.json",
+            "exists": true,
+            "bytes": 402,
+            "sha256": "2ea728bb568c7399ff5dc66180a686cb3c949c0383461b0ce9b9693eee61f7c8",
+            "mode": "0o700",
+            "expectedSha256": "2ea728bb568c7399ff5dc66180a686cb3c949c0383461b0ce9b9693eee61f7c8",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        }
+      ],
+      "allNamedCopiesMatch": true,
+      "scope": "Only enumerated files; no inference about unlisted after-images or dependency closure."
+    },
+    {
+      "manifest": {
+        "path": "docs/verification/product-completion-20261008/integrated-native-attempt171/launch-and-preservation.json",
+        "exists": true,
+        "bytes": 2856,
+        "sha256": "2c919502778d9d97be5b0d1753d6d21cc6fc4ad030dc2135543ae1d86987c660",
+        "mode": "0o700"
+      },
+      "copies": [
+        {
+          "original": {
+            "path": "target/completion171/runner/native171-v1.mjs",
+            "exists": true,
+            "bytes": 15185,
+            "sha256": "f101456869866efbd16da03d58522959892013694a4d1d2eed9b97d69fd17868",
+            "mode": "0o700",
+            "expectedSha256": "f101456869866efbd16da03d58522959892013694a4d1d2eed9b97d69fd17868",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt171/native171-v1.mjs",
+            "exists": true,
+            "bytes": 15185,
+            "sha256": "f101456869866efbd16da03d58522959892013694a4d1d2eed9b97d69fd17868",
+            "mode": "0o700",
+            "expectedSha256": "f101456869866efbd16da03d58522959892013694a4d1d2eed9b97d69fd17868",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion171/runner/configuration-v1.json",
+            "exists": true,
+            "bytes": 1368,
+            "sha256": "2d7d5cecd4150624ab458ecd66b694ed125cd9ece8fe5ff85c3be4382119c1f9",
+            "mode": "0o700",
+            "expectedSha256": "2d7d5cecd4150624ab458ecd66b694ed125cd9ece8fe5ff85c3be4382119c1f9",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt171/configuration-v1.json",
+            "exists": true,
+            "bytes": 1368,
+            "sha256": "2d7d5cecd4150624ab458ecd66b694ed125cd9ece8fe5ff85c3be4382119c1f9",
+            "mode": "0o700",
+            "expectedSha256": "2d7d5cecd4150624ab458ecd66b694ed125cd9ece8fe5ff85c3be4382119c1f9",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion171/runner/configuration-active.json",
+            "exists": true,
+            "bytes": 1367,
+            "sha256": "4b5798ecdcd1059857ca34957f26ebb8cf7fd1549ef058c241db1ae4c07604ae",
+            "mode": "0o700",
+            "expectedSha256": "4b5798ecdcd1059857ca34957f26ebb8cf7fd1549ef058c241db1ae4c07604ae",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt171/configuration-active.json",
+            "exists": true,
+            "bytes": 1367,
+            "sha256": "4b5798ecdcd1059857ca34957f26ebb8cf7fd1549ef058c241db1ae4c07604ae",
+            "mode": "0o700",
+            "expectedSha256": "4b5798ecdcd1059857ca34957f26ebb8cf7fd1549ef058c241db1ae4c07604ae",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion171/runner/activation.json",
+            "exists": true,
+            "bytes": 509,
+            "sha256": "be731bbae9a60b19dad7614de3adedc686ee7a8730e131c3e37bf21ae9eb5686",
+            "mode": "0o700",
+            "expectedSha256": "be731bbae9a60b19dad7614de3adedc686ee7a8730e131c3e37bf21ae9eb5686",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt171/activation.json",
+            "exists": true,
+            "bytes": 509,
+            "sha256": "be731bbae9a60b19dad7614de3adedc686ee7a8730e131c3e37bf21ae9eb5686",
+            "mode": "0o700",
+            "expectedSha256": "be731bbae9a60b19dad7614de3adedc686ee7a8730e131c3e37bf21ae9eb5686",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion171/runner/independent-runner-review-v1.json",
+            "exists": true,
+            "bytes": 3613,
+            "sha256": "80e7441e6764fa5581e9e239f1d923530f2519df28b1135dc1f39771bff13883",
+            "mode": "0o700",
+            "expectedSha256": "80e7441e6764fa5581e9e239f1d923530f2519df28b1135dc1f39771bff13883",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt171/independent-runner-review-v1.json",
+            "exists": true,
+            "bytes": 3613,
+            "sha256": "80e7441e6764fa5581e9e239f1d923530f2519df28b1135dc1f39771bff13883",
+            "mode": "0o700",
+            "expectedSha256": "80e7441e6764fa5581e9e239f1d923530f2519df28b1135dc1f39771bff13883",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion171/runner/preparation-v1.json",
+            "exists": true,
+            "bytes": 4470,
+            "sha256": "0f6eb9d027f469b3d9df327c9b9f7117e0147471d5a5543c1c26da6ae114a36a",
+            "mode": "0o700",
+            "expectedSha256": "0f6eb9d027f469b3d9df327c9b9f7117e0147471d5a5543c1c26da6ae114a36a",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt171/preparation-v1.json",
+            "exists": true,
+            "bytes": 4470,
+            "sha256": "0f6eb9d027f469b3d9df327c9b9f7117e0147471d5a5543c1c26da6ae114a36a",
+            "mode": "0o700",
+            "expectedSha256": "0f6eb9d027f469b3d9df327c9b9f7117e0147471d5a5543c1c26da6ae114a36a",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion171/initialization-diagnostics/manifest-v2.json",
+            "exists": true,
+            "bytes": 2720,
+            "sha256": "649ff294fc8b54ff37773e7048e0244b7f51f185afebc830ff858496e0ff9139",
+            "mode": "0o700",
+            "expectedSha256": "649ff294fc8b54ff37773e7048e0244b7f51f185afebc830ff858496e0ff9139",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt171/manifest-v2.json",
+            "exists": true,
+            "bytes": 2720,
+            "sha256": "649ff294fc8b54ff37773e7048e0244b7f51f185afebc830ff858496e0ff9139",
+            "mode": "0o700",
+            "expectedSha256": "649ff294fc8b54ff37773e7048e0244b7f51f185afebc830ff858496e0ff9139",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion171/initialization-diagnostics/initialization-diagnostics-v2.patch",
+            "exists": true,
+            "bytes": 10388,
+            "sha256": "16c17e1119b729f075974012d1f995c9426f70edbc21acb4bf6d9a6ff0e5461c",
+            "mode": "0o700",
+            "expectedSha256": "16c17e1119b729f075974012d1f995c9426f70edbc21acb4bf6d9a6ff0e5461c",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt171/initialization-diagnostics-v2.patch",
+            "exists": true,
+            "bytes": 10388,
+            "sha256": "16c17e1119b729f075974012d1f995c9426f70edbc21acb4bf6d9a6ff0e5461c",
+            "mode": "0o700",
+            "expectedSha256": "16c17e1119b729f075974012d1f995c9426f70edbc21acb4bf6d9a6ff0e5461c",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion171/initialization-diagnostics/independent-review-v1.json",
+            "exists": true,
+            "bytes": 5240,
+            "sha256": "a8ca3e966f651ddb807976614e2d2b9e8400f9054a41a666926d6dbfc2e597da",
+            "mode": "0o700",
+            "expectedSha256": "a8ca3e966f651ddb807976614e2d2b9e8400f9054a41a666926d6dbfc2e597da",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt171/independent-review-v1.json",
+            "exists": true,
+            "bytes": 5240,
+            "sha256": "a8ca3e966f651ddb807976614e2d2b9e8400f9054a41a666926d6dbfc2e597da",
+            "mode": "0o700",
+            "expectedSha256": "a8ca3e966f651ddb807976614e2d2b9e8400f9054a41a666926d6dbfc2e597da",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion171/initialization-diagnostics/independent-review-v2.json",
+            "exists": true,
+            "bytes": 3014,
+            "sha256": "ec5d063c7da1a8cd6a8d3a7f7eb1c7b626f961cc5521c44bed0d39bb102daca9",
+            "mode": "0o700",
+            "expectedSha256": "ec5d063c7da1a8cd6a8d3a7f7eb1c7b626f961cc5521c44bed0d39bb102daca9",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt171/independent-review-v2.json",
+            "exists": true,
+            "bytes": 3014,
+            "sha256": "ec5d063c7da1a8cd6a8d3a7f7eb1c7b626f961cc5521c44bed0d39bb102daca9",
+            "mode": "0o700",
+            "expectedSha256": "ec5d063c7da1a8cd6a8d3a7f7eb1c7b626f961cc5521c44bed0d39bb102daca9",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion171/initialization-diagnostics/integration-v2.json",
+            "exists": true,
+            "bytes": 1117,
+            "sha256": "f972f4e8b1d65567f1913262a0099ce7f8887558235ec784e790d2024986b60b",
+            "mode": "0o700",
+            "expectedSha256": "f972f4e8b1d65567f1913262a0099ce7f8887558235ec784e790d2024986b60b",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt171/integration-v2.json",
+            "exists": true,
+            "bytes": 1117,
+            "sha256": "f972f4e8b1d65567f1913262a0099ce7f8887558235ec784e790d2024986b60b",
+            "mode": "0o700",
+            "expectedSha256": "f972f4e8b1d65567f1913262a0099ce7f8887558235ec784e790d2024986b60b",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion171/initialization-diagnostics/format-v2.result.json",
+            "exists": true,
+            "bytes": 2004,
+            "sha256": "9b91a4110769636004c0b58bd73f57996d9372f5e5e3ef96b9fe7bc61e1e1c43",
+            "mode": "0o700",
+            "expectedSha256": "9b91a4110769636004c0b58bd73f57996d9372f5e5e3ef96b9fe7bc61e1e1c43",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt171/format-v2.result.json",
+            "exists": true,
+            "bytes": 2004,
+            "sha256": "9b91a4110769636004c0b58bd73f57996d9372f5e5e3ef96b9fe7bc61e1e1c43",
+            "mode": "0o700",
+            "expectedSha256": "9b91a4110769636004c0b58bd73f57996d9372f5e5e3ef96b9fe7bc61e1e1c43",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        }
+      ],
+      "allNamedCopiesMatch": true,
+      "scope": "Only enumerated files; no inference about unlisted after-images or dependency closure."
+    },
+    {
+      "manifest": {
+        "path": "docs/verification/product-completion-20261008/integrated-native-attempt170/launch-and-preservation.json",
+        "exists": true,
+        "bytes": 2764,
+        "sha256": "44ef06e70bb7022dd024c01e0afe27bbff9fa57b4990bc824abfdbb9e10c79c3",
+        "mode": "0o700"
+      },
+      "copies": [
+        {
+          "original": {
+            "path": "target/completion170/profile-diagnostics/manifest-v2.json",
+            "exists": true,
+            "bytes": 2070,
+            "sha256": "d652187bdf0c3421ac5184c3fdc573d0d52c825703ea20e7eceacf3d29dfa8a4",
+            "mode": "0o700",
+            "expectedSha256": "d652187bdf0c3421ac5184c3fdc573d0d52c825703ea20e7eceacf3d29dfa8a4",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt170/manifest-v2.json",
+            "exists": true,
+            "bytes": 2070,
+            "sha256": "d652187bdf0c3421ac5184c3fdc573d0d52c825703ea20e7eceacf3d29dfa8a4",
+            "mode": "0o700",
+            "expectedSha256": "d652187bdf0c3421ac5184c3fdc573d0d52c825703ea20e7eceacf3d29dfa8a4",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion170/profile-diagnostics/profile-diagnostics-v2.patch",
+            "exists": true,
+            "bytes": 7593,
+            "sha256": "dbef6d687339b9eb2058708e07ebcc4e815720c0c9d631adff730801aff68c9e",
+            "mode": "0o700",
+            "expectedSha256": "dbef6d687339b9eb2058708e07ebcc4e815720c0c9d631adff730801aff68c9e",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt170/profile-diagnostics-v2.patch",
+            "exists": true,
+            "bytes": 7593,
+            "sha256": "dbef6d687339b9eb2058708e07ebcc4e815720c0c9d631adff730801aff68c9e",
+            "mode": "0o700",
+            "expectedSha256": "dbef6d687339b9eb2058708e07ebcc4e815720c0c9d631adff730801aff68c9e",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion170/profile-diagnostics/independent-review-v2.json",
+            "exists": true,
+            "bytes": 7026,
+            "sha256": "69b196e848a5867b15170f2fbc67ab2426ede1e1fc3f0e584cb74a531d232812",
+            "mode": "0o700",
+            "expectedSha256": "69b196e848a5867b15170f2fbc67ab2426ede1e1fc3f0e584cb74a531d232812",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt170/independent-review-v2.json",
+            "exists": true,
+            "bytes": 7026,
+            "sha256": "69b196e848a5867b15170f2fbc67ab2426ede1e1fc3f0e584cb74a531d232812",
+            "mode": "0o700",
+            "expectedSha256": "69b196e848a5867b15170f2fbc67ab2426ede1e1fc3f0e584cb74a531d232812",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion170/profile-diagnostics/source-validation-v2.json",
+            "exists": true,
+            "bytes": 2645,
+            "sha256": "69d08be5e400ca952b49e9bcf01e9c7c3a2efb6b295a4c99b22ed3b3060df1f1",
+            "mode": "0o700",
+            "expectedSha256": "69d08be5e400ca952b49e9bcf01e9c7c3a2efb6b295a4c99b22ed3b3060df1f1",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt170/source-validation-v2.json",
+            "exists": true,
+            "bytes": 2645,
+            "sha256": "69d08be5e400ca952b49e9bcf01e9c7c3a2efb6b295a4c99b22ed3b3060df1f1",
+            "mode": "0o700",
+            "expectedSha256": "69d08be5e400ca952b49e9bcf01e9c7c3a2efb6b295a4c99b22ed3b3060df1f1",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion170/profile-diagnostics/integration-v2.json",
+            "exists": true,
+            "bytes": 1377,
+            "sha256": "37a4b585cfbb92cba7b3fed1337b9778d1943b3c29f4e94968dcb296705ca7b3",
+            "mode": "0o700",
+            "expectedSha256": "37a4b585cfbb92cba7b3fed1337b9778d1943b3c29f4e94968dcb296705ca7b3",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt170/integration-v2.json",
+            "exists": true,
+            "bytes": 1377,
+            "sha256": "37a4b585cfbb92cba7b3fed1337b9778d1943b3c29f4e94968dcb296705ca7b3",
+            "mode": "0o700",
+            "expectedSha256": "37a4b585cfbb92cba7b3fed1337b9778d1943b3c29f4e94968dcb296705ca7b3",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion170/profile-diagnostics/format-preparation.json",
+            "exists": true,
+            "bytes": 212,
+            "sha256": "1ac6dd30b014630d48c24b629bb2d727fc238c45cd8892ddcb72aca2f718fdf3",
+            "mode": "0o700",
+            "expectedSha256": "1ac6dd30b014630d48c24b629bb2d727fc238c45cd8892ddcb72aca2f718fdf3",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt170/format-preparation.json",
+            "exists": true,
+            "bytes": 212,
+            "sha256": "1ac6dd30b014630d48c24b629bb2d727fc238c45cd8892ddcb72aca2f718fdf3",
+            "mode": "0o700",
+            "expectedSha256": "1ac6dd30b014630d48c24b629bb2d727fc238c45cd8892ddcb72aca2f718fdf3",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion170/runner/native170-v1.mjs",
+            "exists": true,
+            "bytes": 16340,
+            "sha256": "a5ef5c48d14f20101e018c88894a6b7286c411ac9202a8f39867b39c75e2e080",
+            "mode": "0o700",
+            "expectedSha256": "a5ef5c48d14f20101e018c88894a6b7286c411ac9202a8f39867b39c75e2e080",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt170/native170-v1.mjs",
+            "exists": true,
+            "bytes": 16340,
+            "sha256": "a5ef5c48d14f20101e018c88894a6b7286c411ac9202a8f39867b39c75e2e080",
+            "mode": "0o700",
+            "expectedSha256": "a5ef5c48d14f20101e018c88894a6b7286c411ac9202a8f39867b39c75e2e080",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion170/runner/configuration-v1.json",
+            "exists": true,
+            "bytes": 1143,
+            "sha256": "ceca46219f48b4d7dc23cbce83ddf0c2d2302fd0313c1bc75f147d1345f0baf7",
+            "mode": "0o700",
+            "expectedSha256": "ceca46219f48b4d7dc23cbce83ddf0c2d2302fd0313c1bc75f147d1345f0baf7",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt170/configuration-v1.json",
+            "exists": true,
+            "bytes": 1143,
+            "sha256": "ceca46219f48b4d7dc23cbce83ddf0c2d2302fd0313c1bc75f147d1345f0baf7",
+            "mode": "0o700",
+            "expectedSha256": "ceca46219f48b4d7dc23cbce83ddf0c2d2302fd0313c1bc75f147d1345f0baf7",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion170/runner/configuration-active.json",
+            "exists": true,
+            "bytes": 1489,
+            "sha256": "de05c616c8faf0f2c95667668ed4c5734497c5b7b102ecb3825f48100a764a92",
+            "mode": "0o700",
+            "expectedSha256": "de05c616c8faf0f2c95667668ed4c5734497c5b7b102ecb3825f48100a764a92",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt170/configuration-active.json",
+            "exists": true,
+            "bytes": 1489,
+            "sha256": "de05c616c8faf0f2c95667668ed4c5734497c5b7b102ecb3825f48100a764a92",
+            "mode": "0o700",
+            "expectedSha256": "de05c616c8faf0f2c95667668ed4c5734497c5b7b102ecb3825f48100a764a92",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion170/runner/preparation-v1.json",
+            "exists": true,
+            "bytes": 4065,
+            "sha256": "3629e86dba3ee7d47f12ed3ecebcd766181a6818b9c9b27a23eedb6bdae1df88",
+            "mode": "0o700",
+            "expectedSha256": "3629e86dba3ee7d47f12ed3ecebcd766181a6818b9c9b27a23eedb6bdae1df88",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt170/preparation-v1.json",
+            "exists": true,
+            "bytes": 4065,
+            "sha256": "3629e86dba3ee7d47f12ed3ecebcd766181a6818b9c9b27a23eedb6bdae1df88",
+            "mode": "0o700",
+            "expectedSha256": "3629e86dba3ee7d47f12ed3ecebcd766181a6818b9c9b27a23eedb6bdae1df88",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion170/runner/independent-runner-review-v1.json",
+            "exists": true,
+            "bytes": 6240,
+            "sha256": "b05ee89e68a59bf43ddb918c8dc23cdb3e668d52b68397c0a86de831a2787225",
+            "mode": "0o700",
+            "expectedSha256": "b05ee89e68a59bf43ddb918c8dc23cdb3e668d52b68397c0a86de831a2787225",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt170/independent-runner-review-v1.json",
+            "exists": true,
+            "bytes": 6240,
+            "sha256": "b05ee89e68a59bf43ddb918c8dc23cdb3e668d52b68397c0a86de831a2787225",
+            "mode": "0o700",
+            "expectedSha256": "b05ee89e68a59bf43ddb918c8dc23cdb3e668d52b68397c0a86de831a2787225",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion170/runner/activation.json",
+            "exists": true,
+            "bytes": 513,
+            "sha256": "ebbb449212389aab92d09d4c5d0fd5b43525e6d3ff2fe7abe677994d0c400fce",
+            "mode": "0o700",
+            "expectedSha256": "ebbb449212389aab92d09d4c5d0fd5b43525e6d3ff2fe7abe677994d0c400fce",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt170/activation.json",
+            "exists": true,
+            "bytes": 513,
+            "sha256": "ebbb449212389aab92d09d4c5d0fd5b43525e6d3ff2fe7abe677994d0c400fce",
+            "mode": "0o700",
+            "expectedSha256": "ebbb449212389aab92d09d4c5d0fd5b43525e6d3ff2fe7abe677994d0c400fce",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        }
+      ],
+      "allNamedCopiesMatch": true,
+      "scope": "Only enumerated files; no inference about unlisted after-images or dependency closure."
+    },
+    {
+      "manifest": {
+        "path": "docs/verification/product-completion-20261008/integrated-native-attempt170-retry1/launch-and-preservation.json",
+        "exists": true,
+        "bytes": 1764,
+        "sha256": "e2104dd1d36750f7488439e43cb94cb7cf3c93995aacbcbca96aa48e767b18d0",
+        "mode": "0o700"
+      },
+      "copies": [
+        {
+          "original": {
+            "path": "target/completion170/runner/native170-retry1.mjs",
+            "exists": true,
+            "bytes": 16347,
+            "sha256": "02868d5ae2a0f68c058d39ed62e251c505ac4282b2f63a3247d30b628ba949c0",
+            "mode": "0o700",
+            "expectedSha256": "02868d5ae2a0f68c058d39ed62e251c505ac4282b2f63a3247d30b628ba949c0",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt170-retry1/native170-retry1.mjs",
+            "exists": true,
+            "bytes": 16347,
+            "sha256": "02868d5ae2a0f68c058d39ed62e251c505ac4282b2f63a3247d30b628ba949c0",
+            "mode": "0o700",
+            "expectedSha256": "02868d5ae2a0f68c058d39ed62e251c505ac4282b2f63a3247d30b628ba949c0",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion170/runner/configuration-active.json",
+            "exists": true,
+            "bytes": 1489,
+            "sha256": "de05c616c8faf0f2c95667668ed4c5734497c5b7b102ecb3825f48100a764a92",
+            "mode": "0o700",
+            "expectedSha256": "de05c616c8faf0f2c95667668ed4c5734497c5b7b102ecb3825f48100a764a92",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt170-retry1/configuration-active.json",
+            "exists": true,
+            "bytes": 1489,
+            "sha256": "de05c616c8faf0f2c95667668ed4c5734497c5b7b102ecb3825f48100a764a92",
+            "mode": "0o700",
+            "expectedSha256": "de05c616c8faf0f2c95667668ed4c5734497c5b7b102ecb3825f48100a764a92",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion170/runner/retry1-activation.json",
+            "exists": true,
+            "bytes": 670,
+            "sha256": "18451e58064d28cee3a3e23bcd35cc16d1d4f74ca1e793d0a288bfea6e20376d",
+            "mode": "0o700",
+            "expectedSha256": "18451e58064d28cee3a3e23bcd35cc16d1d4f74ca1e793d0a288bfea6e20376d",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt170-retry1/retry1-activation.json",
+            "exists": true,
+            "bytes": 670,
+            "sha256": "18451e58064d28cee3a3e23bcd35cc16d1d4f74ca1e793d0a288bfea6e20376d",
+            "mode": "0o700",
+            "expectedSha256": "18451e58064d28cee3a3e23bcd35cc16d1d4f74ca1e793d0a288bfea6e20376d",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion170/runner/independent-runner-review-v1.json",
+            "exists": true,
+            "bytes": 6240,
+            "sha256": "b05ee89e68a59bf43ddb918c8dc23cdb3e668d52b68397c0a86de831a2787225",
+            "mode": "0o700",
+            "expectedSha256": "b05ee89e68a59bf43ddb918c8dc23cdb3e668d52b68397c0a86de831a2787225",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt170-retry1/independent-runner-review-v1.json",
+            "exists": true,
+            "bytes": 6240,
+            "sha256": "b05ee89e68a59bf43ddb918c8dc23cdb3e668d52b68397c0a86de831a2787225",
+            "mode": "0o700",
+            "expectedSha256": "b05ee89e68a59bf43ddb918c8dc23cdb3e668d52b68397c0a86de831a2787225",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion170/profile-diagnostics/manifest-v2.json",
+            "exists": true,
+            "bytes": 2070,
+            "sha256": "d652187bdf0c3421ac5184c3fdc573d0d52c825703ea20e7eceacf3d29dfa8a4",
+            "mode": "0o700",
+            "expectedSha256": "d652187bdf0c3421ac5184c3fdc573d0d52c825703ea20e7eceacf3d29dfa8a4",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt170-retry1/manifest-v2.json",
+            "exists": true,
+            "bytes": 2070,
+            "sha256": "d652187bdf0c3421ac5184c3fdc573d0d52c825703ea20e7eceacf3d29dfa8a4",
+            "mode": "0o700",
+            "expectedSha256": "d652187bdf0c3421ac5184c3fdc573d0d52c825703ea20e7eceacf3d29dfa8a4",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion170/profile-diagnostics/profile-diagnostics-v2.patch",
+            "exists": true,
+            "bytes": 7593,
+            "sha256": "dbef6d687339b9eb2058708e07ebcc4e815720c0c9d631adff730801aff68c9e",
+            "mode": "0o700",
+            "expectedSha256": "dbef6d687339b9eb2058708e07ebcc4e815720c0c9d631adff730801aff68c9e",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt170-retry1/profile-diagnostics-v2.patch",
+            "exists": true,
+            "bytes": 7593,
+            "sha256": "dbef6d687339b9eb2058708e07ebcc4e815720c0c9d631adff730801aff68c9e",
+            "mode": "0o700",
+            "expectedSha256": "dbef6d687339b9eb2058708e07ebcc4e815720c0c9d631adff730801aff68c9e",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion170/profile-diagnostics/independent-review-v2.json",
+            "exists": true,
+            "bytes": 7026,
+            "sha256": "69b196e848a5867b15170f2fbc67ab2426ede1e1fc3f0e584cb74a531d232812",
+            "mode": "0o700",
+            "expectedSha256": "69b196e848a5867b15170f2fbc67ab2426ede1e1fc3f0e584cb74a531d232812",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/integrated-native-attempt170-retry1/independent-review-v2.json",
+            "exists": true,
+            "bytes": 7026,
+            "sha256": "69b196e848a5867b15170f2fbc67ab2426ede1e1fc3f0e584cb74a531d232812",
+            "mode": "0o700",
+            "expectedSha256": "69b196e848a5867b15170f2fbc67ab2426ede1e1fc3f0e584cb74a531d232812",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        }
+      ],
+      "allNamedCopiesMatch": true,
+      "scope": "Only enumerated files; no inference about unlisted after-images or dependency closure."
+    },
+    {
+      "manifest": {
+        "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/legacy-final-ack-fixture159/lead-preservation.json",
+        "exists": true,
+        "bytes": 877,
+        "sha256": "553e1dee355f502c75be7b4fc17de316f2b956ef3c4b9f08e7f67e73e677c4bf",
+        "mode": "0o700"
+      },
+      "copies": [
+        {
+          "original": {
+            "path": "target/completion159/legacy-final-ack-fixture/changes.patch",
+            "exists": true,
+            "bytes": 6168,
+            "sha256": "c42c5f7bd0f21f81360e6aea7b6a168410b2f0296a7abd8f1a9ba938b9ee823e",
+            "mode": "0o700",
+            "expectedSha256": "c42c5f7bd0f21f81360e6aea7b6a168410b2f0296a7abd8f1a9ba938b9ee823e",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/legacy-final-ack-fixture159/changes.patch",
+            "exists": true,
+            "bytes": 6168,
+            "sha256": "c42c5f7bd0f21f81360e6aea7b6a168410b2f0296a7abd8f1a9ba938b9ee823e",
+            "mode": "0o700",
+            "expectedSha256": "c42c5f7bd0f21f81360e6aea7b6a168410b2f0296a7abd8f1a9ba938b9ee823e",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion159/legacy-final-ack-fixture/manifest.json",
+            "exists": true,
+            "bytes": 3523,
+            "sha256": "d54f522a38bfce235919bddc513fe98abe6436c2d05f59c173da9c820e53c9dc",
+            "mode": "0o700",
+            "expectedSha256": "d54f522a38bfce235919bddc513fe98abe6436c2d05f59c173da9c820e53c9dc",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/legacy-final-ack-fixture159/manifest.json",
+            "exists": true,
+            "bytes": 3523,
+            "sha256": "d54f522a38bfce235919bddc513fe98abe6436c2d05f59c173da9c820e53c9dc",
+            "mode": "0o700",
+            "expectedSha256": "d54f522a38bfce235919bddc513fe98abe6436c2d05f59c173da9c820e53c9dc",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion159/legacy-final-ack-fixture/independent-review.json",
+            "exists": true,
+            "bytes": 3294,
+            "sha256": "9c83bca90ad8c4bd33dd785446349224e25401fb3ccabd90092ea5b994f7a1b1",
+            "mode": "0o700",
+            "expectedSha256": "9c83bca90ad8c4bd33dd785446349224e25401fb3ccabd90092ea5b994f7a1b1",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/legacy-final-ack-fixture159/independent-review.json",
+            "exists": true,
+            "bytes": 3294,
+            "sha256": "9c83bca90ad8c4bd33dd785446349224e25401fb3ccabd90092ea5b994f7a1b1",
+            "mode": "0o700",
+            "expectedSha256": "9c83bca90ad8c4bd33dd785446349224e25401fb3ccabd90092ea5b994f7a1b1",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        }
+      ],
+      "allNamedCopiesMatch": true,
+      "scope": "Only enumerated files; no inference about unlisted after-images or dependency closure."
+    },
+    {
+      "manifest": {
+        "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/project-history-repair159/lead-preservation.json",
+        "exists": true,
+        "bytes": 893,
+        "sha256": "3ca4aed5c7e362eaf848af1191ea7cbe627b72afadf8bd9437622c22c4057d48",
+        "mode": "0o700"
+      },
+      "copies": [
+        {
+          "original": {
+            "path": "target/completion159/project-legacy/implementation/changes.patch",
+            "exists": true,
+            "bytes": 25193,
+            "sha256": "e7cda948baa84904f6034483580a8c71b393eecdab8132af42d15458ce330a76",
+            "mode": "0o700",
+            "expectedSha256": "e7cda948baa84904f6034483580a8c71b393eecdab8132af42d15458ce330a76",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/project-history-repair159/changes.patch",
+            "exists": true,
+            "bytes": 25193,
+            "sha256": "e7cda948baa84904f6034483580a8c71b393eecdab8132af42d15458ce330a76",
+            "mode": "0o700",
+            "expectedSha256": "e7cda948baa84904f6034483580a8c71b393eecdab8132af42d15458ce330a76",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion159/project-legacy/implementation/manifest.json",
+            "exists": true,
+            "bytes": 4498,
+            "sha256": "b4d38d46079c51a640473f9fc1b1343a09d32502a6520022c7f304c5f9841426",
+            "mode": "0o700",
+            "expectedSha256": "b4d38d46079c51a640473f9fc1b1343a09d32502a6520022c7f304c5f9841426",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/project-history-repair159/manifest.json",
+            "exists": true,
+            "bytes": 4498,
+            "sha256": "b4d38d46079c51a640473f9fc1b1343a09d32502a6520022c7f304c5f9841426",
+            "mode": "0o700",
+            "expectedSha256": "b4d38d46079c51a640473f9fc1b1343a09d32502a6520022c7f304c5f9841426",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        },
+        {
+          "original": {
+            "path": "target/completion159/project-legacy/implementation/independent-review.json",
+            "exists": true,
+            "bytes": 7388,
+            "sha256": "c5e839e6fbf52b2a24a89753f16f3a4ee55a0561eb4bbf4aff0c918cb6f99ec8",
+            "mode": "0o700",
+            "expectedSha256": "c5e839e6fbf52b2a24a89753f16f3a4ee55a0561eb4bbf4aff0c918cb6f99ec8",
+            "matchesExpected": true
+          },
+          "preserved": {
+            "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/project-history-repair159/independent-review.json",
+            "exists": true,
+            "bytes": 7388,
+            "sha256": "c5e839e6fbf52b2a24a89753f16f3a4ee55a0561eb4bbf4aff0c918cb6f99ec8",
+            "mode": "0o700",
+            "expectedSha256": "c5e839e6fbf52b2a24a89753f16f3a4ee55a0561eb4bbf4aff0c918cb6f99ec8",
+            "matchesExpected": true
+          },
+          "bytesMatch": true,
+          "recordedBytesMatch": true,
+          "recordedModesMatch": true
+        }
+      ],
+      "allNamedCopiesMatch": true,
+      "scope": "Only enumerated files; no inference about unlisted after-images or dependency closure."
+    }
+  ],
+  "historicalTargetPackages": [
+    {
+      "name": "initialization171-v1",
+      "state": "v2 integrated/focused validated; v1 preserved predecessor, not pending feature",
+      "manifest": {
+        "path": "target/completion171/initialization-diagnostics/manifest-v1.json",
+        "exists": true,
+        "bytes": 1815,
+        "sha256": "4c465d1fb1c78701189e13642f7b2251b84a992bde2ba552fa933f1db458e817",
+        "mode": "0o700"
+      },
+      "patch": {
+        "path": "target/completion171/initialization-diagnostics/initialization-diagnostics-v1.patch",
+        "exists": true,
+        "bytes": 10401,
+        "sha256": "6da5012d77f72c1b7b98e853d6973a3332f5c99a12de0e51a4548c700b098f0c",
+        "mode": "0o700",
+        "expectedSha256": "6da5012d77f72c1b7b98e853d6973a3332f5c99a12de0e51a4548c700b098f0c",
+        "matchesExpected": true
+      },
+      "sourceImages": [
+        {
+          "base": {
+            "path": "target/completion171/initialization-diagnostics/native_worker.rs",
+            "exists": true,
+            "bytes": 34208,
+            "sha256": "27f23b1df3b6eafb46ecd1da031723b606b06e7d7c89a71a5a98420ea160ca82",
+            "mode": "0o700",
+            "expectedSha256": "27f23b1df3b6eafb46ecd1da031723b606b06e7d7c89a71a5a98420ea160ca82",
+            "matchesExpected": true
+          },
+          "after": {
+            "path": "target/completion171/initialization-diagnostics/source-v1/native_worker.rs",
+            "exists": true,
+            "bytes": 40680,
+            "sha256": "d49b120e2c6d96452bd5389bb828ea73e9cfb8e1cb6abf422a1fd4cc6dacdeb6",
+            "mode": "0o700",
+            "expectedSha256": "d49b120e2c6d96452bd5389bb828ea73e9cfb8e1cb6abf422a1fd4cc6dacdeb6",
+            "matchesExpected": true
+          }
+        }
+      ],
+      "preservation": "The linked171 launch manifest copies v2 manifest/patch and both reviews, but neither base nor v1/v2 after-image. No exact dated after-image mapping is provided by these linked records."
+    },
+    {
+      "name": "initialization171-v2",
+      "state": "v2 integrated/focused validated; v1 preserved predecessor, not pending feature",
+      "manifest": {
+        "path": "target/completion171/initialization-diagnostics/manifest-v2.json",
+        "exists": true,
+        "bytes": 2720,
+        "sha256": "649ff294fc8b54ff37773e7048e0244b7f51f185afebc830ff858496e0ff9139",
+        "mode": "0o700"
+      },
+      "patch": {
+        "path": "target/completion171/initialization-diagnostics/initialization-diagnostics-v2.patch",
+        "exists": true,
+        "bytes": 10388,
+        "sha256": "16c17e1119b729f075974012d1f995c9426f70edbc21acb4bf6d9a6ff0e5461c",
+        "mode": "0o700",
+        "expectedSha256": "16c17e1119b729f075974012d1f995c9426f70edbc21acb4bf6d9a6ff0e5461c",
+        "matchesExpected": true
+      },
+      "sourceImages": [
+        {
+          "base": {
+            "path": "target/completion171/initialization-diagnostics/native_worker.rs",
+            "exists": true,
+            "bytes": 34208,
+            "sha256": "27f23b1df3b6eafb46ecd1da031723b606b06e7d7c89a71a5a98420ea160ca82",
+            "mode": "0o700",
+            "expectedSha256": "27f23b1df3b6eafb46ecd1da031723b606b06e7d7c89a71a5a98420ea160ca82",
+            "matchesExpected": true
+          },
+          "after": {
+            "path": "target/completion171/initialization-diagnostics/source-v2/native_worker.rs",
+            "exists": true,
+            "bytes": 40668,
+            "sha256": "3e9c4ae72c340905198ac3d5eb03f20cd27221266427a8bd73d61bd8d826a184",
+            "mode": "0o700",
+            "expectedSha256": "3e9c4ae72c340905198ac3d5eb03f20cd27221266427a8bd73d61bd8d826a184",
+            "matchesExpected": true
+          }
+        }
+      ],
+      "preservation": "The linked171 launch manifest copies v2 manifest/patch and both reviews, but neither base nor v1/v2 after-image. No exact dated after-image mapping is provided by these linked records."
+    },
+    {
+      "name": "profile170-v2",
+      "state": "integrated/focused validated; historical package",
+      "manifest": {
+        "path": "target/completion170/profile-diagnostics/manifest-v2.json",
+        "exists": true,
+        "bytes": 2070,
+        "sha256": "d652187bdf0c3421ac5184c3fdc573d0d52c825703ea20e7eceacf3d29dfa8a4",
+        "mode": "0o700"
+      },
+      "patch": {
+        "path": "target/completion170/profile-diagnostics/profile-diagnostics-v2.patch",
+        "exists": true,
+        "bytes": 7593,
+        "sha256": "dbef6d687339b9eb2058708e07ebcc4e815720c0c9d631adff730801aff68c9e",
+        "mode": "0o700",
+        "expectedSha256": "dbef6d687339b9eb2058708e07ebcc4e815720c0c9d631adff730801aff68c9e",
+        "matchesExpected": true
+      },
+      "sourceImages": [
+        {
+          "base": {
+            "path": "target/completion170/profile-diagnostics/admission.rs",
+            "exists": true,
+            "bytes": 92204,
+            "sha256": "16c2ef02572d0c5678618e966d7a7b9fc7f59dfee7ce3627eb98b34ec713d09c",
+            "mode": "0o700",
+            "expectedSha256": "16c2ef02572d0c5678618e966d7a7b9fc7f59dfee7ce3627eb98b34ec713d09c",
+            "matchesExpected": true
+          },
+          "after": {
+            "path": "target/completion170/profile-diagnostics/source-v2/admission.rs",
+            "exists": true,
+            "bytes": 94991,
+            "sha256": "cdb570e011c2e1222ba577abced76c776e8b0797335ca167d68bd18e43e8c674",
+            "mode": "0o700",
+            "expectedSha256": "cdb570e011c2e1222ba577abced76c776e8b0797335ca167d68bd18e43e8c674",
+            "matchesExpected": true
+          }
+        },
+        {
+          "base": {
+            "path": "target/completion170/profile-diagnostics/supervisor_instructions_tests.rs",
+            "exists": true,
+            "bytes": 68227,
+            "sha256": "f8d68d507626e218177ae92023470ee4062bc48486e8cca330c0b150041dac3c",
+            "mode": "0o700",
+            "expectedSha256": "f8d68d507626e218177ae92023470ee4062bc48486e8cca330c0b150041dac3c",
+            "matchesExpected": true
+          },
+          "after": {
+            "path": "target/completion170/profile-diagnostics/source-v2/supervisor_instructions_tests.rs",
+            "exists": true,
+            "bytes": 69409,
+            "sha256": "201ffdbb03924dfca9b97d84e36d42d9044c9bbeafbdc8a6b7ec942659ab6ddf",
+            "mode": "0o700",
+            "expectedSha256": "201ffdbb03924dfca9b97d84e36d42d9044c9bbeafbdc8a6b7ec942659ab6ddf",
+            "matchesExpected": true
+          }
+        }
+      ],
+      "preservation": "170 and170-retry1 linked launch manifests copy patch/manifest/reviews, not either exact base/after source image. A dated after-image copy is unproven by these records."
+    },
+    {
+      "name": "ACK-reference160",
+      "state": "integrated; native160-retry2 validated according to current Progress",
+      "manifest": {
+        "path": "target/completion160/ack-reference-repair/manifest.json",
+        "exists": true,
+        "bytes": 3005,
+        "sha256": "d4474a2e82bc83182548aa01a69bad6448b5908c23425d6a908197abb664fa5d",
+        "mode": "0o700"
+      },
+      "patch": {
+        "path": "target/completion160/ack-reference-repair/repair.patch",
+        "exists": true,
+        "bytes": 9712,
+        "sha256": "83d21164984f4b93255af4033f2ac456bd165ba847f4102d2d61b2c75ea9d64a",
+        "mode": "0o700",
+        "expectedSha256": "83d21164984f4b93255af4033f2ac456bd165ba847f4102d2d61b2c75ea9d64a",
+        "matchesExpected": true
+      },
+      "sourceImages": [
+        {
+          "base": {
+            "path": "target/completion160/ack-reference-repair/base/crates/orchestrator/tests/workspace_observation/inventory.rs",
+            "exists": true,
+            "bytes": 29468,
+            "sha256": "46d2855a86b90fbb02a2c17a2fae5568a7a976a4a45d7df40c53e3e36b1b19fd",
+            "mode": "0o700",
+            "expectedSha256": "46d2855a86b90fbb02a2c17a2fae5568a7a976a4a45d7df40c53e3e36b1b19fd",
+            "matchesExpected": true
+          },
+          "after": {
+            "path": "target/completion160/ack-reference-repair/source/crates/orchestrator/tests/workspace_observation/inventory.rs",
+            "exists": true,
+            "bytes": 36925,
+            "sha256": "062b35dc9d2d48bfc48cfbad1edd27eb2061a24ac64b450fff9e77f12236d86a",
+            "mode": "0o700",
+            "expectedSha256": "062b35dc9d2d48bfc48cfbad1edd27eb2061a24ac64b450fff9e77f12236d86a",
+            "matchesExpected": true
+          }
+        }
+      ],
+      "preservation": "Progress-linked ack-reference-repair160 result/review identify the integrated after digest. The linked legacy-final-ack-fixture159 preservation is an earlier different patch and does not establish this later source-image copy."
+    },
+    {
+      "name": "capacity-v5",
+      "state": "integrated/focused validated as162 according to current Progress",
+      "manifest": {
+        "path": "target/completion160/capacity-recovery/diagnostic-v5-manifest.json",
+        "exists": true,
+        "bytes": 10368,
+        "sha256": "1350301968922c8f8b71430a83e0e66d5e7935dacd67cc9dcf19bbfd0082c530",
+        "mode": "0o700"
+      },
+      "patch": {
+        "path": "target/completion160/capacity-recovery/diagnostic-v5.patch",
+        "exists": true,
+        "bytes": 14681,
+        "sha256": "b4ed48721b84f8c1d8b2a7ded5ddb78d970876ab767a33592bc9cdfc7cfb77f8",
+        "mode": "0o700",
+        "expectedSha256": "b4ed48721b84f8c1d8b2a7ded5ddb78d970876ab767a33592bc9cdfc7cfb77f8",
+        "matchesExpected": true
+      },
+      "sourceImages": [
+        {
+          "base": {
+            "path": "target/completion160/capacity-recovery/base-v5/crates/orchestrator/src/projects.rs",
+            "exists": true,
+            "bytes": 29633,
+            "sha256": "207bc099487ea475e759864a7dc487517a049a0d5e3627ba0ac99dd55574414a",
+            "mode": "0o700",
+            "expectedSha256": "207bc099487ea475e759864a7dc487517a049a0d5e3627ba0ac99dd55574414a",
+            "matchesExpected": true
+          },
+          "after": {
+            "path": "target/completion160/capacity-recovery/source-v5/crates/orchestrator/src/projects.rs",
+            "exists": true,
+            "bytes": 32581,
+            "sha256": "03eadfb439f9e9ac82bcd20f30fd018dc5f3473de356df688ff732de6e96a84b",
+            "mode": "0o700",
+            "expectedSha256": "03eadfb439f9e9ac82bcd20f30fd018dc5f3473de356df688ff732de6e96a84b",
+            "matchesExpected": true
+          }
+        },
+        {
+          "base": {
+            "path": "target/completion160/capacity-recovery/base-v5/crates/orchestrator/src/projects_selection.rs",
+            "exists": true,
+            "bytes": 26182,
+            "sha256": "9a060e5209af014c8883323eca16690730dcc93df578a6691b8b846f2b4cba78",
+            "mode": "0o700",
+            "expectedSha256": "9a060e5209af014c8883323eca16690730dcc93df578a6691b8b846f2b4cba78",
+            "matchesExpected": true
+          },
+          "after": {
+            "path": "target/completion160/capacity-recovery/source-v5/crates/orchestrator/src/projects_selection.rs",
+            "exists": true,
+            "bytes": 28035,
+            "sha256": "26de97003aa212f9bab641c72664bc3bd7d107f2ca5c9febc47cd2c487ba70d5",
+            "mode": "0o700",
+            "expectedSha256": "26de97003aa212f9bab641c72664bc3bd7d107f2ca5c9febc47cd2c487ba70d5",
+            "matchesExpected": true
+          }
+        },
+        {
+          "base": {
+            "path": "target/completion160/capacity-recovery/base-v5/crates/orchestrator/src/projects_tests.rs",
+            "exists": true,
+            "bytes": 29351,
+            "sha256": "c2d8e2b361a8dd371493309647ec1bfe1e354e9b277ba5012b30bcf48d95a76d",
+            "mode": "0o700",
+            "expectedSha256": "c2d8e2b361a8dd371493309647ec1bfe1e354e9b277ba5012b30bcf48d95a76d",
+            "matchesExpected": true
+          },
+          "after": {
+            "path": "target/completion160/capacity-recovery/source-v5/crates/orchestrator/src/projects_tests.rs",
+            "exists": true,
+            "bytes": 29606,
+            "sha256": "45a78a5bcaed32679326f5984220b1e03b98766bbd2ec11455f2055d125299d5",
+            "mode": "0o700",
+            "expectedSha256": "45a78a5bcaed32679326f5984220b1e03b98766bbd2ec11455f2055d125299d5",
+            "matchesExpected": true
+          }
+        },
+        {
+          "base": {
+            "path": "target/completion160/capacity-recovery/base-v5/crates/storage/src/execution_receipts_desktop_project.rs",
+            "exists": true,
+            "bytes": 24722,
+            "sha256": "0deed00d0824f735f13616b4b00ced6109ce9df1b87c5777e8abddc9aabb7c4d",
+            "mode": "0o700",
+            "expectedSha256": "0deed00d0824f735f13616b4b00ced6109ce9df1b87c5777e8abddc9aabb7c4d",
+            "matchesExpected": true
+          },
+          "after": {
+            "path": "target/completion160/capacity-recovery/source-v5/crates/storage/src/execution_receipts_desktop_project.rs",
+            "exists": true,
+            "bytes": 25120,
+            "sha256": "c50e7036e86948ac8b347a13f880dd29585f17636a475799e4a3730ce3642aee",
+            "mode": "0o700",
+            "expectedSha256": "c50e7036e86948ac8b347a13f880dd29585f17636a475799e4a3730ce3642aee",
+            "matchesExpected": true
+          }
+        },
+        {
+          "base": {
+            "path": "target/completion160/capacity-recovery/base-v5/crates/storage/src/execution_receipts_desktop_selection.rs",
+            "exists": true,
+            "bytes": 23248,
+            "sha256": "b57c966f27bf1b974a5047a7493d89705ebbce9691ac99f097e34a625cef9429",
+            "mode": "0o700",
+            "expectedSha256": "b57c966f27bf1b974a5047a7493d89705ebbce9691ac99f097e34a625cef9429",
+            "matchesExpected": true
+          },
+          "after": {
+            "path": "target/completion160/capacity-recovery/source-v5/crates/storage/src/execution_receipts_desktop_selection.rs",
+            "exists": true,
+            "bytes": 23615,
+            "sha256": "878f4f0a2230a945b61b2a5df63de293a3c77e027920900fc93b40875626f2c2",
+            "mode": "0o700",
+            "expectedSha256": "878f4f0a2230a945b61b2a5df63de293a3c77e027920900fc93b40875626f2c2",
+            "matchesExpected": true
+          }
+        },
+        {
+          "base": {
+            "path": "target/completion160/capacity-recovery/base-v5/crates/storage/src/inventory.rs",
+            "exists": true,
+            "bytes": 50101,
+            "sha256": "5abab2feac24377dc310eb71fc99faa9b0ddba5295d45a0a3c3a75366e6dc3c1",
+            "mode": "0o700",
+            "expectedSha256": "5abab2feac24377dc310eb71fc99faa9b0ddba5295d45a0a3c3a75366e6dc3c1",
+            "matchesExpected": true
+          },
+          "after": {
+            "path": "target/completion160/capacity-recovery/source-v5/crates/storage/src/inventory.rs",
+            "exists": true,
+            "bytes": 50505,
+            "sha256": "701a5f32f615d731bafcfc9193d6699417793c7139c484a1238e7940224654cd",
+            "mode": "0o700",
+            "expectedSha256": "701a5f32f615d731bafcfc9193d6699417793c7139c484a1238e7940224654cd",
+            "matchesExpected": true
+          }
+        },
+        {
+          "base": {
+            "path": "target/completion160/capacity-recovery/base-v5/crates/storage/src/namespace_initialization.rs",
+            "exists": true,
+            "bytes": 37021,
+            "sha256": "e598c118a0ff3ed6cb8c5be6faaa6e209dde2a29fef41900996925898ac4910b",
+            "mode": "0o700",
+            "expectedSha256": "e598c118a0ff3ed6cb8c5be6faaa6e209dde2a29fef41900996925898ac4910b",
+            "matchesExpected": true
+          },
+          "after": {
+            "path": "target/completion160/capacity-recovery/source-v5/crates/storage/src/namespace_initialization.rs",
+            "exists": true,
+            "bytes": 37416,
+            "sha256": "0cf35b328c4fcb58cea6ab3b2de75d855e61e554c488f301dbb67417e02ed49a",
+            "mode": "0o700",
+            "expectedSha256": "0cf35b328c4fcb58cea6ab3b2de75d855e61e554c488f301dbb67417e02ed49a",
+            "matchesExpected": true
+          }
+        }
+      ],
+      "preservation": "Linked integration result/review pin seven after-image identities and the v5 patch. They do not name dated copies of those v5 images; copied v4 manifest/patch evidence is not the v5 package."
+    },
+    {
+      "name": "native161-disabled-preparation",
+      "state": "Historical preparation; current Progress records native161 completed",
+      "manifest": {
+        "path": "target/completion161/manifest.json",
+        "exists": true,
+        "bytes": 864,
+        "sha256": "799cb6a8239d486effba3b152b01c495b88f6ca91382ea6792b6d26fd6fdd924",
+        "mode": "0o700"
+      },
+      "artifacts": [
+        {
+          "path": "target/completion161/native161.mjs",
+          "exists": true,
+          "bytes": 26041,
+          "sha256": "89cbf60a63c0e08afc92c0d11f751ec06de73f651424d59043b962df6cdf05b5",
+          "mode": "0o700",
+          "expectedSha256": "89cbf60a63c0e08afc92c0d11f751ec06de73f651424d59043b962df6cdf05b5",
+          "matchesExpected": true
+        },
+        {
+          "path": "target/completion161/configuration.json",
+          "exists": true,
+          "bytes": 9708,
+          "sha256": "6bfd6114b5b7c0efaace8df5582c2237ceadfd087a656eaeecc0c16b48592c11",
+          "mode": "0o700",
+          "expectedSha256": "6bfd6114b5b7c0efaace8df5582c2237ceadfd087a656eaeecc0c16b48592c11",
+          "matchesExpected": true
+        },
+        {
+          "path": "target/completion161/lead-launch-example.json",
+          "exists": true,
+          "bytes": 407,
+          "sha256": "f933469526cc1adc572333ba46ec8d21941220cd5200766ac541c312349035eb",
+          "mode": "0o700",
+          "expectedSha256": "f933469526cc1adc572333ba46ec8d21941220cd5200766ac541c312349035eb",
+          "matchesExpected": true
+        },
+        {
+          "path": "target/completion161/source-scope-inspection.json",
+          "exists": true,
+          "bytes": 11831,
+          "sha256": "6c7f4dd458e68dd26af543f3e980b48ec12a9ec0ea7e114128a8a8ac37affd4b",
+          "mode": "0o700",
+          "expectedSha256": "6c7f4dd458e68dd26af543f3e980b48ec12a9ec0ea7e114128a8a8ac37affd4b",
+          "matchesExpected": true
+        },
+        {
+          "path": "target/completion161/preparation-review.json",
+          "exists": true,
+          "bytes": 6031,
+          "sha256": "b8ae6c53f2ad13ea9b535037e82207f8aa64b76e3a6d39d7172825f7f3ba9271",
+          "mode": "0o700",
+          "expectedSha256": "b8ae6c53f2ad13ea9b535037e82207f8aa64b76e3a6d39d7172825f7f3ba9271",
+          "matchesExpected": true
+        }
+      ],
+      "preservation": "Exact five preparation files checked in target. The explicitly linked project-history159 preservation covers its source patch/manifest/review, not this whole runner preparation set. No dated runner-copy mapping proven here."
+    }
+  ],
+  "parkedPackages": [
+    {
+      "name": "conversation Reserve/Claim package",
+      "state": "Parked/unintegrated per current sequential policy and Progress lines886-894",
+      "manifest": {
+        "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/manifest.json",
+        "exists": true,
+        "bytes": 2686,
+        "sha256": "a1f2fd86a7cce20757ba8b50253a8d20949735d3b88e7b514fb9766f57017d15",
+        "mode": "0o700"
+      },
+      "declaredPatchSha256": "d178f1bcb2a440563f42adfa0dbc7b3855569990605f9b3c5aac385305208d34",
+      "declaredSourceImages": [
+        {
+          "path": "crates/orchestrator/src/conversation_admission.rs",
+          "baseSha256": "b328374b06fcdb249323342eb5b7c65702e6c2b1b1cecb550ea431b1800d20a3",
+          "sourceSha256": "8d64cff1c913d28c21e2b94726384d63f0e1ec34dbd513120ce8f1514d9eff2f"
+        },
+        {
+          "path": "crates/orchestrator/src/conversation_admission_tests.rs",
+          "baseSha256": "89abc76eabf3bfd2e0add095590de9746dcd8e857ad12111f17f973461e40417",
+          "sourceSha256": "ea20c2b684dce159f201d2c19f13e1156c3073c9c4cb6409725edbbca5594cf8"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts.rs",
+          "baseSha256": "d6763fec73d7e6de4d2e9b01b737cc4a040d3ce4cf0df12a81994e2906e27bfd",
+          "sourceSha256": "e859f28143cb6c5db2edbdcd1a6bda4c8d1792dfdb931f285732928432939b82"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_conversation.rs",
+          "baseSha256": null,
+          "sourceSha256": "93848987330ac0c6545c60ffc229a4422759b07cc86d9c7d3414973e5f7309fb"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_conversation_tests.rs",
+          "baseSha256": null,
+          "sourceSha256": "ad8dd8fa2121daa46827935caa9b45d74b079c24789ea35f600c713d1228f779"
+        },
+        {
+          "path": "crates/storage/src/lib.rs",
+          "baseSha256": "65d8f8f9e580ad00325e40d0b6ea600bc0bf4a00ca32108da1bf2bc3ced023d7",
+          "sourceSha256": "ea3ccdf0989cf4eff5ce855bcc92a198485e930080ba7795521f5999b44da355"
+        }
+      ],
+      "preservation": "Dated manifest exists, but it gives a patch digest without patch filename and repository paths/digests without stored base/after-image locations. Exact patch/source-copy closure is not established in this bounded inspection. No source directory was guessed or traversed."
+    },
+    {
+      "name": "archived-Send admission/lifecycle source-owner package",
+      "state": "Parked/unintegrated per current sequential policy and Progress lines886-894",
+      "review": {
+        "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/peer-review-final.json",
+        "exists": true,
+        "bytes": 2420,
+        "sha256": "eeaabcb6a7924532897b0b42d7ce3bc3c58947c63882055b7289ac582d30019d",
+        "mode": "0o700"
+      },
+      "declaredPatchSha256": "4c9fc481dc2270cd90ef4678d9aa233abbda66cf0e366341f664bf3b41bcf894",
+      "declaredDependencyPatchSha256": "d178f1bcb2a440563f42adfa0dbc7b3855569990605f9b3c5aac385305208d34",
+      "preservation": "Dated review exists and pins patch/dependency digests. It does not name a patch file, source manifest or stored after-image paths. No complete recoverable-copy claim can be verified from this reference alone."
+    }
+  ],
+  "explicitRawEvidence": {
+    "record": {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-native-parser157/network-filter-routine-review.json",
+      "exists": true,
+      "bytes": 13859,
+      "sha256": "a187be38cabc166d5c75122f4e56e1d845b9a4cfb54daf1b4b90bbdecbfe7f3f",
+      "mode": "0o700"
+    },
+    "files": [
+      {
+        "path": "target/completion157/endpoint-native-parser/function-starts-review.json",
+        "exists": true,
+        "bytes": 5449,
+        "sha256": "56768395b072dd84418fbaaabb4f6ff10e4b2aa01c3e8c8672aae3061249f008",
+        "mode": "0o700",
+        "expectedSha256": "56768395b072dd84418fbaaabb4f6ff10e4b2aa01c3e8c8672aae3061249f008",
+        "matchesExpected": true
+      },
+      {
+        "path": "target/completion157/endpoint-native-parser/function-starts.stdout.txt",
+        "exists": true,
+        "bytes": 34813,
+        "sha256": "a8ef3d539b927e97abbb33ed168a07d9541c0de544a98e39ebe0d0d82b6626fa",
+        "mode": "0o700",
+        "expectedSha256": "a8ef3d539b927e97abbb33ed168a07d9541c0de544a98e39ebe0d0d82b6626fa",
+        "matchesExpected": true
+      },
+      {
+        "path": "target/completion157/endpoint-native-parser/disassembly-command.json",
+        "exists": true,
+        "bytes": 771,
+        "sha256": "d59ae547a4dd156fb9f830afa05dfc316e2934a1665a1abac3ea4b11c81dd141",
+        "mode": "0o700",
+        "expectedSha256": "d59ae547a4dd156fb9f830afa05dfc316e2934a1665a1abac3ea4b11c81dd141",
+        "matchesExpected": true
+      },
+      {
+        "path": "target/completion157/endpoint-native-parser/disassembly.stdout.txt",
+        "exists": true,
+        "bytes": 2391275,
+        "sha256": "323ee9d1f6bfbd28b632aef9439a3c248aa710c806f0baaf5cb87f0956595a00",
+        "mode": "0o700",
+        "expectedSha256": "323ee9d1f6bfbd28b632aef9439a3c248aa710c806f0baaf5cb87f0956595a00",
+        "matchesExpected": true
+      },
+      {
+        "path": "target/completion157/endpoint-native-parser/disassembly.stderr.txt",
+        "exists": true,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "mode": "0o700",
+        "expectedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "matchesExpected": true
+      },
+      {
+        "path": "target/completion157/endpoint-native-parser/network-filter-routine.txt",
+        "exists": true,
+        "bytes": 13511,
+        "sha256": "a8638e374f0b82b937a816182868c9c69f247f68d6c32584710b13590c950f97",
+        "mode": "0o700",
+        "expectedSha256": "a8638e374f0b82b937a816182868c9c69f247f68d6c32584710b13590c950f97",
+        "matchesExpected": true
+      },
+      {
+        "path": "target/completion157/endpoint-compiler-inspection/libsandbox-cstring.stdout.txt",
+        "exists": true,
+        "bytes": 202580,
+        "sha256": "e708b02e01bab6009a70ce97fe519e3f9d5e3f5b9f5313e1a8cc0315e0e53577",
+        "mode": "0o700",
+        "expectedSha256": "e708b02e01bab6009a70ce97fe519e3f9d5e3f5b9f5313e1a8cc0315e0e53577",
+        "matchesExpected": true
+      },
+      {
+        "path": "target/completion157/endpoint-compiler-inspection/inspection.json",
+        "exists": true,
+        "bytes": 11533,
+        "sha256": "4bae4879de1b9e10aa132d3acec6c3730e9b931923ba6155e3f5ab9dd399c3a1",
+        "mode": "0o700",
+        "expectedSha256": "4bae4879de1b9e10aa132d3acec6c3730e9b931923ba6155e3f5ab9dd399c3a1",
+        "matchesExpected": true
+      }
+    ],
+    "preservation": "Progress and the linked lead addendum explicitly retain raw evidence machine-local in the two ignored target directories; dated summaries are not copies of the raw8-file set. This checks only the named8 files, not other directory contents."
+  },
+  "historicalMetadataOnly": [
+    {
+      "manifest": {
+        "path": "docs/verification/product-completion-20261008/baseline-sequence-20261015/pending-workspace-configuration147-v1/manifest.json",
+        "exists": true,
+        "bytes": 3940,
+        "sha256": "ce9762b75ceb55fb780d7e4a36194a5ae6132d4b4fdde3aaf9ff41ae54a9b3ea",
+        "mode": "0o700"
+      },
+      "declaredPatchSha256": "d20d203ac2e1b12dc35a5d0b00c6ed798e1121362631d95d63e1b3adbd6594be",
+      "classification": "Historical pending/source draft name; newer Progress entries record integration. Not classified as currently pending solely by directory name.",
+      "coverage": "Exact manifest metadata only; no directory traversal or feature-behavior review."
+    },
+    {
+      "manifest": {
+        "path": "docs/verification/product-completion-20261008/baseline-sequence-20261015/pending-intent-pair144-v1/manifest.json",
+        "exists": true,
+        "bytes": 4165,
+        "sha256": "ce224f55e6d1e9f451e0b25f8c0299e1f34c5d91e7e408cee5c03a58d3d089a1",
+        "mode": "0o700"
+      },
+      "declaredPatchSha256": "fee3f91422def432ec27c2b491c2a77839a9ca6b5ec4f57df6f60fdc4bc7ccdd",
+      "classification": "Historical pending/source draft name; newer Progress entries record integration. Not classified as currently pending solely by directory name.",
+      "coverage": "Exact manifest metadata only; no directory traversal or feature-behavior review."
+    },
+    {
+      "manifest": {
+        "path": "docs/verification/product-completion-20261008/reviewed-recovery137/project-selection-storage/manifest.json",
+        "exists": true,
+        "bytes": 3003,
+        "sha256": "04a72b645d1d626c3e0f82287aff3640b44e22a5019616a6d959dc4c77b527d5",
+        "mode": "0o700"
+      },
+      "declaredPatchSha256": "c175d6dbec6d1f02ef3d05cdc03d331c936cdcf3d5f3498340ba7d84baf8630b",
+      "classification": "Historical pending/source draft name; newer Progress entries record integration. Not classified as currently pending solely by directory name.",
+      "coverage": "Exact manifest metadata only; no directory traversal or feature-behavior review."
+    },
+    {
+      "manifest": {
+        "path": "docs/verification/product-completion-20261008/reviewed-recovery137/project-selection-native/source-manifest.json",
+        "exists": true,
+        "bytes": 12768,
+        "sha256": "4cc67a3d5aeaa17d16d89e07c3f2d7feda9bf0af2e5533408d77fd6bcff88a45",
+        "mode": "0o700"
+      },
+      "declaredPatchSha256": "3e3671ff41ddc9a113ef327f32ec905183b7bde2c61e14e45c0c0e971760a210",
+      "classification": "Historical pending/source draft name; newer Progress entries record integration. Not classified as currently pending solely by directory name.",
+      "coverage": "Exact manifest metadata only; no directory traversal or feature-behavior review."
+    },
+    {
+      "manifest": {
+        "path": "docs/verification/product-completion-20261008/reviewed-recovery137/project-selection-renderer/manifest.json",
+        "exists": true,
+        "bytes": 2190,
+        "sha256": "1e0552df2dc5538a38dcedf6d210aaa62dc2c1e50501a4d956cb6fdd9b54d155",
+        "mode": "0o700"
+      },
+      "declaredPatchSha256": "2ed9eb47c1c3eff4e4d1b18953d6ff80a2f81ef766b4007303f3ecb0d0f7a172",
+      "classification": "Historical pending/source draft name; newer Progress entries record integration. Not classified as currently pending solely by directory name.",
+      "coverage": "Exact manifest metadata only; no directory traversal or feature-behavior review."
+    }
+  ],
+  "findings": [
+    {
+      "priority": "active-next-increment",
+      "finding": "Join173 source package18 artifacts and runner6 artifacts have exact dated source/destination copy mappings, including both after-images. All named copies are checked here; no broader checkpoint is implied."
+    },
+    {
+      "priority": "parked-work-preservation",
+      "finding": "The two parked conversation packages have dated digest metadata/review but no exact patch/source-copy mapping in their referenced records. Obtain a bounded explicit file map before checkpoint/cache cleanup; do not integrate or re-review feature behavior."
+    },
+    {
+      "priority": "historical-source-images",
+      "finding": "170/171 launch preservation lists retain manifest/patch/review bytes but omit exact base/after-image copies. ACK160 and capacityv5 linked integration/review records similarly establish identities, not complete dated source-image copies. Their named target source images remain independently checked in this inspection."
+    },
+    {
+      "priority": "raw-failure-evidence",
+      "finding": "The endpoint157 raw8-file set remains explicitly machine-local in ignored target. Preserve these exact files separately before any cache cleanup; dated report summaries do not contain raw bytes."
+    },
+    {
+      "priority": "bounded-coverage",
+      "finding": "Grouped167 triage directories and broad target/ references lack exact artifact maps here; no traversal performed. A linked manifest, integrated-source hash or historical label alone does not establish full backup/dependency closure."
+    }
+  ],
+  "summary": {
+    "namedCopyMappings": 61,
+    "allNamedPreservationRecordsMatch": true,
+    "digestComparisons": 164,
+    "digestMismatches": [],
+    "sourceImagePairsChecked": 12,
+    "rawFilesChecked": 8
+  },
+  "limitations": [
+    "This is an inspection artifact, not another progress tracker or a recoverable source checkpoint. Parent records the decision/outcome in Progress.md.",
+    "Unlisted copies may exist elsewhere; no claim of global absence is made. Missing mappings are precise limits of inspected linked evidence.",
+    "No integration state or semantic acceptance is inferred from manifest filenames; current/historical state labels come from Progress only.",
+    "No final172 source/owner or candidate acceptance is claimed. Native172 remains parent-owned; no active fence was removed or inspected.",
+    "No source modifications, runtime commands, provider/Keychain/profile reads, host actions, cleanup or arbitrary cache copies."
+  ]
+}

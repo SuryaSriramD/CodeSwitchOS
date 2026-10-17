@@ -104,23 +104,26 @@ export async function runQualification({ root = rootDefault, output, suites, sig
   const checks = [];
   let sourceStable = true;
   let sourceError;
+  let recoveryRequired = false;
   let interrupted = Boolean(signal?.aborted);
   for (const suite of selected) {
     const logPath = resolve(output, `${suite.name}.log`);
     const startedAt = new Date().toISOString();
     const started = process.hrtime.bigint();
     let check;
-    if (signal?.aborted || interrupted || !sourceStable) {
-      check = { ...suite, status: 'not-run', reason: !sourceStable ? 'Source identity changed during this run.' : 'Qualification was interrupted.' };
+    if (signal?.aborted || interrupted || !sourceStable || recoveryRequired) {
+      check = { ...suite, status: 'not-run', reason: recoveryRequired ? 'Browser fixture ownership is unresolved; reconcile retained owner evidence before another suite.' : !sourceStable ? 'Source identity changed during this run.' : 'Qualification was interrupted.' };
     } else {
       report(`Running ${suite.name}`);
       const startHost = host();
       await writeNew(resolve(output, `${suite.name}.started.json`), { ...suite, startedAt, host: startHost });
       const outcome = await execute(suite.command, { root, logPath, signal });
       interrupted = outcome.interrupted || Boolean(signal?.aborted);
+      const browserOwnershipUnknown = suite.name === 'editor-browser' && (![0, 1].includes(outcome.exitCode) || outcome.signal || outcome.spawnError || outcome.processOutcomeUnknown);
+      if (browserOwnershipUnknown) recoveryRequired = true;
       const bytes = await readFile(logPath);
       check = {
-        ...suite, status: outcome.exitCode === 0 && !outcome.signal && !outcome.spawnError && !interrupted ? 'passed' : 'failed',
+        ...suite, status: outcome.exitCode === 0 && !outcome.signal && !outcome.spawnError && !interrupted && !browserOwnershipUnknown ? 'passed' : 'failed',
         startedAt, finishedAt: new Date().toISOString(), recordedAt: new Date().toISOString(), durationMs: Number((process.hrtime.bigint() - started) / 1_000_000n),
         ...outcome, interrupted, hostBefore: startHost, hostAfter: host(),
         evidence: [{ path: evidencePath(root, logPath), sha256: createHash('sha256').update(bytes).digest('hex') }],
@@ -156,7 +159,7 @@ export async function runQualification({ root = rootDefault, output, suites, sig
   checks.push(integrity);
   validateChecks(checks);
   await writeNew(resolve(output, 'checks.json'), checks);
-  const result = { schema: 1, finishedAt: new Date().toISOString(), status: checks.every(check => check.status === 'passed') ? 'passed' : 'failed', sourceStable, interrupted, checksPath: evidencePath(root, resolve(output, 'checks.json')) };
+  const result = { schema: 1, finishedAt: new Date().toISOString(), status: checks.every(check => check.status === 'passed') ? 'passed' : 'failed', sourceStable, interrupted, ...(recoveryRequired ? { recoveryRequired: true } : {}), checksPath: evidencePath(root, resolve(output, 'checks.json')) };
   await writeNew(resolve(output, 'result.json'), result);
   return result;
 }

@@ -1,0 +1,66 @@
+[
+  {
+    "name": "editor-browser",
+    "command": [
+      "pnpm",
+      "test:editor-browser"
+    ],
+    "scope": "Source browser extension fixtures; installed Tauri assets are separate",
+    "status": "failed",
+    "startedAt": "2026-10-16T10:57:20.988Z",
+    "finishedAt": "2026-10-16T11:04:08.703Z",
+    "recordedAt": "2026-10-16T11:04:08.704Z",
+    "durationMs": 407713,
+    "exitCode": null,
+    "signal": "SIGTERM",
+    "interrupted": false,
+    "hostBefore": {
+      "platform": "darwin",
+      "architecture": "arm64",
+      "osRelease": "27.0.0",
+      "loadAverage": [
+        3.1650390625,
+        2.77978515625,
+        3.38134765625
+      ],
+      "freeMemoryBytes": 389595136,
+      "totalMemoryBytes": 25769803776
+    },
+    "hostAfter": {
+      "platform": "darwin",
+      "architecture": "arm64",
+      "osRelease": "27.0.0",
+      "loadAverage": [
+        2.70556640625,
+        2.76025390625,
+        3.1357421875
+      ],
+      "freeMemoryBytes": 635551744,
+      "totalMemoryBytes": 25769803776
+    },
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261008/baseline-browser160/editor-browser.log",
+        "sha256": "ef7bbde98c0eae243c5c55eb5de92ca51c623c702596063a4f0465bcb81a8c41"
+      }
+    ],
+    "reason": "Command did not exit successfully; inspect the retained log."
+  },
+  {
+    "name": "Source identity remained unchanged",
+    "scope": "Source files, Git identity, dependency locks and observed toolchain across this run",
+    "status": "passed",
+    "method": "Compare release-evidence schema-2 snapshots before, after each command and at completion",
+    "recordedAt": "2026-10-16T11:07:55.093Z",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261008/baseline-browser160/source-before.json",
+        "sha256": "600d7b50f4e02e0365baccb3cfa11f05398daac01d7a546f6e55e6d7f184b39d"
+      },
+      {
+        "path": "docs/verification/product-completion-20261008/baseline-browser160/source-after.json",
+        "sha256": "833539e077213e4873f49f8875bb60fceea00d0b8ee410f3c6c3cff4328ca3f5"
+      }
+    ]
+  }
+]

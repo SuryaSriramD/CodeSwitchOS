@@ -1,0 +1,119 @@
+{
+  "at": "2026-10-17T04:06:31.459575+00:00",
+  "kind": "post-observation-gap original native167 evidence",
+  "originalSession": 40897,
+  "sessionConfirmedLive": true,
+  "earlierRuntimeObservation": "capacity-running-2.json",
+  "observedProcesses": [
+    {
+      "pid": 84272,
+      "ppid": 2003,
+      "pgid": 84272,
+      "started": "Fri Oct 16 21:31:44 2026",
+      "state": "Ss",
+      "cpuTime": "0:00.59",
+      "cpuPercent": 0.0,
+      "rssKiB": 3136,
+      "executable": "node"
+    },
+    {
+      "pid": 84273,
+      "ppid": 84272,
+      "pgid": 84272,
+      "started": "Fri Oct 16 21:31:44 2026",
+      "state": "S",
+      "cpuTime": "0:00.01",
+      "cpuPercent": 0.0,
+      "rssKiB": 80,
+      "executable": "/usr/bin/caffeinate"
+    },
+    {
+      "pid": 86176,
+      "ppid": 84272,
+      "pgid": 84272,
+      "started": "Fri Oct 16 21:34:36 2026",
+      "state": "S",
+      "cpuTime": "0:00.14",
+      "cpuPercent": 0.0,
+      "rssKiB": 6096,
+      "executable": "node"
+    },
+    {
+      "pid": 86200,
+      "ppid": 86176,
+      "pgid": 84272,
+      "started": "Fri Oct 16 21:34:38 2026",
+      "state": "S",
+      "cpuTime": "0:00.17",
+      "cpuPercent": 0.0,
+      "rssKiB": 4992,
+      "executable": "/Users/suryasriramduvvuri/.rustup/toolchains/stable-aarch64-apple-darwin/bin/cargo"
+    },
+    {
+      "pid": 86201,
+      "ppid": 86200,
+      "pgid": 84272,
+      "started": "Fri Oct 16 21:34:38 2026",
+      "state": "R",
+      "cpuTime": "84:59.51",
+      "cpuPercent": 100.0,
+      "rssKiB": 60464,
+      "executable": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b"
+    }
+  ],
+  "originalLogPrefix": {
+    "path": "orchestrator.log",
+    "bytes": 266904,
+    "sha256": "abe4dcfba52ca9e88ec4c8bd71ce3ad04795932bc84a311e0cbfce9a9e0d8f79"
+  },
+  "capacityAndConcurrency": [
+    {
+      "name": "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+      "startLine": 1994,
+      "exactSegment": [
+        "test service::projects::tests::registration_validates_directory_and_capacity_without_creating_files ... project selection fixture failed: stage=advance target_phase=false originals=2 physical_rows=29 complete=true interrupted=false deadline_elapsed=false",
+        "project selection fixture failed: stage=advance target_phase=false originals=130 physical_rows=3903 complete=true interrupted=false deadline_elapsed=false",
+        "ok"
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record",
+      "startLine": 2182,
+      "exactSegment": [
+        "test supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record ... ok"
+      ],
+      "status": "ok"
+    }
+  ],
+  "explicitFailedCases": [
+    {
+      "name": "supervisor_instructions::tests::accepted_failed_review_is_explicitly_reselected_after_delivery_and_decided_once",
+      "line": 2180,
+      "status": "FAILED"
+    },
+    {
+      "name": "supervisor_instructions::tests::exact_retry_preserves_original_receipt_and_successful_action_is_single_use",
+      "line": 2184,
+      "status": "FAILED"
+    },
+    {
+      "name": "supervisor_instructions::tests::large_decided_backlog_advances_in_bounded_bookkeeping_without_model_decisions",
+      "line": 2186,
+      "status": "FAILED"
+    },
+    {
+      "name": "supervisor_instructions_desktop::tests::nested_summary_string_and_evidence_bounds_are_independent",
+      "line": 2195,
+      "status": "FAILED"
+    },
+    {
+      "name": "supervisor_instructions_desktop::tests::pagination_authenticates_fixed_bounds_target_and_current_progress",
+      "line": 2197,
+      "status": "FAILED"
+    }
+  ],
+  "finalResultExists": false,
+  "acceptance": false,
+  "limitations": "Large wall-clock observation gap; cause unknown. No sleep, drive, clock or failure-cause inference. Original full target remains active; final captured panic details, source and owner settlement remain required. No signal/restart/source/host mutation."
+}

@@ -65,7 +65,7 @@ impl Fixture {
         std::fs::create_dir_all(&root).unwrap();
         let c = self.service.project_catalog(&self.session).unwrap();
         self.service
-            .open_project(
+            .open_project_fixture(
                 &self.session,
                 &OpenProjectRequest {
                     command_id: Uuid::new_v4().to_string(),
@@ -84,7 +84,7 @@ impl Fixture {
     fn select(&self, id: Uuid) {
         let c = self.service.project_catalog(&self.session).unwrap();
         self.service
-            .open_project(
+            .open_project_fixture(
                 &self.session,
                 &OpenProjectRequest {
                     command_id: Uuid::new_v4().to_string(),

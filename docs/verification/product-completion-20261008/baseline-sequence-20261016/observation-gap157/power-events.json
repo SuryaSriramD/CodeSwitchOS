@@ -1,0 +1,1218 @@
+{
+  "schemaVersion": 2,
+  "kind": "filtered-read-only-pmset-sleep-wake-observation",
+  "recordedAtUtc": "2026-10-16T06:11:29.644661+00:00",
+  "command": [
+    "/usr/bin/pmset",
+    "-g",
+    "log"
+  ],
+  "exitCode": 0,
+  "stderr": "Discarded; no broad system diagnostic output retained.",
+  "requestedIntervalUtc": {
+    "startInclusive": "2026-10-15T20:46:00+00:00",
+    "endInclusive": "2026-10-16T06:06:00+00:00",
+    "precisionLimit": "Parent supplied minute-resolution endpoints; no more precise test-observation timestamps are inferred."
+  },
+  "timestampedHistoryCoverage": {
+    "earliestUtc": "2026-10-09T06:12:26+00:00",
+    "latestUtc": "2026-10-16T06:11:31+00:00",
+    "rowsWithinRequestedInterval": 1558,
+    "meaning": "Output coverage only; does not certify complete power-event retention."
+  },
+  "events": [
+    {
+      "utc": "2026-10-15T20:48:57+00:00",
+      "loggedLocalTimestamp": "2026-10-16 02:18:57 +0530",
+      "event": "Sleep",
+      "reason": "Clamshell Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T20:58:30+00:00",
+      "loggedLocalTimestamp": "2026-10-16 02:28:30 +0530",
+      "event": "DarkWake",
+      "reason": "NUB.SPMI0.SW3 nub-spmi0.0x02 rtc/Maintenance",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T20:59:06+00:00",
+      "loggedLocalTimestamp": "2026-10-16 02:29:06 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T21:16:49+00:00",
+      "loggedLocalTimestamp": "2026-10-16 02:46:49 +0530",
+      "event": "DarkWake",
+      "reason": "NUB.SPMI0.SW3 nub-spmi0.0x02 rtc/SleepService",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T21:16:51+00:00",
+      "loggedLocalTimestamp": "2026-10-16 02:46:51 +0530",
+      "event": "Sleep",
+      "reason": "Sleep Service Back to Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T21:32:14+00:00",
+      "loggedLocalTimestamp": "2026-10-16 03:02:14 +0530",
+      "event": "DarkWake",
+      "reason": "NUB.SPMI0.SW3 nub-spmi0.0x02 rtc/SleepService",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T21:32:16+00:00",
+      "loggedLocalTimestamp": "2026-10-16 03:02:16 +0530",
+      "event": "Sleep",
+      "reason": "Sleep Service Back to Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T21:48:30+00:00",
+      "loggedLocalTimestamp": "2026-10-16 03:18:30 +0530",
+      "event": "DarkWake",
+      "reason": "NUB.SPMI0.SW3 nub-spmi0.0x02 rtc/Maintenance",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T21:48:44+00:00",
+      "loggedLocalTimestamp": "2026-10-16 03:18:44 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T22:03:36+00:00",
+      "loggedLocalTimestamp": "2026-10-16 03:33:36 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T22:03:42+00:00",
+      "loggedLocalTimestamp": "2026-10-16 03:33:42 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T22:04:28+00:00",
+      "loggedLocalTimestamp": "2026-10-16 03:34:28 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T22:04:39+00:00",
+      "loggedLocalTimestamp": "2026-10-16 03:34:39 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T22:05:14+00:00",
+      "loggedLocalTimestamp": "2026-10-16 03:35:14 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T22:05:31+00:00",
+      "loggedLocalTimestamp": "2026-10-16 03:35:31 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T22:17:03+00:00",
+      "loggedLocalTimestamp": "2026-10-16 03:47:03 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T22:17:12+00:00",
+      "loggedLocalTimestamp": "2026-10-16 03:47:12 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T22:34:58+00:00",
+      "loggedLocalTimestamp": "2026-10-16 04:04:58 +0530",
+      "event": "DarkWake",
+      "reason": "NUB.SPMI0.SW3 nub-spmi0.0x02 rtc/SleepService",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T22:35:00+00:00",
+      "loggedLocalTimestamp": "2026-10-16 04:05:00 +0530",
+      "event": "Sleep",
+      "reason": "Sleep Service Back to Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T22:49:36+00:00",
+      "loggedLocalTimestamp": "2026-10-16 04:19:36 +0530",
+      "event": "DarkWake",
+      "reason": "NUB.SPMI0.SW3 nub-spmi0.0x02 rtc/Maintenance",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T22:49:42+00:00",
+      "loggedLocalTimestamp": "2026-10-16 04:19:42 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T23:07:12+00:00",
+      "loggedLocalTimestamp": "2026-10-16 04:37:12 +0530",
+      "event": "DarkWake",
+      "reason": "NUB.SPMI0.SW3 nub-spmi0.0x02 rtc/SleepService",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T23:07:14+00:00",
+      "loggedLocalTimestamp": "2026-10-16 04:37:14 +0530",
+      "event": "Sleep",
+      "reason": "Sleep Service Back to Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T23:22:27+00:00",
+      "loggedLocalTimestamp": "2026-10-16 04:52:27 +0530",
+      "event": "DarkWake",
+      "reason": "NUB.SPMI0.SW3 nub-spmi0.0x02 rtc/SleepService",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T23:22:29+00:00",
+      "loggedLocalTimestamp": "2026-10-16 04:52:29 +0530",
+      "event": "Sleep",
+      "reason": "Sleep Service Back to Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T23:38:18+00:00",
+      "loggedLocalTimestamp": "2026-10-16 05:08:18 +0530",
+      "event": "DarkWake",
+      "reason": "NUB.SPMI0.SW3 nub-spmi0.0x02 rtc/SleepService",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T23:38:20+00:00",
+      "loggedLocalTimestamp": "2026-10-16 05:08:20 +0530",
+      "event": "Sleep",
+      "reason": "Sleep Service Back to Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T23:50:28+00:00",
+      "loggedLocalTimestamp": "2026-10-16 05:20:28 +0530",
+      "event": "DarkWake",
+      "reason": "NUB.SPMI0.SW3 nub-spmi0.0x02 nub-spmi-a0.0x25 rtc/Maintenance",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-15T23:50:33+00:00",
+      "loggedLocalTimestamp": "2026-10-16 05:20:33 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T00:08:03+00:00",
+      "loggedLocalTimestamp": "2026-10-16 05:38:03 +0530",
+      "event": "DarkWake",
+      "reason": "NUB.SPMI0.SW3 nub-spmi0.0x02 rtc/SleepService",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T00:08:05+00:00",
+      "loggedLocalTimestamp": "2026-10-16 05:38:05 +0530",
+      "event": "Sleep",
+      "reason": "Sleep Service Back to Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T00:18:05+00:00",
+      "loggedLocalTimestamp": "2026-10-16 05:48:05 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T00:18:10+00:00",
+      "loggedLocalTimestamp": "2026-10-16 05:48:10 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T00:18:57+00:00",
+      "loggedLocalTimestamp": "2026-10-16 05:48:57 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T00:19:42+00:00",
+      "loggedLocalTimestamp": "2026-10-16 05:49:42 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T00:24:05+00:00",
+      "loggedLocalTimestamp": "2026-10-16 05:54:05 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T00:24:50+00:00",
+      "loggedLocalTimestamp": "2026-10-16 05:54:50 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T00:25:40+00:00",
+      "loggedLocalTimestamp": "2026-10-16 05:55:40 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T00:26:25+00:00",
+      "loggedLocalTimestamp": "2026-10-16 05:56:25 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T00:27:00+00:00",
+      "loggedLocalTimestamp": "2026-10-16 05:57:00 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T00:27:05+00:00",
+      "loggedLocalTimestamp": "2026-10-16 05:57:05 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T00:44:36+00:00",
+      "loggedLocalTimestamp": "2026-10-16 06:14:36 +0530",
+      "event": "DarkWake",
+      "reason": "NUB.SPMI0.SW3 nub-spmi0.0x02 rtc/SleepService",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T00:44:38+00:00",
+      "loggedLocalTimestamp": "2026-10-16 06:14:38 +0530",
+      "event": "Sleep",
+      "reason": "Sleep Service Back to Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T00:51:25+00:00",
+      "loggedLocalTimestamp": "2026-10-16 06:21:25 +0530",
+      "event": "DarkWake",
+      "reason": "NUB.SPMI0.SW3 nub-spmi0.0x02 rtc/Maintenance",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T00:51:30+00:00",
+      "loggedLocalTimestamp": "2026-10-16 06:21:30 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T00:52:05+00:00",
+      "loggedLocalTimestamp": "2026-10-16 06:22:05 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T00:52:50+00:00",
+      "loggedLocalTimestamp": "2026-10-16 06:22:50 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T01:03:39+00:00",
+      "loggedLocalTimestamp": "2026-10-16 06:33:39 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T01:03:51+00:00",
+      "loggedLocalTimestamp": "2026-10-16 06:33:51 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T01:21:48+00:00",
+      "loggedLocalTimestamp": "2026-10-16 06:51:48 +0530",
+      "event": "DarkWake",
+      "reason": "NUB.SPMI0.SW3 nub-spmi0.0x02 rtc/SleepService",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T01:21:50+00:00",
+      "loggedLocalTimestamp": "2026-10-16 06:51:50 +0530",
+      "event": "Sleep",
+      "reason": "Sleep Service Back to Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T01:39:26+00:00",
+      "loggedLocalTimestamp": "2026-10-16 07:09:26 +0530",
+      "event": "DarkWake",
+      "reason": "NUB.SPMI0.SW3 nub-spmi0.0x02 rtc/SleepService",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T01:39:29+00:00",
+      "loggedLocalTimestamp": "2026-10-16 07:09:29 +0530",
+      "event": "Sleep",
+      "reason": "Sleep Service Back to Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T01:52:29+00:00",
+      "loggedLocalTimestamp": "2026-10-16 07:22:29 +0530",
+      "event": "DarkWake",
+      "reason": "NUB.SPMI0.SW3 nub-spmi0.0x02 rtc/Maintenance",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T01:52:34+00:00",
+      "loggedLocalTimestamp": "2026-10-16 07:22:34 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T01:54:54+00:00",
+      "loggedLocalTimestamp": "2026-10-16 07:24:54 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T01:54:59+00:00",
+      "loggedLocalTimestamp": "2026-10-16 07:24:59 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T02:11:13+00:00",
+      "loggedLocalTimestamp": "2026-10-16 07:41:13 +0530",
+      "event": "DarkWake",
+      "reason": "NUB.SPMI0.SW3 nub-spmi0.0x02 rtc/SleepService",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T02:11:15+00:00",
+      "loggedLocalTimestamp": "2026-10-16 07:41:15 +0530",
+      "event": "Sleep",
+      "reason": "Sleep Service Back to Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T02:28:36+00:00",
+      "loggedLocalTimestamp": "2026-10-16 07:58:36 +0530",
+      "event": "DarkWake",
+      "reason": "NUB.SPMI0.SW3 nub-spmi0.0x02 rtc/SleepService",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T02:28:38+00:00",
+      "loggedLocalTimestamp": "2026-10-16 07:58:38 +0530",
+      "event": "Sleep",
+      "reason": "Sleep Service Back to Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T02:45:18+00:00",
+      "loggedLocalTimestamp": "2026-10-16 08:15:18 +0530",
+      "event": "DarkWake",
+      "reason": "NUB.SPMI0.SW3 nub-spmi0.0x02 rtc/SleepService",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T02:45:20+00:00",
+      "loggedLocalTimestamp": "2026-10-16 08:15:20 +0530",
+      "event": "Sleep",
+      "reason": "Sleep Service Back to Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T02:47:06+00:00",
+      "loggedLocalTimestamp": "2026-10-16 08:17:06 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T02:47:22+00:00",
+      "loggedLocalTimestamp": "2026-10-16 08:17:22 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T02:47:56+00:00",
+      "loggedLocalTimestamp": "2026-10-16 08:17:56 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T02:48:41+00:00",
+      "loggedLocalTimestamp": "2026-10-16 08:18:41 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T02:49:30+00:00",
+      "loggedLocalTimestamp": "2026-10-16 08:19:30 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T02:50:07+00:00",
+      "loggedLocalTimestamp": "2026-10-16 08:20:07 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T02:50:41+00:00",
+      "loggedLocalTimestamp": "2026-10-16 08:20:41 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T02:51:26+00:00",
+      "loggedLocalTimestamp": "2026-10-16 08:21:26 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T02:53:30+00:00",
+      "loggedLocalTimestamp": "2026-10-16 08:23:30 +0530",
+      "event": "DarkWake",
+      "reason": "NUB.SPMI0.SW3 nub-spmi0.0x02 rtc/Maintenance",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T02:54:15+00:00",
+      "loggedLocalTimestamp": "2026-10-16 08:24:15 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T03:09:27+00:00",
+      "loggedLocalTimestamp": "2026-10-16 08:39:27 +0530",
+      "event": "DarkWake",
+      "reason": "NUB.SPMI0.SW3 nub-spmi0.0x02 rtc/SleepService",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T03:09:29+00:00",
+      "loggedLocalTimestamp": "2026-10-16 08:39:29 +0530",
+      "event": "Sleep",
+      "reason": "Sleep Service Back to Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T03:27:31+00:00",
+      "loggedLocalTimestamp": "2026-10-16 08:57:31 +0530",
+      "event": "DarkWake",
+      "reason": "NUB.SPMI0.SW3 nub-spmi0.0x02 rtc/SleepService",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T03:27:33+00:00",
+      "loggedLocalTimestamp": "2026-10-16 08:57:33 +0530",
+      "event": "Sleep",
+      "reason": "Sleep Service Back to Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T03:41:38+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:11:38 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T03:41:44+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:11:44 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T03:42:18+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:12:18 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T03:42:50+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:12:50 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T03:43:25+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:13:25 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T03:44:10+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:14:10 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T03:44:46+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:14:46 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T03:44:55+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:14:55 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T03:45:29+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:15:29 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T03:46:14+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:16:14 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T03:48:42+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:18:42 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T03:49:01+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:19:01 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T03:49:43+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:19:43 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T03:50:28+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:20:28 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T03:51:44+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:21:44 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T03:52:29+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:22:29 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T03:54:31+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:24:31 +0530",
+      "event": "DarkWake",
+      "reason": "NUB.SPMI0.SW3 nub-spmi0.0x02 rtc/Maintenance",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T03:55:16+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:25:16 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T03:58:44+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:28:44 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T03:59:29+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:29:29 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:00:04+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:30:04 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:00:49+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:30:49 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:14:23+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:44:23 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:14:28+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:44:28 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:15:28+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:45:28 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:16:14+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:46:14 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:17:11+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:47:11 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:17:31+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:47:31 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:18:25+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:48:25 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:19:10+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:49:10 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:19:49+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:49:49 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:20:34+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:50:34 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:21:16+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:51:16 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:21:23+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:51:23 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:21:58+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:51:58 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:22:43+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:52:43 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:23:34+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:53:34 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:24:19+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:54:19 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:24:54+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:54:54 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:25:39+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:55:39 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:28:57+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:58:57 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:29:42+00:00",
+      "loggedLocalTimestamp": "2026-10-16 09:59:42 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:45:10+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:15:10 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:45:15+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:15:15 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:45:52+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:15:52 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:46:27+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:16:27 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:47:05+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:17:05 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:47:12+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:17:12 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:47:53+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:17:53 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:48:03+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:18:03 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:52:16+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:22:16 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:52:25+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:22:25 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:55:32+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:25:32 +0530",
+      "event": "DarkWake",
+      "reason": "NUB.SPMI0.SW3 nub-spmi0.0x02 rtc/Maintenance",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T04:56:17+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:26:17 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:01:43+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:31:43 +0530",
+      "event": "DarkWake",
+      "reason": "NUB.SPMI0.SW3 nub-spmi0.0x02 rtc/Maintenance",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:01:48+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:31:48 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:07:59+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:37:59 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:08:44+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:38:44 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:09:31+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:39:31 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:10:16+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:40:16 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:10:55+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:40:55 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:11:40+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:41:40 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:12:29+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:42:29 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:13:14+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:43:14 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:25:00+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:55:00 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:25:05+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:55:05 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:25:41+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:55:41 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:26:26+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:56:26 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:27:14+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:57:14 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:27:59+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:57:59 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:29:09+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:59:09 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:29:25+00:00",
+      "loggedLocalTimestamp": "2026-10-16 10:59:25 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:32:56+00:00",
+      "loggedLocalTimestamp": "2026-10-16 11:02:56 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:33:41+00:00",
+      "loggedLocalTimestamp": "2026-10-16 11:03:41 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:35:44+00:00",
+      "loggedLocalTimestamp": "2026-10-16 11:05:44 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:35:50+00:00",
+      "loggedLocalTimestamp": "2026-10-16 11:05:50 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:37:09+00:00",
+      "loggedLocalTimestamp": "2026-10-16 11:07:09 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:37:55+00:00",
+      "loggedLocalTimestamp": "2026-10-16 11:07:55 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:39:37+00:00",
+      "loggedLocalTimestamp": "2026-10-16 11:09:37 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:40:22+00:00",
+      "loggedLocalTimestamp": "2026-10-16 11:10:22 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:49:53+00:00",
+      "loggedLocalTimestamp": "2026-10-16 11:19:53 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:50:00+00:00",
+      "loggedLocalTimestamp": "2026-10-16 11:20:00 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:56:33+00:00",
+      "loggedLocalTimestamp": "2026-10-16 11:26:33 +0530",
+      "event": "DarkWake",
+      "reason": "NUB.SPMI0.SW3 nub-spmi0.0x02 rtc/Maintenance",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:56:38+00:00",
+      "loggedLocalTimestamp": "2026-10-16 11:26:38 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T05:59:17+00:00",
+      "loggedLocalTimestamp": "2026-10-16 11:29:17 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T06:00:02+00:00",
+      "loggedLocalTimestamp": "2026-10-16 11:30:02 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T06:02:47+00:00",
+      "loggedLocalTimestamp": "2026-10-16 11:32:47 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T06:03:18+00:00",
+      "loggedLocalTimestamp": "2026-10-16 11:33:18 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T06:03:58+00:00",
+      "loggedLocalTimestamp": "2026-10-16 11:33:58 +0530",
+      "event": "DarkWake",
+      "reason": "smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T06:04:43+00:00",
+      "loggedLocalTimestamp": "2026-10-16 11:34:43 +0530",
+      "event": "Sleep",
+      "reason": "Maintenance Sleep",
+      "reasonAvailable": true
+    },
+    {
+      "utc": "2026-10-16T06:05:41+00:00",
+      "loggedLocalTimestamp": "2026-10-16 11:35:41 +0530",
+      "event": "Wake",
+      "reason": "smc.sysState.Wake(0x70070000) USB-C_plug SMC.OutboxNotEmpty nub-spmi-a0.0x3F/UserActivity Assertion",
+      "reasonAvailable": true
+    }
+  ],
+  "privacy": "Only selected Sleep/Wake/DarkWake timestamps and reasons retained. Other raw lines were streamed and discarded; full pmset output was not saved or printed.",
+  "manual": {
+    "path": "/usr/share/man/man1/pmset.1",
+    "sha256": "927685d1fbedbbc8c8af993e01cb04dbf5a3a3db27a8ea50138c5477e03bd4f6",
+    "lines": "215-217",
+    "meaning": "pmset -g log displays history of sleeps, wakes and other power-management events."
+  },
+  "extractor": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion157/qualification-time-gap/extract_pmset_v2.py",
+    "sha256": "67c1ff36b4589d4025ef5a8703ea58c133bc6a1b0fe6300081deafb9f491c32a"
+  },
+  "limits": [
+    "The exact event column requires at least two spaces after Sleep/Wake/DarkWake; multiword Wake Requests rows are excluded. This replaces the prefix-only v1 extraction, which retained 84 ambiguous reasonless Wake-prefix rows.",
+    "No test timestamps were collected or correlated by this command.",
+    "Host events do not establish which tests were running or why a test failed.",
+    "No settings, process signals, Cargo, tests, network/provider probes or source/Progress edits."
+  ]
+}

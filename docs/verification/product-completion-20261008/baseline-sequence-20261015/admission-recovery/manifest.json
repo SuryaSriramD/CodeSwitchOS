@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "scope": "Step1 BASE-03; test-only affected finite disconnect and explicit original receipt recovery",
+  "patchSha256": "4463f6e2ebc9f653a3bae5bf2ccc9a080d538977ba5cbfb9e16c7a28053b7057",
+  "files": [
+    {
+      "path": "crates/orchestrator/tests/admission/tool_approvals.rs",
+      "baseSha256": "a38b5b1adc862e4b9061c2e52ac87d4eb61574b5d5ac70d10d4604b22e7debd2",
+      "sourceSha256": "b38a87a9b467dab4be63fc3750af6de5c0eef47b7badfe3f4873452bb38c9476"
+    }
+  ],
+  "unchangedDependencies": [
+    {
+      "path": "crates/orchestrator/tests/admission.rs",
+      "sha256": "9b4b5fad5a52c278584bf820ca6681d574b6030e4347d8d5a1e768baeee59120"
+    },
+    {
+      "path": "crates/orchestrator/tests/support/provider_current.rs",
+      "sha256": "ed651ee418382381fb0720469450439612153ee05777959d106c571cba2a3167"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/census_allowance.rs",
+      "sha256": "e7bf785228a76d8111cf23f14398341a57c9f064023dc792d8fba993dd08c45d"
+    },
+    {
+      "path": "crates/orchestrator/src/tool_approvals.rs",
+      "sha256": "c9780d5c468a9ce80924e9f9c19821cb5d344eafde376024819ab5e76da005e5"
+    },
+    {
+      "path": "crates/orchestrator/src/native_dispatch_approvals.rs",
+      "sha256": "36a6f2149b21b06f10c2f094b7683730b90b36d7f35153c598825578e4dbfdc0"
+    }
+  ],
+  "changes": [
+    "Only account branch of policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims uses an explicit finite helper; actual Disconnect operation and existing finite inspection implementation are preserved.",
+    "Replacement/revoke test uses existing historical decision_receipt for exact original recovery after original refusal assertion; no production guard reorder or current-proof refresh.",
+    "Stale Admission proof before/after; exact protected original and pin equality; command/event/outbox no-write counts; missing refused claim; Intent/no claim; wrong dispatch/digest/revision/choice and old/fresh Core negative receipt oracles. Actual Core replacement is a separately counted fixture write after original checks."
+  ],
+  "validation": {
+    "rustfmt": "passed via stable toolchain explicit binary; initial bare rustfmt unavailable in non-login PATH",
+    "gitApplyCheck": "passed --whitespace=error against unchanged root source",
+    "allDurationExpressions": "identical ordered expressions",
+    "cargo": "not run",
+    "tests": "not run"
+  },
+  "remaining": [
+    "Runtime pass required for both affected historical tests.",
+    "No product recovery/access or baseline gate closed; original decision-receipt read contract retained."
+  ]
+}

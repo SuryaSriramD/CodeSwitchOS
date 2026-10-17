@@ -1,0 +1,28 @@
+{
+  "patchSha256": "a55526fe003a2e36dfcf66720522edc582ee2f493cec3510ad8d47b7d31662ee",
+  "reviews": [
+    {
+      "agent": "storage_recovery",
+      "scope": "EvidenceReadBudget stamp and upper source ordering",
+      "outcome": "source clear",
+      "reviewedSha256": "a55526fe003a2e36dfcf66720522edc582ee2f493cec3510ad8d47b7d31662ee",
+      "notes": "Actual Store data_version/total_changes stamp before source reads; exact guard/read budget; sticky interruption after same-connection or external writes. Final explicit drop restores controls before final original Stop/deadline check."
+    },
+    {
+      "agent": "review_recovery",
+      "scope": "Orchestrator source dependency reuse and retained-state equivalence",
+      "outcome": "source clear",
+      "reviewedSha256": "a55526fe003a2e36dfcf66720522edc582ee2f493cec3510ad8d47b7d31662ee",
+      "notes": "Fresh authenticated sources per call; prior pending/state/source/anchor/client/terminal conditions retained; unchanged physical checks, transport latches and deadlines; no persisted or cross-call reuse. Reviewer verified removing only explicit drop(scope) and adjusting the hunk count reconstructs the previously reviewed patch hash. Scope restoration precedes final original Stop/deadline check."
+    }
+  ],
+  "validation": {
+    "rustfmt": "passed on all eight source files",
+    "gitApplyCheck": "passed against current working tree",
+    "cargo": "not run by specialist",
+    "newRuntimeTests": "not run",
+    "newTimings": "not measured",
+    "endpointAuthority": "unchanged; not activated"
+  },
+  "integration": "Parent owns root integration, Cargo and Progress.md entry. Preserve native136 failures; this source review does not close qualification."
+}

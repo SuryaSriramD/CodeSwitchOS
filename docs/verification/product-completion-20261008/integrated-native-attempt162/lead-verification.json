@@ -1,0 +1,47 @@
+{
+  "at": "2026-10-16T12:27:14.933Z",
+  "kind": "lead independent native162 result verification",
+  "status": "passed",
+  "outerSession": {
+    "id": 34373,
+    "exitCode": 0,
+    "knownInterruptions": []
+  },
+  "sourceEntries": 2311,
+  "sourceSha256": "9b8b6f1d3dadf880701ae14cff8fca9f69ca563ab4726006f25d1acdfe3e2f84",
+  "sourceIdentitySha256": "c7197ad0d22bd67a967daba88cc71f9496dceec016dc19c68ca3d99f888cd1d6",
+  "resultSha256": "8347a0a43a66e6b1c3d42733ee63a4cb511b762b2b0896c14efabe49c3a55762",
+  "commands": 4,
+  "exactTests": 1,
+  "failed": 0,
+  "ignored": 0,
+  "logs": [
+    {
+      "name": "format",
+      "bytes": 175,
+      "sha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662"
+    },
+    {
+      "name": "clippy",
+      "bytes": 866,
+      "sha256": "10ca2a6c41dd32cb7663b89a9bac85c218364ebb7bb4285bfccba1de7d26e6ce"
+    },
+    {
+      "name": "minimum-rust",
+      "bytes": 824,
+      "sha256": "def6ac13c46e3817c6423270723e133f50502572ef365cd38afaa1331c3de0c7"
+    },
+    {
+      "name": "capacity",
+      "bytes": 1513,
+      "sha256": "e38c74aa382af54df25ae4a5c2fc092fb61e210e47095d16808137be4d662b23"
+    }
+  ],
+  "cases": [
+    {
+      "name": "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+      "duration": "1172.72s"
+    }
+  ],
+  "limits": "Current diagnostic-source capacity pass. Original158 failure remains unattributed; no capacity repair/performance or complete workspace/browser/installed acceptance."
+}

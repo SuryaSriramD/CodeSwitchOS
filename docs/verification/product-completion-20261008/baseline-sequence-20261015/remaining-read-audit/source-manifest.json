@@ -1,0 +1,57 @@
+{
+  "scope": "Step 1 BASE-03 source-only conditional option C audit on integrated candidate B; no implementation or Cargo",
+  "sources": [
+    {
+      "path": "crates/storage/src/execution_receipts_original_companion.rs",
+      "sha256": "eeaf1de67fdc2a3010d0b0302f9a74d9572fc48b4d082636fffcea7fbc1481b9"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts.rs",
+      "sha256": "915c5fbca791f0561ae7f4300f6fbb4198756cc30351624921de0eeb700a2e84"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_footprint.rs",
+      "sha256": "4b27bc3e1b90e9e4fc7d6c72286add7048718e26a68ebc04b88b6fb6cc6c5359"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_archive_exclusion.rs",
+      "sha256": "54ad36c2db9acf3c04b1821042d967630b6f9df41a69782b09d5b7640998d569"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_intent.rs",
+      "sha256": "9f7e2d75065aa2517eb74b6784d1654bffc5dd98c3da5242be6b4fd8e962a998"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_positive.rs",
+      "sha256": "542a3c595945e6521782374598df02e5a9ea777b8280bd7fcbf535c6d24c2912"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_restricted.rs",
+      "sha256": "49a222aa572a1dde03ff7d6d301325116389027598e8d77a291c98b76386df4a"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_q_reuse_tests.rs",
+      "sha256": "ba797e1e198eca292367d6f2fe7eff9b04a9f6687197be8fd7842cea1bd82124"
+    },
+    {
+      "path": "crates/storage/src/inventory.rs",
+      "sha256": "5abab2feac24377dc310eb71fc99faa9b0ddba5295d45a0a3c3a75366e6dc3c1"
+    },
+    {
+      "path": "crates/storage/src/inventory_census_relations.rs",
+      "sha256": "35673b34bec8b50fc3e5ad8bcfdca0cdfe431e985b1c31d88239e6ddb91d7bdf"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_restricted_owner.rs",
+      "sha256": "66bfabab78560c389e4f65bdc206f72f02750bab2fd319f992d1fc5540b31c55"
+    },
+    {
+      "path": "target/completion137/git-canary-lower-audit140/audit.md",
+      "sha256": "c898baa01ae04cf90d9aa582c137b26ee52ad23ef65ef738826be0a6c7bdad5f"
+    },
+    {
+      "path": "target/completion143/storage-dependency-reuse/changes.patch",
+      "sha256": "b740017dc442dd56b7a13f3af71a3cf3611ea842a10ae94c7b3d8fba69957efa"
+    }
+  ]
+}

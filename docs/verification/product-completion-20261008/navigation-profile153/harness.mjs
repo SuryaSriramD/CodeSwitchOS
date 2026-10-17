@@ -1,0 +1,55 @@
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {spawn} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {homedir} from 'node:os';
+import {sourceSnapshot,unchanged} from '/Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-evidence.mjs';
+import {nativeEnvironment} from '/Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/native-environment.mjs';
+import {prepareRunner} from '/Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/runner-packaging.mjs';
+const root='/Volumes/HD-B1/HD-Projects/CodeSwitchOS';
+const previous=`${root}/docs/verification/product-completion-20261008/integrated-native-attempt152`;
+const out=`${root}/docs/verification/product-completion-20261008/navigation-profile153`;
+await mkdir(out);
+const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+const previousResult=JSON.parse(await readFile(`${previous}/result.json`));
+if(!previousResult.outcomes.every(x=>x.sourceStable))throw Error('Previous source was not stable');
+const log=await readFile(`${previous}/integration-admission-recovery-and-navigation.log`,'utf8');
+const found=[...log.matchAll(/Running tests\/admission\.rs \(([^\n]+)\)/g)];
+if(found.length!==1)throw Error('Expected one exact prior test artifact');
+const executable=found[0][1];
+const prefix=`${homedir()}/Library/Caches/CodeSwitchOS/cargo-targets/`;
+if(!executable.startsWith(prefix)||!/^admission-[0-9a-f]+$/.test(executable.split('/').at(-1)))throw Error('Unexpected test artifact');
+const binaryHash=hash(await readFile(executable));
+const before=await sourceSnapshot(root);
+unchanged(JSON.parse(await readFile(`${previous}/source-after.json`)),before);
+await writeFile(`${out}/source-before.json`,JSON.stringify(before,null,2)+'\n');
+await writeFile(`${out}/harness.mjs`,await readFile(new URL(import.meta.url)));
+const env=await nativeEnvironment({root,cwd:root,home:homedir(),platform:process.platform,environment:process.env});
+await prepareRunner({command:'cargo',args:['test','-p','codeswitch-orchestrator','--test','admission','--offline','--locked'],root,cwd:root,environment:env});
+const helperPath=env.CODESWITCH_RUNNER_TEST_HELPER;
+if(typeof helperPath!=='string'||!helperPath.startsWith('/'))throw Error('Missing actual helper artifact');
+const helperHash=hash(await readFile(helperPath));
+const args=['--exact','tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope','--nocapture','--test-threads=1'];
+const startedAt=new Date().toISOString();
+const child=spawn(executable,args,{cwd:`${root}/crates/orchestrator`,env,shell:false,stdio:['ignore','pipe','pipe']});
+let testLog='';child.stdout.on('data',b=>{testLog+=b.toString();});child.stderr.on('data',b=>{testLog+=b.toString();});
+const finished=new Promise((resolve,reject)=>{child.on('error',reject);child.on('close',(code,signal)=>resolve({exitCode:code,signal}));});
+if(!Number.isSafeInteger(child.pid))throw Error('Missing owned child PID');
+// Attach only to this newly spawned exact test child. No process-name search,
+// existing application attachment, source change, or altered test deadline.
+const sampleArgs=[String(child.pid),'90','10','-mayDie','-file',`${out}/sample.txt`];
+const sampler=spawn('/usr/bin/sample',sampleArgs,{shell:false,stdio:['ignore','pipe','pipe']});
+let samplerLog='';sampler.stdout.on('data',b=>{samplerLog+=b.toString();});sampler.stderr.on('data',b=>{samplerLog+=b.toString();});
+const sampled=new Promise(resolve=>{sampler.on('error',e=>resolve({error:e.message}));sampler.on('close',(code,signal)=>resolve({exitCode:code,signal}));});
+await writeFile(`${out}/started.json`,JSON.stringify({startedAt,executable,binaryHash,artifactIdentity:'Current hash at the exact artifact path reported by native152; native152 did not record a binary hash, so retroactive byte identity is not claimed.',helperPath,helperHash,args,cwd:`${root}/crates/orchestrator`,ownedPid:child.pid,sampler:{executable:'/usr/bin/sample',args:sampleArgs,pid:sampler.pid},scope:'Diagnostic only. Sampling may perturb timing; no test/candidate acceptance is inferred. Only stacks from this exact disposable fixture child are collected.'},null,2)+'\n');
+const [test,sample]=await Promise.all([finished,sampled]);
+await writeFile(`${out}/test.log`,testLog);await writeFile(`${out}/sampler.log`,samplerLog);
+const after=await sourceSnapshot(root);let stable=true,sourceError;
+try{unchanged(before,after);}catch(e){stable=false;sourceError=e.message;}
+await writeFile(`${out}/source-after.json`,JSON.stringify(after,null,2)+'\n');
+const finalBinaryHash=hash(await readFile(executable));
+const result={scope:'BASE-03 current artifact at native152 logged admission path sampled to locate navigation CPU/blocked stacks; diagnostic only, no acceptance or improvement claim',startedAt,finishedAt:new Date().toISOString(),test,sample,sourceStable:stable,sourceError,binaryHash,finalBinaryHash,binaryStable:binaryHash===finalBinaryHash,helperPath,helperHash,finalHelperHash:hash(await readFile(helperPath)),testLogSha256:hash(testLog),samplerLogSha256:hash(samplerLog)};
+result.helperStable=result.helperHash===result.finalHelperHash;
+try{result.sampleSha256=hash(await readFile(`${out}/sample.txt`));}catch(e){result.sampleMissing=e.message;}
+await writeFile(`${out}/result.json`,JSON.stringify(result,null,2)+'\n');
+process.stdout.write(JSON.stringify(result,null,2)+'\n');
+process.exitCode=stable&&binaryHash===finalBinaryHash&&result.helperStable&&sample.exitCode===0?0:1;

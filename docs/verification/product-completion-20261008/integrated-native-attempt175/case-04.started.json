@@ -1,0 +1,20 @@
+{
+  "name": "case-04",
+  "test": "native_activity::learning_review::tests::joined_result_survives_activity_contention_and_exact_resources_are_required_for_ack",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::learning_review::tests::joined_result_survives_activity_contention_and_exact_resources_are_required_for_ack",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T12:30:52.968Z"
+}

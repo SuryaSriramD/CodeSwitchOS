@@ -177,7 +177,7 @@ Verified on the development Mac: **36 provider tests passed**, Clippy completed
 with warnings denied, and formatting passed. Earlier version-only discovery
 detected both runtimes with `connectionStatus: notChecked` and
 `nativeExecutionEnabled: false`. The build target was placed on the internal
-volume to avoid external-volume build issues. The later native status/binding/reopen/disconnect checks are recorded in [implementation status](IMPLEMENTATION_STATUS.md); they do not qualify execution or billing.
+volume to avoid external-volume build issues. The later native status/binding/reopen/disconnect checks are recorded in [implementation status](../Progress.md#current-completion-baseline); they do not qualify execution or billing.
 
 ```sh
 CARGO_TARGET_DIR=/tmp/codeswitchos-target node scripts/native.mjs cargo test -p codeswitch-providers

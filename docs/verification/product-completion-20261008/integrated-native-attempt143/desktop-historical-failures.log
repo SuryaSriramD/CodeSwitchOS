@@ -1,0 +1,46 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "direct_chat::archive_codec::pending::activity::tests::reviewer_priority_holds_exact_idle_metadata_container_without_claiming_it_settled",
+    "direct_chat::archive_codec::pending::activity::tests::reviewer_priority_refuses_pending_contention_original_link_replacement_and_lost_owner",
+    "direct_chat::archive_codec::pending::activity::tests::reviewer_priority_refuses_unfinished_native_startup_and_missing_original_container",
+    "direct_chat::tests::connection_tests::saved_disconnect_blocks_both_native_evaluation_arms_before_claiming_their_grants"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.32s
+Private runner staged: 7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `codeswitch-desktop` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 27s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 4 tests
+test direct_chat::archive_codec::pending::activity::tests::reviewer_priority_holds_exact_idle_metadata_container_without_claiming_it_settled ... ok
+test direct_chat::archive_codec::pending::activity::tests::reviewer_priority_refuses_pending_contention_original_link_replacement_and_lost_owner ... ok
+test direct_chat::archive_codec::pending::activity::tests::reviewer_priority_refuses_unfinished_native_startup_and_missing_original_container ... ok
+test direct_chat::tests::connection_tests::saved_disconnect_blocks_both_native_evaluation_arms_before_claiming_their_grants ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 1512 filtered out; finished in 18.17s
+

@@ -1,0 +1,51 @@
+{
+  "name": "format",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "fmt",
+    "--all",
+    "--",
+    "--check"
+  ],
+  "scope": "Read-only Rust formatting verification",
+  "status": "passed",
+  "startedAt": "2026-10-15T19:25:55.885Z",
+  "finishedAt": "2026-10-15T19:26:22.320Z",
+  "recordedAt": "2026-10-15T19:26:22.320Z",
+  "durationMs": 26434,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "hostBefore": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      2.9970703125,
+      3.95166015625,
+      4.20458984375
+    ],
+    "freeMemoryBytes": 71630848,
+    "totalMemoryBytes": 25769803776
+  },
+  "hostAfter": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      3.001953125,
+      3.8740234375,
+      4.16796875
+    ],
+    "freeMemoryBytes": 5080858624,
+    "totalMemoryBytes": 25769803776
+  },
+  "evidence": [
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/format.log",
+      "sha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662"
+    }
+  ]
+}

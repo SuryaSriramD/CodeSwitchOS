@@ -1,0 +1,27 @@
+[
+  {
+    "name": "forward",
+    "argv": [
+      "git",
+      "apply",
+      "--check",
+      "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion162/browser-timeout/browser-timeout-v3.patch"
+    ],
+    "cwd": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion162/browser-timeout/base",
+    "exitCode": 0,
+    "output": ""
+  },
+  {
+    "name": "reverse",
+    "argv": [
+      "git",
+      "apply",
+      "--reverse",
+      "--check",
+      "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion162/browser-timeout/browser-timeout-v3.patch"
+    ],
+    "cwd": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion162/browser-timeout/source-v3",
+    "exitCode": 0,
+    "output": "warning: scripts/editor-browser-owner.cjs has type 100755, expected 100644\nwarning: scripts/editor-browser-deadline.test.cjs has type 100755, expected 100644\nwarning: scripts/editor-browser-deadline.cjs has type 100755, expected 100644\n"
+  }
+]

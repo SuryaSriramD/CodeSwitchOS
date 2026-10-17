@@ -1,0 +1,102 @@
+{
+  "schema": "codeswitch.native169.source-review.v1",
+  "createdAt": "2026-10-17T05:37:47.348807+00:00",
+  "reviewer": "startup_recovery",
+  "scope": "BASE-03; five-file prepared-journal reuse; source-only review",
+  "verdict": "no-blocking-source-finding",
+  "manifestSha256": "6d84fa65f8e82d2a7f0b48432c99ccce6ca1a1075bb5f2babfe0e02da6bfe761",
+  "patchSha256": "54d992bc295d1cc142c9ee2da700b16d460528600338a6beb7f962d460af3bfd",
+  "accepted168SourceAfterSha256": "48edc883d902d5e02071b65b77e6b3d07ced5c1f8e84407a49d049115dc4e297",
+  "accepted168SourceDigest": "ab82ba79ba6686803147a303dd1f9644bcc713c4f8d0d5df54b39e2942adf3f8",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/integration_checks.rs",
+      "beforeSha256": "fa60609bd333414af27fe28619427a297f4797bc96303155e4cec3e45b62d6d0",
+      "afterSha256": "1ce618f4d221f1395ade5a9b0e2ba4fcd42f97936046485bf590a8a4cc93ea07",
+      "mode": 448,
+      "baseMatchesAccepted168": true,
+      "currentHashAndModeMatch": true
+    },
+    {
+      "path": "crates/orchestrator/src/integration_checks_ledger.rs",
+      "beforeSha256": "8c97aa78e54a8a233be4f52b48d4c054a1dd4f05f50b0de59f21d9cc9e92f8a1",
+      "afterSha256": "beffed835e2395494935e124d83dc6e8dced34a345b68c093f49957fcf45ae16",
+      "mode": 448,
+      "baseMatchesAccepted168": true,
+      "currentHashAndModeMatch": true
+    },
+    {
+      "path": "crates/orchestrator/src/integration_checks_tests.rs",
+      "beforeSha256": "51a6bd17ab444978ccfcd9fdd89f8a0443d8bffe29afb1fabc2330e6562dfd0d",
+      "afterSha256": "503741224f2209a2d9e6fad959071feb4654f8629531aa07b730792e278c9390",
+      "mode": 448,
+      "baseMatchesAccepted168": true,
+      "currentHashAndModeMatch": true
+    },
+    {
+      "path": "crates/orchestrator/src/integration_workspace.rs",
+      "beforeSha256": "534e78e7c5d7f503a4e30ddd76ce178b7348a6c4f35cb7391fb12503709abe51",
+      "afterSha256": "5a781745f36c947333c197b42ab9c4b107b530cc643e741950a62950f7e16d16",
+      "mode": 448,
+      "baseMatchesAccepted168": true,
+      "currentHashAndModeMatch": true
+    },
+    {
+      "path": "crates/orchestrator/src/integration_workspace_ledger.rs",
+      "beforeSha256": "1c3b2b85a15a407844b5aef6b8864cfc6f75e680e38d60a50fd746db0babc725",
+      "afterSha256": "9bd9e7e288ad81f0941a5c2308a75259053ed00478c8e6f0f02ba3f9d8a7129f",
+      "mode": 448,
+      "baseMatchesAccepted168": true,
+      "currentHashAndModeMatch": true
+    }
+  ],
+  "checks": [
+    {
+      "check": "proof construction and lifetime",
+      "result": "pass",
+      "detail": "BindingReadPass fields private; no Clone/Serialize; constructor validates exact Store/DispatchGuard before authentication and borrows held guard."
+    },
+    {
+      "check": "consumer validation before fast paths",
+      "result": "pass",
+      "detail": "read_with_prepared validates consuming Store and pointer-identical guard before read_with_observation, including nil/absent batch paths."
+    },
+    {
+      "check": "exact object binding and no fallback",
+      "result": "pass",
+      "detail": "First revision consumes pass once with project/candidate/workspace equality; mismatch returns error. Original preparation record, CheckSource and source-event ordering checks remain."
+    },
+    {
+      "check": "unchanged authentication traversal",
+      "result": "pass",
+      "detail": "All immutable batch revisions, original command/event evidence, append-only results, sticky Stop, phase transitions, definition/selection history, current projection and workspace binding remain checked. Standalone read/observation pass None and fully reread journal."
+    },
+    {
+      "check": "local mutation boundary",
+      "result": "pass",
+      "detail": "Only production consumer is current(); pass remains a local variable across read-only definitions and current selection checks, is consumed before fresh execution snapshot and before caller writes. Existing launch/current gates remain distinct."
+    },
+    {
+      "check": "fresh authority and projection guards",
+      "result": "pass",
+      "detail": "Workspace operation ownership, volume verification/enrollment, fresh source proof, nonce/core/source/destination checks, current definitions/selection, execution census and final unique guards remain."
+    },
+    {
+      "check": "regression fixtures",
+      "result": "pass-source-only",
+      "detail": "Two added tests cover one journal read in nonempty current; full receipt equality; new-gate missing companion/head, rollback and conflicting identity refusal; repeated exact guard vector; foreign Store including reopened same DB, foreign guard, scope mismatch and empty-batch behavior. Stores open before acquiring tested guards; no recursive same-database acquisition introduced."
+    },
+    {
+      "check": "original test preservation",
+      "result": "pass",
+      "detail": "Deleting only the contiguous two-test insertion reconstructs the entire original integration_checks_tests.rs byte-for-byte. The original 1000ms runtime, elapsed<8s predicate, 15s fixture deadline, Stop/RuntimeExpired/Interrupted/no-rearm assertions and all other original tests are unchanged."
+    }
+  ],
+  "limitations": [
+    "This review performed no Cargo, compiler, native tests, process observation, source capture or host action. Format success is parent-reported, not independently rerun.",
+    "The held guard also permits cooperating writes. Safety relies on the reviewed synchronous mutation-free composition, not on a type guarantee against a future same-guard mutation.",
+    "Timing improvement and the unchanged 8-second regression remain unproven until focused native validation; added guard checks may incur filesystem work.",
+    "Scope pinning verifies the five preserved originals against accepted168 and the five current after-images. Whole-tree source-delta enforcement remains the lead validation runner gate."
+  ],
+  "runtimeAccepted": false
+}

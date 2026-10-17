@@ -1,0 +1,23 @@
+{
+  "at": "2026-10-17T07:05:57.427559+00:00",
+  "status": "integrated-exact-reviewed-formatted-v2",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/native_worker.rs",
+      "base": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion171/initialization-diagnostics/native_worker.rs",
+      "beforeSha256": "27f23b1df3b6eafb46ecd1da031723b606b06e7d7c89a71a5a98420ea160ca82",
+      "after": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion171/initialization-diagnostics/source-v2/native_worker.rs",
+      "afterSha256": "3e9c4ae72c340905198ac3d5eb03f20cd27221266427a8bd73d61bd8d826a184",
+      "beforeBytes": 34208,
+      "afterBytes": 40668,
+      "mode": 448
+    }
+  ],
+  "unchangedFixture": {
+    "path": "crates/orchestrator/src/artifact_consumption_tests.rs",
+    "sha256": "54cc73e56abb76554c634e4a31c1100abe69fefd42b15d887134da7ac2c0bedb",
+    "bytes": 74530
+  },
+  "reviewSha256": "ec5d063c7da1a8cd6a8d3a7f7eb1c7b626f961cc5521c44bed0d39bb102daca9",
+  "checks": "Exact source base/after/modes and unchanged original fixture; forward/reverse patch checks pass; native/runtime pending."
+}

@@ -101,7 +101,11 @@ pub fn warm_provider(service: &CoordinatorService, core: &CoreSession) {
                 panic!("original provider census refused after {before:?}: {error:?}")
             });
     }
-    panic!("original provider current inspection did not complete");
+    let final_progress = original.progress();
+    assert!(
+        final_progress.complete,
+        "original provider current inspection did not complete after 1000 advances: {final_progress:?}"
+    );
 }
 
 pub fn warm_store(store: &Store) {
@@ -125,9 +129,10 @@ pub fn warm_store(store: &Store) {
                     panic!("original namespace census refused after {before:?}: {error:?}")
                 });
         }
+        let final_progress = original.progress();
         assert!(
-            original.progress().complete,
-            "original current inspection did not complete"
+            final_progress.complete,
+            "original current inspection did not complete after 1000 advances: {final_progress:?}"
         );
     }
 }

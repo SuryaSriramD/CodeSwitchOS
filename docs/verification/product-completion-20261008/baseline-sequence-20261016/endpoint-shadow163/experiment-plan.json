@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-16T12:16:15.141046+00:00",
+  "workItem": "BASE-03",
+  "status": "prepared-only; not compiled or run",
+  "hypothesis": "One retained AF_INET/STREAM/TCP wildcard LISTEN socket with SO_REUSEADDR=0/SO_REUSEPORT=0 can coexist with exact127.0.0.1 and current assigned-IPv4 LISTEN sockets with SO_REUSEADDR=1/SO_REUSEPORT=0; together they exclude the exact six original competitor binds, then release all six after every reservation closes.",
+  "scope": "First-stage feasibility of a new three-resource custody topology in one process. No narrow repair, fileport transfer, helper/parent death, inheritance, endpoint-filter enforcement or production capability is claimed.",
+  "source": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion163/endpoint-shadow-feasibility/shadow_feasibility.c",
+    "bytes": 11562,
+    "sha256": "2f14cf1b726670ea5a398d55d2b49a466af0bebeae011359cfc15b1bd633014b"
+  },
+  "fixedSequence": [
+    "Choose the current assigned IPv4 with the existing fixture's bounded1024-entry getifaddrs traversal and last eligible nonzero/non127 address semantics. Refuse if missing or traversal exceeds the bound; no fallback.",
+    "Create one wildcard TCP socket, explicitly set both reuse flags0, bind to an OS-selected ephemeral port, listen(backlog1), and authenticate its wildcard address/port, both flags, LISTEN state and nonzero socket/PCB/generation identity.",
+    "Attempt the exact127.0.0.1 shadow first, then the selected assigned-IPv4 shadow, each at the original port with SO_REUSEADDR1/SO_REUSEPORT0 and listen(backlog1). Authenticate each shadow and recheck original identity/flags after each acquisition. No order/flag variant or retry exists.",
+    "For reuse0 then both-reuse1, attempt wildcard,127.0.0.1 and selected assigned-address competitor binds. Every occupied result must be bind=-1/errno=EADDRINUSE. Competitors never listen. Close each competitor once and recheck all three listener identities/flags after each successful predicate.",
+    "Close assigned shadow, loopback shadow and original; require each close to return0 before any release check. Then repeat the same six competitor binds and require bind=0, closing each once.",
+    "Stop further experiment work at the first unexpected stage or budget failure. Always attempt cleanup of remaining owned reservation FDs, preserve the first failure separately from cleanup uncertainty, and retain all unfinished matrix rows as not-run via the completed counters."
+  ],
+  "observability": {
+    "records": "Bounded JSON-lines with fixed scope/operation names, actual return value, exact errno and expected-result Boolean. Final record includes first failure, completed occupied/released counters, selected port/address and cleanup uncertainty. No record content or credentials.",
+    "identity": "proc_pidfdinfo on the current process and held FD retains the original socket/PCB/generation values in memory; subsequent observations require exact equality and LISTEN/address/port/reuse flags. No raw kernel handle value is printed.",
+    "noInventedErrno": "A failed metadata predicate with a successful syscall records errno0 and its exact observation stage, rather than substituting a fabricated syscall error.",
+    "exitCodes": {
+      "0": "Exactly six occupied and six released predicates completed, identities/flags matched, cleanup and output writes succeeded. This is only the one-process feasibility result.",
+      "1": "Known failed prerequisite or hypothesis stage; first exact stage/errno retained. Later matrix steps not run.",
+      "70": "Cleanup or evidence-write uncertainty; no passing result. Actual outer process settlement is required.",
+      "signalOrMissingFinal": "Incomplete attempt, never acceptance."
+    }
+  },
+  "timing": {
+    "cooperativeWholeAttemptBudgetMs": 3000,
+    "outerExactChildDeadlineMs": 5000,
+    "termGraceMs": 1000,
+    "killObservationMs": 1000,
+    "interpretation": "This new experiment has a fixed3-second cooperative budget and a separate exact-child5-second outer bound. It changes no repository test deadline. Native calls cannot be forcibly interrupted by a cooperative check; an outer owner must retain and settle the original child. No bound is increased after a failure."
+  },
+  "prerequisites": [
+    "Native162 has fully finished with final source evidence and separate owner settlement; no simultaneous native/compiler/browser lane.",
+    "Lead accepts source review and explicitly chooses to run this new topology experiment. Existing five endpoint tests remain failed/enabled.",
+    "Use the inspected macOS SDK/host and a controlled local test environment with a genuine assigned IPv4 and127.0.0.1 binding available. No aliases, interface changes, credentials or elevated account are required by the C program; unavailable setup is a blocked prerequisite.",
+    "Create a fresh private evidence/output directory, preserve source/input hashes and compiler/SDK identity. No prior log/result/binary is overwritten. The C program must be started directly as one owned child, not via a detached shell.",
+    "The experiment performs no connect/send/accept or external-server call, but it creates real transient wildcard and exact local listeners. No application-level external traffic is generated or accepted; this is not an assertion that the host cannot receive unsolicited packets."
+  ],
+  "proposedInvocation": {
+    "enabled": false,
+    "neverRunAutomatically": true,
+    "compileArgv": [
+      "/usr/bin/xcrun",
+      "--sdk",
+      "macosx",
+      "clang",
+      "-std=c11",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-O2",
+      "-isysroot",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+      "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion163/endpoint-shadow-feasibility/shadow_feasibility.c",
+      "-lproc",
+      "-o",
+      "<FRESH_ABSOLUTE_OUTPUT>/shadow-feasibility"
+    ],
+    "compileOutcome": "Retain full compiler exit/log and binary digest. Compilation has not been attempted. A compiler failure blocks runtime; do not tune flags/logic without a separately reviewed source revision.",
+    "runArgv": [
+      "<FRESH_ABSOLUTE_OUTPUT>/shadow-feasibility"
+    ],
+    "ownerProcedure": "Use an exact subprocess handle with shell=false, no inherited nonstandard FDs, stdin closed, stdout/stderr directed to fresh0600 files. Record original PID/start identity and start time before wait. Wait at most5000ms; on expiry retain timeout intent then send TERM only to that unreaped child, wait1000ms, send KILL only if still owned/live, and observe close for1000ms. Never use name/group kills or reattach a numeric PID after reap. If terminal status remains missing, preserve the owner fence and stop. No retry.",
+    "acceptance": "Require actual exit0/no signal/no interruption, exactly one final passed:true result, occupiedPassed6/releasedPassed6, no false observation, no cleanup/evidence error, and unchanged source/binary hashes. Confirm no duplicate native invocation. Any failed binding stage remains failed, with subsequent phase counts explicit.",
+    "cleanup": "Normal code closes competitors and all reservations exactly once. Any close error retains cleanupUnknown and skips release acceptance. After forced termination, only actual terminal completion settles this one process; no child/fileport claims are made. Preserve all evidence and do not delete unrelated temporary files."
+  },
+  "platformEvidence": {
+    "result": "No inspected public contract directly contradicts this precise different-address combination. No contract establishes its success either; that is what the experiment would discriminate.",
+    "reason": "getsockopt(2):177-189 describes address reuse and completely duplicate bindings when every socket enables SO_REUSEPORT. Wildcard and exact-address endpoints are not syntactically identical addresses, so that statement alone does not determine coexistence/listen behavior here. tcp(4):77-109 documents bind\u2192listen and INADDR_ANY wildcard addressing. bind(2):75-91 distinguishes EADDRINUSE from permission/unavailable-address failures.",
+    "originalPredicateSource": "ordinary_endpoint_fileport_fixture.c:65-104 and324-357. Socket identity predicate is adapted from42-54 to the same public current-FD observation API, with no fileport conversion.",
+    "sources": [
+      {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+        "sha256": "98fe78579724f0b8918c80ae5176e15f4891875c4fcc4d07d364ab5aa127db60",
+        "bytes": 19723
+      },
+      {
+        "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/share/man/man2/getsockopt.2",
+        "sha256": "8ac0b6185395e5b2988ab9b41d6dbe7ec01c73cd5ac9d66a83b364172f09aa40",
+        "bytes": 13866
+      },
+      {
+        "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/share/man/man2/bind.2",
+        "sha256": "f3103fd536f13e833e3b301c528c6962418cc9fc9c35248b1cf5590333fd32df",
+        "bytes": 5394
+      },
+      {
+        "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/share/man/man4/tcp.4",
+        "sha256": "350f29d43559c935bddbc7c04982760b21358c10fc0244157207c836181e0d5b",
+        "bytes": 11415
+      },
+      {
+        "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/share/man/man4/inet.4",
+        "sha256": "de3e324e4ec9fe5fab19c2ebe76f24e8eb2dbd0d8f5546f197007fcb37021dcd",
+        "bytes": 5664
+      },
+      {
+        "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/libproc.h",
+        "sha256": "246d87709fc6b9157ce5cf3c475656ac48e0e1ae8bbdc46cf45acd34294448cd",
+        "bytes": 7575
+      },
+      {
+        "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/proc_info.h",
+        "sha256": "e427fa96b348537b21552b9de71e01039410bcad2cedee5584c5e5fddafd70fc",
+        "bytes": 31262
+      }
+    ]
+  },
+  "staticPreparationChecks": {
+    "macOSOnlyCompileGuard": true,
+    "noArgumentsOrEnvironmentConfiguration": true,
+    "fixedOriginalFlags": true,
+    "fixedShadowFlags": true,
+    "oneOriginalThenTwoOrderedShadows": true,
+    "exactOccupiedReleasedBindPredicate": true,
+    "sixByTwoMatrix": true,
+    "allCloseBeforeReleasedLoop": true,
+    "noTransmissionOrChildCalls": true,
+    "noCompilerOrExecutionPerformed": true
+  },
+  "notPerformed": [
+    "Compiler or C syntax invocation",
+    "Cargo/native/browser/socket probe",
+    "Host/process/account/interface inspection or changes",
+    "Root source or Progress edits",
+    "Production activation",
+    "Any runtime gate closure"
+  ],
+  "remainingLimits": [
+    "A pass on one chosen assigned address does not establish all interfaces, interface churn, IPv6, adversarial concurrency or lifetime across child/parent death.",
+    "The original one-fileport fixture protocol does not own this proposed three-resource set. A future custody design would need its own exact resource-set identity, transfer/recovery/release proof before replacing any implementation.",
+    "This experiment cannot establish V1 positive-control availability or V2 EACCES/EPERM endpoint enforcement.",
+    "The original primary failure and all previous pure-FD/fileport evidence remain unchanged; no new outcome exists."
+  ]
+}

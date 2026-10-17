@@ -1,0 +1,67 @@
+{
+  "scope": "BASE-03, measured group G missing inventory on fresh artifact dependency writer",
+  "evidence": {
+    "path": "docs/verification/product-completion-20261008/integrated-native-attempt146/orchestrator-census-and-deadline.log",
+    "sha256": "7398883dbc7624fc3c9d20cec2c8955cb1c10bd6c03f81b71d4617d44cbdf6cb",
+    "before": {
+      "originals": 114,
+      "physicalRows": 161
+    },
+    "candidate": {
+      "table": "commands",
+      "rowid": 162,
+      "primaryClass": "artifactDependency",
+      "inventoryOriginPresent": false,
+      "inventoryCommitPresent": false,
+      "protectedReceiptLocatorPresent": true
+    },
+    "counts": {
+      "commands": 346,
+      "inventoryCommits": 344
+    },
+    "limit": "Raw candidate is not authenticated authority; source tracing independently confirms both selected/invalidated records use the missing-inventory writer."
+  },
+  "cause": [
+    "Fixture select invokes change_user Select once; Initialize complete hook invokes change_user Invalidate once on another real Store. Both use the single ledger::commit generic writer.",
+    "The generic guarded publisher records public command/event/projection plus P/Q/footprint, but no public inventory commit/command/event and invalidates a prior projection locator.",
+    "The full namespace physical scan requires inventory_origin for every survivor. Protected original presence does not satisfy that separate relation. The two known generic dependency writes are consistent with command/inventory count delta2."
+  ],
+  "recipe": {
+    "onlyFreshWrites": true,
+    "writer": "artifact_dependencies_ledger::commit",
+    "publisher": "commit_with_inventory_with_dispatch",
+    "unchanged": [
+      "primary key",
+      "expected revision",
+      "command identity",
+      "value",
+      "one event/domain",
+      "all Core/selected project/selection/team/source guards",
+      "no companion writes"
+    ],
+    "ownership": "Exact validated command.scope.selection.expected_project_id on primary, command and one event; no application/shared ownership relabeling.",
+    "resources": [
+      "worker.artifact.journal.v1.<selected artifact UUID>",
+      "workspace.managed.repository.v1:<original source workspace UUID>",
+      "workspace.capture.v1.<original baseline capture UUID>",
+      "workspace.preparation.v1.<original source job UUID>"
+    ],
+    "resourceMeaning": "Four canonical sorted logical ManagedResource references, bytes None. They describe retained lineage; they do not assign ownership to the referenced records, supply BlobRefs or prove physical reachability/cleanup eligibility."
+  },
+  "legacy": [
+    "change_user original-first branch remains unchanged and returns existing exact legacy request before new inventoried fingerprint construction.",
+    "New owned head cannot change an old original command/event/public inventory absence.",
+    "No backfill, migration/schema allocation, generic legacy adapter, new census exemption or inferred retrospective attribution. Existing legacy missing inventory keeps cold current inspection fail-closed."
+  ],
+  "lifecycle": "Existing selected Core/project/plan/edge/source guards are preserved in the same common transaction. The generic publisher has no universal project lifecycle write fence; this repair does not claim that separate parked activation gate is complete or expand deletion/execution authority.",
+  "plannedTests": [
+    "All fresh Select/Withdraw/Invalidate records have exact original/primary/event ownership and bounded logical references; duplicate same command makes no writes.",
+    "Genuine legacy recipe retry before and after newer owned head returns exact old receipt without inventory rewrite; changed payload same UUID refuses; legacy remains Unmapped and cold census refuses.",
+    "Existing native146 G mutation/outbound/assertion/census test unchanged supplies measured regression."
+  ],
+  "verification": {
+    "designSourceReview": "Git independently confirmed narrow recipe before implementation",
+    "cargo": "not run",
+    "rootEdits": false
+  }
+}

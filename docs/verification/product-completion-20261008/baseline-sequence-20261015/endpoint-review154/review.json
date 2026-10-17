@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-15T17:00:58.231155+00:00",
+  "scope": "Step 1 BASE-03; source/evidence review during native154 frozen integration. No production or fixture patch, compile, runtime probe, browse, network operation or host change.",
+  "verdict": "No narrow corrective implementation is supported by the inspected evidence that can make all five original enabled endpoint predicates pass without changing their assertions, deadlines, exclusions or host settings. Do not prepare a shadow probe as the next baseline repair.",
+  "sourceManifest": {
+    "path": "source-manifest.json",
+    "sha256": "954a163844d9e1c252156942b60229acd2ebb8b2b0dc789453722601009721c3"
+  },
+  "originalFailureMap": [
+    {
+      "test": "egress_canary::genuine_local_positive_controls_repeat_every_route_after_self_exec",
+      "observed": "Native131 fails at the exact 127.0.0.2 TcpListener bind with errno49 before any child or policy runs.",
+      "references": [
+        "crates/runner/tests/egress_canary.rs:35-48",
+        "integrated-native-attempt131/native-full.log:5451-5453"
+      ],
+      "disposition": "Under that retained unavailable-address condition and unchanged standard-library setup, a later provider/policy implementation cannot fix this first failure. The exact prerequisite is a controlled macOS test environment where that address and the other original IPv6/UDP/Unix controls genuinely work. Changing or skipping the address is not a repair. No fresh host state is inferred."
+    },
+    {
+      "test": "egress_canary::distinct_loopback_guard_requires_successful_positive_controls_before_route_denials",
+      "observed": "Native131 has the same setup failure, so restricted execution is not observed.",
+      "references": [
+        "crates/runner/tests/egress_canary.rs:35-48",
+        "integrated-native-attempt131/native-full.log:5446-5449"
+      ],
+      "disposition": "Same positive-control prerequisite. V1 still uses a numeric PROXY_ADDRESS, while native55 rejected numeric SBPL host syntax; this is a separate predicted later blocker, not an observed V1 restriction result."
+    },
+    {
+      "test": "egress_canary_v2::coordinator_guard_requires_reachable_same_port_ipv4_before_restricting_every_epoch",
+      "observed": "The actual assigned-IPv4 same-port route succeeds in both restricted epochs despite successful positive controls; other alternate routes are denied.",
+      "references": [
+        "integrated-native-attempt131/native-full.log:5468-5477",
+        "crates/providers/src/ordinary_coordinator_guard.sb:38-42",
+        "crates/providers/src/ordinary_coordinator_recipe.rs:61-65",
+        "crates/runner/src/egress_canary_v2_collector.rs:98-117",
+        "crates/runner/src/startup_canary.rs:97-106"
+      ],
+      "disposition": "The current localhost/tcp4 policy does not enforce exact address. A real process/descendant restriction must return EACCES/EPERM for the otherwise working route in both epochs. Numeric substitution already failed parsing in native55. Listener binding, unavailable endpoints, connection refusal/timeouts, proxy authentication and environment changes cannot stand in for that permission predicate."
+    },
+    {
+      "test": "ordinary_runtime_owner::endpoint_fileport_probe::tests::helper_exit_keeps_original_port_reserved_without_desktop_descriptor",
+      "observed": "Native131 returns232041: a reuse-enabled loopback competitor binds after original helper reap; cleanup41 is retained separately. Both original listener reuse flags are already zero and its wildcard/LISTEN/socket identity is inspected.",
+      "references": [
+        "integrated-native-attempt131/native-full.log:5114-5119",
+        "crates/providers/src/ordinary_endpoint_fileport_fixture.c:40-85",
+        "crates/providers/src/ordinary_endpoint_fileport_fixture.c:216-250",
+        "crates/providers/src/ordinary_endpoint_fileport_fixture.c:320-357"
+      ],
+      "disposition": "Wildcard-only reservation is disproven for the measured recipe. The later pure-FD/no-fileport control reproduces the same failure, so conversion is not necessary for it. A different exclusive reservation implementation remains unevidenced; retaining the same FD or setting already-zero options again is not a demonstrated repair."
+    },
+    {
+      "test": "ordinary_runtime_owner::endpoint_fileport_probe::tests::ordinary_fileport_is_socket_capability_not_inert_provider_custody",
+      "observed": "Same232041 before mode1 reaches fileport_makefd and the subsequent released matrix.",
+      "references": [
+        "integrated-native-attempt131/native-full.log:5123-5128",
+        "crates/providers/src/ordinary_endpoint_fileport_fixture.c:338-357"
+      ],
+      "disposition": "The reservation failure blocks the capability assertion; its name does not establish that the later assertion ran. All six occupied and all six released bind controls remain required, along with original identity and bounded cleanup."
+    }
+  ],
+  "exactAddressShadowAssessment": {
+    "measuredBoundary": "Pure-FD mode0 returns232041 and malformed mode2 returns0. It validates the original descriptor with proc_pidfdinfo and never calls fileport_makeport; it tests one wildcard original, not exact-address shadows.",
+    "answer": "Whether a wildcard plus exact-address reservation set can prevent the measured reuse-enabled bind is unknown. The existing failure does not disprove that narrow hypothesis, and there is no retained successful acquisition/exclusivity experiment establishing it.",
+    "unresolvedObligations": [
+      "The exact-address sockets must coexist with the unchanged wildcard original, preserve its no-reuse identity, and actually refuse every original competitor bind with EADDRINUSE. Merely preventing later listen is insufficient. Setter success or inspected socket flags are not proof of exclusive bind behavior.",
+      "A finite list of current IPv4 addresses does not establish coverage after address/interface changes. Polling or rechecking detects change but does not itself prevent a connection or bind during a gap.",
+      "IPv4 shadows do not prove IPv6 or mapped-route containment. The existing V2 IPv6/UDP/Unix restrictions remain independent requirements; no additional route success may be accepted.",
+      "Helper-held shadows disappear when that helper dies; parent-only custody does not settle parent/simultaneous death while a provider survives. Additional fileports would be additional usable, droppable capabilities, not an inert lifetime token. The original transfer authenticates exactly one right, so it is not proof of custody for an added set.",
+      "The five tests do not exhaust production lifetime requirements. A passing static shadow diagnostic, if later separately selected, would neither close the original fileport modes nor establish complete endpoint containment."
+    ],
+    "whyNotNextRepair": "Even a successful fixed-address reservation matrix would not make V1 bind 127.0.0.2 or make V2 emit EACCES/EPERM against its already-live assigned-address listener. Occupying or blackholing that control would change the evidence being required. No shadow source or build/run instructions are prepared."
+  },
+  "implementationBoundary": {
+    "currentDesignRefuted": "Current localhost SBPL is not exact-address enforcement, and the measured wildcard-only reservation is not exclusive. Repeating either unchanged mechanism does not supply the missing proof.",
+    "notProvedImpossible": "This review does not claim that every kernel, private selector, exact-address socket set, official runtime transport or isolation mechanism is impossible.",
+    "supportedDifferentApiLead": "The prior bounded audit identifies NENetworkRule address/prefix/port matching only as a different-framework lead. It is not a supported SBPL spelling or a proven replacement: deployment/entitlement, process/descendant identity, explicit loopback handling, denial errno and lifetime behavior remain unqualified. No host change or extension implementation is selected.",
+    "runtimeScope": "The retained route assessment found no exposed Unix Responses connector or exclusive leaf/SPKI trust pin in the pinned official Codex path. Switching to a coordinator API client, new billing mode or unqualified transport would exceed this baseline repair and does not fix the unchanged test predicates."
+  },
+  "nextAction": {
+    "newExperiment": null,
+    "reason": "No evidence-backed narrow candidate currently reaches all required permission and positive-control predicates under the stated constraints. A further shadow differential would answer only an independent binding hypothesis, so it is not recommended as the next baseline repair.",
+    "authorizedQualification": "Run the planned complete current qualification with all five endpoint tests still enabled to expose other baseline regressions and capture exact current evidence. Preserve failures; do not add ignores, reinterpret unavailable as pass or advance the step.",
+    "requiredBeforeFutureImplementation": "Identify an available test environment satisfying the exact V1 address prerequisite and select a supported enforcement/lifetime mechanism whose contract covers the unchanged V2 permission predicate and the original reservation/custody requirements. This review supplies neither provision nor activation."
+  },
+  "verification": {
+    "performed": [
+      "Read exact original test predicates, C transfer/identity/bind/cleanup controls, V2 producer and collector, retained native55/native131 failures, reviewed route/address audits and the one-shot pure-FD result.",
+      "Hashed28 explicit instruction/design/source/evidence files into the adjacent manifest."
+    ],
+    "notPerformed": [
+      "Cargo or compilation",
+      "New policy/parser/socket/network probes",
+      "External browsing or downloads",
+      "Host configuration",
+      "Source or Progress edits",
+      "Provider execution or endpoint authority activation"
+    ],
+    "acceptance": "Source review only. No five-test pass, full-candidate pass, endpoint qualification or phase exit claimed."
+  },
+  "parentRecording": "The integration lead records this read-only finding and remaining limitations in Progress.md."
+}

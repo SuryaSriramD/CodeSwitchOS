@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-17T12:21:30.897106+00:00",
+  "psExit": 0,
+  "ownerPid": 90928,
+  "ownerGroup": 90928,
+  "scopeTokens": [
+    "native174-isolation1-v1.mjs",
+    "codeswitch_desktop-",
+    "/cargo-targets/bb476ba44205babd5604df5f/"
+  ],
+  "excludedInspectionPids": [
+    93334
+  ],
+  "matches": []
+}

@@ -1,0 +1,65 @@
+{
+  "createdAt": "2026-10-16T11:09:47.286733+00:00",
+  "file": "crates/orchestrator/tests/workspace_observation/inventory.rs",
+  "baseSha256": "46d2855a86b90fbb02a2c17a2fae5568a7a976a4a45d7df40c53e3e36b1b19fd",
+  "newSha256": "062b35dc9d2d48bfc48cfbad1edd27eb2061a24ac64b450fff9e77f12236d86a",
+  "patchSha256": "83d21164984f4b93255af4033f2ac456bd165ba847f4102d2d61b2c75ea9d64a",
+  "native160Retry1SettlementSha256": "2039f416591f4bf204c50e408a37e945c0cae38d60713b2413be7268843412b6",
+  "browser160SettlementSha256": "6732903fdcdce088417648a16c234f8ebb7d5564da56766ff950ddf52fa91c6d",
+  "files": [
+    {
+      "source": "target/completion160/ack-reference-repair/manifest.json",
+      "savedAs": "manifest.json",
+      "sha256": "d4474a2e82bc83182548aa01a69bad6448b5908c23425d6a908197abb664fa5d",
+      "bytes": 3005
+    },
+    {
+      "source": "target/completion160/ack-reference-repair/repair.patch",
+      "savedAs": "repair.patch",
+      "sha256": "83d21164984f4b93255af4033f2ac456bd165ba847f4102d2d61b2c75ea9d64a",
+      "bytes": 9712
+    },
+    {
+      "source": "target/completion160/ack-reference-repair/checks.json",
+      "savedAs": "checks.json",
+      "sha256": "2debcebf698c10bee71693b405e7617bf59734956d1b42d9b1bca43b3f0b8bf1",
+      "bytes": 1947
+    },
+    {
+      "source": "target/completion160/ack-reference-repair/findings.json",
+      "savedAs": "findings.json",
+      "sha256": "a780add872bb9693896d901d7b4822b7cbb359542cfd6b43e55cc6c2897f0bbd",
+      "bytes": 7211
+    },
+    {
+      "source": "target/completion161/ack-reference-review.json",
+      "savedAs": "ack-reference-review.json",
+      "sha256": "eea8de108d42ed4ca7660ac25241427ffbfa3c59d61cd2a6fc00b99561712d03",
+      "bytes": 7624
+    },
+    {
+      "source": "target/completion161/ack-retry2-runner-review.json",
+      "savedAs": "ack-retry2-runner-review.json",
+      "sha256": "6f0ff4a470464b00d7c5238a243a8fa0adda82a0a8b4085929509064e6260747",
+      "bytes": 3372
+    },
+    {
+      "source": "target/completion160/ack-validation-followup/native160-retry2.mjs",
+      "savedAs": "native160-retry2.mjs",
+      "sha256": "21a485f694133b86c93491b7cf75760b8f57564a9ed5fd828f95c1dc7e6809c4",
+      "bytes": 16136
+    },
+    {
+      "source": "target/completion160/ack-validation-followup/combined-ack.patch",
+      "savedAs": "combined-ack.patch",
+      "sha256": "60c9ea1e6a7641edb0a31ad436ba5b1c52880d039e0a1b6e1b559837c552afd3",
+      "bytes": 14797
+    },
+    {
+      "source": "target/completion160/ack-validation-followup/manifest.json",
+      "savedAs": "runner-manifest.json",
+      "sha256": "2b276e6a128016db1f8afec943569bff4668bb3bd621486625672c494f27f15b",
+      "bytes": 2000
+    }
+  ]
+}

@@ -1,0 +1,631 @@
+diff --git a/crates/orchestrator/src/projects.rs b/crates/orchestrator/src/projects.rs
+--- a/crates/orchestrator/src/projects.rs
++++ b/crates/orchestrator/src/projects.rs
+@@ -304,20 +304,21 @@
+     fn project_original(&self, request: &OpenProjectRequest) -> Result<Option<ProjectOpenReceipt>> {
+         let Some(proof) = self
+             .store
+-            .read_native_desktop_selection_original(&request.command_id)
++            .read_native_desktop_selection_history(&request.command_id)
+             .map_err(persist)?
+         else {
+             return Ok(None);
+         };
+-        let catalog: Catalog = serde_json::from_value(proof.projection).map_err(persist)?;
++        let catalog: Catalog =
++            serde_json::from_value(proof.original_catalog().clone()).map_err(persist)?;
+         validate_catalog(&catalog)?;
+         if catalog.command_id != request.command_id
+             || catalog.request_digest != digest(request)?
+-            || proof.result.revision != catalog.revision
+-            || proof.events.len() != 1
+-            || proof.events[0].kind != "localProjectSelected"
+-            || proof.events[0].project_id != "application:projects"
+-            || proof.events[0].payload != json(&catalog.receipt)?
++            || proof.original_result().revision != catalog.revision
++            || proof.original_events().len() != 1
++            || proof.original_events()[0].kind != "localProjectSelected"
++            || proof.original_events()[0].project_id != "application:projects"
++            || proof.original_events()[0].payload != json(&catalog.receipt)?
+         {
+             return Err(invalid());
+         }
+diff --git a/crates/orchestrator/src/projects_history_tests.rs b/crates/orchestrator/src/projects_history_tests.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/orchestrator/src/projects_history_tests.rs
+@@ -0,0 +1,258 @@
++use super::*;
++
++/// Exercise the actual pre-inventory API/recipe. This fixture does not claim
++/// that legacy heads can pass today's fresh native selection admission.
++fn legacy_selection(f: &Fixture, request: &OpenProjectRequest) -> ProjectOpenReceipt {
++    let active = f.service.project_active().unwrap();
++    let old = f.service.project_catalog_record().unwrap();
++    let old_revision = old.as_ref().map_or(0, |catalog| catalog.revision);
++    let mut projects = old.map(|catalog| catalog.projects).unwrap_or_default();
++    let (destination, fresh) = match &request.operation {
++        ProjectOpenOperation::Register { name, root_path } => (
++            Project {
++                id: Uuid::new_v4().to_string(),
++                name: name.clone(),
++                root_path: std::fs::canonicalize(root_path)
++                    .unwrap()
++                    .to_str()
++                    .unwrap()
++                    .into(),
++                created_at: chrono::Utc::now().to_rfc3339(),
++            },
++            true,
++        ),
++        ProjectOpenOperation::Select { project_id } => {
++            (projects[&project_id.to_string()].clone(), false)
++        }
++        ProjectOpenOperation::Remove { .. } => panic!("this fixture only selects"),
++    };
++    assert_eq!(request.expected_catalog_revision, old_revision);
++    assert_eq!(request.expected_project_revision, active.snapshot.revision);
++    assert_eq!(
++        request.expected_project_id,
++        active
++            .snapshot
++            .project
++            .as_ref()
++            .map(|p| parse_id(&p.id).unwrap())
++    );
++    let mut updates = Vec::new();
++    let mut guards = vec![ProjectionGuard {
++        key: execution::KEY.into(),
++        expected_revision: f.service.project_core(&f.session).unwrap(),
++    }];
++    let mut archived_digest = None;
++    if let Some(leaving) = &active.snapshot.project {
++        assert_ne!(leaving.id, destination.id);
++        let key = archive_key(&leaving.id);
++        let revision = f
++            .service
++            .store
++            .load_projection(&key)
++            .unwrap()
++            .map_or(0, |p| p.revision);
++        let archive = Archive {
++            revision: revision + 1,
++            command_id: request.command_id.clone(),
++            state: active.clone(),
++        };
++        archived_digest = Some(digest(&archive).unwrap());
++        updates.push(ProjectionUpdate {
++            key,
++            expected_revision: revision,
++            value: json(&archive).unwrap(),
++        });
++    }
++    let mut next = if fresh {
++        StoredState {
++            snapshot: AppSnapshot {
++                project: Some(destination.clone()),
++                ..AppSnapshot::default()
++            },
++            last_command_digest: String::new(),
++            event_watermark: 0,
++        }
++    } else {
++        let key = archive_key(&destination.id);
++        let saved = f.service.store.load_projection(&key).unwrap().unwrap();
++        let archive: Archive = serde_json::from_value(saved.value).unwrap();
++        assert_eq!(archive.revision, saved.revision);
++        guards.push(ProjectionGuard {
++            key,
++            expected_revision: saved.revision,
++        });
++        archive.state
++    };
++    next.snapshot.revision = active.snapshot.revision + 1;
++    next.last_command_digest = digest(request).unwrap();
++    let receipt = ProjectOpenReceipt {
++        command_id: request.command_id.clone(),
++        project_id: parse_id(&destination.id).unwrap(),
++        project_revision: next.snapshot.revision,
++        catalog_revision: old_revision + 1,
++        duplicate: false,
++        execution_available: false,
++    };
++    projects.insert(destination.id.clone(), destination);
++    let catalog = Catalog {
++        revision: receipt.catalog_revision,
++        command_id: request.command_id.clone(),
++        request_digest: digest(request).unwrap(),
++        projects,
++        removed_projects: BTreeMap::new(),
++        receipt: receipt.clone(),
++        archived_digest,
++    };
++    updates.push(ProjectionUpdate {
++        key: PROJECTION_KEY.into(),
++        expected_revision: active.snapshot.revision,
++        value: json(&next).unwrap(),
++    });
++    let committed = f
++        .service
++        .store
++        .commit_with_updates(
++            KEY,
++            old_revision,
++            &request.command_id,
++            &json(&catalog).unwrap(),
++            &[NewEvent::new(
++                "application:projects",
++                "localProjectSelected",
++                json(&receipt).unwrap(),
++            )],
++            &updates,
++            &guards,
++        )
++        .unwrap();
++    assert!(!committed.duplicate);
++    receipt
++}
++
++#[test]
++fn legacy_history_ack_survives_overwritten_companions_and_reopened_store() {
++    let f = Fixture::new();
++    let first = f.register("First");
++    let saved = legacy_selection(&f, &first);
++    let first_active = f
++        .service
++        .store
++        .load_projection(PROJECTION_KEY)
++        .unwrap()
++        .unwrap();
++    let second = f.register("Second");
++    legacy_selection(&f, &second);
++    let archive_key = archive_key(&saved.project_id.to_string());
++    let first_archive = f
++        .service
++        .store
++        .load_projection(&archive_key)
++        .unwrap()
++        .unwrap();
++    assert_eq!(first_archive.value["state"], first_active.value);
++    legacy_selection(&f, &f.select(saved.project_id));
++    let latest = legacy_selection(&f, &f.register("Third"));
++    let later_archive = f
++        .service
++        .store
++        .load_projection(&archive_key)
++        .unwrap()
++        .unwrap();
++    assert!(later_archive.revision > first_archive.revision);
++    assert_ne!(later_archive.value["state"], first_active.value);
++    let original = f
++        .service
++        .store
++        .load_command_evidence(KEY, &first.command_id)
++        .unwrap();
++    std::fs::remove_dir(f.dir.path().join("First")).unwrap();
++    let directory = f.dir;
++    drop(f.service);
++    let service = CoordinatorService::new(
++        Store::open(directory.path().join("history.db"), &[41; 32]).unwrap(),
++    );
++    let session = service.begin_execution_lifecycle().unwrap();
++    let active_before = service.store.load_projection(PROJECTION_KEY).unwrap();
++    let core_before = service.store.load_projection(execution::KEY).unwrap();
++    let inventory_before = service
++        .store
++        .project_deletion_inventory(&saved.project_id.to_string())
++        .unwrap();
++    let recovered = service
++        .project_open_receipt(&session, &first)
++        .unwrap()
++        .unwrap();
++    assert!(recovered.duplicate);
++    assert!(!recovered.execution_available);
++    assert_eq!(recovered.command_id, first.command_id);
++    assert_eq!(recovered.project_id, saved.project_id);
++    assert_eq!(recovered.project_revision, saved.project_revision);
++    assert_eq!(recovered.catalog_revision, saved.catalog_revision);
++    assert!(service.open_project(&session, &first).unwrap().duplicate);
++    let mut owner = service
++        .prepare_project_selection(
++            &session,
++            &first,
++            std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)),
++            std::time::Instant::now() - std::time::Duration::from_secs(1),
++        )
++        .unwrap();
++    assert!(owner.complete());
++    assert!(
++        service
++            .commit_project_selection(&session, &mut owner)
++            .unwrap()
++            .duplicate
++    );
++    let mut changed = first.clone();
++    if let ProjectOpenOperation::Register { name, .. } = &mut changed.operation {
++        *name = "Changed".into();
++    }
++    assert!(service.project_open_receipt(&session, &changed).is_err());
++    changed = first.clone();
++    changed.command_id = second.command_id;
++    assert!(service.project_open_receipt(&session, &changed).is_err());
++    changed.command_id = Uuid::new_v4().to_string();
++    assert!(service
++        .project_open_receipt(&session, &changed)
++        .unwrap()
++        .is_none());
++    assert!(service.open_project(&session, &changed).is_err());
++    assert!(service
++        .store
++        .read_native_desktop_selection_original(&first.command_id)
++        .is_err());
++    assert_eq!(
++        service
++            .project_catalog(&session)
++            .unwrap()
++            .selected_project_id,
++        Some(latest.project_id)
++    );
++    assert_eq!(
++        service.store.load_projection(PROJECTION_KEY).unwrap(),
++        active_before
++    );
++    assert_eq!(
++        service.store.load_projection(execution::KEY).unwrap(),
++        core_before
++    );
++    assert_eq!(
++        service.store.load_projection(&archive_key).unwrap(),
++        Some(later_archive)
++    );
++    assert_eq!(
++        service
++            .store
++            .load_command_evidence(KEY, &first.command_id)
++            .unwrap(),
++        original
++    );
++    assert_eq!(
++        service
++            .store
++            .project_deletion_inventory(&saved.project_id.to_string())
++            .unwrap(),
++        inventory_before
++    );
++}
+diff --git a/crates/orchestrator/src/projects_tests.rs b/crates/orchestrator/src/projects_tests.rs
+--- a/crates/orchestrator/src/projects_tests.rs
++++ b/crates/orchestrator/src/projects_tests.rs
+@@ -897,3 +897,6 @@
+         .open_project_fixture(&f.session, &changed)
+         .is_err());
+ }
++
++#[path = "projects_history_tests.rs"]
++mod history_tests;
+diff --git a/crates/storage/src/execution_receipts_desktop_selection.rs b/crates/storage/src/execution_receipts_desktop_selection.rs
+--- a/crates/storage/src/execution_receipts_desktop_selection.rs
++++ b/crates/storage/src/execution_receipts_desktop_selection.rs
+@@ -1,10 +1,13 @@
+ //! Fixed project catalogue selection metadata. No arbitrary namespace writes,
+ //! repository effects, reviewer inference or new Core authority are admitted.
+ use super::*;
++#[path = "execution_receipts_desktop_selection_history.rs"]
++mod history;
+ use crate::{
+     NativeDesktopSelectionInspection, NativeDesktopSelectionRead, NativeProjectLifecycleRead,
+     NativeProjectLifecycleState,
+ };
++pub use history::NativeDesktopSelectionHistory;
+ use std::{
+     sync::atomic::{AtomicBool, Ordering},
+     time::Instant,
+diff --git a/crates/storage/src/execution_receipts_desktop_selection_history.rs b/crates/storage/src/execution_receipts_desktop_selection_history.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/storage/src/execution_receipts_desktop_selection_history.rs
+@@ -0,0 +1,92 @@
++//! Original acknowledgment only. Public inventory, current companions and
++//! current source ownership are deliberately not claims of this read.
++use super::*;
++
++/// Authenticated historical bytes, never a current selection or ownership
++/// proof. No constructor, serialization or conversion to a live source exists.
++pub struct NativeDesktopSelectionHistory {
++    original: CommandEvidence,
++}
++impl NativeDesktopSelectionHistory {
++    pub fn original_catalog(&self) -> &Value {
++        &self.original.projection
++    }
++    pub fn original_result(&self) -> &CommitResult {
++        &self.original.result
++    }
++    pub fn original_events(&self) -> &[EventRecord] {
++        &self.original.events
++    }
++}
++
++fn history(
++    c: &Connection,
++    key: &[u8; 32],
++    original: &OriginalRow,
++    charge: &mut impl FnMut(usize) -> Result<()>,
++) -> Result<NativeDesktopSelectionHistory> {
++    if original.key != CATALOG {
++        return Err(Error::IdempotencyConflict);
++    }
++    let result: CommitResult = serde_json::from_str(&original.result_json)?;
++    let projection = Projection {
++        revision: result.revision,
++        value: serde_json::from_str(&original.projection_json)?,
++    };
++    catalog_shape(&projection, &original.command)?;
++    if original.events.len() != 1 {
++        return Err(Error::IntegrityFailed);
++    }
++    let event = &original.events[0].0;
++    if event.project_id != "application:projects"
++        || event.kind != "localProjectSelected"
++        || Some(&event.payload) != projection.value.get("receipt")
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    // This checks P, protected Q/anchor, the complete private footprint and
++    // original primary/content binding in this transaction. Missing witnesses
++    // cannot become legacy data. Public inventory is neither classified nor
++    // validated; the separate strict native readers continue to require it.
++    original_companion::authenticate_primary(
++        c,
++        key,
++        CATALOG,
++        &original.command,
++        &projection,
++        charge,
++    )?;
++    charge(0)?;
++    Ok(NativeDesktopSelectionHistory {
++        original: CommandEvidence {
++            projection: projection.value,
++            result,
++            events: original
++                .events
++                .iter()
++                .map(|(event, _)| event.clone())
++                .collect(),
++        },
++    })
++}
++
++impl Store {
++    /// Read an exact protected historical acknowledgment without classifying
++    /// public inventory or requiring old companion bodies to remain current.
++    /// An intact receipt can survive damaged public inventory; that supplies no
++    /// ownership, currentness, lifecycle or fresh-publication permission.
++    pub fn read_native_desktop_selection_history(
++        &self,
++        command: &str,
++    ) -> Result<Option<NativeDesktopSelectionHistory>> {
++        let mut c = self.lock()?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
++        let mut budget = Budget::new();
++        let result = original_bounded(&tx, command, &mut |n| budget.charge(n))?
++            .map(|original| history(&tx, &self.key, &original, &mut |n| budget.charge(n)))
++            .transpose()?;
++        budget.charge(0)?;
++        tx.commit()?;
++        Ok(result)
++    }
++}
+diff --git a/crates/storage/src/execution_receipts_desktop_selection_history_tests.rs b/crates/storage/src/execution_receipts_desktop_selection_history_tests.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/storage/src/execution_receipts_desktop_selection_history_tests.rs
+@@ -0,0 +1,183 @@
++use super::*;
++
++fn changes(store: &Store) -> u64 {
++    store.lock().unwrap().total_changes()
++}
++
++fn legacy(f: &Fixture, key: &str, command: &str) {
++    let (value, events, mut updates, guards, _) = f.recipe(command);
++    updates.retain(|update| update.key == ACTIVE);
++    f.store
++        .commit_with_updates(key, 0, command, &value, &events, &updates, &guards)
++        .unwrap();
++}
++
++#[test]
++fn historical_acknowledgment_does_not_classify_damaged_public_inventory() {
++    for damage in 0..3 {
++        let f = Fixture::new();
++        let owner = f.owner(true);
++        let lifecycle = f.lifecycle();
++        f.publish(&owner, &[lifecycle], "selection").unwrap();
++        let original = f
++            .store
++            .load_command_evidence(CATALOG, "selection")
++            .unwrap()
++            .unwrap();
++        {
++            // Deliberately damage only the original's public inventory. The
++            // private P/Q/anchor/footprint inventory remains intact.
++            let c = f.store.lock().unwrap();
++            c.pragma_update(None, "foreign_keys", false).unwrap();
++            match damage {
++                0 => {
++                    c.execute("DELETE FROM data_inventory_references WHERE (record_kind,record_id) IN (SELECT record_kind,record_id FROM data_inventory_records WHERE origin_command_id='selection')", []).unwrap();
++                    assert!(c.execute("DELETE FROM data_inventory_records WHERE origin_command_id='selection'", []).unwrap() > 0);
++                    assert_eq!(c.execute("DELETE FROM data_inventory_commits WHERE command_id='selection'", []).unwrap(), 1);
++                }
++                1 => assert_eq!(c.execute("UPDATE data_inventory_commits SET inventory_json='{}' WHERE command_id='selection'", []).unwrap(), 1),
++                2 => assert_eq!(c.execute("DELETE FROM data_inventory_records WHERE record_kind='event' AND origin_command_id='selection'", []).unwrap(), 1),
++                _ => unreachable!(),
++            }
++            c.pragma_update(None, "foreign_keys", true).unwrap();
++        }
++        let before = changes(&f.store);
++        let saved = f
++            .store
++            .read_native_desktop_selection_history("selection")
++            .unwrap()
++            .unwrap();
++        assert_eq!(saved.original_catalog(), &original.projection);
++        assert_eq!(saved.original_result(), &original.result);
++        assert_eq!(saved.original_events(), original.events.as_slice());
++        assert_eq!(
++            saved
++                .original_catalog()
++                .pointer("/receipt/executionAvailable"),
++            Some(&json!(false))
++        );
++        assert!(f
++            .store
++            .read_native_desktop_selection_original("selection")
++            .is_err());
++        // Neither original duplicate publication nor a new source preparation
++        // can reinterpret the historical acknowledgment as qualified inventory.
++        assert!(f.publish(&owner, &[], "selection").is_err());
++        let gate = f.store.dispatch_guard().unwrap();
++        assert!(f
++            .store
++            .prepare_native_desktop_selection_inspection_with_dispatch(&gate)
++            .is_err());
++        drop(gate);
++        assert_eq!(changes(&f.store), before);
++        assert_eq!(
++            f.store
++                .load_command_evidence(CATALOG, "selection")
++                .unwrap()
++                .unwrap(),
++            original
++        );
++    }
++}
++
++#[test]
++fn historical_acknowledgment_requires_intact_original_and_protected_witnesses() {
++    for damage in 0..9 {
++        let f = Fixture::new();
++        legacy(&f, CATALOG, "legacy");
++        assert!(f
++            .store
++            .read_native_desktop_selection_history("legacy")
++            .unwrap()
++            .is_some());
++        {
++            let c = f.store.lock().unwrap();
++            c.pragma_update(None, "foreign_keys", false).unwrap();
++            let affected = match damage {
++                0 => c.execute("DELETE FROM commands WHERE command_id='legacy'", []),
++                1 => c.execute("UPDATE commands SET projection_json=json_set(projection_json,'$.requestDigest',?1) WHERE command_id='legacy'", ["d".repeat(64)]),
++                2 => c.execute("DELETE FROM commands WHERE command_id=?1", [receipt_command("legacy")]),
++                3 => c.execute("UPDATE commands SET projection_json=json_set(projection_json,'$.seal',?1) WHERE command_id=?2", params!["0".repeat(64), receipt_command("legacy")]),
++                4 => c.execute("DELETE FROM commands WHERE command_id=?1", [footprint::command("legacy")]),
++                5 => c.execute("UPDATE projections SET value_json=json_set(value_json,'$.format',2) WHERE projection_key=?1", [footprint::key("legacy")]),
++                6 => c.execute("DELETE FROM events WHERE project_id='application:projects'", []),
++                7 => c.execute("UPDATE events SET payload_json=json_set(payload_json,'$.projectRevision',99) WHERE project_id='application:projects'", []),
++                8 => c.execute("UPDATE projections SET value_json=json_set(value_json,'$.seal',?1) WHERE projection_key=?2", params!["0".repeat(64), ANCHOR]),
++                _ => unreachable!(),
++            }.unwrap();
++            assert_eq!(affected, 1, "damage {damage}");
++            c.pragma_update(None, "foreign_keys", true).unwrap();
++        }
++        let before = changes(&f.store);
++        assert!(
++            f.store
++                .read_native_desktop_selection_history("legacy")
++                .is_err(),
++            "damage {damage}"
++        );
++        assert_eq!(changes(&f.store), before);
++    }
++}
++
++#[test]
++fn historical_acknowledgment_rejects_foreign_original_and_effectful_receipt() {
++    let f = Fixture::new();
++    legacy(&f, "test.foreign-catalogue", "foreign");
++    let before = changes(&f.store);
++    assert!(matches!(
++        f.store.read_native_desktop_selection_history("foreign"),
++        Err(Error::IdempotencyConflict)
++    ));
++    assert!(f
++        .store
++        .read_native_desktop_selection_history("never-created")
++        .unwrap()
++        .is_none());
++    assert_eq!(changes(&f.store), before);
++
++    let f = Fixture::new();
++    let (mut value, mut events, mut updates, guards, _) = f.recipe("effectful");
++    value["receipt"]["executionAvailable"] = json!(true);
++    events[0].payload = value["receipt"].clone();
++    updates.retain(|update| update.key == ACTIVE);
++    f.store
++        .commit_with_updates(CATALOG, 0, "effectful", &value, &events, &updates, &guards)
++        .unwrap();
++    let before = changes(&f.store);
++    assert!(f
++        .store
++        .read_native_desktop_selection_history("effectful")
++        .is_err());
++    assert_eq!(changes(&f.store), before);
++}
++
++#[test]
++fn historical_acknowledgment_honors_the_original_evidence_read_scope() {
++    let f = Fixture::new();
++    legacy(&f, CATALOG, "legacy");
++    let before = changes(&f.store);
++    let gate = f.store.dispatch_guard().unwrap();
++    let scope = f.store.evidence_read_budget(&gate).unwrap();
++    assert!(f
++        .store
++        .read_native_desktop_selection_history("legacy")
++        .unwrap()
++        .is_some());
++    // The actual native scope rejects an oversized charge stickily. The new
++    // reader must honor that original scope, not silently open a fresh budget.
++    assert!(evidence_read_budget::charge(usize::MAX).is_err());
++    assert!(f
++        .store
++        .read_native_desktop_selection_history("legacy")
++        .is_err());
++    assert!(scope.check().is_err());
++    drop(scope);
++    drop(gate);
++    assert_eq!(changes(&f.store), before);
++    assert!(f
++        .store
++        .read_native_desktop_selection_history("legacy")
++        .unwrap()
++        .is_some());
++    assert_eq!(changes(&f.store), before);
++}
+diff --git a/crates/storage/src/execution_receipts_desktop_selection_tests.rs b/crates/storage/src/execution_receipts_desktop_selection_tests.rs
+--- a/crates/storage/src/execution_receipts_desktop_selection_tests.rs
++++ b/crates/storage/src/execution_receipts_desktop_selection_tests.rs
+@@ -607,3 +607,6 @@
+     );
+     assert_eq!(f.counts(), before);
+ }
++
++#[path = "execution_receipts_desktop_selection_history_tests.rs"]
++mod history_tests;
+diff --git a/crates/storage/src/lib.rs b/crates/storage/src/lib.rs
+--- a/crates/storage/src/lib.rs
++++ b/crates/storage/src/lib.rs
+@@ -65,7 +65,9 @@
+ };
+ pub use blobs::{BlobRef, BlobStore};
+ pub use command_ids::{CommandIdEntry, CommandIdPage};
+-pub use commit_engine::execution_receipts::desktop_project::selection::NativeDesktopSelectionTransition;
++pub use commit_engine::execution_receipts::desktop_project::selection::{
++    NativeDesktopSelectionHistory, NativeDesktopSelectionTransition,
++};
+ pub use commit_engine::execution_receipts::desktop_project::NativeDesktopProjectTransition;
+ pub use commit_engine::execution_receipts::{
+     ExecutionContinuityAnchorKind, ExecutionContinuityClassification,

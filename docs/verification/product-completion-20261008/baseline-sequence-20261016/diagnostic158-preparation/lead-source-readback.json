@@ -1,0 +1,24 @@
+{
+  "recordedAt": "2026-10-16T06:33:50.792553+00:00",
+  "verifiedSources": [
+    "target/completion158/diagnostic158-preparation/native158-v4.mjs",
+    "target/completion158/diagnostic158-preparation/launch-record.example.json",
+    "target/completion156/lead/native156.mjs",
+    "scripts/qualification-run.mjs",
+    "scripts/release-evidence.mjs",
+    "scripts/native.mjs",
+    "scripts/native-environment.mjs",
+    "scripts/runner-packaging.mjs",
+    "crates/orchestrator/src/projects_tests.rs",
+    "crates/orchestrator/src/ordinary_history_send_startup_tests.rs",
+    "crates/orchestrator/src/ordinary_history_send_output_tests.rs",
+    "crates/orchestrator/src/ordinary_history_send_responses_tests.rs",
+    "crates/orchestrator/src/ordinary_history_send_retained_cleanup_tests.rs",
+    "crates/orchestrator/src/supervisor_instructions_tests.rs",
+    "crates/providers/src/runner.rs",
+    "crates/providers/src/runner_original_cleanup.rs"
+  ],
+  "allSourceHashesAndLengthsMatch": true,
+  "count": 16,
+  "scope": "Preparation input readback only, not execution or full qualification."
+}

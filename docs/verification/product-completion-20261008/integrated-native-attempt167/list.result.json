@@ -1,0 +1,23 @@
+{
+  "name": "list",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--list"
+  ],
+  "startedAt": "2026-10-16T16:03:20.869Z",
+  "finishedAt": "2026-10-16T16:04:36.124Z",
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 293248,
+  "logSha256": "806df77fdb670f0f5c78ab295a895929ef19860d53a2a2613b4226a0d6863bc5"
+}

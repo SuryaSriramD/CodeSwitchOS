@@ -1,0 +1,71 @@
+{
+  "recordedAt": "2026-10-16T13:44:05.119Z",
+  "status": "passed-awaiting-separate-owner-settlement",
+  "scope": "Four commands and complete14-case disposable custody module; no other endpoint or installed qualification",
+  "resultSha256": "c2875469ef105e8fa1035ee8d5479da3a1f5353d4adcaf0a91f702dbda1f039f",
+  "sourceEntries": 2314,
+  "sourceSha256": "2c18d180818ccf1bb9f3f4c5d4ee1266b05e386b4d2530976617c795725f2d1d",
+  "sourceIdentitySha256": "47a6ecca2e5ed2fe288dc0cac4036e6faaa2813ae595b7a23eebb633621f86a7",
+  "sourceStable": true,
+  "sourceSnapshotsIndependentlyValidated": true,
+  "changed": [
+    "crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+    "crates/providers/src/ordinary_endpoint_fileport_probe.c",
+    "crates/providers/src/ordinary_endpoint_fileport_probe.rs"
+  ],
+  "logs": [
+    {
+      "name": "format",
+      "bytes": 175,
+      "sha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662"
+    },
+    {
+      "name": "clippy",
+      "bytes": 1158,
+      "sha256": "591fc6611fb7f651194eea8dcfa31208d7c5b2fdcffbbc9f4978c405d6c6e3f2"
+    },
+    {
+      "name": "minimum-rust",
+      "bytes": 1116,
+      "sha256": "660dd2155646e77ef09bf3b46de890a514b7f75af0e9dbbaacfc46c5a4324684"
+    },
+    {
+      "name": "fileport-custody",
+      "bytes": 2619,
+      "sha256": "807fbb4af577fd89bc875f377b2b920718696c4ccf0ed2c76a0d54759daa16be"
+    }
+  ],
+  "selection": {
+    "selected": [
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::changed_assigned_resource_address_cannot_supply_custody",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::cleanup_diagnostic_preserves_the_original_failure_and_fixed_substages",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::duplicate_resource_identity_cannot_supply_custody",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::extra_resource_descriptor_cannot_supply_custody",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::helper_exit_keeps_original_port_reserved_without_desktop_descriptor",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::inherited_child_stage_diagnostics_do_not_turn_timeout_into_success",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::malformed_original_transfer_cannot_supply_custody",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::missing_resource_descriptor_cannot_supply_custody",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::ordinary_fileport_is_socket_capability_not_inert_provider_custody",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::private_transport_diagnostics_preserve_real_bind_failures_and_legacy_meanings",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::resource_set_diagnostics_preserve_rejection_and_cleanup_stages",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::subset_failure_diagnostics_keep_isolation_cleanup_and_child_lookup_distinct",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::subset_rpc_and_returned_right_failures_remain_distinct_without_relabelling_history",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::wrong_resource_role_cannot_supply_custody"
+    ],
+    "passed": 14,
+    "failed": 0,
+    "ignored": 0,
+    "measured": 0,
+    "filtered": 145,
+    "duration": "0.39s"
+  },
+  "outerSession": {
+    "sessionId": 20531,
+    "exitCode": 0,
+    "knownInterruptions": []
+  },
+  "limits": [
+    "Original production profiles remain fenced",
+    "V1/V2 egress, complete candidate and installed gates remain open"
+  ]
+}

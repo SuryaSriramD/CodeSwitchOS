@@ -431,32 +431,9 @@ impl CoordinatorService {
         head.observations.push(observation);
         commit(&self.store, &gate, &batch, &head, &guards)?;
         drop(gate);
-        if matches!(
-            &request.data,
-            NativeProcessData::LeaderExited { .. }
-                | NativeProcessData::LaunchNotStarted { .. }
-                | NativeProcessData::SpawnFailed { .. }
-        ) {
-            let pin = crate::learning::LearningNativePin::Process {
-                reference: crate::native_process_evidence_query::NativeProcessEvidenceRef {
-                    project_id: receipt.project_id,
-                    process_run_id: receipt.process_run_id,
-                    command_id: receipt.command_id,
-                    project_sequence: receipt.project_sequence,
-                    revision: receipt.revision,
-                    event_id: receipt.event_id,
-                    request_digest: receipt.request_digest.clone(),
-                },
-            };
-            // Learning is a secondary, opt-in consumer of already authenticated
-            // native evidence. Its failure never rewrites the process receipt.
-            if self
-                .enqueue_learning_review(session, receipt.project_id, &pin)
-                .is_err()
-            {
-                tracing::warn!("Automatic review enqueue unavailable; original native process evidence retained");
-            }
-        }
+        // Optional automatic-review preparation belongs to a separately retained
+        // native metadata worker. This receipt path never performs its source
+        // census, queue publication or waits for its completion.
         Ok(receipt)
     }
     fn validate_native_process_launch(

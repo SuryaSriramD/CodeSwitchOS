@@ -1,0 +1,50 @@
+{
+  "scope": "Active step1 BASE-03: fresh artifact-dependency ownership, exact legacy retry and affected consumption controls including original G failure. Existing deadline/admission/endpoint/full candidate gates remain open.",
+  "status": "passed",
+  "sourceStable": true,
+  "suites": [
+    {
+      "name": "format",
+      "status": "passed",
+      "durationMs": 3660,
+      "sourceStable": true,
+      "filterCoverage": []
+    },
+    {
+      "name": "clippy",
+      "status": "passed",
+      "durationMs": 32520,
+      "sourceStable": true,
+      "filterCoverage": []
+    },
+    {
+      "name": "minimum-rust",
+      "status": "passed",
+      "durationMs": 27703,
+      "sourceStable": true,
+      "filterCoverage": []
+    },
+    {
+      "name": "artifact-dependency-and-consumption",
+      "status": "passed",
+      "durationMs": 388059,
+      "sourceStable": true,
+      "filterCoverage": [
+        {
+          "filter": "worker_artifact::tests::artifact_consumption::",
+          "selected": 67
+        }
+      ],
+      "tests": {
+        "passed": 67,
+        "failed": 0,
+        "ignored": 0
+      }
+    }
+  ],
+  "totals": {
+    "passed": 67,
+    "failed": 0,
+    "ignored": 0
+  }
+}

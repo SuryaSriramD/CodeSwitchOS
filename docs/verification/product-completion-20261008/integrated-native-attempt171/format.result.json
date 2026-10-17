@@ -1,0 +1,19 @@
+{
+  "name": "format",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "fmt",
+    "--all",
+    "--check"
+  ],
+  "startedAt": "2026-10-17T07:09:07.439Z",
+  "finishedAt": "2026-10-17T07:09:31.069Z",
+  "durationMs": 23629,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 165,
+  "logSha256": "7c51378de59dd53e1a538d2caedf1e868316e66afc9809372b517798c1377ff2"
+}

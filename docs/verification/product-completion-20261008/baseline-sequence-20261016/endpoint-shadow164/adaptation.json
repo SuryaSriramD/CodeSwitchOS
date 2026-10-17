@@ -1,0 +1,34 @@
+{
+  "at": "2026-10-16T12:51:44.308760+00:00",
+  "oldOwnerSha256": "e0ca3b47edc53225d1b0d7798a2515597d35d3c28e2c5ebf8eda95c7a64eea57",
+  "newOwnerSha256": "ff97c7401980919e6e4f518ec62f954f02c9e3b8be390f6da9e25e4d1ab70113",
+  "replacements": [
+    {
+      "before": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion163/endpoint-shadow-feasibility",
+      "after": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion164/endpoint-shadow-feasibility"
+    },
+    {
+      "before": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow163",
+      "after": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow164"
+    },
+    {
+      "before": "2f14cf1b726670ea5a398d55d2b49a466af0bebeae011359cfc15b1bd633014b",
+      "after": "fd0087ed06ae9b435c37d6092d44019f8063c269663106e68a8946f3ee49f19e"
+    },
+    {
+      "before": "d53dabad96e03e3685a448981781ffd4e65eb27683b337d6350e16bba8158d52",
+      "after": "dc17a5bef4f6319d839ac1df8cebe44a9d3a85323c9f71d266d2b185832fe711"
+    },
+    {
+      "before": "5da692d98c58dc5c74731a23f97d5696da51ee25b4dd5ddbec17d5f4a66feec3",
+      "after": "297cfb03a06995a5a8abab49f04f532c05035acb7bb62de4d588af304423e626"
+    }
+  ],
+  "inverseExact": true,
+  "syntaxExit": 0,
+  "sourceReviewSha256": "98f3d875546322c839b1c0d7e2b341b4feb507c62edfe1a9ad78fb053b86cb0f",
+  "existingOwnerReviewSha256": "e91dd7137a8624da704017d029042c55b057b9fdaeb0bfcf16d43d3f94688730",
+  "onlyConstantsChanged": true,
+  "runtime": "not run; fresh config awaiting bounded readback",
+  "browserSettlementSha256": "94e82a3e0aba55de89549a493be87df28900ce3c3aefe7c6ceed4238069fe790"
+}

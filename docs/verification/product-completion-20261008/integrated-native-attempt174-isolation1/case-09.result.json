@@ -1,0 +1,27 @@
+{
+  "name": "case-09",
+  "test": "native_activity::github_publication_grant::tests::repeated_concurrent_approval_cannot_spawn_another_original_stage",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::github_publication_grant::tests::repeated_concurrent_approval_cannot_spawn_another_original_stage",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T12:19:56.841Z",
+  "finishedAt": "2026-10-17T12:19:57.831Z",
+  "durationMs": 990,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 1393,
+  "logSha256": "1ebd39ed7b581c6983a8609b618a220216b0ca310be6e40db3559fc6b10c0b99"
+}

@@ -484,13 +484,13 @@ accepts a native RPC, effect body, policy ceiling or callback. See the
   `/tmp/codeswitchos-tool-capability-tests-20260916.log` (16 approval-service and
   26 session tests; orchestrator/provider Clippy with all targets/features and
   warnings denied). Final source hashes, frontend totals and packaged evidence
-  are recorded by the [implementation status](IMPLEMENTATION_STATUS.md). The
+  are recorded by the [implementation status](../Progress.md#current-completion-baseline). The
   subsequent [workspace owner integration report](verification/workspace-owner-integration-20260916.json)
   records **521 Rust and 114 frontend tests**. The later
   [native setup and inspection report](verification/native-setup-inspection-integration-20260916.json)
   records **534 Rust and 114 frontend tests**. Both are historical baselines before
   the producer/desktop-confirmation increment. Current totals and verification
-  belong in [implementation status](IMPLEMENTATION_STATUS.md); no new total is
+  belong in [implementation status](../Progress.md#current-completion-baseline); no new total is
   asserted here.
 
 These are component/assembled synthetic results, not native containment,
@@ -537,4 +537,4 @@ Related contracts: [managed native dispatch](native-dispatch-design.md),
 [desktop workspace preparation](desktop-workspace-preparation.md),
 [workspace lifecycle and recovery](workspace-recovery-plan.md),
 [startup recovery](startup-recovery-design.md) and
-[implementation plan](../IMPLEMENTATION_PLAN.md).
+[implementation plan](../Progress.md#delivery-phases).

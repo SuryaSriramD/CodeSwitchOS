@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-17T12:50:22.291332+00:00",
+  "workItem": "BASE-01",
+  "kind": "Four preserved source backups bound to existing47-file recovery archive",
+  "currentAudit": {
+    "path": "target/completion178/checkpoint-source-audit/source-inventory-v2.json",
+    "sha256": "e18cc5cd864c480d42c7e5be226b782541328d874cf8ef9577d6ecdd8ecc63cb",
+    "sourceSha256": "ad419300ae03dfb109651c0dc883710c540b8fbcbaaeb86f6ffddd10f902b321"
+  },
+  "manifest": {
+    "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint-preservation172/preservation.json",
+    "sha256": "4e1dd74ea1b5aa2c1170b962694ad25be1e970bd2bff1a02f4a7b2a72d46e024",
+    "bytes": 14815
+  },
+  "archive": {
+    "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint-preservation172/untracked-source.tar.gz",
+    "sha256": "b938a181b827fbedcb32971afda654cb9cd2579276ea810f57985dfc1f95b0ab",
+    "bytes": 481312,
+    "memberCount": 47,
+    "memberBodiesRead": 4
+  },
+  "backups": [
+    {
+      "workingPath": "apps/desktop/src-tauri/src/direct_chat_claude.rs.orig",
+      "archiveMember": "apps/desktop/src-tauri/src/direct_chat_claude.rs.orig",
+      "sha256": "d0e859250219b25fd1bfb42273ef1fcb78927a733cac3bd944f517b2c8dd4536",
+      "bytes": 94685,
+      "mode": 448,
+      "currentMatchesAccepted175177": true,
+      "archiveMatchesCurrent": true,
+      "manifestMatchesCurrent": true,
+      "memberIsRegularFile": true,
+      "duplicateMembers": false
+    },
+    {
+      "workingPath": "apps/desktop/src-tauri/src/direct_chat_tests.rs.orig",
+      "archiveMember": "apps/desktop/src-tauri/src/direct_chat_tests.rs.orig",
+      "sha256": "7434f066a63d3eceecb9d3f57bb176e16beb751df3677b1cf3dd2459db3dbaa0",
+      "bytes": 104577,
+      "mode": 448,
+      "currentMatchesAccepted175177": true,
+      "archiveMatchesCurrent": true,
+      "manifestMatchesCurrent": true,
+      "memberIsRegularFile": true,
+      "duplicateMembers": false
+    },
+    {
+      "workingPath": "apps/desktop/src-tauri/src/lib.rs.orig",
+      "archiveMember": "apps/desktop/src-tauri/src/lib.rs.orig",
+      "sha256": "c56063f4d4d04db2022168fdf016ff33b34f0ae3c52ad81b1aee96801148a551",
+      "bytes": 63594,
+      "mode": 448,
+      "currentMatchesAccepted175177": true,
+      "archiveMatchesCurrent": true,
+      "manifestMatchesCurrent": true,
+      "memberIsRegularFile": true,
+      "duplicateMembers": false
+    },
+    {
+      "workingPath": "crates/providers/src/ordinary_runtime_owner.rs.orig",
+      "archiveMember": "crates/providers/src/ordinary_runtime_owner.rs.orig",
+      "sha256": "09a81a1ee8bfe4e98495227363c33f8d51f721cbc94511ff718b19b9ab647b3b",
+      "bytes": 22808,
+      "mode": 448,
+      "currentMatchesAccepted175177": true,
+      "archiveMatchesCurrent": true,
+      "manifestMatchesCurrent": true,
+      "memberIsRegularFile": true,
+      "duplicateMembers": false
+    }
+  ],
+  "checks": {
+    "allFourExactCurrentArchiveManifestMatches": true,
+    "fourUniqueRegularMembers": true,
+    "noFilesystemExtraction": true,
+    "currentBackupFilesUnmodified": true
+  },
+  "recoveryScope": "For accepted175/1772314-source reconstruction, combine Git-checkpoint non-backup source with only these four explicitly named archive members. Do not restore archived Progress.md or AGENTS.md over current authoritative versions. Root owns actual bundle-plus-archive recovery validation.",
+  "limitations": [
+    "Existing archive and four backup members were read/hash-verified only; no extraction, staging, Git commit, source mutation, native command or application execution occurred.",
+    "The historical missing parked storage library image pair is outside this bounded recovery binding and was not reopened.",
+    "Archive provides exact bytes/modes for these four files; Git itself preserves executable bit rather than all POSIX permissions/xattrs."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "date": "2026-10-15T11:28:19.563580+00:00",
+  "changes": [
+    "Added explicit DirectChatStatus type to test receipt setter after TypeScript TS7032/TS7006.",
+    "Restricted seven native preparation IPC functions to pub(crate), matching their contract types; no command route or authority change."
+  ],
+  "checks": {
+    "typecheck1": "failed, retained renderer-typecheck1.log",
+    "typecheck2": "passed",
+    "focusedUi": {
+      "status": "passed",
+      "files": 4,
+      "tests": 175,
+      "log": "renderer-focused1.log"
+    }
+  },
+  "notRun": [
+    "native compilation",
+    "native regressions",
+    "full updated application check",
+    "installed/provider journeys"
+  ]
+}

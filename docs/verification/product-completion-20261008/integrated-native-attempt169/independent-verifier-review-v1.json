@@ -1,0 +1,92 @@
+{
+  "schema": "codeswitch.native169.offline-verifier-source-review.v1",
+  "reviewer": "capacity_recovery",
+  "verdict": "no-blocking-source-finding",
+  "scope": "Read-only review of the prepared offline verifier. Verifier not executed; native169 final results and source-after not inspected or inferred.",
+  "pins": [
+    {
+      "path": "target/completion169/verify.mjs",
+      "sha256": "94fef3244abe8a17fb8a9ba716777353bbe95c9bc1e7c0eecbba088eff698f6c"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt169/expected-tests.json",
+      "sha256": "0e89c8d9bdc898dec28bec1b98f8fed2014dc93c96bf9ce92480f4a1a8589595"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt169/plan.json",
+      "sha256": "445a962aca14fec5b3220ff1bc694c42f783ae5613dde044b7a172a73f519fbf"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt169/manifest.json",
+      "sha256": "6d84fa65f8e82d2a7f0b48432c99ccce6ca1a1075bb5f2babfe0e02da6bfe761"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt169/patch.diff",
+      "sha256": "54d992bc295d1cc142c9ee2da700b16d460528600338a6beb7f962d460af3bfd"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt169/independent-source-review-v1.json",
+      "sha256": "3ddeba7550e25396db2e9f52c0f0572fcfba8d9880042e587499423dc24fc726"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt169/timeout-observation.json",
+      "sha256": "dd0bba09a8f93a0f37dd82448ce15e5cf35cdccafbe23bc7cfe3ad557bb2f108"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt167/selected-tests.json",
+      "sha256": "782b77f9d1182db34ce09d1df3c3826109be11950c5792863c617e08ea5bb62b"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt168/source-after.json",
+      "sha256": "48edc883d902d5e02071b65b77e6b3d07ced5c1f8e84407a49d049115dc4e297"
+    },
+    {
+      "path": "scripts/release-evidence.mjs",
+      "sha256": "b5b2372b0c3069a37cf2dc02000176903f66f90557f2fe1b4b3483dcd1c3c959"
+    }
+  ],
+  "checks": [
+    {
+      "name": "expected membership",
+      "detail": "Pinned original enumeration has2467 unique names;124 match the exact module prefix. Its complete list plus the two reviewed additions equals expected-tests.json exactly:126 unique names and2343 filtered members."
+    },
+    {
+      "name": "outcome accounting",
+      "detail": "Requires one running126 announcement and one successful terminal summary with126passed/0failed/0ignored/0measured/2343filtered. Requires126 unique exact terminal outcomes, all ok and between announcement and summary, sorted-name equality to the expected set."
+    },
+    {
+      "name": "commands and logs",
+      "detail": "Verifier hardcodes exactly the original four command argv arrays, matching saved plan.json. Requires four ordered result entries, equality with each individual result file, exit0/no signal/interruption/spawn error and exact original log byte count/SHA256."
+    },
+    {
+      "name": "source and reviewed delta",
+      "detail": "Validates before/after snapshots and source plus provenance equality. Requires sourceStable and passed original result. Pins manifest/patch through independent source review, validates accepted168 snapshot and exactly five reviewed changed files with before/after hashes and0700 modes. This review also confirms the accepted168 snapshot file SHA matches its independent-review pin."
+    },
+    {
+      "name": "observed original timeout outcome",
+      "detail": "Verifier retains the original observed prefix digest and exact recorded line in the final log; it does not infer an elapsed duration absent from the observation."
+    },
+    {
+      "name": "incomplete evidence refusal",
+      "detail": "Missing/invalid/failed evidence is caught into verification-refused and exit1. Successful verification explicitly leaves qualificationAccepted false, actualOuterExit null and nativeOwnerSettlement null."
+    },
+    {
+      "name": "offline scope",
+      "detail": "No command launch, snapshot capture, source edits or original-artifact writes in verifier. Imported validation/equality functions are pure over supplied snapshots. Only final JSON report is written to stdout."
+    }
+  ],
+  "acceptanceLimits": [
+    "Lead executes once after final artifacts exist and original session is terminal.",
+    "Original runner late-signal limitation still requires actual outer exit with no known interruption and separate process settlement; this offline verifier intentionally cannot supply those facts.",
+    "No full-candidate, endpoint, provider or installed qualification is established."
+  ],
+  "notPerformed": [
+    "verifier execution",
+    "syntax/runtime checks",
+    "native commands",
+    "process probes",
+    "source snapshots",
+    "root-source edits",
+    "Progress edits"
+  ]
+}

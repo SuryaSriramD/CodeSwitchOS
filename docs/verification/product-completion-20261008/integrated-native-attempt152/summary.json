@@ -1,0 +1,81 @@
+{
+  "scope": "Active step1 BASE-03: test-only finite Disconnect and existing historical receipt recovery, plus bounded navigation diagnostics using same actual finite scan. Three prior failures, finite-scan regressions and protected-original corruption controls. Original assertions/deadlines unchanged.",
+  "status": "failed",
+  "sourceStable": true,
+  "suites": [
+    {
+      "name": "format",
+      "status": "passed",
+      "durationMs": 3566,
+      "sourceStable": true,
+      "filterCoverage": []
+    },
+    {
+      "name": "clippy",
+      "status": "passed",
+      "durationMs": 33124,
+      "sourceStable": true,
+      "filterCoverage": []
+    },
+    {
+      "name": "minimum-rust",
+      "status": "passed",
+      "durationMs": 30420,
+      "sourceStable": true,
+      "filterCoverage": []
+    },
+    {
+      "name": "integration-admission-recovery-and-navigation",
+      "status": "failed",
+      "durationMs": 390816,
+      "sourceStable": true,
+      "filterCoverage": [
+        {
+          "filter": "census_allowance::tests::",
+          "selected": 3
+        },
+        {
+          "filter": "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+          "selected": 1
+        }
+      ],
+      "tests": {
+        "passed": 7,
+        "failed": 1,
+        "ignored": 0
+      },
+      "failedCases": [
+        "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope"
+      ]
+    }
+  ],
+  "totals": {
+    "passed": 7,
+    "failed": 1,
+    "ignored": 0
+  },
+  "navigationTiming": {
+    "firstRefreshMs": 5717.639,
+    "projectOpenMs": 25489.971,
+    "secondRefreshMs": 8680.164,
+    "secondAvailabilityElapsedMs": 40056.31,
+    "originalApprovalSeconds": 20,
+    "interpretation": "Project-open is the largest measured aggregate phase. Four actual namespace refreshes complete; their count/prepare work is small relative to their page advances. No lower-level hotspot or sufficient repair established."
+  }
+}

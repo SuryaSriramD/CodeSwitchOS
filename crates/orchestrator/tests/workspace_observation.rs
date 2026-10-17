@@ -1,5 +1,7 @@
 //! Real SQLCipher, Git and encrypted blob evidence with a synthetic held mount.
 //! No native APFS, Keychain, provider execution or quiescence claim.
+#[path = "support/project_selection.rs"]
+mod project_selection_fixture;
 use codeswitch_orchestrator::{
     capture_archive::{CaptureArchiveService, CaptureRequest},
     execution::{
@@ -21,6 +23,7 @@ use codeswitch_workspace::{
     Snapshot, SnapshotLimits, VolumeLifecycleState, VolumeOperationOptions, VolumeReconciliation,
     VolumeStatus,
 };
+use project_selection_fixture::ProjectSelectionFixture as _;
 use std::{
     fs,
     os::unix::fs::PermissionsExt,

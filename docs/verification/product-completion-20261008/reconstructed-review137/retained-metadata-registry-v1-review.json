@@ -1,0 +1,14 @@
+{
+  "status": "rejected source review; not integrated",
+  "sha256": "3f8b2ae0ff9d16657b6841c10d066f42332d9323b18ca14144ad4e2554ce6ba6",
+  "reviewers": [
+    "git_recovery",
+    "storage_recovery"
+  ],
+  "findings": [
+    "Foreground acknowledgement joins native observer despite is_finished, which does not establish completion of TLS destruction.",
+    "Active duplicate checks reference only, missing original source/control Arc equality."
+  ],
+  "earlierDraft": "8da93171c3a4084c7436725a5ea6b426d73e9f44a1f49276bc6b99bd5fdea284 also had stale self.0 compile access; corrected to state before this preserved version.",
+  "cargo": "not run"
+}

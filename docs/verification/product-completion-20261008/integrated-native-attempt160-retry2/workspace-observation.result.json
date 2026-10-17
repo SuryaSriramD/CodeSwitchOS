@@ -1,0 +1,159 @@
+{
+  "name": "workspace-observation",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "workspace_observation",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-16T11:23:25.686Z",
+  "finishedAt": "2026-10-16T11:23:54.885Z",
+  "durationMs": 29198,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logBytes": 3220,
+  "logSha256": "23261f3cdeca0195db3fe2eb6c744373aed684795c8b07be6a9e974c4efd5a90",
+  "nativeResults": {
+    "announced": [
+      27
+    ],
+    "summaries": [
+      {
+        "outcome": "ok",
+        "passed": 27,
+        "failed": 0,
+        "ignored": 0,
+        "measured": 0,
+        "filtered": 0,
+        "duration": "17.45s"
+      }
+    ],
+    "selectedCount": 27,
+    "coverage": [
+      {
+        "name": "corrupt_archive_is_rejected_after_intent_without_observing_edited_contents",
+        "selected": 1
+      },
+      {
+        "name": "current_core_and_held_root_are_rechecked_before_commit",
+        "selected": 1
+      },
+      {
+        "name": "different_store_or_changed_command_cannot_adopt_a_live_stage",
+        "selected": 1
+      },
+      {
+        "name": "edited_evidence_is_immutable_encrypted_and_does_not_restore_execution",
+        "selected": 1
+      },
+      {
+        "name": "encrypted_details_and_inline_summary_must_agree_on_reopen",
+        "selected": 1
+      },
+      {
+        "name": "existing_unadmitted_writer_and_mutation_intent_exclude_observation",
+        "selected": 1
+      },
+      {
+        "name": "failed_commit_keeps_exact_stage_for_explicit_retry_without_reobserving",
+        "selected": 1
+      },
+      {
+        "name": "inspection_after_core_restart_preserves_edits_without_recreating_execution_handle",
+        "selected": 1
+      },
+      {
+        "name": "inspection_authenticates_baseline_metadata_before_publishing_dirty_facts",
+        "selected": 1
+      },
+      {
+        "name": "inspection_cannot_read_under_an_unreleased_writer_or_mutation_fence",
+        "selected": 1
+      },
+      {
+        "name": "inspection_requires_original_root_and_settled_preparation_identity",
+        "selected": 1
+      },
+      {
+        "name": "inventory::authentic_historical_receipt_and_reference_inventory_survive_real_reopen",
+        "selected": 1
+      },
+      {
+        "name": "inventory::exact_intent_stage_and_final_rows_have_only_original_project_and_direct_blob",
+        "selected": 1
+      },
+      {
+        "name": "inventory::exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills",
+        "selected": 1
+      },
+      {
+        "name": "inventory::failed_blob_write_retains_expected_reference_and_blocks_reobservation",
+        "selected": 1
+      },
+      {
+        "name": "inventory::lost_prepared_owner_keeps_real_blob_reference_without_publication_or_restart_authority",
+        "selected": 1
+      },
+      {
+        "name": "inventory::navigating_to_another_project_does_not_relabel_prepared_observation",
+        "selected": 1
+      },
+      {
+        "name": "inventory::occupied_evidence_key_refuses_before_blob_write",
+        "selected": 1
+      },
+      {
+        "name": "inventory::replaced_latest_head_removes_only_its_old_resource_edge",
+        "selected": 1
+      },
+      {
+        "name": "inventory::storage_failure_retry_maps_original_bytes_once_without_tree_read",
+        "selected": 1
+      },
+      {
+        "name": "inventory::substituted_expected_or_intent_row_rejects_final_mapping",
+        "selected": 1
+      },
+      {
+        "name": "inventory::unavailable_original_capture_refuses_new_final_inventory_but_keeps_staged_ref",
+        "selected": 1
+      },
+      {
+        "name": "inventory::unclassified_existing_intent_is_not_backfilled_or_reobserved",
+        "selected": 1
+      },
+      {
+        "name": "latest_projection_cannot_substitute_for_the_exact_command_and_event_evidence",
+        "selected": 1
+      },
+      {
+        "name": "losing_stage_blocks_old_command_reobservation_across_core_restart",
+        "selected": 1
+      },
+      {
+        "name": "lost_ack_retry_does_not_read_changed_tree_or_append_another_event",
+        "selected": 1
+      },
+      {
+        "name": "transient_storage_path_failure_preserves_the_same_prepared_evidence",
+        "selected": 1
+      }
+    ],
+    "unexpected": [],
+    "completeSelection": true,
+    "passed": true
+  },
+  "sourceVerification": "Source captured before first command and after last; root must preserve the sole native lane and no concurrent source writes."
+}

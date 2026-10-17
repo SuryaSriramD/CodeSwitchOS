@@ -1,0 +1,39 @@
+{
+  "kind": "BASE-03 bounded history-only project receipt API proposal; no implementation",
+  "createdAtUtc": "2026-10-16T06:51:21.965573+00:00",
+  "basis": {
+    "callerReview": "history-only-boundary-review.json",
+    "sha256": "b5cc0821cc9a3eba86ee3e476391ec7ae5c27c2363d3b270daaadc100ca8fe03"
+  },
+  "decisionBoundary": "Proposed only after separate upper and lower source review. No code is selected for root integration or runtime acceptance by this artifact.",
+  "api": {
+    "method": "Store::read_native_desktop_selection_history(&self, command: &str) -> Result<Option<NativeDesktopSelectionHistory>>",
+    "type": "Opaque, non-Serialize historical envelope with private original CommandEvidence and only explicitly historical catalogue/result/events accessors. No ownership, lifecycle/current source, writer, dispatch, or generic source-token conversion.",
+    "transaction": "Same bounded Deferred read transaction as the existing native original reader; original_bounded preserves missing-with-witness refusal. Retain original Budget byte/time accounting and final charge(0).",
+    "authentication": [
+      "Require original primary key desktop.project-catalog.v1.",
+      "Decode the exact original result and catalogue; reuse closed catalogue/receipt shape validation including duplicate=false and executionAvailable=false in the stored receipt.",
+      "Require exactly one original event, application:projects/localProjectSelected, whose payload equals that exact original receipt.",
+      "Call the existing complete protected original-primary authentication in the same transaction: original P, Q/anchor HMAC and association, protected footprint membership and original binding, optional execution content/absence, all original charges and final check.",
+      "Return only historical evidence. Do not query/classify the original inventory as a condition for this claim; do not reconstruct companion bodies or historical guards."
+    ]
+  },
+  "oneUpperCallsite": "CoordinatorService::project_original uses the new history envelope and retains all existing validate_catalog, command ID, canonical frozen request digest, result revision and exact event checks. Its five consumers remain unchanged duplicate-only control flow.",
+  "strictNonChanges": [
+    "Keep catalog_original and read_native_desktop_selection_original unchanged.",
+    "Keep current catalogue/archive authentication, actual source inspection, fresh publisher and duplicate publisher unchanged.",
+    "Keep the direct strict archive recipe call at projects_selection.rs562 unchanged.",
+    "Keep all lifecycle/Core/Stop/deadline, missing original and original worker/join/ACK/renderer snapshot semantics unchanged.",
+    "No migration, backfill, inventory ownership assignment, old request rewrite, newly qualified namespace, new request ID, filesystem access or external effect."
+  ],
+  "intentionalBehaviorDifference": "A complete protected historical original can return an acknowledgment even when its public inventory is absent or damaged. That does not validate inventory or classify the original as legacy; strict native-original/current/archive/fresh-write paths still reject the same damaged evidence. Missing/corrupt protected original evidence remains an error.",
+  "requiredNewCoverage": [
+    "Real pre-inventory catalogue original produced through the unchanged legacy API, then legitimate later ACTIVE/archive changes and reopened Store: exact historical receipt recovers, old path may be absent, original bytes/counts/ownership remain unchanged, no current selection changes.",
+    "Fresh inventoried original with public inventory removed or damaged: history-only receipt retains exact original identity while existing strict native original/current/archive/fresh paths refuse. Pair these oracles on the same fixture; do not weaken old assertions.",
+    "Same original UUID with altered request payload rejects at the upper boundary; foreign original key/identity refuses at the lower boundary.",
+    "Corrupt or missing original P, associated event, HMAC Q/anchor, protected footprint, or required protected content causes history-only refusal; missing P with surviving private evidence is not None.",
+    "Historical receipt remains executionAvailable=false, cannot provide current/source/lifecycle ownership, and all reads leave record/event/outbox/inventory state unchanged."
+  ],
+  "historicalLimit": "The proposed proof supports protected post-anchor originals, including the failing pre-inventory API fixture. Genuine pre-continuity records lacking this proof remain unavailable. No baseline-membership fallback is added.",
+  "noRuntimeClaim": true
+}

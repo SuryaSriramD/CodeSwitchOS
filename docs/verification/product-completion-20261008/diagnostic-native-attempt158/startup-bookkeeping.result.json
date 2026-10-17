@@ -1,0 +1,44 @@
+{
+  "id": "startup-bookkeeping",
+  "name": "ordinary_history::append::send_origin::startup::tests::output_tests::only_the_same_live_batch_can_prepare_original_bookkeeping",
+  "externalCeilingMs": 600000,
+  "startedAt": "2026-10-16T07:57:55.812Z",
+  "finishedAt": "2026-10-16T07:59:04.062Z",
+  "exitCode": 0,
+  "signal": null,
+  "directChildClosed": true,
+  "pid": 12036,
+  "timedOut": false,
+  "parentInterrupted": false,
+  "spawnError": null,
+  "childEvidenceError": null,
+  "signalAttempts": [],
+  "durationMs": 8926,
+  "processGroup": {
+    "state": "absent"
+  },
+  "status": "passed",
+  "completeExact": true,
+  "summaries": [
+    {
+      "result": "ok",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0
+    }
+  ],
+  "primarySummary": {
+    "result": "ok",
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0
+  },
+  "zeroTestSummaries": 0,
+  "exactNamedCaseSeen": true,
+  "logSha256": "c5af41cd2f2c0ebc336594129791ca9b66a9cf62158c78961df8856118ad75ee",
+  "logBytes": 3184,
+  "logFinal": false,
+  "logDigestMeaning": "Observed bytes at direct-child return; separately grouped child/descriptor settlement is lead-owned.",
+  "descendantsSettled": "not-established-by-this-runner",
+  "furtherCase": "No automatic continuation; root must verify prior owned-child settlement before invoking another case."
+}

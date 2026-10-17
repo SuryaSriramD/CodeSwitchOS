@@ -76,7 +76,7 @@ impl Case {
         let mut f = Fixture::new(ChargeExposure::SubscriptionOnly, 2);
         let service = CoordinatorService::new(Store::open(f.path(), &[97; 32]).unwrap());
         let opened = service
-            .open_project(
+            .open_project_fixture(
                 &f.session,
                 &OpenProjectRequest {
                     command_id: "origin-project".into(),
@@ -278,7 +278,7 @@ fn later_observation_keeps_original_project_after_navigation_and_plan_stop() {
     let other = c.f.directory.path().join("other-project");
     std::fs::create_dir(&other).unwrap();
     let switched = service
-        .open_project(
+        .open_project_fixture(
             &c.f.session,
             &OpenProjectRequest {
                 command_id: "switch-original-project".into(),

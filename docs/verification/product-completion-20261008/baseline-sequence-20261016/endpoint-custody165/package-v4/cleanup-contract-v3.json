@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "scope": "Bounded correction of reviewed v1 cleanup gaps; no production/runtime/host changes. v2 is the preserved formatting-only intermediate. v3 is the corrected final after-image awaiting independent review.",
+  "cleanupBits": {
+    "1": "received descriptors, including extra ancillary rights",
+    "2": "fileport references",
+    "4": "exact child kill/reap",
+    "8": "accepted IPC channel",
+    "16": "IPC listener",
+    "32": "directory descriptor",
+    "64": "original socket entry",
+    "128": "original directory entry",
+    "256": "competitor descriptor",
+    "512": "temporary materialized descriptor",
+    "1024": "inner child listener descriptors",
+    "2048": "inner child IPC channel"
+  },
+  "terminalRule": "A primary failure retains its numeric exit. If primary is zero, any cleanup bit selects the first cleanup failure as nonzero exit. Intended negative refusals are provisional until complete cleanup. Close consumes local ownership once; failed close is never retried or accepted. Every non-null fileport is attempted before released binds; any failure skips released acceptance.",
+  "failureEvidence": "One fixed failure-only stderr line: codeswitch_fileport_cleanup primary=N expected=N cleanup=N first_cleanup=N exit=N. No pathname, PID, socket handle, errno text or environment. Best-effort write is not durable evidence; SIGPIPE cannot replace primary failure. Missing/partial diagnostics cannot make failure pass. Existing outer9000ms bounds a blocked stderr write.",
+  "tightenings": [
+    "All owned descriptor closes now checked, including competitor/IPC/directory/temporary/received/child descriptors. Original competitor options, bind order and acceptance predicates retained.",
+    "Primary receive shape/count refusal survives cleanup failure; sticky cleanup bits prevent negative success.",
+    "Mode2 requires the exact version+1 injection and unchanged assigned address; mode7 requires the exact frozen-address XOR1 injection. Other drift refuses.",
+    "New stage146 wording covers all descriptor cleanup; existing stage meanings and original8 test bodies unchanged."
+  ],
+  "formatting": {
+    "command": [
+      "/Users/suryasriramduvvuri/.cargo/bin/rustfmt",
+      "--edition",
+      "2021",
+      "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/source-v3/crates/providers/src/ordinary_endpoint_fileport_probe.rs"
+    ],
+    "exitCode": 0,
+    "stdout": "",
+    "stderr": "",
+    "scope": "copied Rust after-image only; no compilation"
+  },
+  "limits": [
+    "No fault injection or runtime checks performed for cleanup branches.",
+    "No fileport custody acceptance until focused native run and separate owner settlement.",
+    "No all-interface/churn/IPv6/egress/provider-capability claim."
+  ]
+}

@@ -1,0 +1,356 @@
+{
+  "kind": "immutable-bounded-parked-package-location-inspection",
+  "workItem": "BASE-01",
+  "createdAt": "2026-10-17T08:26:05.135210+00:00",
+  "reviewer": "/root/browser_recovery",
+  "progressInput": {
+    "path": "Progress.md",
+    "sha256": "55f46938fcf6a92841ef07b2c470bb6913a24bb613b7bed5b345744ffbb88ebe"
+  },
+  "scope": "Only the two explicitly authorized dated package directories, their metadata and patch framing. No feature-semantic review, integration, code execution, Git/source/index/host mutation, copy or broad search.",
+  "packages": [
+    {
+      "packageDirectory": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle",
+      "manifest": {
+        "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/manifest.json",
+        "bytes": 2686,
+        "sha256": "a1f2fd86a7cce20757ba8b50253a8d20949735d3b88e7b514fb9766f57017d15",
+        "mode": "0o700"
+      },
+      "patch": {
+        "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/changes.patch",
+        "bytes": 33214,
+        "sha256": "d178f1bcb2a440563f42adfa0dbc7b3855569990605f9b3c5aac385305208d34",
+        "mode": "0o700"
+      },
+      "patchMatchesDeclaredSha256": true,
+      "ordinaryFiles": [
+        {
+          "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/changes.patch",
+          "bytes": 33214,
+          "sha256": "d178f1bcb2a440563f42adfa0dbc7b3855569990605f9b3c5aac385305208d34",
+          "mode": "0o700"
+        },
+        {
+          "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/manifest.json",
+          "bytes": 2686,
+          "sha256": "a1f2fd86a7cce20757ba8b50253a8d20949735d3b88e7b514fb9766f57017d15",
+          "mode": "0o700"
+        }
+      ],
+      "appleDoubleMetadata": [
+        {
+          "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/._changes.patch",
+          "bytes": 4096,
+          "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+          "mode": "0o700",
+          "magicHex": "00051607",
+          "versionHex": "00020000",
+          "recognizedAppleDoubleHeader": true
+        },
+        {
+          "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/._manifest.json",
+          "bytes": 4096,
+          "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+          "mode": "0o700",
+          "magicHex": "00051607",
+          "versionHex": "00020000",
+          "recognizedAppleDoubleHeader": true
+        }
+      ],
+      "declaredBaseRevision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+      "sourceMappings": [
+        {
+          "repositoryPath": "crates/orchestrator/src/conversation_admission.rs",
+          "declaredBaseSha256": "b328374b06fcdb249323342eb5b7c65702e6c2b1b1cecb550ea431b1800d20a3",
+          "declaredAfterSha256": "8d64cff1c913d28c21e2b94726384d63f0e1ec34dbd513120ce8f1514d9eff2f",
+          "storedPatch": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/changes.patch",
+          "standaloneBaseImageInInspectedDirectory": false,
+          "standaloneAfterImageInInspectedDirectory": false,
+          "recoverableCompleteAfterImageFromPatch": {
+            "verified": false,
+            "reason": "Patch contains a delta against an existing file. Exact declared historical base is not present or explicitly located in either inspected package; no live source/Git base lookup or reconstruction was attempted."
+          }
+        },
+        {
+          "repositoryPath": "crates/orchestrator/src/conversation_admission_tests.rs",
+          "declaredBaseSha256": "89abc76eabf3bfd2e0add095590de9746dcd8e857ad12111f17f973461e40417",
+          "declaredAfterSha256": "ea20c2b684dce159f201d2c19f13e1156c3073c9c4cb6409725edbbca5594cf8",
+          "storedPatch": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/changes.patch",
+          "standaloneBaseImageInInspectedDirectory": false,
+          "standaloneAfterImageInInspectedDirectory": false,
+          "recoverableCompleteAfterImageFromPatch": {
+            "verified": false,
+            "reason": "Patch contains a delta against an existing file. Exact declared historical base is not present or explicitly located in either inspected package; no live source/Git base lookup or reconstruction was attempted."
+          }
+        },
+        {
+          "repositoryPath": "crates/storage/src/execution_receipts.rs",
+          "declaredBaseSha256": "d6763fec73d7e6de4d2e9b01b737cc4a040d3ce4cf0df12a81994e2906e27bfd",
+          "declaredAfterSha256": "e859f28143cb6c5db2edbdcd1a6bda4c8d1792dfdb931f285732928432939b82",
+          "storedPatch": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/changes.patch",
+          "standaloneBaseImageInInspectedDirectory": false,
+          "standaloneAfterImageInInspectedDirectory": false,
+          "recoverableCompleteAfterImageFromPatch": {
+            "verified": false,
+            "reason": "Patch contains a delta against an existing file. Exact declared historical base is not present or explicitly located in either inspected package; no live source/Git base lookup or reconstruction was attempted."
+          }
+        },
+        {
+          "repositoryPath": "crates/storage/src/execution_receipts_conversation.rs",
+          "declaredBaseSha256": null,
+          "declaredAfterSha256": "93848987330ac0c6545c60ffc229a4422759b07cc86d9c7d3414973e5f7309fb",
+          "storedPatch": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/changes.patch",
+          "standaloneBaseImageInInspectedDirectory": false,
+          "standaloneAfterImageInInspectedDirectory": false,
+          "recoverableCompleteAfterImageFromPatch": {
+            "verified": true,
+            "bytes": 11466,
+            "sha256": "93848987330ac0c6545c60ffc229a4422759b07cc86d9c7d3414973e5f7309fb",
+            "method": "Complete zero-base hunk addition bytes reconstructed in memory only; no file written or patch executed."
+          }
+        },
+        {
+          "repositoryPath": "crates/storage/src/execution_receipts_conversation_tests.rs",
+          "declaredBaseSha256": null,
+          "declaredAfterSha256": "ad8dd8fa2121daa46827935caa9b45d74b079c24789ea35f600c713d1228f779",
+          "storedPatch": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/changes.patch",
+          "standaloneBaseImageInInspectedDirectory": false,
+          "standaloneAfterImageInInspectedDirectory": false,
+          "recoverableCompleteAfterImageFromPatch": {
+            "verified": true,
+            "bytes": 14237,
+            "sha256": "ad8dd8fa2121daa46827935caa9b45d74b079c24789ea35f600c713d1228f779",
+            "method": "Complete zero-base hunk addition bytes reconstructed in memory only; no file written or patch executed."
+          }
+        },
+        {
+          "repositoryPath": "crates/storage/src/lib.rs",
+          "declaredBaseSha256": "65d8f8f9e580ad00325e40d0b6ea600bc0bf4a00ca32108da1bf2bc3ced023d7",
+          "declaredAfterSha256": "ea3ccdf0989cf4eff5ce855bcc92a198485e930080ba7795521f5999b44da355",
+          "storedPatch": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/changes.patch",
+          "standaloneBaseImageInInspectedDirectory": false,
+          "standaloneAfterImageInInspectedDirectory": false,
+          "recoverableCompleteAfterImageFromPatch": {
+            "verified": false,
+            "reason": "Patch contains a delta against an existing file. Exact declared historical base is not present or explicitly located in either inspected package; no live source/Git base lookup or reconstruction was attempted."
+          }
+        }
+      ],
+      "directoryEnumerationCompleteWithinBound": true,
+      "onlyTheseTwoDirectoriesTraversed": true
+    },
+    {
+      "packageDirectory": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources",
+      "manifest": {
+        "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/manifest.json",
+        "bytes": 3519,
+        "sha256": "0a390a48ba1a0977f977103e5171ecb02f5eb756201ab19039916a01fd75065e",
+        "mode": "0o700"
+      },
+      "patch": {
+        "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/changes.patch",
+        "bytes": 27660,
+        "sha256": "4c9fc481dc2270cd90ef4678d9aa233abbda66cf0e366341f664bf3b41bcf894",
+        "mode": "0o700"
+      },
+      "patchMatchesDeclaredSha256": true,
+      "ordinaryFiles": [
+        {
+          "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/caller-audit.json",
+          "bytes": 2041,
+          "sha256": "1986277eec6f540f242b119d7eaad56ede80bad4788028537831058fa3a64361",
+          "mode": "0o700"
+        },
+        {
+          "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/changes.patch",
+          "bytes": 27660,
+          "sha256": "4c9fc481dc2270cd90ef4678d9aa233abbda66cf0e366341f664bf3b41bcf894",
+          "mode": "0o700"
+        },
+        {
+          "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/manifest.json",
+          "bytes": 3519,
+          "sha256": "0a390a48ba1a0977f977103e5171ecb02f5eb756201ab19039916a01fd75065e",
+          "mode": "0o700"
+        },
+        {
+          "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/peer-review-final.json",
+          "bytes": 2420,
+          "sha256": "eeaabcb6a7924532897b0b42d7ce3bc3c58947c63882055b7289ac582d30019d",
+          "mode": "0o700"
+        }
+      ],
+      "appleDoubleMetadata": [
+        {
+          "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/._caller-audit.json",
+          "bytes": 4096,
+          "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+          "mode": "0o700",
+          "magicHex": "00051607",
+          "versionHex": "00020000",
+          "recognizedAppleDoubleHeader": true
+        },
+        {
+          "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/._changes.patch",
+          "bytes": 4096,
+          "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+          "mode": "0o700",
+          "magicHex": "00051607",
+          "versionHex": "00020000",
+          "recognizedAppleDoubleHeader": true
+        },
+        {
+          "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/._manifest.json",
+          "bytes": 4096,
+          "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+          "mode": "0o700",
+          "magicHex": "00051607",
+          "versionHex": "00020000",
+          "recognizedAppleDoubleHeader": true
+        },
+        {
+          "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/._peer-review-final.json",
+          "bytes": 4096,
+          "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+          "mode": "0o700",
+          "magicHex": "00051607",
+          "versionHex": "00020000",
+          "recognizedAppleDoubleHeader": true
+        }
+      ],
+      "declaredBaseRevision": null,
+      "sourceMappings": [
+        {
+          "repositoryPath": "apps/desktop/src-tauri/src/direct_chat_archive_execution.rs",
+          "declaredBaseSha256": "b61ffa717866a95a5c7ab200352d49329debbab74803636aba4fef27f7e15cc5",
+          "declaredAfterSha256": "98e375ac22af540f4d9e8cb201d36ed5c77c26df034391e4232bfe50e7238660",
+          "storedPatch": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/changes.patch",
+          "standaloneBaseImageInInspectedDirectory": false,
+          "standaloneAfterImageInInspectedDirectory": false,
+          "recoverableCompleteAfterImageFromPatch": {
+            "verified": false,
+            "reason": "Patch contains a delta against an existing file. Exact declared historical base is not present or explicitly located in either inspected package; no live source/Git base lookup or reconstruction was attempted."
+          }
+        },
+        {
+          "repositoryPath": "apps/desktop/src-tauri/src/direct_chat_archive_send.rs",
+          "declaredBaseSha256": "ed450bcea8024ae400d77bc59a448f8eaf5c2764571188e9af591f513edf09af",
+          "declaredAfterSha256": "c6c4726b44ed003383874786828f692e4a4494c5a187e5f320cba9e7c7d57e06",
+          "storedPatch": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/changes.patch",
+          "standaloneBaseImageInInspectedDirectory": false,
+          "standaloneAfterImageInInspectedDirectory": false,
+          "recoverableCompleteAfterImageFromPatch": {
+            "verified": false,
+            "reason": "Patch contains a delta against an existing file. Exact declared historical base is not present or explicitly located in either inspected package; no live source/Git base lookup or reconstruction was attempted."
+          }
+        },
+        {
+          "repositoryPath": "apps/desktop/src-tauri/src/direct_chat_archive_worker.rs",
+          "declaredBaseSha256": "b9fd136974cb5f51c3c9ca8ae562dbcc0c5d87c1c347dcbcc2c4577e11c0d4e3",
+          "declaredAfterSha256": "28904a1ac1a785331c2d03364a35cf02790e2170b4457ca48c2d005486684f0f",
+          "storedPatch": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/changes.patch",
+          "standaloneBaseImageInInspectedDirectory": false,
+          "standaloneAfterImageInInspectedDirectory": false,
+          "recoverableCompleteAfterImageFromPatch": {
+            "verified": false,
+            "reason": "Patch contains a delta against an existing file. Exact declared historical base is not present or explicitly located in either inspected package; no live source/Git base lookup or reconstruction was attempted."
+          }
+        },
+        {
+          "repositoryPath": "crates/orchestrator/src/ordinary_history_send_admission_sources.rs",
+          "declaredBaseSha256": null,
+          "declaredAfterSha256": "ce51f6560a20442e2485d7447c76d6ff9e83e7396ac0de20150dbe95c447ac56",
+          "storedPatch": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/changes.patch",
+          "standaloneBaseImageInInspectedDirectory": false,
+          "standaloneAfterImageInInspectedDirectory": false,
+          "recoverableCompleteAfterImageFromPatch": {
+            "verified": true,
+            "bytes": 9818,
+            "sha256": "ce51f6560a20442e2485d7447c76d6ff9e83e7396ac0de20150dbe95c447ac56",
+            "method": "Complete zero-base hunk addition bytes reconstructed in memory only; no file written or patch executed."
+          }
+        },
+        {
+          "repositoryPath": "crates/orchestrator/src/ordinary_history_send_origin.rs",
+          "declaredBaseSha256": "8755f4caa1502c7eb91054c3ab99ac0f8afdee59ea3e630293e1dfc0479331e4",
+          "declaredAfterSha256": "16cf0b64e225466d9575ee0eacba5833e7181676faf00d455d3dcfabe7ff8b1c",
+          "storedPatch": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/changes.patch",
+          "standaloneBaseImageInInspectedDirectory": false,
+          "standaloneAfterImageInInspectedDirectory": false,
+          "recoverableCompleteAfterImageFromPatch": {
+            "verified": false,
+            "reason": "Patch contains a delta against an existing file. Exact declared historical base is not present or explicitly located in either inspected package; no live source/Git base lookup or reconstruction was attempted."
+          }
+        },
+        {
+          "repositoryPath": "crates/orchestrator/src/ordinary_history_send_startup.rs",
+          "declaredBaseSha256": "64ce6dac1c9b0efc1e91822e3f7fdc802a7cb2ac5ddf510e5b8cf8f0c7d783f1",
+          "declaredAfterSha256": "2dcefb3707e5b94ac3f35c4e7605eaca03d49f2cbd0e70a949904d1c27ae821d",
+          "storedPatch": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/changes.patch",
+          "standaloneBaseImageInInspectedDirectory": false,
+          "standaloneAfterImageInInspectedDirectory": false,
+          "recoverableCompleteAfterImageFromPatch": {
+            "verified": false,
+            "reason": "Patch contains a delta against an existing file. Exact declared historical base is not present or explicitly located in either inspected package; no live source/Git base lookup or reconstruction was attempted."
+          }
+        },
+        {
+          "repositoryPath": "crates/orchestrator/src/ordinary_history_send_startup_tests.rs",
+          "declaredBaseSha256": "26228951ef9193def0be3013fe9d9d575b74debf980f2283c3e9c2f809e56559",
+          "declaredAfterSha256": "bb3129e86811d7ed30e41024b3d32c68ea55fad1d8259d5cb7dd6cb16c486e95",
+          "storedPatch": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/changes.patch",
+          "standaloneBaseImageInInspectedDirectory": false,
+          "standaloneAfterImageInInspectedDirectory": false,
+          "recoverableCompleteAfterImageFromPatch": {
+            "verified": false,
+            "reason": "Patch contains a delta against an existing file. Exact declared historical base is not present or explicitly located in either inspected package; no live source/Git base lookup or reconstruction was attempted."
+          }
+        }
+      ],
+      "directoryEnumerationCompleteWithinBound": true,
+      "onlyTheseTwoDirectoriesTraversed": true
+    }
+  ],
+  "dependencyMapping": {
+    "review": {
+      "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/peer-review-final.json",
+      "bytes": 2420,
+      "sha256": "eeaabcb6a7924532897b0b42d7ce3bc3c58947c63882055b7289ac582d30019d",
+      "mode": "0o700"
+    },
+    "upperPatchSha256": "4c9fc481dc2270cd90ef4678d9aa233abbda66cf0e366341f664bf3b41bcf894",
+    "lowerDependencyPatchSha256": "d178f1bcb2a440563f42adfa0dbc7b3855569990605f9b3c5aac385305208d34",
+    "exactLowerPatchLocated": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/changes.patch",
+    "matchesUpperManifestAndReview": true,
+    "originalReference": "conversation-lifecycle-rebase139/changes.patch",
+    "note": "Original dependency label is not a complete repository location. Its exact digest is already satisfied by the located lower dated patch; no external search performed."
+  },
+  "summary": {
+    "patchLocationsResolved": 2,
+    "patchDigestsMatched": 2,
+    "ordinaryPackageFiles": 6,
+    "metadataSidecars": 6,
+    "declaredSourceFiles": 13,
+    "completeNewFileAfterImagesVerifiedFromPatch": 3,
+    "existingFileBasesStillUnlocated": 10,
+    "standaloneSourceImageFilesInTheseDirectories": 0
+  },
+  "resolved": [
+    "Both previously unmapped patch digests now resolve to actual changes.patch files in their dated docs directories and match exact manifest/review hashes.",
+    "Three zero-base new-file hunks independently reproduce the complete declared after-image digests without reading or writing source.",
+    "Upper source-owner dependency matches the located lower lifecycle patch exactly."
+  ],
+  "remaining": [
+    "Ten existing-file deltas still require their exact declared historical base bytes to reconstruct and verify complete after-images. Neither inspected directory contains standalone base/after images.",
+    "The lower manifest names base revision7a675ffbada4f936dc53d43d6a5a1e86390e9eac; the upper caller audit describes that revision plus concurrent integrated changes. This inspection does not assume that commit alone supplies all ten declared bases.",
+    "The source manifests name repository-relative file paths and content digests but no precise retained historical base location. Live root source and Git objects were not read to guess a match.",
+    "Patch presence and hashes do not establish runtime validity, current applicability, independent backup or complete recovery closure. These later-phase packages remain parked."
+  ],
+  "limitations": [
+    "Only this immutable inspection JSON is written; original manifests, patches and metadata are unchanged.",
+    "Recognized AppleDouble entries are recorded separately and left in place. No deletion or cache cleanup.",
+    "Original172 remains parent-owned; no runtime command, process observation or final172 acceptance is involved.",
+    "Root records the result in Progress.md. This file is an evidence inspection, not a new progress tracker."
+  ]
+}

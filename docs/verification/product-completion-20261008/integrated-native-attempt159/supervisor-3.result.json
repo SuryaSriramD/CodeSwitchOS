@@ -1,0 +1,35 @@
+{
+  "name": "supervisor-3",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "supervisor_instructions::tests::changing_account_or_policy_after_review_fences_new_proposals",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--exact",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-16T10:39:49.592Z",
+  "finishedAt": "2026-10-16T10:39:59.725Z",
+  "durationMs": 10132,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "3cf74548112142fb65645ea8d59e0cc8ca39861f902dca075d03342918e21b7b",
+  "filterCoverage": [
+    {
+      "filter": "supervisor_instructions::tests::changing_account_or_policy_after_review_fences_new_proposals",
+      "selected": 1
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

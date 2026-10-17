@@ -1,0 +1,1310 @@
+{
+  "scope": "Step1 BASE-03 isolated protected historical project acknowledgment repair.23 exact cases; no capacity instrumentation or other increment.",
+  "status": "passed",
+  "preflightPassed": true,
+  "sourceStable": true,
+  "interrupted": false,
+  "activityFenceRetained": true,
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-16T11:42:25.719Z",
+      "finishedAt": "2026-10-16T11:43:11.400Z",
+      "durationMs": 45680,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 175,
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--keep-going",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "startedAt": "2026-10-16T11:43:11.403Z",
+      "finishedAt": "2026-10-16T11:45:06.899Z",
+      "durationMs": 115496,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 866,
+      "logSha256": "c57a140d9f3fd88ad7f0c26ee1fe19bea43813eea2921d5f9ccbb235465e1b43",
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "minimum-rust",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "+1.88.0",
+        "check",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked"
+      ],
+      "startedAt": "2026-10-16T11:45:06.925Z",
+      "finishedAt": "2026-10-16T11:46:41.952Z",
+      "durationMs": 95026,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 824,
+      "logSha256": "b8dfa1959d379d340e6af45b284c3afa9c738099d3f3a3af55c79c60173b9158",
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "history-01",
+      "exactTest": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_does_not_classify_damaged_public_inventory",
+      "crate": "codeswitch-storage",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_does_not_classify_damaged_public_inventory",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T11:46:41.954Z",
+      "finishedAt": "2026-10-16T11:47:15.113Z",
+      "durationMs": 33159,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 1076,
+      "logSha256": "97d0b38198a761fbe8ade98bfd5165b3af09a9cf3682707d6343d88fa0f7bdce",
+      "nativeResults": {
+        "expected": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_does_not_classify_damaged_public_inventory",
+        "announced": [
+          1
+        ],
+        "selected": [
+          "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_does_not_classify_damaged_public_inventory"
+        ],
+        "summaries": [
+          {
+            "outcome": "ok",
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered": 1124,
+            "duration": "0.55s"
+          }
+        ],
+        "passed": true
+      },
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "history-02",
+      "exactTest": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_requires_intact_original_and_protected_witnesses",
+      "crate": "codeswitch-storage",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_requires_intact_original_and_protected_witnesses",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T11:47:15.125Z",
+      "finishedAt": "2026-10-16T11:47:15.979Z",
+      "durationMs": 854,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 991,
+      "logSha256": "1532e9e364e7edbf4ec34b8285bb2fbf0795f47ea9f8f003ae23e5aab6a24c1c",
+      "nativeResults": {
+        "expected": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_requires_intact_original_and_protected_witnesses",
+        "announced": [
+          1
+        ],
+        "selected": [
+          "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_requires_intact_original_and_protected_witnesses"
+        ],
+        "summaries": [
+          {
+            "outcome": "ok",
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered": 1124,
+            "duration": "0.19s"
+          }
+        ],
+        "passed": true
+      },
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "history-03",
+      "exactTest": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_rejects_foreign_original_and_effectful_receipt",
+      "crate": "codeswitch-storage",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_rejects_foreign_original_and_effectful_receipt",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T11:47:15.981Z",
+      "finishedAt": "2026-10-16T11:47:16.268Z",
+      "durationMs": 286,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 987,
+      "logSha256": "5b9aa04d3c968431992bfa3d08746069ea4881d94e6dd70330b5920703e88ec8",
+      "nativeResults": {
+        "expected": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_rejects_foreign_original_and_effectful_receipt",
+        "announced": [
+          1
+        ],
+        "selected": [
+          "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_rejects_foreign_original_and_effectful_receipt"
+        ],
+        "summaries": [
+          {
+            "outcome": "ok",
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered": 1124,
+            "duration": "0.04s"
+          }
+        ],
+        "passed": true
+      },
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "history-04",
+      "exactTest": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_honors_the_original_evidence_read_scope",
+      "crate": "codeswitch-storage",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_honors_the_original_evidence_read_scope",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T11:47:16.272Z",
+      "finishedAt": "2026-10-16T11:47:16.557Z",
+      "durationMs": 285,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 973,
+      "logSha256": "a0762ae4bfb2e5b231ffefb4adb5ce0b346ea0497bc7b99d85f164ee0c71db6e",
+      "nativeResults": {
+        "expected": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_honors_the_original_evidence_read_scope",
+        "announced": [
+          1
+        ],
+        "selected": [
+          "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_honors_the_original_evidence_read_scope"
+        ],
+        "summaries": [
+          {
+            "outcome": "ok",
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered": 1124,
+            "duration": "0.03s"
+          }
+        ],
+        "passed": true
+      },
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "history-05",
+      "exactTest": "service::projects::tests::history_tests::legacy_history_ack_survives_overwritten_companions_and_reopened_store",
+      "crate": "codeswitch-orchestrator",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "service::projects::tests::history_tests::legacy_history_ack_survives_overwritten_companions_and_reopened_store",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T11:47:16.561Z",
+      "finishedAt": "2026-10-16T11:48:51.349Z",
+      "durationMs": 94788,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 1236,
+      "logSha256": "69599891a0b752952c11c9ff2e05d0bc1d92a1a4f85a5811d4a3468b1308fd06",
+      "nativeResults": {
+        "expected": "service::projects::tests::history_tests::legacy_history_ack_survives_overwritten_companions_and_reopened_store",
+        "announced": [
+          1
+        ],
+        "selected": [
+          "service::projects::tests::history_tests::legacy_history_ack_survives_overwritten_companions_and_reopened_store"
+        ],
+        "summaries": [
+          {
+            "outcome": "ok",
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered": 2466,
+            "duration": "0.12s"
+          }
+        ],
+        "passed": true
+      },
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "history-06",
+      "exactTest": "commit_engine::execution_receipts::desktop_project::selection::tests::fixed_birth_requires_archive_phase_and_actual_lifecycle_absence",
+      "crate": "codeswitch-storage",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "commit_engine::execution_receipts::desktop_project::selection::tests::fixed_birth_requires_archive_phase_and_actual_lifecycle_absence",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T11:48:51.481Z",
+      "finishedAt": "2026-10-16T11:48:53.167Z",
+      "durationMs": 1686,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 939,
+      "logSha256": "5c8973651a1f57f1f4a6c9742d78695941bd208acf2911f6882ce0223c5800bb",
+      "nativeResults": {
+        "expected": "commit_engine::execution_receipts::desktop_project::selection::tests::fixed_birth_requires_archive_phase_and_actual_lifecycle_absence",
+        "announced": [
+          1
+        ],
+        "selected": [
+          "commit_engine::execution_receipts::desktop_project::selection::tests::fixed_birth_requires_archive_phase_and_actual_lifecycle_absence"
+        ],
+        "summaries": [
+          {
+            "outcome": "ok",
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered": 1124,
+            "duration": "0.94s"
+          }
+        ],
+        "passed": true
+      },
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "history-07",
+      "exactTest": "commit_engine::execution_receipts::desktop_project::selection::tests::stopped_or_expired_fresh_write_has_no_effect_but_original_survives_cold_store",
+      "crate": "codeswitch-storage",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "commit_engine::execution_receipts::desktop_project::selection::tests::stopped_or_expired_fresh_write_has_no_effect_but_original_survives_cold_store",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T11:48:53.168Z",
+      "finishedAt": "2026-10-16T11:48:53.721Z",
+      "durationMs": 553,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 967,
+      "logSha256": "5ae35606d7c3750465202001ea24527cfa0e282dd81ec0773d45c927ee206a74",
+      "nativeResults": {
+        "expected": "commit_engine::execution_receipts::desktop_project::selection::tests::stopped_or_expired_fresh_write_has_no_effect_but_original_survives_cold_store",
+        "announced": [
+          1
+        ],
+        "selected": [
+          "commit_engine::execution_receipts::desktop_project::selection::tests::stopped_or_expired_fresh_write_has_no_effect_but_original_survives_cold_store"
+        ],
+        "summaries": [
+          {
+            "outcome": "ok",
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered": 1124,
+            "duration": "0.20s"
+          }
+        ],
+        "passed": true
+      },
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "history-08",
+      "exactTest": "commit_engine::execution_receipts::desktop_project::selection::tests::modified_companion_and_foreign_owner_never_publish",
+      "crate": "codeswitch-storage",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "commit_engine::execution_receipts::desktop_project::selection::tests::modified_companion_and_foreign_owner_never_publish",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T11:48:53.742Z",
+      "finishedAt": "2026-10-16T11:48:54.209Z",
+      "durationMs": 466,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 913,
+      "logSha256": "6b6d707517059fe1d07b61048c1c29fd3f30d64551fb1fec3b641daab6d87c47",
+      "nativeResults": {
+        "expected": "commit_engine::execution_receipts::desktop_project::selection::tests::modified_companion_and_foreign_owner_never_publish",
+        "announced": [
+          1
+        ],
+        "selected": [
+          "commit_engine::execution_receipts::desktop_project::selection::tests::modified_companion_and_foreign_owner_never_publish"
+        ],
+        "summaries": [
+          {
+            "outcome": "ok",
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered": 1124,
+            "duration": "0.17s"
+          }
+        ],
+        "passed": true
+      },
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "history-09",
+      "exactTest": "commit_engine::execution_receipts::desktop_project::selection::tests::actual_lifecycle_write_invalidates_frozen_source_before_selection",
+      "crate": "codeswitch-storage",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "commit_engine::execution_receipts::desktop_project::selection::tests::actual_lifecycle_write_invalidates_frozen_source_before_selection",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T11:48:54.212Z",
+      "finishedAt": "2026-10-16T11:48:54.703Z",
+      "durationMs": 490,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 943,
+      "logSha256": "62a4b4cf51a45aae66c09af87754174ee6e4a8ccbd5f7dd28cccbf5ca16a06d4",
+      "nativeResults": {
+        "expected": "commit_engine::execution_receipts::desktop_project::selection::tests::actual_lifecycle_write_invalidates_frozen_source_before_selection",
+        "announced": [
+          1
+        ],
+        "selected": [
+          "commit_engine::execution_receipts::desktop_project::selection::tests::actual_lifecycle_write_invalidates_frozen_source_before_selection"
+        ],
+        "summaries": [
+          {
+            "outcome": "ok",
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered": 1124,
+            "duration": "0.22s"
+          }
+        ],
+        "passed": true
+      },
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "history-10",
+      "exactTest": "commit_engine::execution_receipts::desktop_project::selection::tests::missing_original_never_becomes_an_unused_selection",
+      "crate": "codeswitch-storage",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "commit_engine::execution_receipts::desktop_project::selection::tests::missing_original_never_becomes_an_unused_selection",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T11:48:54.707Z",
+      "finishedAt": "2026-10-16T11:48:55.185Z",
+      "durationMs": 478,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 913,
+      "logSha256": "6dd7dfc0b6c594fbf64a624591a51ec6e64f51c878d6712ad127e3374066749f",
+      "nativeResults": {
+        "expected": "commit_engine::execution_receipts::desktop_project::selection::tests::missing_original_never_becomes_an_unused_selection",
+        "announced": [
+          1
+        ],
+        "selected": [
+          "commit_engine::execution_receipts::desktop_project::selection::tests::missing_original_never_becomes_an_unused_selection"
+        ],
+        "summaries": [
+          {
+            "outcome": "ok",
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered": 1124,
+            "duration": "0.21s"
+          }
+        ],
+        "passed": true
+      },
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "history-11",
+      "exactTest": "commit_engine::execution_receipts::desktop_project::tests::legacy_exact_response_is_readable_without_retrofit_but_cannot_supply_fresh_currentness",
+      "crate": "codeswitch-storage",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "commit_engine::execution_receipts::desktop_project::tests::legacy_exact_response_is_readable_without_retrofit_but_cannot_supply_fresh_currentness",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T11:48:55.187Z",
+      "finishedAt": "2026-10-16T11:48:55.574Z",
+      "durationMs": 386,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 963,
+      "logSha256": "ed5a4c7e78712eaf3fb43550a5e287af0d195c0bff21834057c412d4e7d38a18",
+      "nativeResults": {
+        "expected": "commit_engine::execution_receipts::desktop_project::tests::legacy_exact_response_is_readable_without_retrofit_but_cannot_supply_fresh_currentness",
+        "announced": [
+          1
+        ],
+        "selected": [
+          "commit_engine::execution_receipts::desktop_project::tests::legacy_exact_response_is_readable_without_retrofit_but_cannot_supply_fresh_currentness"
+        ],
+        "summaries": [
+          {
+            "outcome": "ok",
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered": 1124,
+            "duration": "0.03s"
+          }
+        ],
+        "passed": true
+      },
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "history-12",
+      "exactTest": "commit_engine::execution_receipts::desktop_project::tests::erased_inventory_missing_private_and_forged_primary_never_become_legacy_originals",
+      "crate": "codeswitch-storage",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "commit_engine::execution_receipts::desktop_project::tests::erased_inventory_missing_private_and_forged_primary_never_become_legacy_originals",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T11:48:55.576Z",
+      "finishedAt": "2026-10-16T11:48:55.987Z",
+      "durationMs": 410,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 953,
+      "logSha256": "f43c01a818a9783beafee4d818acf3aeb6de8695b0f9453f6fe5386255a1d9b8",
+      "nativeResults": {
+        "expected": "commit_engine::execution_receipts::desktop_project::tests::erased_inventory_missing_private_and_forged_primary_never_become_legacy_originals",
+        "announced": [
+          1
+        ],
+        "selected": [
+          "commit_engine::execution_receipts::desktop_project::tests::erased_inventory_missing_private_and_forged_primary_never_become_legacy_originals"
+        ],
+        "summaries": [
+          {
+            "outcome": "ok",
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered": 1124,
+            "duration": "0.07s"
+          }
+        ],
+        "passed": true
+      },
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "history-13",
+      "exactTest": "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+      "crate": "codeswitch-orchestrator",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T11:48:55.991Z",
+      "finishedAt": "2026-10-16T11:48:56.783Z",
+      "durationMs": 792,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 1021,
+      "logSha256": "fba61935114722596c00cb715e2c39310f4ee21f13805b76ec4df083cf0f787e",
+      "nativeResults": {
+        "expected": "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+        "announced": [
+          1
+        ],
+        "selected": [
+          "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows"
+        ],
+        "summaries": [
+          {
+            "outcome": "ok",
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered": 2466,
+            "duration": "0.04s"
+          }
+        ],
+        "passed": true
+      },
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "history-14",
+      "exactTest": "service::projects::tests::saved_command_reconciliation_never_reselects_or_rereads_an_old_directory",
+      "crate": "codeswitch-orchestrator",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "service::projects::tests::saved_command_reconciliation_never_reselects_or_rereads_an_old_directory",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T11:48:56.786Z",
+      "finishedAt": "2026-10-16T11:48:58.280Z",
+      "durationMs": 1494,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 1009,
+      "logSha256": "e910bb1170074b0fc279220aad57054a2ab878343bd7c66870d78eacb285c800",
+      "nativeResults": {
+        "expected": "service::projects::tests::saved_command_reconciliation_never_reselects_or_rereads_an_old_directory",
+        "announced": [
+          1
+        ],
+        "selected": [
+          "service::projects::tests::saved_command_reconciliation_never_reselects_or_rereads_an_old_directory"
+        ],
+        "summaries": [
+          {
+            "outcome": "ok",
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered": 2466,
+            "duration": "0.92s"
+          }
+        ],
+        "passed": true
+      },
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "history-15",
+      "exactTest": "service::projects::tests::encrypted_reopen_preserves_catalog_and_saved_project_without_replaying_selection",
+      "crate": "codeswitch-orchestrator",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "service::projects::tests::encrypted_reopen_preserves_catalog_and_saved_project_without_replaying_selection",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T11:48:58.282Z",
+      "finishedAt": "2026-10-16T11:49:01.143Z",
+      "durationMs": 2860,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 1025,
+      "logSha256": "e4959202e4e099604a02f965113bd37fe852592583586f0189c8b9bd4c18cc27",
+      "nativeResults": {
+        "expected": "service::projects::tests::encrypted_reopen_preserves_catalog_and_saved_project_without_replaying_selection",
+        "announced": [
+          1
+        ],
+        "selected": [
+          "service::projects::tests::encrypted_reopen_preserves_catalog_and_saved_project_without_replaying_selection"
+        ],
+        "summaries": [
+          {
+            "outcome": "ok",
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered": 2466,
+            "duration": "2.39s"
+          }
+        ],
+        "passed": true
+      },
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "history-16",
+      "exactTest": "service::projects::tests::changed_archived_metadata_is_not_restored_from_an_unauthenticated_projection",
+      "crate": "codeswitch-orchestrator",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "service::projects::tests::changed_archived_metadata_is_not_restored_from_an_unauthenticated_projection",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T11:49:01.145Z",
+      "finishedAt": "2026-10-16T11:49:02.644Z",
+      "durationMs": 1499,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 1017,
+      "logSha256": "dc0016f72474a54ffd945d538d37e302aa0ab6a2ade4d436da634a56c5aa1bcd",
+      "nativeResults": {
+        "expected": "service::projects::tests::changed_archived_metadata_is_not_restored_from_an_unauthenticated_projection",
+        "announced": [
+          1
+        ],
+        "selected": [
+          "service::projects::tests::changed_archived_metadata_is_not_restored_from_an_unauthenticated_projection"
+        ],
+        "summaries": [
+          {
+            "outcome": "ok",
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered": 2466,
+            "duration": "1.01s"
+          }
+        ],
+        "passed": true
+      },
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "history-17",
+      "exactTest": "service::projects::tests::an_intact_older_archive_cannot_replace_newer_authenticated_project_history",
+      "crate": "codeswitch-orchestrator",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "service::projects::tests::an_intact_older_archive_cannot_replace_newer_authenticated_project_history",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T11:49:02.646Z",
+      "finishedAt": "2026-10-16T11:49:07.179Z",
+      "durationMs": 4533,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 1013,
+      "logSha256": "2143ebf46c805b221aa2a43e9df72cc8f650c389c63379389071239d60cc53d0",
+      "nativeResults": {
+        "expected": "service::projects::tests::an_intact_older_archive_cannot_replace_newer_authenticated_project_history",
+        "announced": [
+          1
+        ],
+        "selected": [
+          "service::projects::tests::an_intact_older_archive_cannot_replace_newer_authenticated_project_history"
+        ],
+        "summaries": [
+          {
+            "outcome": "ok",
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered": 2466,
+            "duration": "4.07s"
+          }
+        ],
+        "passed": true
+      },
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "history-18",
+      "exactTest": "service::projects::selection::tests::fresh_selection_requires_actual_source_archive_lifecycle_pages",
+      "crate": "codeswitch-orchestrator",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "service::projects::selection::tests::fresh_selection_requires_actual_source_archive_lifecycle_pages",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T11:49:07.180Z",
+      "finishedAt": "2026-10-16T11:49:07.943Z",
+      "durationMs": 763,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 1011,
+      "logSha256": "1fc20d35f347a24428738aad99ac50d17baaac0a3a5f1e062690bd4d39441254",
+      "nativeResults": {
+        "expected": "service::projects::selection::tests::fresh_selection_requires_actual_source_archive_lifecycle_pages",
+        "announced": [
+          1
+        ],
+        "selected": [
+          "service::projects::selection::tests::fresh_selection_requires_actual_source_archive_lifecycle_pages"
+        ],
+        "summaries": [
+          {
+            "outcome": "ok",
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered": 2466,
+            "duration": "0.26s"
+          }
+        ],
+        "passed": true
+      },
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "history-19",
+      "exactTest": "service::projects::selection::tests::lost_fixed_commit_result_recovers_original_without_another_write",
+      "crate": "codeswitch-orchestrator",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "service::projects::selection::tests::lost_fixed_commit_result_recovers_original_without_another_write",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T11:49:07.945Z",
+      "finishedAt": "2026-10-16T11:49:08.754Z",
+      "durationMs": 808,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 1015,
+      "logSha256": "1356c4564552c1651829e6c6079719e5ce82da515c540a8b8cea023d114d9c7c",
+      "nativeResults": {
+        "expected": "service::projects::selection::tests::lost_fixed_commit_result_recovers_original_without_another_write",
+        "announced": [
+          1
+        ],
+        "selected": [
+          "service::projects::selection::tests::lost_fixed_commit_result_recovers_original_without_another_write"
+        ],
+        "summaries": [
+          {
+            "outcome": "ok",
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered": 2466,
+            "duration": "0.30s"
+          }
+        ],
+        "passed": true
+      },
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "history-20",
+      "exactTest": "service::projects::selection::tests::original_recovery_precedes_stopped_expired_owner_checks",
+      "crate": "codeswitch-orchestrator",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "service::projects::selection::tests::original_recovery_precedes_stopped_expired_owner_checks",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T11:49:08.756Z",
+      "finishedAt": "2026-10-16T11:49:09.532Z",
+      "durationMs": 776,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 997,
+      "logSha256": "b795cf3242bab7c6f80e0c920fef47b2c8c2f9d87b3c286bef9adee18179210e",
+      "nativeResults": {
+        "expected": "service::projects::selection::tests::original_recovery_precedes_stopped_expired_owner_checks",
+        "announced": [
+          1
+        ],
+        "selected": [
+          "service::projects::selection::tests::original_recovery_precedes_stopped_expired_owner_checks"
+        ],
+        "summaries": [
+          {
+            "outcome": "ok",
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered": 2466,
+            "duration": "0.24s"
+          }
+        ],
+        "passed": true
+      },
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "history-21",
+      "exactTest": "service::projects::selection::tests::stopped_selection_does_not_publish_or_reopen_same_owner",
+      "crate": "codeswitch-orchestrator",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "service::projects::selection::tests::stopped_selection_does_not_publish_or_reopen_same_owner",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T11:49:09.558Z",
+      "finishedAt": "2026-10-16T11:49:10.251Z",
+      "durationMs": 693,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 997,
+      "logSha256": "b5f15612d680d4b5b3df0b72b870caafb0371ea41a42f4ce7650ceb13bf54b60",
+      "nativeResults": {
+        "expected": "service::projects::selection::tests::stopped_selection_does_not_publish_or_reopen_same_owner",
+        "announced": [
+          1
+        ],
+        "selected": [
+          "service::projects::selection::tests::stopped_selection_does_not_publish_or_reopen_same_owner"
+        ],
+        "summaries": [
+          {
+            "outcome": "ok",
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered": 2466,
+            "duration": "0.22s"
+          }
+        ],
+        "passed": true
+      },
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "history-22",
+      "exactTest": "service::projects::selection::tests::changed_source_rejects_original_owner_without_rebuilding_it",
+      "crate": "codeswitch-orchestrator",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "service::projects::selection::tests::changed_source_rejects_original_owner_without_rebuilding_it",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T11:49:10.253Z",
+      "finishedAt": "2026-10-16T11:49:10.983Z",
+      "durationMs": 730,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 1005,
+      "logSha256": "8c35e6b84db387078309883375f680db6b778d2445ec3ea2cce239d5c9f5e494",
+      "nativeResults": {
+        "expected": "service::projects::selection::tests::changed_source_rejects_original_owner_without_rebuilding_it",
+        "announced": [
+          1
+        ],
+        "selected": [
+          "service::projects::selection::tests::changed_source_rejects_original_owner_without_rebuilding_it"
+        ],
+        "summaries": [
+          {
+            "outcome": "ok",
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered": 2466,
+            "duration": "0.23s"
+          }
+        ],
+        "passed": true
+      },
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    },
+    {
+      "name": "history-23",
+      "exactTest": "service::projects::selection::tests::actual_lifecycle_deletion_before_selection_publisher_blocks_write",
+      "crate": "codeswitch-orchestrator",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "service::projects::selection::tests::actual_lifecycle_deletion_before_selection_publisher_blocks_write",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T11:49:10.985Z",
+      "finishedAt": "2026-10-16T11:49:11.678Z",
+      "durationMs": 693,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logBytes": 1017,
+      "logSha256": "6ffa17b8260fe27767b1f8367f796a3489009a33dec0ab80181b8e96f667c57b",
+      "nativeResults": {
+        "expected": "service::projects::selection::tests::actual_lifecycle_deletion_before_selection_publisher_blocks_write",
+        "announced": [
+          1
+        ],
+        "selected": [
+          "service::projects::selection::tests::actual_lifecycle_deletion_before_selection_publisher_blocks_write"
+        ],
+        "summaries": [
+          {
+            "outcome": "ok",
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered": 2466,
+            "duration": "0.24s"
+          }
+        ],
+        "passed": true
+      },
+      "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+    }
+  ],
+  "notRun": [],
+  "limitations": [
+    "Focused26-command/23-case validation only; no complete native workspace, browser, provider or installed acceptance.",
+    "Native descendants are not certified settled by wrapper exit; lead records separate owner settlement and removes the empty activity fence before a later native run."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "case-07",
+  "test": "native_activity::learning_review::tests::original_tls_cleanup_keeps_status_list_stop_responsive_and_blocks_retirement",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::learning_review::tests::original_tls_cleanup_keeps_status_list_stop_responsive_and_blocks_retirement",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T12:30:56.234Z"
+}

@@ -1,0 +1,262 @@
+{
+  "recordedUtc": "2026-10-15T19:29:12.953221+00:00",
+  "method": "One-level lstat only; no directory content totals and no cache file contents read.",
+  "paths": [
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target",
+      "entries": []
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/releases",
+      "entries": [
+        {
+          "name": "0.1.0-20260926-cfb0d31c7fbe",
+          "kind": "directory",
+          "sizeBytes": 512,
+          "allocatedBytes": 0,
+          "modifiedUtc": "2026-09-26T17:49:45.890490+00:00",
+          "nlink": 16
+        },
+        {
+          "name": "0.1.0-appearance-20260927-1cffd8a8fdb1",
+          "kind": "directory",
+          "sizeBytes": 128,
+          "allocatedBytes": 0,
+          "modifiedUtc": "2026-09-27T19:18:40.814285+00:00",
+          "nlink": 4
+        },
+        {
+          "name": "0.1.0-appearance-20260928-38aff004e8ab",
+          "kind": "directory",
+          "sizeBytes": 96,
+          "allocatedBytes": 0,
+          "modifiedUtc": "2026-09-27T19:39:01.208608+00:00",
+          "nlink": 3
+        },
+        {
+          "name": "0.1.0-apple-ui-20260927-72e4eea8df66",
+          "kind": "directory",
+          "sizeBytes": 128,
+          "allocatedBytes": 0,
+          "modifiedUtc": "2026-09-27T10:38:31.697782+00:00",
+          "nlink": 4
+        },
+        {
+          "name": "0.1.0-claude-login-20260927-7e83e891acb2",
+          "kind": "directory",
+          "sizeBytes": 128,
+          "allocatedBytes": 0,
+          "modifiedUtc": "2026-09-27T16:15:10.842205+00:00",
+          "nlink": 4
+        },
+        {
+          "name": "0.1.0-codex-ui-20260927-3b09a64af4bf",
+          "kind": "directory",
+          "sizeBytes": 96,
+          "allocatedBytes": 0,
+          "modifiedUtc": "2026-09-27T09:03:54.439582+00:00",
+          "nlink": 3
+        },
+        {
+          "name": "0.1.0-effort-motion-20260927-c96e33e3d08b",
+          "kind": "directory",
+          "sizeBytes": 128,
+          "allocatedBytes": 0,
+          "modifiedUtc": "2026-09-27T15:47:50.039618+00:00",
+          "nlink": 4
+        },
+        {
+          "name": "0.1.0-effort-motion-20260927-e7b9609c481c",
+          "kind": "directory",
+          "sizeBytes": 128,
+          "allocatedBytes": 0,
+          "modifiedUtc": "2026-09-27T15:38:40.244445+00:00",
+          "nlink": 4
+        },
+        {
+          "name": "0.1.0-effort-slider-20260927-1294aac7ec96",
+          "kind": "directory",
+          "sizeBytes": 128,
+          "allocatedBytes": 0,
+          "modifiedUtc": "2026-09-27T13:23:05.274666+00:00",
+          "nlink": 4
+        },
+        {
+          "name": "0.1.0-effort-slider-20260927-3875b5fd1427",
+          "kind": "directory",
+          "sizeBytes": 128,
+          "allocatedBytes": 0,
+          "modifiedUtc": "2026-09-27T13:30:28.323846+00:00",
+          "nlink": 4
+        },
+        {
+          "name": "0.1.0-model-picker-20260927-4c309eb2b0c7",
+          "kind": "directory",
+          "sizeBytes": 128,
+          "allocatedBytes": 0,
+          "modifiedUtc": "2026-09-27T13:08:25.043780+00:00",
+          "nlink": 4
+        },
+        {
+          "name": "0.1.0-rounded-workspace-20260928-24f11cfe80d0",
+          "kind": "directory",
+          "sizeBytes": 128,
+          "allocatedBytes": 0,
+          "modifiedUtc": "2026-09-27T20:37:28.350202+00:00",
+          "nlink": 4
+        },
+        {
+          "name": "0.1.0-rounded-workspace-20260928-c26aaabf1ff1",
+          "kind": "directory",
+          "sizeBytes": 128,
+          "allocatedBytes": 0,
+          "modifiedUtc": "2026-09-27T20:23:37.941699+00:00",
+          "nlink": 4
+        },
+        {
+          "name": "0.1.0-skills-ui-20260927-bcdfde88eeb6",
+          "kind": "directory",
+          "sizeBytes": 192,
+          "allocatedBytes": 0,
+          "modifiedUtc": "2026-09-27T11:28:52.300956+00:00",
+          "nlink": 6
+        }
+      ]
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/toolchains",
+      "entries": [
+        {
+          "name": "node-v24.18.0-darwin-arm64",
+          "kind": "directory",
+          "sizeBytes": 288,
+          "allocatedBytes": 0,
+          "modifiedUtc": "2026-06-23T13:42:57+00:00",
+          "nlink": 9
+        },
+        {
+          "name": "node-v24.18.0-darwin-arm64.tar.gz",
+          "kind": "file",
+          "sizeBytes": 52087559,
+          "allocatedBytes": 52088832,
+          "modifiedUtc": "2026-09-25T10:44:56.776785+00:00",
+          "nlink": 1
+        }
+      ]
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/msrv-1.88.0",
+      "entries": [
+        {
+          "name": ".rustc_info.json",
+          "kind": "file",
+          "sizeBytes": 3048,
+          "allocatedBytes": 4096,
+          "modifiedUtc": "2026-10-08T10:06:00.526898+00:00",
+          "nlink": 1
+        },
+        {
+          "name": "CACHEDIR.TAG",
+          "kind": "file",
+          "sizeBytes": 177,
+          "allocatedBytes": 4096,
+          "modifiedUtc": "2026-10-08T10:05:33.047369+00:00",
+          "nlink": 1
+        },
+        {
+          "name": "aarch64-apple-darwin",
+          "kind": "directory",
+          "sizeBytes": 128,
+          "allocatedBytes": 0,
+          "modifiedUtc": "2026-10-08T10:05:33.048613+00:00",
+          "nlink": 4
+        },
+        {
+          "name": "debug",
+          "kind": "directory",
+          "sizeBytes": 320,
+          "allocatedBytes": 0,
+          "modifiedUtc": "2026-10-08T10:13:17.915782+00:00",
+          "nlink": 10
+        },
+        {
+          "name": "tmp",
+          "kind": "directory",
+          "sizeBytes": 64,
+          "allocatedBytes": 0,
+          "modifiedUtc": "2026-10-08T10:06:01.239155+00:00",
+          "nlink": 2
+        }
+      ]
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/msrv-1.88.0/debug",
+      "entries": [
+        {
+          "name": ".cargo-lock",
+          "kind": "file",
+          "sizeBytes": 0,
+          "allocatedBytes": 0,
+          "modifiedUtc": "2026-10-08T10:05:33.047889+00:00",
+          "nlink": 1
+        },
+        {
+          "name": ".fingerprint",
+          "kind": "directory",
+          "sizeBytes": 20384,
+          "allocatedBytes": 0,
+          "modifiedUtc": "2026-10-08T10:06:01.252010+00:00",
+          "nlink": 637
+        },
+        {
+          "name": "build",
+          "kind": "directory",
+          "sizeBytes": 3872,
+          "allocatedBytes": 0,
+          "modifiedUtc": "2026-10-08T10:06:01.234388+00:00",
+          "nlink": 121
+        },
+        {
+          "name": "codeswitch-runner-sidecar",
+          "kind": "file",
+          "sizeBytes": 3046352,
+          "allocatedBytes": 3047424,
+          "modifiedUtc": "2026-10-08T10:06:00.850000+00:00",
+          "nlink": 1
+        },
+        {
+          "name": "deps",
+          "kind": "directory",
+          "sizeBytes": 40832,
+          "allocatedBytes": 0,
+          "modifiedUtc": "2026-10-08T10:14:43.397520+00:00",
+          "nlink": 1276
+        },
+        {
+          "name": "examples",
+          "kind": "directory",
+          "sizeBytes": 384,
+          "allocatedBytes": 0,
+          "modifiedUtc": "2026-10-08T10:14:41.245768+00:00",
+          "nlink": 12
+        },
+        {
+          "name": "incremental",
+          "kind": "directory",
+          "sizeBytes": 1888,
+          "allocatedBytes": 0,
+          "modifiedUtc": "2026-10-08T10:14:41.758001+00:00",
+          "nlink": 59
+        },
+        {
+          "name": "resources",
+          "kind": "directory",
+          "sizeBytes": 96,
+          "allocatedBytes": 0,
+          "modifiedUtc": "2026-10-08T10:13:17.915845+00:00",
+          "nlink": 3
+        }
+      ]
+    }
+  ]
+}

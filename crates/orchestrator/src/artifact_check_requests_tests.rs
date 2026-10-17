@@ -827,7 +827,7 @@ fn explicit_project_switch_preserves_original_receipt_without_current_eligibilit
     fs::create_dir(&root).unwrap();
     let catalog = f.service.project_catalog(&f.session).unwrap();
     f.service
-        .open_project(
+        .open_project_fixture(
             &f.session,
             &OpenProjectRequest {
                 command_id: Uuid::new_v4().to_string(),

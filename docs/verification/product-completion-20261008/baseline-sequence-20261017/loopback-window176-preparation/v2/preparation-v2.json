@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-17T11:16:03.340063+00:00",
+  "workItem": "BASE-03",
+  "kind": "Disabled compile-only176 exact settled-failed172 predecessor adaptation",
+  "script": {
+    "path": "target/completion176/loopback-window-preparation/prepare176-v2.mjs",
+    "bytes": 16190,
+    "sha256": "3d43bb3c688f086c3562e8803208483ad56a371bdc97a816f1625ed9a147974f"
+  },
+  "configuration": {
+    "path": "target/completion176/loopback-window-preparation/configuration-v2.json",
+    "bytes": 1617,
+    "sha256": "820ef0353b215abd802dd2b8ab4f1f21961d6cb11477f8028ccc8e7a72868233"
+  },
+  "diff": {
+    "path": "target/completion176/loopback-window-preparation/prepare176-v1-to-v2.diff",
+    "bytes": 9870,
+    "sha256": "d6174f662a94ef39ed79e11d9be4d1312c03af12802699b22ed2bd307bbfd22e"
+  },
+  "preservedV1": {
+    "path": "target/completion176/loopback-window-preparation/prepare176-v1.mjs",
+    "sha256": "40e4dfe964b0bd85d4eeaf23ee5387ea8e81ad9997860aac5e83f32a2166a004",
+    "bytes": 12872
+  },
+  "launchEnabled": false,
+  "changes": [
+    "Default configuration and usage identify v2; v1 remains byte-identical.",
+    "Require exact original failed172/recoveryRequired:true with nine normal completed status/exit pairs, including native101 and browser70, and preserve exact build not-run object.",
+    "Pin native log and original final-process observation; require complete original50-target native totals and no live matched owners/signals.",
+    "Require independently settled browserRecovery with exact62666/62667 identities, preserved raw-report/owner digest references, no browser/server acquisition and retained originalRecoveryRequired/buildRemainsNotRun flags.",
+    "Require pinned failed/incomplete browser report with missing-playwright error, empty phases/resources/pending operations, original source identity, and known normal child1 close without interrupt/signals.",
+    "Known existing final172 pins populated; unavailable settlement/launch pins remain null. Raw browser digests identify the intended exact preserved copies; their destination preservation remains parent-owned."
+  ],
+  "unchanged": [
+    "All command/native-user/offline/single-job/source/toolchain/helper/test-source guards.",
+    "Entire body from pre-output abort/fence guard through exclusive output/fence, one no-run execution, executable capture, source capture, final synchronous fsync result/exit and listener cleanup.",
+    "No native/test assertion or deadline change, no retry, automatic fence removal, privileged command or host operation.",
+    "qualificationAccepted:false; no original result/check/browser/build record edited or promoted."
+  ],
+  "staticChecks": {
+    "exactReplacementCount": 9,
+    "executionAndFinalizationTailByteIdentical": true,
+    "singleNoRunDispatcher": true,
+    "disabled": true,
+    "settlementAndLaunchPinsNull": true,
+    "originalV1Preserved": true,
+    "noPrivilegedOrCleanupDispatch": true
+  },
+  "actualValidation": {
+    "syntax": "not-run",
+    "runner": "not-run",
+    "nativeCompilerTests": "not-run",
+    "hostOrProcessActions": "not-run",
+    "sourceSnapshot": "not-run",
+    "applicationSourceAndProgressEdits": false
+  },
+  "activationRequirements": [
+    "Parent must finish original172 source/owner settlement and preserve report/owner copies with exact declared digests.",
+    "Independently review final code and actual settlement schema/content, then populate only the genuine settlement and launch pins in a separately preserved active configuration.",
+    "Require original172 fence absent, frozen source and sole native lane. Parent runs syntax check before activation.",
+    "After compile, retain actual outer exit and independent build-owner settlement; parent separately owns approved add/two-tests/owned cleanup. No candidate acceptance follows."
+  ]
+}

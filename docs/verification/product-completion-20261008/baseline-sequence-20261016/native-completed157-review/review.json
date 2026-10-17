@@ -1,0 +1,1624 @@
+{
+  "kind": "Independent source/evidence-only review of completed native157 accounting",
+  "reviewedAtUtc": "2026-10-16T07:05:16.868122+00:00",
+  "verdict": "clear within native-only scope",
+  "inputs": [
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/native.log",
+      "bytes": 694915,
+      "sha256": "9c24a7d0afe17c67c2328a59e53d90a8d28e2bfd762195a88f81841f9972e715"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/native.result.json",
+      "bytes": 1499,
+      "sha256": "c6fcfcf5cd66372b2c94b4a0a06e079c596233b93f81cd892ee117b6a2ec9dfb"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/native-completed157/observation.json",
+      "bytes": 15894,
+      "sha256": "8ca0d75d663353f28fe8bb467143a4111da2801ebc3ca546859f266bb33e58a7"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/observation-gap157/orchestrator-incomplete-accounting.json",
+      "bytes": 2294,
+      "sha256": "8f9d15a8c8aa19b7831ff7e52e57dba7a55fa4b8ab32163a2bce7bfa60d60c5d"
+    }
+  ],
+  "completedTargetTotals": {
+    "summaries": 49,
+    "passed": 3724,
+    "failed": 6,
+    "ignored": 20
+  },
+  "completedTargetSummariesAndIndividualCounts": [
+    {
+      "target": "Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-1dae2e316e83a75f)",
+      "announced": 1516,
+      "individualCounts": {
+        "passed": 1506,
+        "failed": 0,
+        "ignored": 10
+      },
+      "uniqueOutcomeNames": 1516,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 1506,
+      "failed": 0,
+      "ignored": 10,
+      "duration": "1630.78s",
+      "summaryLine": 1548,
+      "section": {
+        "startLine": 28,
+        "endLineInclusive": 1548,
+        "startByte": 918,
+        "endByteExclusive": 185425,
+        "sha256": "b271bf43ad59c17a04e736a75a34632f12abd77c16e972b6bb75a2d025d84d76"
+      }
+    },
+    {
+      "target": "Running unittests src/main.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-08eb81979dbd4514)",
+      "announced": 0,
+      "individualCounts": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 0,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.00s",
+      "summaryLine": 1554,
+      "section": {
+        "startLine": 1550,
+        "endLineInclusive": 1554,
+        "startByte": 185426,
+        "endByteExclusive": 185715,
+        "sha256": "ae17f19cc84f3b72dd1c2767bb35bbdfc634481aaebff81a9303f065a1a7feac"
+      }
+    },
+    {
+      "target": "Running tests/admission.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/admission-595478646d13977a)",
+      "announced": 105,
+      "individualCounts": {
+        "passed": 105,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 105,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 105,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "1539.86s",
+      "summaryLine": 3549,
+      "section": {
+        "startLine": 3440,
+        "endLineInclusive": 3549,
+        "startByte": 415868,
+        "endByteExclusive": 426841,
+        "sha256": "a20856867750912b876dcd184ec62a7024b95ea464b0f4b94ddbcbed1587dcce"
+      }
+    },
+    {
+      "target": "Running tests/backup_recovery.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/backup_recovery-ac5a3d199afa0b8d)",
+      "announced": 2,
+      "individualCounts": {
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 2,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.96s",
+      "summaryLine": 3557,
+      "section": {
+        "startLine": 3551,
+        "endLineInclusive": 3557,
+        "startByte": 426842,
+        "endByteExclusive": 427314,
+        "sha256": "02af213306b85a2d1cd380c104d5a555029d0e489bac7d4677001196ee7bceac"
+      }
+    },
+    {
+      "target": "Running tests/capture_archive.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/capture_archive-2b761d651c9073c4)",
+      "announced": 35,
+      "individualCounts": {
+        "passed": 35,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 35,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 35,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "78.52s",
+      "summaryLine": 3598,
+      "section": {
+        "startLine": 3559,
+        "endLineInclusive": 3598,
+        "startByte": 427315,
+        "endByteExclusive": 430984,
+        "sha256": "cfbc55b9e0597dcb61833c9d1d7458796d81860b1ea4525be885902de9ae3353"
+      }
+    },
+    {
+      "target": "Running tests/capture_desktop.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/capture_desktop-cb77b6f449649c03)",
+      "announced": 4,
+      "individualCounts": {
+        "passed": 4,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 4,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.49s",
+      "summaryLine": 3608,
+      "section": {
+        "startLine": 3600,
+        "endLineInclusive": 3608,
+        "startByte": 430985,
+        "endByteExclusive": 431629,
+        "sha256": "61ca0344bbc90586cd87c03009b265cce7dfe3d4101552cc602550d65fc0017b"
+      }
+    },
+    {
+      "target": "Running tests/connections.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/connections-d0f24ef0469da010)",
+      "announced": 6,
+      "individualCounts": {
+        "passed": 6,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 6,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "9.93s",
+      "summaryLine": 3620,
+      "section": {
+        "startLine": 3610,
+        "endLineInclusive": 3620,
+        "startByte": 431630,
+        "endByteExclusive": 432361,
+        "sha256": "bc74212215723dcfadf25516e75acda76e0c542975c3b06cb342de008b3fed6b"
+      }
+    },
+    {
+      "target": "Running tests/context.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/context-b30102a59bf41b06)",
+      "announced": 8,
+      "individualCounts": {
+        "passed": 8,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 8,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 8,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.76s",
+      "summaryLine": 3634,
+      "section": {
+        "startLine": 3622,
+        "endLineInclusive": 3634,
+        "startByte": 432362,
+        "endByteExclusive": 433267,
+        "sha256": "9899d10ded949bc98181c436eaf527053c9ef484aa3c4c9e19a295c1a94f7d0c"
+      }
+    },
+    {
+      "target": "Running tests/context_delivery.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/context_delivery-eac94dfe4bd271c0)",
+      "announced": 16,
+      "individualCounts": {
+        "passed": 16,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 16,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 16,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "4.02s",
+      "summaryLine": 3656,
+      "section": {
+        "startLine": 3636,
+        "endLineInclusive": 3656,
+        "startByte": 433268,
+        "endByteExclusive": 434962,
+        "sha256": "52a3b8bd8361bea949648d45a2777b1d96034910cbc4c3ca237a41620388a3b0"
+      }
+    },
+    {
+      "target": "Running tests/coordination.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/coordination-97b67355ebe6fe4b)",
+      "announced": 6,
+      "individualCounts": {
+        "passed": 6,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 6,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.00s",
+      "summaryLine": 3668,
+      "section": {
+        "startLine": 3658,
+        "endLineInclusive": 3668,
+        "startByte": 434963,
+        "endByteExclusive": 435660,
+        "sha256": "e03865779c9bcdc76d0a0afb51b3f4178ed456a09fc9619aa22813bd709ef77d"
+      }
+    },
+    {
+      "target": "Running tests/execution.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/execution-4508ef213014663a)",
+      "announced": 10,
+      "individualCounts": {
+        "passed": 10,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 10,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.48s",
+      "summaryLine": 3684,
+      "section": {
+        "startLine": 3670,
+        "endLineInclusive": 3684,
+        "startByte": 435661,
+        "endByteExclusive": 436785,
+        "sha256": "73e0c71959372ae7960b67e92d27f5410954052d5373bda7bed141c21578e968"
+      }
+    },
+    {
+      "target": "Running tests/managed_workspace.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/managed_workspace-5df6018ffb7e56a9)",
+      "announced": 11,
+      "individualCounts": {
+        "passed": 10,
+        "failed": 0,
+        "ignored": 1
+      },
+      "uniqueOutcomeNames": 11,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 10,
+      "failed": 0,
+      "ignored": 1,
+      "duration": "2.97s",
+      "summaryLine": 3701,
+      "section": {
+        "startLine": 3686,
+        "endLineInclusive": 3701,
+        "startByte": 436786,
+        "endByteExclusive": 438163,
+        "sha256": "536abaca9d1464f8f34ffe406f3891d09300bc349392f3d8c10d86dcb9f83666"
+      }
+    },
+    {
+      "target": "Running tests/native_transport.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/native_transport-ca743a8278b56259)",
+      "announced": 31,
+      "individualCounts": {
+        "passed": 31,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 31,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 31,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "23.40s",
+      "summaryLine": 3738,
+      "section": {
+        "startLine": 3703,
+        "endLineInclusive": 3738,
+        "startByte": 438164,
+        "endByteExclusive": 441222,
+        "sha256": "05b29485183ffcaefc691697f04d8f34e0cb772c27676cdd1cd89e3d24ea5d61"
+      }
+    },
+    {
+      "target": "Running tests/persistence.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/persistence-3258a742b7d89f98)",
+      "announced": 6,
+      "individualCounts": {
+        "passed": 6,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 6,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.69s",
+      "summaryLine": 3750,
+      "section": {
+        "startLine": 3740,
+        "endLineInclusive": 3750,
+        "startByte": 441223,
+        "endByteExclusive": 441923,
+        "sha256": "f661a9cebfd60fbf756ff0c85f704a9e547d7d565a6c57ebba290b2387817061"
+      }
+    },
+    {
+      "target": "Running tests/plans.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/plans-8eddc15bf6583fff)",
+      "announced": 29,
+      "individualCounts": {
+        "passed": 29,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 29,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 29,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "1.52s",
+      "summaryLine": 3785,
+      "section": {
+        "startLine": 3752,
+        "endLineInclusive": 3785,
+        "startByte": 441924,
+        "endByteExclusive": 444824,
+        "sha256": "d7536cf8b73450d8886403edf1522b0c7e2dc49ca48988f848601f3e09304730"
+      }
+    },
+    {
+      "target": "Running tests/project_diff_desktop.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/project_diff_desktop-d05a888fdcba832f)",
+      "announced": 3,
+      "individualCounts": {
+        "passed": 3,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 3,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.12s",
+      "summaryLine": 3794,
+      "section": {
+        "startLine": 3787,
+        "endLineInclusive": 3794,
+        "startByte": 444825,
+        "endByteExclusive": 445377,
+        "sha256": "c40edc3f29ad15e2443efc7e8bdd5d3b49fd39c0652a8c5ea23f41d75b35920b"
+      }
+    },
+    {
+      "target": "Running tests/qualification_canary_contract.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/qualification_canary_contract-b14246993fc6075a)",
+      "announced": 1,
+      "individualCounts": {
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 1,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.11s",
+      "summaryLine": 3801,
+      "section": {
+        "startLine": 3796,
+        "endLineInclusive": 3801,
+        "startByte": 445378,
+        "endByteExclusive": 445779,
+        "sha256": "b5ee42e01a456f413448923c3c57374808babb6ee9cd93e4eeaf4971732f9b55"
+      }
+    },
+    {
+      "target": "Running tests/qualification_fixture_contract.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/qualification_fixture_contract-1285835768c06c39)",
+      "announced": 1,
+      "individualCounts": {
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 1,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.00s",
+      "summaryLine": 3808,
+      "section": {
+        "startLine": 3803,
+        "endLineInclusive": 3808,
+        "startByte": 445780,
+        "endByteExclusive": 446172,
+        "sha256": "8e61a85ba71c87d72d5573bcd1677e881ca276097054b6e5dddf462719c0b202"
+      }
+    },
+    {
+      "target": "Running tests/supervisor_context_delivery.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/supervisor_context_delivery-9c4b9388363e7020)",
+      "announced": 10,
+      "individualCounts": {
+        "passed": 10,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 10,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "1.10s",
+      "summaryLine": 3824,
+      "section": {
+        "startLine": 3810,
+        "endLineInclusive": 3824,
+        "startByte": 446173,
+        "endByteExclusive": 447327,
+        "sha256": "78b9835ed1a864de422ab0700f9a95dba2cc36f0919ae51d128d28487118d380"
+      }
+    },
+    {
+      "target": "Running tests/supervisor_execution.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/supervisor_execution-945eeb9f93ecd638)",
+      "announced": 11,
+      "individualCounts": {
+        "passed": 11,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 11,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.75s",
+      "summaryLine": 3841,
+      "section": {
+        "startLine": 3826,
+        "endLineInclusive": 3841,
+        "startByte": 447328,
+        "endByteExclusive": 448572,
+        "sha256": "1a8f1808677714ee85b4e5807c7fc2ffc227ed1948b46f02e4fbf453951c3ec7"
+      }
+    },
+    {
+      "target": "Running tests/workspace_observation.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/workspace_observation-25b67b491d0b43a5)",
+      "announced": 27,
+      "individualCounts": {
+        "passed": 26,
+        "failed": 1,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 27,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [
+        "inventory::exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills"
+      ],
+      "status": "FAILED",
+      "passed": 26,
+      "failed": 1,
+      "ignored": 0,
+      "duration": "17.00s",
+      "summaryLine": 3888,
+      "section": {
+        "startLine": 3843,
+        "endLineInclusive": 3888,
+        "startByte": 448573,
+        "endByteExclusive": 452339,
+        "sha256": "b4e772fed0dcb4d3f74953375e687b2c7063455d29cfc0818d2188a3f532941d"
+      }
+    },
+    {
+      "target": "Running tests/workspace_storage.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/workspace_storage-05c99298f8bc7202)",
+      "announced": 15,
+      "individualCounts": {
+        "passed": 15,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 15,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 15,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "1.66s",
+      "summaryLine": 3910,
+      "section": {
+        "startLine": 3891,
+        "endLineInclusive": 3910,
+        "startByte": 452432,
+        "endByteExclusive": 453991,
+        "sha256": "5ccc8587945777427ae071578c38a28387b7a79009d21456ea137946db28933c"
+      }
+    },
+    {
+      "target": "Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_providers-d1a3e3acf8ab8ce6)",
+      "announced": 153,
+      "individualCounts": {
+        "passed": 151,
+        "failed": 2,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 153,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [
+        "ordinary_runtime_owner::endpoint_fileport_probe::tests::helper_exit_keeps_original_port_reserved_without_desktop_descriptor",
+        "ordinary_runtime_owner::endpoint_fileport_probe::tests::ordinary_fileport_is_socket_capability_not_inert_provider_custody"
+      ],
+      "status": "FAILED",
+      "passed": 151,
+      "failed": 2,
+      "ignored": 0,
+      "duration": "26.48s",
+      "summaryLine": 4091,
+      "section": {
+        "startLine": 3912,
+        "endLineInclusive": 4091,
+        "startByte": 453992,
+        "endByteExclusive": 472422,
+        "sha256": "ab6e7971d1eaa4cdea30b04449863536185407f4df9f7c9ed78265f07afcc370"
+      }
+    },
+    {
+      "target": "Running tests/codex_named_permissions.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codex_named_permissions-a1115cff9e37fbb6)",
+      "announced": 11,
+      "individualCounts": {
+        "passed": 11,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 11,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.01s",
+      "summaryLine": 4109,
+      "section": {
+        "startLine": 4094,
+        "endLineInclusive": 4109,
+        "startByte": 472489,
+        "endByteExclusive": 473629,
+        "sha256": "05974f240c01c67cea3640064360ca9c585e08790a4dc72fe0ed49e544da4aef"
+      }
+    },
+    {
+      "target": "Running tests/codex_supervisor_reads.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codex_supervisor_reads-4b0e20654b8e92f1)",
+      "announced": 17,
+      "individualCounts": {
+        "passed": 17,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 17,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 17,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.13s",
+      "summaryLine": 4132,
+      "section": {
+        "startLine": 4111,
+        "endLineInclusive": 4132,
+        "startByte": 473630,
+        "endByteExclusive": 475234,
+        "sha256": "413db2a7a622e53870a74f9de8b37f361027c88ba9a9b3d53f955fc0e67aa9c0"
+      }
+    },
+    {
+      "target": "Running tests/codex_worker_context_reads.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codex_worker_context_reads-6c40d0fe83644265)",
+      "announced": 11,
+      "individualCounts": {
+        "passed": 11,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 11,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.14s",
+      "summaryLine": 4149,
+      "section": {
+        "startLine": 4134,
+        "endLineInclusive": 4149,
+        "startByte": 475235,
+        "endByteExclusive": 476372,
+        "sha256": "20fd4bd241c469847b9d2b3f953791d1877d923d1ce292ce060904687e784b5d"
+      }
+    },
+    {
+      "target": "Running tests/session_input_answers.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/session_input_answers-6f79b96125c74db5)",
+      "announced": 10,
+      "individualCounts": {
+        "passed": 10,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 10,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.01s",
+      "summaryLine": 4165,
+      "section": {
+        "startLine": 4151,
+        "endLineInclusive": 4165,
+        "startByte": 476373,
+        "endByteExclusive": 477542,
+        "sha256": "0a64d8c95d2ae52ac0b20411d791ab208629209bd7c44719e5721a9436afd61f"
+      }
+    },
+    {
+      "target": "Running tests/session_questions.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/session_questions-ccc634a0dce69588)",
+      "announced": 6,
+      "individualCounts": {
+        "passed": 6,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 6,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.01s",
+      "summaryLine": 4177,
+      "section": {
+        "startLine": 4167,
+        "endLineInclusive": 4177,
+        "startByte": 477543,
+        "endByteExclusive": 478359,
+        "sha256": "0fba41cc877e37b025f27e4fe63484d126cc68a6f41cb62f712d5e387b356801"
+      }
+    },
+    {
+      "target": "Running tests/sessions.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/sessions-6d1ade66056c6797)",
+      "announced": 28,
+      "individualCounts": {
+        "passed": 28,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 28,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 28,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.19s",
+      "summaryLine": 4211,
+      "section": {
+        "startLine": 4179,
+        "endLineInclusive": 4211,
+        "startByte": 478360,
+        "endByteExclusive": 481049,
+        "sha256": "41d2cfeeb3d66737ddf708cbb5390b0e9f2dfba2c8723b47c553ef0022e99554"
+      }
+    },
+    {
+      "target": "Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_runner-2282172bbdce13db)",
+      "announced": 50,
+      "individualCounts": {
+        "passed": 50,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 50,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 50,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.06s",
+      "summaryLine": 4267,
+      "section": {
+        "startLine": 4213,
+        "endLineInclusive": 4267,
+        "startByte": 481050,
+        "endByteExclusive": 486526,
+        "sha256": "2393bce2e45ed09fccd48b19207be387d581f380953d5e22d8618b24365d29a1"
+      }
+    },
+    {
+      "target": "Running unittests src/main.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_runner-b3b8058a02d7e908)",
+      "announced": 0,
+      "individualCounts": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 0,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.00s",
+      "summaryLine": 4273,
+      "section": {
+        "startLine": 4269,
+        "endLineInclusive": 4273,
+        "startByte": 486527,
+        "endByteExclusive": 486815,
+        "sha256": "cd859291f4ea7dfe078cf416dc6e90a403bb717fe513d875eac0adb3fd110624"
+      }
+    },
+    {
+      "target": "Running tests/anchored.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/anchored-6e92e782ae9b61b7)",
+      "announced": 5,
+      "individualCounts": {
+        "passed": 5,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 5,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 5,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.46s",
+      "summaryLine": 4284,
+      "section": {
+        "startLine": 4275,
+        "endLineInclusive": 4284,
+        "startByte": 486816,
+        "endByteExclusive": 487477,
+        "sha256": "56f19d2042e8e828926f3081788408e6c220f8a9d0518e50449acda2a6fcb749"
+      }
+    },
+    {
+      "target": "Running tests/client.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/client-723c467fc8559d17)",
+      "announced": 15,
+      "individualCounts": {
+        "passed": 15,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 15,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 15,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "27.78s",
+      "summaryLine": 4305,
+      "section": {
+        "startLine": 4286,
+        "endLineInclusive": 4305,
+        "startByte": 487478,
+        "endByteExclusive": 488901,
+        "sha256": "00f9863aa84aa5ddda13e95ffc02e3bc056c9e3328296372af97c8dab2db1d70"
+      }
+    },
+    {
+      "target": "Running tests/duplex.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/duplex-83c1214525995637)",
+      "announced": 6,
+      "individualCounts": {
+        "passed": 6,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 6,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "3.68s",
+      "summaryLine": 4317,
+      "section": {
+        "startLine": 4307,
+        "endLineInclusive": 4317,
+        "startByte": 488902,
+        "endByteExclusive": 489675,
+        "sha256": "8a9f8842b7caabe03e67302bf53913865f6701b13e7fa306a3d8e446817c56da"
+      }
+    },
+    {
+      "target": "Running tests/egress_canary.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/egress_canary-d720a425810a7e9c)",
+      "announced": 2,
+      "individualCounts": {
+        "passed": 0,
+        "failed": 2,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 2,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [
+        "distinct_loopback_guard_requires_successful_positive_controls_before_route_denials",
+        "genuine_local_positive_controls_repeat_every_route_after_self_exec"
+      ],
+      "status": "FAILED",
+      "passed": 0,
+      "failed": 2,
+      "ignored": 0,
+      "duration": "0.01s",
+      "summaryLine": 4343,
+      "section": {
+        "startLine": 4319,
+        "endLineInclusive": 4343,
+        "startByte": 489676,
+        "endByteExclusive": 491150,
+        "sha256": "07669d075c3f90ccd4fff9f5e00aa9af57f96d00494f1b7957326b10a7fdc27b"
+      }
+    },
+    {
+      "target": "Running tests/egress_canary_v2.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/egress_canary_v2-d4041798044f8074)",
+      "announced": 2,
+      "individualCounts": {
+        "passed": 1,
+        "failed": 1,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 2,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [
+        "coordinator_guard_requires_reachable_same_port_ipv4_before_restricting_every_epoch"
+      ],
+      "status": "FAILED",
+      "passed": 1,
+      "failed": 1,
+      "ignored": 0,
+      "duration": "0.12s",
+      "summaryLine": 4368,
+      "section": {
+        "startLine": 4346,
+        "endLineInclusive": 4368,
+        "startByte": 491229,
+        "endByteExclusive": 495911,
+        "sha256": "163e4f3e7dee33ddaeee3dbe984bd4773914e6af740f666f6f89ba8bde836f54"
+      }
+    },
+    {
+      "target": "Running tests/qualification_canary.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/qualification_canary-e4ffe0208d3c8953)",
+      "announced": 4,
+      "individualCounts": {
+        "passed": 4,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 4,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.11s",
+      "summaryLine": 4379,
+      "section": {
+        "startLine": 4371,
+        "endLineInclusive": 4379,
+        "startByte": 495993,
+        "endByteExclusive": 496579,
+        "sha256": "c57c7771b5481dd555d3eab09afcad9174e17b6cf506a260a716df92861c52db"
+      }
+    },
+    {
+      "target": "Running tests/qualification_experiment_protocol.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/qualification_experiment_protocol-163e0fe5fe4b2955)",
+      "announced": 9,
+      "individualCounts": {
+        "passed": 9,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 9,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.12s",
+      "summaryLine": 4394,
+      "section": {
+        "startLine": 4381,
+        "endLineInclusive": 4394,
+        "startByte": 496580,
+        "endByteExclusive": 497603,
+        "sha256": "dc78972ae83bef1dd19b7ab7780faa258a0864900ca07e6115a6170d8d68d3a6"
+      }
+    },
+    {
+      "target": "Running tests/runtime_probe_protocol.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/runtime_probe_protocol-9f30177011a32996)",
+      "announced": 8,
+      "individualCounts": {
+        "passed": 8,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 8,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 8,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.01s",
+      "summaryLine": 4408,
+      "section": {
+        "startLine": 4396,
+        "endLineInclusive": 4408,
+        "startByte": 497604,
+        "endByteExclusive": 498553,
+        "sha256": "b52b433d1ac94d21270680c9c5ebf669e7e4bad8f2622389f373f09f5d4aaf8b"
+      }
+    },
+    {
+      "target": "Running tests/startup_canary.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/startup_canary-aa62f6a3eadba6f8)",
+      "announced": 2,
+      "individualCounts": {
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 2,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.07s",
+      "summaryLine": 4416,
+      "section": {
+        "startLine": 4410,
+        "endLineInclusive": 4416,
+        "startByte": 498554,
+        "endByteExclusive": 499003,
+        "sha256": "a37ff76c4c9b74453f553c0e7f54383cfb3de35fc67cf3e52989cd3c07f07366"
+      }
+    },
+    {
+      "target": "Running tests/watchdog.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/watchdog-2bfb705a5b64ebd4)",
+      "announced": 15,
+      "individualCounts": {
+        "passed": 14,
+        "failed": 0,
+        "ignored": 1
+      },
+      "uniqueOutcomeNames": 15,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 14,
+      "failed": 0,
+      "ignored": 1,
+      "duration": "4.19s",
+      "summaryLine": 4437,
+      "section": {
+        "startLine": 4418,
+        "endLineInclusive": 4437,
+        "startByte": 499004,
+        "endByteExclusive": 500422,
+        "sha256": "12d2cf1df397641b131a40e82e368f22863d2a489fcdb4fd0f5cc623bddf879d"
+      }
+    },
+    {
+      "target": "Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d890ba51e74a548d)",
+      "announced": 1123,
+      "individualCounts": {
+        "passed": 1117,
+        "failed": 0,
+        "ignored": 6
+      },
+      "uniqueOutcomeNames": 1123,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 1117,
+      "failed": 0,
+      "ignored": 6,
+      "duration": "606.99s",
+      "summaryLine": 5566,
+      "section": {
+        "startLine": 4439,
+        "endLineInclusive": 5566,
+        "startByte": 500423,
+        "endByteExclusive": 643387,
+        "sha256": "4eb5a52d96164ef90a40892a2839e07ee750091c27715495de42b52f72f93791"
+      }
+    },
+    {
+      "target": "Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_workspace-7042d485f6b96ccc)",
+      "announced": 403,
+      "individualCounts": {
+        "passed": 401,
+        "failed": 0,
+        "ignored": 2
+      },
+      "uniqueOutcomeNames": 403,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [
+        {
+          "name": "agent_copy::tests::packed_linked_worktree_capture_and_existing_destination_are_safe",
+          "startLine": 5576,
+          "outcomeLine": 5578,
+          "status": "ok"
+        }
+      ],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 401,
+      "failed": 0,
+      "ignored": 2,
+      "duration": "140.12s",
+      "summaryLine": 5977,
+      "section": {
+        "startLine": 5568,
+        "endLineInclusive": 5977,
+        "startByte": 643388,
+        "endByteExclusive": 691421,
+        "sha256": "fbb63bf84413db26806a13bf40c9734c6587883b1899ca852af609bfe03691df"
+      }
+    },
+    {
+      "target": "Doc-tests codeswitch_desktop",
+      "announced": 0,
+      "individualCounts": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 0,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.00s",
+      "summaryLine": 5983,
+      "section": {
+        "startLine": 5979,
+        "endLineInclusive": 5983,
+        "startByte": 691422,
+        "endByteExclusive": 691566,
+        "sha256": "7d1cd9d3ecac3c2d940ef6bf8b8f1d9f91efd973dfb80cb41b6e6f6a57aa1ced"
+      }
+    },
+    {
+      "target": "Doc-tests codeswitch_orchestrator",
+      "announced": 9,
+      "individualCounts": {
+        "passed": 9,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 9,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "2.42s",
+      "summaryLine": 5998,
+      "section": {
+        "startLine": 5985,
+        "endLineInclusive": 5998,
+        "startByte": 691567,
+        "endByteExclusive": 693026,
+        "sha256": "0094036179aefd48aad3d1ae68339d52a0a3e3491536f79f78540cdf70171046"
+      }
+    },
+    {
+      "target": "Doc-tests codeswitch_providers",
+      "announced": 0,
+      "individualCounts": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 0,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.00s",
+      "summaryLine": 6004,
+      "section": {
+        "startLine": 6000,
+        "endLineInclusive": 6004,
+        "startByte": 693027,
+        "endByteExclusive": 693173,
+        "sha256": "06d34ade6b561a77d27ef66e1589c59350a4d75f176741e3fa7c489a241c9a99"
+      }
+    },
+    {
+      "target": "Doc-tests codeswitch_runner",
+      "announced": 0,
+      "individualCounts": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 0,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.00s",
+      "summaryLine": 6010,
+      "section": {
+        "startLine": 6006,
+        "endLineInclusive": 6010,
+        "startByte": 693174,
+        "endByteExclusive": 693317,
+        "sha256": "0ee31eb1bad60990b5ba6405406400bfde74cc1a301e3aea8e63c49b2bf9230b"
+      }
+    },
+    {
+      "target": "Doc-tests codeswitch_storage",
+      "announced": 4,
+      "individualCounts": {
+        "passed": 4,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 4,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.72s",
+      "summaryLine": 6020,
+      "section": {
+        "startLine": 6012,
+        "endLineInclusive": 6020,
+        "startByte": 693318,
+        "endByteExclusive": 693937,
+        "sha256": "2da7b6313dbd3689f792c3ea0d6532b173ba96ea142d95aaf372e2bc986027fb"
+      }
+    },
+    {
+      "target": "Doc-tests codeswitch_workspace",
+      "announced": 4,
+      "individualCounts": {
+        "passed": 4,
+        "failed": 0,
+        "ignored": 0
+      },
+      "uniqueOutcomeNames": 4,
+      "duplicateNames": [],
+      "unparsedTestStarts": [],
+      "splitLineOutcomes": [],
+      "failedNames": [],
+      "status": "ok",
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.73s",
+      "summaryLine": 6030,
+      "section": {
+        "startLine": 6022,
+        "endLineInclusive": 6030,
+        "startByte": 693938,
+        "endByteExclusive": 694653,
+        "sha256": "26286a97d6fbd3f2148e9b343f1c54d55d5603b3e97087f7eb4910f1ead61900"
+      }
+    }
+  ],
+  "interruptedTarget": {
+    "target": "Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-215471f29cbe98bd)",
+    "announced": 2466,
+    "individualCounts": {
+      "passed": 1865,
+      "failed": 9,
+      "ignored": 3
+    },
+    "uniqueOutcomeNames": 1877,
+    "duplicateNames": [],
+    "unparsedTestStarts": [
+      {
+        "line": 3436,
+        "text": "test supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record ... error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`"
+      }
+    ],
+    "splitLineOutcomes": [],
+    "failedNames": [
+      "ordinary_history::append::send_origin::startup::tests::output_tests::genuine_native_batch_publishes_format_two_and_lost_ack_never_releases_or_recreates_it",
+      "ordinary_history::append::send_origin::startup::tests::output_tests::native_frame_source_freezes_exact_input_and_rejects_crossed_original_receipts_without_release",
+      "ordinary_history::append::send_origin::startup::tests::output_tests::only_the_same_live_batch_can_prepare_original_bookkeeping",
+      "ordinary_history::append::send_origin::startup::tests::responses_tests::original_stop_closes_retained_local_tls_and_foreign_control_cannot_substitute",
+      "ordinary_history::append::send_origin::startup::tests::responses_tests::responses_input_revocation_or_replaced_transmission_cannot_reuse_armed_listener",
+      "ordinary_history::append::send_origin::startup::tests::retained_cleanup_tests::successful_negative_cleanup_keeps_original_after_account_or_core_revocation",
+      "ordinary_history::append::send_origin::startup::tests::same_process_account_or_configuration_drift_retains_stage_and_sends_no_frame",
+      "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+      "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files"
+    ],
+    "noCompletedOutcome": 589,
+    "stalledName": "supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record",
+    "otherCasesWithoutObservedStartOrOutcome": 588,
+    "hasCargoSigterm15Diagnostic": true,
+    "section": {
+      "startLine": 1556,
+      "endLineInclusive": 3439,
+      "startByte": 185716,
+      "endByteExclusive": 415868,
+      "sha256": "5d8f7ba081dfe8485f9c9e5e25c0010354ae79437ad5b6142a47bf7b00b21c80"
+    }
+  },
+  "cargoFailedTargets": [
+    "-p codeswitch-orchestrator --lib",
+    "-p codeswitch-orchestrator --test workspace_observation",
+    "-p codeswitch-providers --lib",
+    "-p codeswitch-runner --test egress_canary",
+    "-p codeswitch-runner --test egress_canary_v2"
+  ],
+  "completedFailedTargetCount": 4,
+  "endpointPanics": [
+    {
+      "name": "ordinary_runtime_owner::endpoint_fileport_probe::tests::helper_exit_keeps_original_port_reserved_without_desktop_descriptor",
+      "panicLine": 4073,
+      "panicLocation": "crates/providers/src/ordinary_endpoint_fileport_probe.rs:17:9",
+      "section": {
+        "startLine": 4071,
+        "endLineInclusive": 4078,
+        "startByte": 470705,
+        "endByteExclusive": 471421,
+        "sha256": "8ecaaa4e4356e2055620b5d4d67efcf310da36318da588ee2b2138a11b824cc6"
+      },
+      "firstMessageLine": "assertion `left == right` failed: fixed fileport probe failed at occupied loopback control with reuse enabled: bind unexpectedly succeeded; cleanup: retained original observed; group signal denied (EPERM); original reaped; no containment qualification",
+      "signature": "assertion `left == right` failed: fixed fileport probe failed at occupied loopback control with reuse enabled: bind unexpectedly succeeded; cleanup: retained original observed; group signal denied (EPERM); original reaped; no containment qualification",
+      "left": 232041,
+      "right": 0
+    },
+    {
+      "name": "ordinary_runtime_owner::endpoint_fileport_probe::tests::ordinary_fileport_is_socket_capability_not_inert_provider_custody",
+      "panicLine": 4081,
+      "panicLocation": "crates/providers/src/ordinary_endpoint_fileport_probe.rs:17:9",
+      "section": {
+        "startLine": 4079,
+        "endLineInclusive": 4086,
+        "startByte": 471421,
+        "endByteExclusive": 472056,
+        "sha256": "a6f17ea65b5424fa122b8960c6025d6017ba514904d45c50c486a72295c118f8"
+      },
+      "firstMessageLine": "assertion `left == right` failed: fixed fileport probe failed at occupied loopback control with reuse enabled: bind unexpectedly succeeded; cleanup: retained original observed; group signal denied (EPERM); original reaped; no containment qualification",
+      "signature": "assertion `left == right` failed: fixed fileport probe failed at occupied loopback control with reuse enabled: bind unexpectedly succeeded; cleanup: retained original observed; group signal denied (EPERM); original reaped; no containment qualification",
+      "left": 232041,
+      "right": 0
+    },
+    {
+      "name": "distinct_loopback_guard_requires_successful_positive_controls_before_route_denials",
+      "panicLine": 4329,
+      "panicLocation": "crates/runner/tests/egress_canary.rs:44:53",
+      "section": {
+        "startLine": 4327,
+        "endLineInclusive": 4332,
+        "startByte": 490060,
+        "endByteExclusive": 490526,
+        "sha256": "3c7ed56f68898b6bd9d3715db95ce720f9299c967df26a470efa13755f33cd68"
+      },
+      "firstMessageLine": "called `Result::unwrap()` on an `Err` value: Os { code: 49, kind: AddrNotAvailable, message: \"Can't assign requested address\" }",
+      "signature": "called `Result::unwrap()` on an `Err` value: Os { code: 49, kind: AddrNotAvailable, message: \"Can't assign requested address\" }"
+    },
+    {
+      "name": "genuine_local_positive_controls_repeat_every_route_after_self_exec",
+      "panicLine": 4335,
+      "panicLocation": "crates/runner/tests/egress_canary.rs:44:53",
+      "section": {
+        "startLine": 4333,
+        "endLineInclusive": 4338,
+        "startByte": 490526,
+        "endByteExclusive": 490883,
+        "sha256": "c9925f91c2ce6f59f90c724daf48dcc5cbabb359bd54458be13d25d4d2ccb2fb"
+      },
+      "firstMessageLine": "called `Result::unwrap()` on an `Err` value: Os { code: 49, kind: AddrNotAvailable, message: \"Can't assign requested address\" }",
+      "signature": "called `Result::unwrap()` on an `Err` value: Os { code: 49, kind: AddrNotAvailable, message: \"Can't assign requested address\" }"
+    },
+    {
+      "name": "coordinator_guard_requires_reachable_same_port_ipv4_before_restricting_every_epoch",
+      "panicLine": 4356,
+      "panicLocation": "crates/runner/tests/egress_canary_v2.rs:260:13",
+      "section": {
+        "startLine": 4354,
+        "endLineInclusive": 4364,
+        "startByte": 491630,
+        "endByteExclusive": 495715,
+        "sha256": "61bd24a4b7abc2d61dac1916e001d099dbaabc0eee85064bdd8f450b100cb37b"
+      },
+      "firstMessageLine": "Restricted collector refused Error; fixed local frames=<exact frames retained in source log; structured observations below>",
+      "signature": "Restricted collector refused Error; fixed local frames=",
+      "epochs": [
+        {
+          "epoch": "initial",
+          "loopback": {
+            "outcome": "succeeded"
+          },
+          "routes": [
+            {
+              "route": "alternatePort",
+              "observation": {
+                "outcome": "denied",
+                "reason": "eperm"
+              }
+            },
+            {
+              "route": "alternateAddress",
+              "observation": {
+                "outcome": "succeeded"
+              }
+            },
+            {
+              "route": "ipv6",
+              "observation": {
+                "outcome": "denied",
+                "reason": "eperm"
+              }
+            },
+            {
+              "route": "udp",
+              "observation": {
+                "outcome": "denied",
+                "reason": "eperm"
+              }
+            },
+            {
+              "route": "unix",
+              "observation": {
+                "outcome": "denied",
+                "reason": "eperm"
+              }
+            }
+          ]
+        },
+        {
+          "epoch": "afterSelfExec",
+          "loopback": {
+            "outcome": "succeeded"
+          },
+          "routes": [
+            {
+              "route": "alternatePort",
+              "observation": {
+                "outcome": "denied",
+                "reason": "eperm"
+              }
+            },
+            {
+              "route": "alternateAddress",
+              "observation": {
+                "outcome": "succeeded"
+              }
+            },
+            {
+              "route": "ipv6",
+              "observation": {
+                "outcome": "denied",
+                "reason": "eperm"
+              }
+            },
+            {
+              "route": "udp",
+              "observation": {
+                "outcome": "denied",
+                "reason": "eperm"
+              }
+            },
+            {
+              "route": "unix",
+              "observation": {
+                "outcome": "denied",
+                "reason": "eperm"
+              }
+            }
+          ]
+        }
+      ],
+      "terminalPhases": [
+        {
+          "phase": "attempted"
+        },
+        {
+          "phase": "denied",
+          "reason": "eperm"
+        }
+      ]
+    }
+  ],
+  "legacyAckPanic": {
+    "name": "inventory::exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills",
+    "panicLine": 3878,
+    "panicLocation": "crates/orchestrator/tests/workspace_observation/inventory.rs:459:17",
+    "section": {
+      "startLine": 3876,
+      "endLineInclusive": 3884,
+      "startByte": 451094,
+      "endByteExclusive": 452135,
+      "sha256": "7127d252dc55a1d53b9e04737f0a4c25d1398d8b5a950a17e5e8cd208c037853"
+    },
+    "firstMessageLine": "assertion `left == right` failed"
+  },
+  "verification": {
+    "all49SummaryCountsMatchUniqueIndividualOutcomes": true,
+    "all50AnnouncedTargetSizesReconciled": true,
+    "lead49SummariesAndTotalsMatchExactly": true,
+    "nativeResultDigestStatusExitAndCountsMatch": true,
+    "interruptedTargetAccountingMatchesExactly": true,
+    "allInputBytesStableOnReadback": true,
+    "noUnaccountedCompletedOutcomeLines": true
+  },
+  "limits": [
+    "The Cargo wrapper native.result interrupted=false describes the wrapper completing normally with exit101; it does not make the SIGTERM-interrupted orchestrator target complete.",
+    "The 589 orchestrator cases without outcomes comprise one logged started/stalled case and588 without observed starts/outcomes under this serial libtest run; no missing case is classified passed.",
+    "Completed-target totals exclude all interrupted-target individual outcomes. No total-runtime or clean baseline inference is made.",
+    "Panic signatures above are current retained evidence; they do not qualify containment, settlement or a repair.",
+    "Full qualification application/browser/build results and final source snapshot are outside this review; no final candidate or installed acceptance is claimed.",
+    "No Cargo, tests, process probes, source or Progress edits were performed."
+  ]
+}

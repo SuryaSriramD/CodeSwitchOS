@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "kind": "endpoint-production-gate-source-evidence-note",
+  "workItem": "BASE-03",
+  "recordedAt": "2026-10-15T20:13:49.774760+00:00",
+  "answer": "All five are capability/qualification controls for unqualified candidate mechanisms. The inspected current application does not activate those recipes as an accepted ordinary inference path. In addition to the missing genuine startup/egress producer, the compiled production runtime-policy keyring is empty and actual ordinary Send refuses before measurement/spawn. These facts do not convert failures into passes or qualify the retained legacy transports.",
+  "productionBoundary": [
+    {
+      "fact": "Actual desktop startup uses CoordinatorService::new_for_application, which selects PRODUCTION_TRUST=pinned(&[]).",
+      "references": [
+        "apps/desktop/src-tauri/src/lib.rs:1085-1090",
+        "crates/orchestrator/src/service.rs:71-95",
+        "crates/orchestrator/src/runtime_policy.rs:12-14"
+      ]
+    },
+    {
+      "fact": "runtime_policy_readiness returns inference_enabled=false for unprovisioned trust. ConnectionFence::prepare refuses at that result before resolving/measuring the provider. Actual Send enters submit_prepared_message then send_admitted and this fence. Historical duplicate/status lookup can return without launching a new inference.",
+      "references": [
+        "crates/orchestrator/src/runtime_policy/storage.rs:224-247",
+        "apps/desktop/src-tauri/src/direct_chat_connection.rs:31-50",
+        "apps/desktop/src-tauri/src/direct_chat.rs:2703-2729",
+        "apps/desktop/src-tauri/src/direct_chat_preparation.rs:302-355",
+        "apps/desktop/src-tauri/src/direct_chat.rs:903-913"
+      ]
+    },
+    {
+      "fact": "Codex and Claude legacy launch implementations remain compiled source using spawn_legacy. They do not select V1/V2 or claim its endpoint confinement; in the current application their new ordinary Send route is preceded by the empty-trust fence. This is not a claim that every subprocess/status path is disabled, or that older built candidates have the same policy.",
+      "references": [
+        "apps/desktop/src-tauri/src/direct_chat_provider.rs:414-448",
+        "apps/desktop/src-tauri/src/direct_chat_claude.rs:535",
+        "crates/providers/src/ordinary_runtime_owner.rs:202-225"
+      ]
+    },
+    {
+      "fact": "V2 is not wholly test-only: the fixed native guarded factory composes its policy. The factory and process primitive do not supply qualification. The only production coordinator spawn_guarded call is behind validate_startup, which validates retained profile/Core/connection/working copy/lifecycle/runtime/launch/policy and finite admission.",
+      "references": [
+        "crates/providers/src/ordinary_coordinator_recipe.rs:1-9",
+        "crates/providers/src/ordinary_coordinator_recipe.rs:61-65",
+        "crates/providers/src/ordinary_guarded_launch.rs:195-211",
+        "crates/providers/src/ordinary_guarded_launch.rs:264-274",
+        "crates/providers/src/ordinary_guarded_launch.rs:317-347",
+        "crates/orchestrator/src/ordinary_history_send_startup.rs:370-400",
+        "crates/orchestrator/src/ordinary_history_send_startup.rs:408-485",
+        "crates/orchestrator/src/conversation_runtime_profile.rs:93-170",
+        "crates/orchestrator/src/conversation_runtime_profile.rs:203-245"
+      ]
+    },
+    {
+      "fact": "QualifiedConversationProfile has private evidence/no public or Deserialize constructor. from_native_evidence call-site search finds test modules only; production register_retained_conversation_profile can retain an existing grant but cannot mint one from IPC/history. qualify_codex_ordinary validates the template then returns StartupUnavailable. EgressActivation and ResponsesActivation fields are private and their actual constructors are cfg(test).",
+      "references": [
+        "crates/orchestrator/src/conversation_admission.rs:61-89",
+        "crates/orchestrator/src/conversation_runtime_profile.rs:53-73",
+        "crates/providers/src/ordinary_qualification.rs:210-227",
+        "crates/orchestrator/src/ordinary_egress/mod.rs:31-50",
+        "crates/orchestrator/src/ordinary_egress/mod.rs:176-185",
+        "crates/orchestrator/src/ordinary_egress/responses_gate.rs:16-28",
+        "crates/orchestrator/src/ordinary_egress/responses_gate.rs:89-102",
+        "crates/orchestrator/src/ordinary_egress/responses_gate.rs:249-271",
+        "crates/orchestrator/src/ordinary_egress/responses_gate.rs:280-344"
+      ]
+    },
+    {
+      "fact": "Current retained preparation refuses Frozen/Activated archive modes before opening the legacy service. Archive startup APIs still require a RetainedConversationProfile argument; existing archive foundations do not create a positive producer.",
+      "references": [
+        "apps/desktop/src-tauri/src/direct_chat_preparation.rs:395-417",
+        "apps/desktop/src-tauri/src/direct_chat.rs:395-404",
+        "apps/desktop/src-tauri/src/direct_chat_archive_status.rs:9-17",
+        "apps/desktop/src-tauri/src/direct_chat_archive_send.rs:410-445"
+      ]
+    },
+    {
+      "fact": "The C launcher/standalone fileport fixture is compiled by the macOS build script, but its sole inspected Rust invocation is in the test-only module. No production fileport lifetime custody is implemented by these two controls.",
+      "references": [
+        "crates/providers/src/ordinary_runtime_owner.rs:590-592",
+        "crates/providers/build.rs:15-42",
+        "crates/providers/src/ordinary_endpoint_fileport_probe.rs:1-20",
+        "crates/providers/src/ordinary_endpoint_fileport_probe.rs:270-277",
+        "crates/providers/src/ordinary_endpoint_fileport_fixture.c:1-6",
+        "crates/providers/src/ordinary_endpoint_fileport_fixture.c:40-85",
+        "crates/providers/src/ordinary_endpoint_fileport_fixture.c:216-250",
+        "crates/providers/src/ordinary_endpoint_fileport_fixture.c:319-357"
+      ]
+    }
+  ],
+  "fiveTests": [
+    {
+      "test": "egress_canary::genuine_local_positive_controls_repeat_every_route_after_self_exec",
+      "classification": "Synthetic positive capability prerequisite; not an ordinary inference implementation test.",
+      "source": [
+        "crates/runner/tests/egress_canary.rs:35-48",
+        "crates/runner/tests/egress_canary.rs:233-244"
+      ],
+      "gate": "Launches the fixed codeswitch-runner fixture, not an official provider. Successful collector output remains provenance_unverified=true/execution_available=false.",
+      "currentMissingEvidence": "Actual unchanged127.0.0.2/IPv6/UDP/Unix positive controls must be available. Historical address-unavailable failure precedes restricted policy and grants nothing."
+    },
+    {
+      "test": "egress_canary::distinct_loopback_guard_requires_successful_positive_controls_before_route_denials",
+      "classification": "V1 candidate-policy qualification control.",
+      "source": [
+        "crates/runner/tests/egress_canary.rs:177-231",
+        "crates/runner/tests/egress_canary.rs:246-263",
+        "crates/runner/src/egress_canary_collector.rs:80-123"
+      ],
+      "gate": "V1 guard_parameters call sites inspected in app/provider/orchestrator/runner sources have only this integration-test invocation. It does not create a qualified profile. Current accepted-producer and production-policy gates remain separate.",
+      "currentMissingEvidence": "Positive controls first; then real permission denials in both epochs under unchanged recipe. Numeric V1 SBPL host parsing remains a separate retained concern, not a successful restricted observation."
+    },
+    {
+      "test": "egress_canary_v2::coordinator_guard_requires_reachable_same_port_ipv4_before_restricting_every_epoch",
+      "classification": "V2 candidate-policy qualification control with a related compiled guarded-launch factory; not an activated accepted runtime.",
+      "source": [
+        "crates/runner/tests/egress_canary_v2.rs:201-264",
+        "crates/runner/tests/egress_canary_v2.rs:279-297",
+        "crates/runner/src/egress_canary_v2_collector.rs:98-138",
+        "crates/runner/src/startup_canary.rs:97-106"
+      ],
+      "gate": "V2 is also used by GuardedOrdinaryLaunch::prepare_fixed. Recipe construction is not qualification. Actual coordinator spawn requires a retained qualified profile; no production producer is wired. Egress/Responses activation constructors are test-only. The app new-inference policy fence refuses even legacy Send in current composition.",
+      "currentMissingEvidence": "Historical same-port assigned-IPv4 escape refutes current candidate containment. A supported alternative enforcement/environment must satisfy actual EACCES/EPERM, including self-exec; listener reachability, refusals/timeouts and signed-policy keys alone do not supply that proof."
+    },
+    {
+      "test": "ordinary_runtime_owner::endpoint_fileport_probe::tests::helper_exit_keeps_original_port_reserved_without_desktop_descriptor",
+      "classification": "Test-only disposable custody/exclusivity capability experiment.",
+      "source": [
+        "crates/providers/src/ordinary_endpoint_fileport_probe.rs:270-272",
+        "crates/providers/src/ordinary_endpoint_fileport_fixture.c:319-337"
+      ],
+      "gate": "Only Rust caller is cfg(all(test,macos)); the fixture creates no production owner, qualified profile or activation. The general GuardedOrdinaryLaunch retains a TcpListener, not the fileport fixture capability.",
+      "currentMissingEvidence": "All six occupied binds must fail EADDRINUSE after original child reap and all six released binds succeed. Existing failure132 disproves measured wildcard exclusivity; a fresh successful matrix would still not settle parent/simultaneous death or official-provider descendants."
+    },
+    {
+      "test": "ordinary_runtime_owner::endpoint_fileport_probe::tests::ordinary_fileport_is_socket_capability_not_inert_provider_custody",
+      "classification": "Test-only negative design evidence for a socket-capable right, behind the same positive exclusivity experiment.",
+      "source": [
+        "crates/providers/src/ordinary_endpoint_fileport_probe.rs:275-277",
+        "crates/providers/src/ordinary_endpoint_fileport_fixture.c:329-357"
+      ],
+      "gate": "Mode1 is not a provider inheritance or activation path. Its intended makefd capability check occurs only after occupied-bind controls. No production custody adopts this result.",
+      "currentMissingEvidence": "Retained failure occurs before makefd/released matrix, so that run did not complete the later capability assertion. A fileport cannot be treated as an inert non-droppable lifetime seal."
+    }
+  ],
+  "callSiteSearchScope": {
+    "roots": [
+      "crates/providers/src",
+      "crates/orchestrator/src",
+      "crates/runner/src",
+      "crates/runner/tests",
+      "apps/desktop/src-tauri/src"
+    ],
+    "symbols": [
+      "egress_recipe::",
+      "coordinator_recipe::",
+      "QualifiedConversationProfile::from_native_evidence",
+      "OrdinaryRuntimeOwner::spawn_guarded",
+      "EgressActivation {",
+      "ResponsesActivation {",
+      "fileport_makeport",
+      "fileport_makefd",
+      "codeswitch_fileport_probe_parent",
+      "CODESWITCH_FILEPORT_PROBE_FIXTURE"
+    ],
+    "limits": "Current Rust/C source relationships only. No binary or historical installed-bundle attestation, whole-application security audit, dynamic call trace or successful native qualification is inferred."
+  },
+  "decisionImplications": [
+    "The failures expose unqualified enforcement/custody mechanisms and a positive-control environment prerequisite, rather than evidence of this new restricted-inference path already executing unsafely in the current production composition.",
+    "V1 requires an environment that genuinely supports the exact original positive controls. V2 and the fileport failures additionally require a different supported enforcement/custody mechanism or evidence-backed qualified environment; moving the same recipe elsewhere is not itself proof or a supported fix.",
+    "Provisioning signing/runtime-policy trust keys, adding user profile consent, weakening a failed predicate or calling a synthetic collector successful would not qualify endpoint containment. No such change is proposed.",
+    "All five enabled tests remain failed/open baseline gates under the current sequential plan. This source classification does not authorize exclusions, skips, acceptance changes, later-phase activation or Step1 closure."
+  ],
+  "previousEvidence": {
+    "path": "target/completion154/endpoint-review/review.json",
+    "sha256": "4c9858b67921b247b628d8e53e0dd3e78828a877eaa0a734674d442096e206a6",
+    "use": "Existing historical failure/root-cause map; no repeated probe or new native result. Full157 remains live/frozen."
+  },
+  "verification": {
+    "performed": "Read current production composition, actual Send routing, qualification/profile/activation constructors, candidate-recipe callers, five original controls and fileport custody boundaries; hashed referenced source files. Independent upper-path trace supplied by review_recovery and read back before this note.",
+    "notPerformed": [
+      "Cargo/build/dependency commands",
+      "tests, policy/network probes or provider execution",
+      "new disassembly or binary inspection",
+      "source, policy, Progress or host changes"
+    ],
+    "parentRecordsProgress": true
+  },
+  "sourceManifest": {
+    "path": "source-manifest.json",
+    "sha256": "5cbd4773c19c84e2b8869ed1f7e1ef7d9c090e57e9b615102d88656a32a72ad7"
+  }
+}

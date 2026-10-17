@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-10-16T12:52:38.898Z",
+  "ownerPid": 85831,
+  "inputs": {
+    "owner": {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion164/endpoint-shadow-feasibility/owner-v2.mjs",
+      "realpath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion164/endpoint-shadow-feasibility/owner-v2.mjs",
+      "bytes": 14586,
+      "sha256": "ff97c7401980919e6e4f518ec62f954f02c9e3b8be390f6da9e25e4d1ab70113",
+      "mode": 448
+    },
+    "config": {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow164/activated-config.json",
+      "realpath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow164/activated-config.json",
+      "bytes": 324,
+      "sha256": "d66d4dec62e7b8c1d9f6de53c17bcb86b02a76a87f4b08faa1ad9d4f45ee3aaa",
+      "mode": 448
+    },
+    "review": {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow164/original-owner-review.json",
+      "realpath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow164/original-owner-review.json",
+      "bytes": 5079,
+      "sha256": "e91dd7137a8624da704017d029042c55b057b9fdaeb0bfcf16d43d3f94688730",
+      "mode": 448
+    },
+    "source": {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion164/endpoint-shadow-feasibility/shadow_feasibility.c",
+      "realpath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion164/endpoint-shadow-feasibility/shadow_feasibility.c",
+      "bytes": 12516,
+      "sha256": "fd0087ed06ae9b435c37d6092d44019f8063c269663106e68a8946f3ee49f19e",
+      "mode": 448
+    },
+    "savedSource": {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow164/shadow_feasibility.c",
+      "realpath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow164/shadow_feasibility.c",
+      "bytes": 12516,
+      "sha256": "fd0087ed06ae9b435c37d6092d44019f8063c269663106e68a8946f3ee49f19e",
+      "mode": 448
+    },
+    "binary": {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow164/shadow-feasibility",
+      "realpath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow164/shadow-feasibility",
+      "bytes": 34960,
+      "sha256": "dc17a5bef4f6319d839ac1df8cebe44a9d3a85323c9f71d266d2b185832fe711",
+      "mode": 448
+    },
+    "compile": {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow164/compile.json",
+      "realpath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow164/compile.json",
+      "bytes": 1101,
+      "sha256": "297cfb03a06995a5a8abab49f04f532c05035acb7bb62de4d588af304423e626",
+      "mode": 448
+    },
+    "compileLogs": [
+      {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow164/compile.stdout.log",
+        "realpath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow164/compile.stdout.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "mode": 448
+      },
+      {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow164/compile.stderr.log",
+        "realpath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow164/compile.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "mode": 448
+      }
+    ],
+    "native162Result": {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt162/result.json",
+      "realpath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt162/result.json",
+      "bytes": 4665,
+      "sha256": "8347a0a43a66e6b1c3d42733ee63a4cb511b762b2b0896c14efabe49c3a55762",
+      "mode": 448
+    },
+    "native162Settlement": {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt162/settlement.json",
+      "realpath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt162/settlement.json",
+      "bytes": 957,
+      "sha256": "a203805f2b02ca73c8312ffe4cc126e3fd49c5b91df1ed919824f5a4e90eaf91",
+      "mode": 448
+    },
+    "node": {
+      "path": "/opt/homebrew/Cellar/node/25.5.0/bin/node",
+      "realpath": "/opt/homebrew/Cellar/node/25.5.0/bin/node",
+      "bytes": 68384,
+      "sha256": "0c45beedbde68e147083ffed066aadbab5df99a9fa661e62bd2950cfee36c6e9",
+      "mode": 365
+    },
+    "nodeVersion": "v25.5.0",
+    "platform": "darwin",
+    "architecture": "arm64"
+  },
+  "argv": [
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow164/shadow-feasibility"
+  ],
+  "limits": {
+    "runMs": 5000,
+    "termMs": 1000,
+    "killObservationMs": 1000
+  },
+  "scope": "Fixed one-process shadow topology; no custody or production claim.",
+  "recovery": "No result is incomplete. Never adopt or signal a numeric PID. No repeat in this directory.",
+  "escalation": "After5000ms or interruption: remember first outcome; TERM exact live child; wait1000ms; KILL only if still live; observe close1000ms. No evidence-volume writes during live cleanup."
+}

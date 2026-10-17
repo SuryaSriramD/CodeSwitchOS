@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-17T11:59:12.062396+00:00",
+  "kind": "Disabled BASE-03 focused fixture-isolation runner source validation",
+  "runnerExecuted": false,
+  "syntaxCheckRun": false,
+  "artifacts": [
+    {
+      "path": "target/completion174/fixture-isolation-runner/native174-isolation1-v1.mjs",
+      "sha256": "7b2f2b5f3da8e030658378d91fb988aa2eb42968c1db6289c0937954b51d089a",
+      "bytes": 23273,
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation-runner/configuration-v1.json",
+      "sha256": "8f904efe7a652a51f4a1f26b6343e80e172084a66bd1474849915416dda5388d",
+      "bytes": 1826,
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation-runner/from-native174-v1.patch",
+      "sha256": "8f11dae6f8c9511be6d33ddf4b2e0f786ce2a1c0320396ea052abbb57fed87c5",
+      "bytes": 25693,
+      "mode": 448
+    }
+  ],
+  "reusedPattern": {
+    "path": "target/completion174/runner/native174-v1.mjs",
+    "sha256": "1136cfea45edc9e3fb5768eeb2963bd193f6fbc4a79b2c0a3b9ddafd499a9282",
+    "bytes": 23145,
+    "mode": 448
+  },
+  "predecessor": {
+    "status": "settled-failed-workflow-fixture",
+    "result": {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/result.json",
+      "sha256": "099b4fc4083a8522ac17d8cbb1ca53670b1033b7bba2f219117049229aceb96e",
+      "bytes": 5643,
+      "mode": 448
+    },
+    "settlement": {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/settlement.json",
+      "sha256": "3343305b51437488370e9c7fdd62131ac0736e153678ae1cd251326b213b3d8f",
+      "bytes": 1628,
+      "mode": 448
+    },
+    "sourceBefore": {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/source-before.json",
+      "sha256": "efd1c057c3c0acdaca4c030961d94aa5e1c236d17866e29ff70e2492a5f8a46e",
+      "bytes": 550727,
+      "mode": 448
+    },
+    "sourceAfter": {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/source-after.json",
+      "sha256": "38ea63d9cc77d4bfe30223f5de9ca428e1dfb778a72597d2dd7019ecc7fa6d62",
+      "bytes": 550727,
+      "mode": 448
+    },
+    "plan": {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/plan.json",
+      "sha256": "d2b2aca0709e722e00d8d220c70c8d57613c52e50a49a81dc53693acd84a8bfb",
+      "bytes": 3856,
+      "mode": 448
+    }
+  },
+  "originalMembership": {
+    "path": "docs/verification/product-completion-20261008/baseline-candidate172/desktop-case-outcomes.json",
+    "sha256": "231f8d2bb0e19da6fea987350d7feedde89b4796b53c65e6a2de50cd5a563a1b",
+    "bytes": 437288,
+    "mode": 448
+  },
+  "candidateSourceManifestObservedOnly": {
+    "path": "target/completion174/fixture-isolation/manifest-v1.json",
+    "sha256": "d9e1e7a80d7b9a17036da803599cc738a3912a1f74dd13acfb50db80c20d31d0",
+    "bytes": 6100,
+    "mode": 448
+  },
+  "selectedTests": [
+    "native_activity::github_publication_grant::tests::actual_worker_handle_precedes_release_and_status_stop_never_wait_for_runtime_or_owner",
+    "native_activity::github_publication_grant::tests::delayed_original_inspection_failure_keeps_observed_revocation_visible",
+    "native_activity::github_publication_grant::tests::delayed_positive_metadata_cannot_replace_an_independently_observed_revocation",
+    "native_activity::github_publication_grant::tests::explicit_read_only_inspection_after_join_gets_distinct_poll_identity_without_retrying_approval",
+    "native_activity::github_publication_grant::tests::join_regressions::original_consent_result_survives_ledger_contention_without_another_observer",
+    "native_activity::github_publication_grant::tests::join_regressions::status_list_and_stop_return_before_original_consent_tls_teardown",
+    "native_activity::github_publication_grant::tests::negative_revocation_retains_one_original_worker_and_cannot_replay_approval",
+    "native_activity::github_publication_grant::tests::queued_stop_and_capture_block_worker_before_consent_source_or_store_effect",
+    "native_activity::github_publication_grant::tests::repeated_concurrent_approval_cannot_spawn_another_original_stage",
+    "native_activity::github_publication_grant::tests::unknown_setup_closed_admission_and_ledger_contention_refuse_without_backend_wait",
+    "native_activity::github_publication_grant::tests::unregistered_setup_refuses_consent_but_retains_original_for_status_and_stop",
+    "native_activity::github_publication_workflow::tests::actual_original_worker_precedes_release_and_stop_is_independent_of_native_waits",
+    "native_activity::github_publication_workflow::tests::actual_tls_join_never_blocks_status_stop_or_original_slot",
+    "native_activity::github_publication_workflow::tests::original_preparation_retry_and_stop_cannot_manufacture_qualification",
+    "native_activity::github_publication_workflow::tests::replaced_original_resource_entry_never_publishes_or_retires_another_owner"
+  ],
+  "commands": 18,
+  "checks": [
+    {
+      "check": "Disabled and all three future source/review pins are null",
+      "passed": true
+    },
+    {
+      "check": "Exact original15 order, unique names, 11 grant including2 nested and4 workflow",
+      "passed": true
+    },
+    {
+      "check": "Original1516 unique membership and fixed1515 filtered for each single-case accounting",
+      "passed": true
+    },
+    {
+      "check": "Account function byte-identical to reviewed original174",
+      "passed": true
+    },
+    {
+      "check": "Command builder unchanged: format, strict workspace all-targets Clippy, actual1.88 and serial exact desktop tests",
+      "passed": true
+    },
+    {
+      "check": "Dispatch, terminal classification, known-failure-only continuation, final capture and pass/not-run computation unchanged",
+      "passed": true
+    },
+    {
+      "check": "Synchronous final-result then exitCode and finally listener removal retained",
+      "passed": true
+    },
+    {
+      "check": "No fence removal added",
+      "passed": true
+    },
+    {
+      "check": "Original failed174 metadata retained with complete7 known outcomes",
+      "passed": true
+    },
+    {
+      "check": "Original actual71662 exit1 c8992f and independent empty successful process observation pinned",
+      "passed": true
+    },
+    {
+      "check": "Original command/log/result pinned: format",
+      "passed": true
+    },
+    {
+      "check": "Original command/log/result pinned: clippy",
+      "passed": true
+    },
+    {
+      "check": "Original command/log/result pinned: minimum-rust",
+      "passed": true
+    },
+    {
+      "check": "Original command/log/result pinned: case-01",
+      "passed": true
+    },
+    {
+      "check": "Original command/log/result pinned: case-02",
+      "passed": true
+    },
+    {
+      "check": "Original command/log/result pinned: case-03",
+      "passed": true
+    },
+    {
+      "check": "Original command/log/result pinned: case-04",
+      "passed": true
+    },
+    {
+      "check": "Known predecessor pin sourceBeforeSha256",
+      "passed": true
+    },
+    {
+      "check": "Known predecessor pin sourceAfterSha256",
+      "passed": true
+    },
+    {
+      "check": "Known predecessor pin resultSha256",
+      "passed": true
+    },
+    {
+      "check": "Known predecessor pin settlementSha256",
+      "passed": true
+    },
+    {
+      "check": "Known predecessor pin planSha256",
+      "passed": true
+    },
+    {
+      "check": "Unchanged helper pin qualification-run.mjs",
+      "passed": true
+    },
+    {
+      "check": "Unchanged helper pin release-evidence.mjs",
+      "passed": true
+    },
+    {
+      "check": "Unchanged helper pin native.mjs",
+      "passed": true
+    },
+    {
+      "check": "Original accounting pin case-01",
+      "passed": true
+    },
+    {
+      "check": "Original accounting pin case-02",
+      "passed": true
+    },
+    {
+      "check": "Original accounting pin case-03",
+      "passed": true
+    },
+    {
+      "check": "Original accounting pin case-04",
+      "passed": true
+    },
+    {
+      "check": "Only grant clean to M; workflow existing M preserved in prior evidence",
+      "passed": true
+    },
+    {
+      "check": "Original source-before and after identities/inputs unchanged",
+      "passed": true
+    },
+    {
+      "check": "Current unreviewed source candidate exact two expected base identities/modes",
+      "passed": true
+    },
+    {
+      "check": "Fresh followup output absent at preparation",
+      "passed": true
+    },
+    {
+      "check": "Three predecessor fences absent at preparation",
+      "passed": true
+    }
+  ],
+  "activation": {
+    "enabled": false,
+    "required": "Parent independently reviews runner and final source package; binds all three currently null source/review pins; integrates only exact two files; preserves this disabled config and uses a distinct active configuration. Existing failed174 artifacts and fences must not be recreated or rewritten. Run only in the established offline one-job native lane."
+  },
+  "limits": [
+    "Static text, fixed-file hashes and retained-evidence comparison only. No JavaScript evaluation or syntax command, runner invocation, test, compiler, formatter, sourceSnapshot, process/host action or root source/Progress change.",
+    "Future source package is not accepted by this preparation. Reviewed source pins remain null; source/support hashes, exact two-file delta, complete Git state, dependency and toolchain equality are rechecked before any future dispatch.",
+    "Original174 remains failed (case-03). The followup cannot erase or replace that outcome, and focused passes cannot qualify the full candidate.",
+    "Known ordinary test failure may continue only after complete exact libtest accounting and an unchanged source capture; prerequisites, compiler/unknown/interrupted outcomes stop. Final source/result and fence are retained. Actual outer completion and separate descendant settlement remain parent-owned.",
+    "Same synchronous finalization as174; interruption delivered after handlers are removed is judged by actual outer status/settlement. Exclusive synchronous writes are not an fsync durability claim."
+  ]
+}

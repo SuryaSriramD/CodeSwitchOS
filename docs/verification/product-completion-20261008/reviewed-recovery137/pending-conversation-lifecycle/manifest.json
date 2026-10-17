@@ -1,0 +1,52 @@
+{
+  "base": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+  "patchSha256": "d178f1bcb2a440563f42adfa0dbc7b3855569990605f9b3c5aac385305208d34",
+  "rustfmt": "pass",
+  "cargo": "not-run",
+  "tests": "not-run",
+  "newStorageTests": 8,
+  "dependencies": [
+    "Retained actual project lifecycle preparation for cold entry points; no implicit scan is added."
+  ],
+  "scope": [
+    "Actual Immediate TX for ordinary reservation and claim only.",
+    "Original protected ACK first; fresh current Admission and lifecycle Active/generation/revision required.",
+    "No new migration, writer authority, qualified profile, provider transport, cleanup or archive activation.",
+    "Existing outbound write, policy/account/Core and other producer atomicity are not claimed complete."
+  ],
+  "files": [
+    {
+      "path": "crates/orchestrator/src/conversation_admission.rs",
+      "baseSha256": "b328374b06fcdb249323342eb5b7c65702e6c2b1b1cecb550ea431b1800d20a3",
+      "sourceSha256": "8d64cff1c913d28c21e2b94726384d63f0e1ec34dbd513120ce8f1514d9eff2f"
+    },
+    {
+      "path": "crates/orchestrator/src/conversation_admission_tests.rs",
+      "baseSha256": "89abc76eabf3bfd2e0add095590de9746dcd8e857ad12111f17f973461e40417",
+      "sourceSha256": "ea20c2b684dce159f201d2c19f13e1156c3073c9c4cb6409725edbbca5594cf8"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts.rs",
+      "baseSha256": "d6763fec73d7e6de4d2e9b01b737cc4a040d3ce4cf0df12a81994e2906e27bfd",
+      "sourceSha256": "e859f28143cb6c5db2edbdcd1a6bda4c8d1792dfdb931f285732928432939b82"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_conversation.rs",
+      "baseSha256": null,
+      "sourceSha256": "93848987330ac0c6545c60ffc229a4422759b07cc86d9c7d3414973e5f7309fb"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_conversation_tests.rs",
+      "baseSha256": null,
+      "sourceSha256": "ad8dd8fa2121daa46827935caa9b45d74b079c24789ea35f600c713d1228f779"
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "baseSha256": "65d8f8f9e580ad00325e40d0b6ea600bc0bf4a00ca32108da1bf2bc3ced023d7",
+      "sourceSha256": "ea3ccdf0989cf4eff5ce855bcc92a198485e930080ba7795521f5999b44da355"
+    }
+  ],
+  "mechanicalRebaseOf": "5d856fb89661c5a5d8f6751cbfc33c4f2b3aa83d8b9eb319effda2030f1f3cc3",
+  "changeFromOriginal": "Only lib.rs baseline/export context changed to preserve newly integrated project-selection exports. All admission implementation/test sources byte-identical to previous package.",
+  "peerReview": "Original implementation SHA5d856fb8 independently source-reviewed by /root/review_recovery, no blocker for fixed transaction scope; cold caller package reviewed separately."
+}

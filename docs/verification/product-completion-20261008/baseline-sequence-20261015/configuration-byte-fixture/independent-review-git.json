@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "reviewer": "git_recovery",
+  "patchSha256": "c89a831b2dbf7a335aad93f2f1fbf686bdeac1ba70b1c25ecf636fc6424f5198",
+  "manifestSha256": "96640de8e7ceb0f583f07bd42ccd09f5779b1d4047457a15809794a510f0b170",
+  "result": "clear_within_source_scope",
+  "blockingFindings": [],
+  "verified": [
+    "Serialized ASCII spaces add exactly two JSON quote bytes: CONFIGURATION_BYTES-1 payload bytes gives a valid JSON string of CONFIGURATION_BYTES+1 bytes, now asserted before UPDATE. This reaches the intended size preflight while preserving SQLite json_valid.",
+    "No production change or CHECK bypass. Existing corruption helper and actual encrypted fixture remain; affected-row=1, next read InvalidInput, zero matcher counters, unchanged command count and both initial fresh reads remain.",
+    "Exact source/base/dependency/failure-log hashes match. Strict git apply --check --whitespace=error-all passed. The prior failure remains in native150 evidence; this source review does not claim runtime success."
+  ],
+  "validation": {
+    "cargoRun": false,
+    "runtimeRun": false,
+    "rootEdited": false,
+    "strictApplyCheck": "pass",
+    "hashes": "pass"
+  },
+  "reviewedFiles": [
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_configuration_recipe_tests.rs",
+      "beforeSha256": "cb292eaf6c46293d07d233f0b2df6af0ee295906af54407f758bccd2610f81b8",
+      "afterSha256": "72844876ff42632604f8987d6916610e408a2f6085880d2643abc815ce0e1ede",
+      "rootMatchesBefore": true
+    }
+  ]
+}

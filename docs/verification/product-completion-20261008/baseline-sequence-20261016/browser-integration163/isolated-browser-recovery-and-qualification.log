@@ -1,0 +1,44 @@
+✔ never-settling optimizer_scan retains failure and admits no later navigation (1.695042ms)
+✔ never-settling optimizer_processing retains failure and admits no later navigation (0.11875ms)
+✔ a delayed timer cannot admit work or accept a late successful resolution (0.147209ms)
+✔ late optimizer rejection stays observed after timeout (0.185208ms)
+✔ timely stages retain real ordering and the page facade refuses work after a caught timeout (0.361ms)
+✔ late acquired resources remain owned and close exactly once (0.349375ms)
+✔ expiry before the acquisition microtask prevents creation altogether (0.115084ms)
+✔ never-settling and rejected cleanup stay explicit instead of becoming closed (0.169875ms)
+✔ failure checkpoints persist independently and refuse replacement (10.91625ms)
+✔ checkpoint rejection and pending final capture do not hide timeout or leak a rejection (0.249458ms)
+✔ owner preserves successful finalization but requires actual child close (0.413459ms)
+✔ deadline cannot be reset by stage or duplicate begin; stop requests never certify settlement (0.278917ms)
+✔ wrong-token messages cannot disarm startup and clean child exit cannot imply descendant settlement (0.097125ms)
+✔ owner retains failure when checkpoint storage rejects and rejects late zero exit (0.101625ms)
+✔ unresponsive checkpoint storage is bounded before exact-child stop attempts (0.193458ms)
+✔ finalization has a separate bound and cannot reopen acceptance after finish (0.127958ms)
+✔ known scenario failures are checkpointed before a never-settling closer (4.700792ms)
+✔ pre-cleanup failures cover the existing acceptance conditions without accepting or changing them (0.646708ms)
+✔ late acquisition waits for the bounded checkpoint barrier before close (0.15475ms)
+✔ owner interruption remains unresolved even when finalization and child exit finish cleanly (0.09225ms)
+✔ owner retains uncertainty for missing and negative terminal exit status (0.1015ms)
+✔ only known, distinct suites are selected; serial native includes desktop and retains all failures (0.686416ms)
+✔ minimum-compiler compilation is an explicit locked suite with no inferred test pass (0.542916ms)
+✔ native selection requires completed passing cases; empty, missing and ignored-only output fail (15.182875ms)
+✔ mixed Rust targets retain all passed and ignored counts without treating empty targets as acceptance (2.052291ms)
+✔ failed native summaries or unsafe counts cannot pass even when the child claims success (5.787166ms)
+✔ a genuine passing native summary never overrides process failure or interruption (3.799541ms)
+✔ records all independent results, hashes logs, and refuses to overwrite a prior attempt (3.130208ms)
+✔ source drift stops subsequent commands and prevents passing qualification (1.982542ms)
+✔ interruption cannot become success even if the child reports exit zero (1.893583ms)
+✔ signal before startup runs no command and records explicit not-run results (1.463ms)
+✔ preserves in-progress evidence if recorder fails before a completed result (1.123625ms)
+✔ rejects source paths and parent symlink redirection before executing (0.838625ms)
+✔ actual child records stdout/stderr, nonzero exit and startup failure without a shell (57.4575ms)
+✔ unsettled editor browser ownership stops later suites without changing failure or source evidence (19.185375ms)
+✔ settled ordinary editor browser assertion failure remains failed while independent suites can run (2.157ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 228.222292

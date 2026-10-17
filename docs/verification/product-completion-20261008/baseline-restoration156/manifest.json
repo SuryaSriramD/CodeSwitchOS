@@ -1,0 +1,97 @@
+{
+  "kind": "restoration-and-fixture-integration-evidence",
+  "files": [
+    {
+      "path": "device-loss/blocked-audit.json",
+      "bytes": 1007,
+      "sha256": "6b2a7afe2300532a22565b969103d000852215dab4dc1a1e5fdf8e1469b67794"
+    },
+    {
+      "path": "device-loss/disk-arbitration-observation.json",
+      "bytes": 461,
+      "sha256": "3babedf78277aae4148328a3bde91407b4e0d039d2991fa7eb4dca4715c62b0c"
+    },
+    {
+      "path": "device-loss/diskutil-external-unrestricted.plist",
+      "bytes": 1065,
+      "sha256": "1a61ff3f4e24be06f211d9f30bff2e5dc469c9981823493c5d14ba44f8551c35"
+    },
+    {
+      "path": "device-loss/diskutil-external-unrestricted.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "device-loss/diskutil-external.plist",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "device-loss/diskutil-external.stderr",
+      "bytes": 203,
+      "sha256": "2374e28f61a1ab9e76bbc1f72178ff880d59c566fea05511ad2cf8c2d52567f6"
+    },
+    {
+      "path": "device-loss/incident-manifest.json",
+      "bytes": 2619,
+      "sha256": "fca2a052a332f0f4a3bc15b8eaf11db1144518df8675325bff54a62ca60fefc2"
+    },
+    {
+      "path": "device-loss/known-native-process-observation.json",
+      "bytes": 189,
+      "sha256": "1dafc86db35f0c59dc85dd8b0b31ddd933e23567e87a7e6e9c7f5257d5565ccb"
+    },
+    {
+      "path": "device-loss/pending-mount-observation.json",
+      "bytes": 333,
+      "sha256": "af74aefcdcc1ba798a44c9faf0a5adeb076e132352e986eb2bcff1b066400424"
+    },
+    {
+      "path": "device-loss/read-only-mount-result.json",
+      "bytes": 471,
+      "sha256": "14e1fa120179bf5489134655d89c6d43bb4a9160144b2724e67a041c187d68dc"
+    },
+    {
+      "path": "device-loss/termination.json",
+      "bytes": 860,
+      "sha256": "bdcd7efdbe7d1260f2552d2749dcb8df63b76a65874bece48c56c54f825301be"
+    },
+    {
+      "path": "device-loss/volume-info-before-mount.plist",
+      "bytes": 2365,
+      "sha256": "5e686e227d8328df6797fafb622805ff7fdf16e0860084fd290e3c51e32137f3"
+    },
+    {
+      "path": "integration.json",
+      "bytes": 1155,
+      "sha256": "81035de9471bc18318cfedd9030c8ebe56be858896684adcd9b74d541d5c8327"
+    },
+    {
+      "path": "native156-readiness.json",
+      "bytes": 11571,
+      "sha256": "a65c79c80d2b99e67bb4057a8b3dad456216cb07aa2dad9d2ca527a219f96ae1"
+    },
+    {
+      "path": "observations.json",
+      "bytes": 1081,
+      "sha256": "2c6d23713bdd6d95e9ceec1ac9191ed235cc0df453ed36355c5eefded13dfe53"
+    },
+    {
+      "path": "qualification155-audit.json",
+      "bytes": 25036,
+      "sha256": "087a48bc692406b20e6fb85912b56bd255372ba117830a8da385e5d08ebe9448"
+    },
+    {
+      "path": "source-after-restoration.json",
+      "bytes": 545824,
+      "sha256": "7564e27cd54fccca578ff2b36a5a2628a5885fb076b7e92ed400c85d503dcc00"
+    },
+    {
+      "path": "source-verification.json",
+      "bytes": 585,
+      "sha256": "ea34ce1d038b6ba56dcf6d435df7f3d14ef43f7735f1e401bcf374b5332d1270"
+    }
+  ],
+  "qualification155OriginalDirectoryUnmodified": true,
+  "native156ResultsStoredSeparately": true
+}

@@ -1,0 +1,10 @@
+{
+  "at": "2026-10-17T06:50:50.084433+00:00",
+  "scope": "Only enabled plus five original169 evidence fields changed from independently reviewed disabled config",
+  "configSha256": "de05c616c8faf0f2c95667668ed4c5734497c5b7b102ecb3825f48100a764a92",
+  "runnerSha256": "a5ef5c48d14f20101e018c88894a6b7286c411ac9202a8f39867b39c75e2e080",
+  "reviewSha256": "b05ee89e68a59bf43ddb918c8dc23cdb3e668d52b68397c0a86de831a2787225",
+  "formatPassed": true,
+  "sourceAfterImagesMatchReview": true,
+  "runtimeStarted": false
+}

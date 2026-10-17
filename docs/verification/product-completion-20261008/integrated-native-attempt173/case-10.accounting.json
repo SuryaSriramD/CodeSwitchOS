@@ -1,0 +1,21 @@
+{
+  "complete": true,
+  "outcome": {
+    "name": "native_activity::external_grant::tests::unknown_setup_closed_admission_and_ledger_contention_refuse_without_backend_wait",
+    "status": "ok",
+    "startLine": 34,
+    "statusLine": 34
+  },
+  "summary": {
+    "line": 36,
+    "status": "ok",
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "measured": 0,
+    "filtered": 1515,
+    "duration": "0.05s"
+  },
+  "diagnostics": [],
+  "rawLogUnmodified": true
+}

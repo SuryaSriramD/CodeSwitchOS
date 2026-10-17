@@ -1,0 +1,395 @@
+--- a/crates/orchestrator/tests/admission.rs
++++ b/crates/orchestrator/tests/admission.rs
+@@ -20,6 +20,8 @@
+ };
+ use uuid::Uuid;
+ 
++#[path = "admission/census_allowance.rs"]
++mod census_allowance;
+ #[path = "support/runtime_policy.rs"]
+ mod policy_fixture;
+ #[path = "support/provider_current.rs"]
+--- a/crates/orchestrator/tests/admission/tool_approvals.rs
++++ b/crates/orchestrator/tests/admission/tool_approvals.rs
+@@ -1312,6 +1312,11 @@
+             super::native_dispatch::delivery(&f, &p).record.state,
+             ContextDeliveryState::Queued
+         );
++        if choice == ToolDecision::ApproveOnce {
++            // The final current read needs this Store's proof after the revoke.
++            // All original live transport/effect assertions above must pass first.
++            inspect_after_independent_fixture_write(&f);
++        }
+         assert_eq!(f.admission().snapshot().unwrap().attempts.len(), 1);
+     }
+ }
+@@ -1676,25 +1681,8 @@
+ // a positive scope context/write. No old owner or historical receipt supplies it.
+ fn inspect_positive_scope_context(f: &Fixture, service: &CoordinatorService) {
+     assert!(service.connections().is_err());
+-    provider_fixture::warm_provider(service, &f.session);
+-    let mut admission = service
+-        .prepare_admission_current_inspection(&f.session)
+-        .unwrap()
+-        .unwrap();
+-    let mut complete = admission.progress().complete;
+-    for _ in 0..1000 {
+-        if complete {
+-            break;
+-        }
+-        complete = service
+-            .advance_admission_current_inspection(&f.session, &mut admission)
+-            .unwrap()
+-            .complete;
+-    }
+-    assert!(
+-        complete,
+-        "original scope admission inspection did not complete"
+-    );
++    super::census_allowance::warm_provider_for_fixture(service, &f.session, &f.path(), &KEY);
++    super::census_allowance::warm_admission_for_fixture(service, &f.session, &f.path(), &KEY);
+ }
+ 
+ // Independent fixture mutations invalidate this Store's private current proof.
+@@ -1709,7 +1697,7 @@
+             Err(codeswitch_storage::Error::RequestClaimArchiveUnavailable)
+         ));
+     }
+-    provider_fixture::warm_store(&f.store);
++    let _ = super::census_allowance::warm_store_for_fixture(&f.store, &f.path(), &KEY);
+ }
+ 
+ pub(super) fn save_scope(
+@@ -1775,7 +1763,7 @@
+     // refreshes the original Store's proof.
+     drop(service);
+     assert!(f.admission().snapshot().is_err());
+-    provider_fixture::warm_store(&f.store);
++    let _ = super::census_allowance::warm_store_for_fixture(&f.store, &f.path(), &KEY);
+     receipt
+ }
+ fn change_scope(
+--- /dev/null
++++ b/crates/orchestrator/tests/admission/census_allowance.rs
+@@ -0,0 +1,321 @@
++//! Test-fixture effort bounds only. Counts never establish currentness or
++//! replace the original native inspection, its source stamp or per-page budget.
++use codeswitch_orchestrator::{execution::CoreSession, service::CoordinatorService};
++use codeswitch_storage::{NativeNamespaceCurrentProgress, NativeNamespaceSelection, Store};
++use rusqlite::{Connection, OpenFlags, TransactionBehavior};
++use std::path::Path;
++
++#[derive(Debug, PartialEq, Eq)]
++struct FixtureAllowance {
++    originals: u64,
++    physical_rows: u64,
++    advances: usize,
++}
++
++fn allowance(path: &Path, key: &[u8; 32]) -> FixtureAllowance {
++    let mut connection = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)
++        .expect("open exact disposable census fixture read-only");
++    let encoded: String = key.iter().map(|byte| format!("{byte:02x}")).collect();
++    connection
++        .pragma_update(None, "key", format!("x'{encoded}'"))
++        .expect("unlock exact disposable census fixture");
++    let transaction = connection
++        .transaction_with_behavior(TransactionBehavior::Deferred)
++        .expect("begin read-only census count snapshot");
++    let originals: u64 = transaction
++        .query_row(
++            "SELECT COUNT(*) FROM commands WHERE projection_key=?1",
++            ["execution.continuity.head.v1"],
++            |row| row.get(0),
++        )
++        .expect("count protected original rows");
++    let mut physical_rows = 0u64;
++    for table in [
++        "commands",
++        "data_inventory_commits",
++        "data_inventory_records",
++        "projections",
++        "events",
++        "outbox",
++        "event_search",
++        "data_inventory_references",
++    ] {
++        let count: u64 = transaction
++            .query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |row| {
++                row.get(0)
++            })
++            .expect("count fixed physical census surface");
++        physical_rows = physical_rows
++            .checked_add(count)
++            .expect("fixture census physical count overflow");
++    }
++    let advances = usize::try_from(
++        originals
++            .checked_add(physical_rows)
++            .and_then(|count| count.checked_add(1))
++            .expect("fixture census allowance overflow"),
++    )
++    .expect("fixture census allowance exceeds loop type");
++    // Release this snapshot before advancing the retained native owner. Its own
++    // source stamp must reject any intervening write; this count grants nothing.
++    transaction
++        .commit()
++        .expect("finish read-only census counts");
++    FixtureAllowance {
++        originals,
++        physical_rows,
++        advances,
++    }
++}
++
++pub(super) fn warm_provider_for_fixture(
++    service: &CoordinatorService,
++    core: &CoreSession,
++    path: &Path,
++    key: &[u8; 32],
++) {
++    let mut original = service
++        .prepare_provider_connection_inspection(core)
++        .unwrap()
++        .unwrap();
++    let bound = allowance(path, key);
++    for _ in 0..bound.advances {
++        if original.progress().complete {
++            break;
++        }
++        let before = original.progress();
++        service
++            .advance_provider_connection_inspection(core, &mut original)
++            .unwrap_or_else(|error| {
++                panic!("original fixture provider census refused after {before:?}: {error:?}")
++            });
++    }
++    let progress = original.progress();
++    assert!(
++        progress.complete && !progress.interrupted,
++        "original fixture provider census exhausted {bound:?}: {progress:?}"
++    );
++}
++
++pub(super) fn warm_admission_for_fixture(
++    service: &CoordinatorService,
++    core: &CoreSession,
++    path: &Path,
++    key: &[u8; 32],
++) {
++    let mut original = service
++        .prepare_admission_current_inspection(core)
++        .unwrap()
++        .unwrap();
++    let bound = allowance(path, key);
++    for _ in 0..bound.advances {
++        if original.progress().complete {
++            break;
++        }
++        let before = original.progress();
++        service
++            .advance_admission_current_inspection(core, &mut original)
++            .unwrap_or_else(|error| {
++                panic!("original fixture admission census refused after {before:?}: {error:?}")
++            });
++    }
++    let progress = original.progress();
++    assert!(
++        progress.complete && !progress.interrupted,
++        "original fixture admission census exhausted {bound:?}: {progress:?}"
++    );
++}
++
++pub(super) fn warm_store_for_fixture(
++    store: &Store,
++    path: &Path,
++    key: &[u8; 32],
++) -> Vec<NativeNamespaceCurrentProgress> {
++    let gate = store.dispatch_guard().unwrap();
++    let mut completed = Vec::with_capacity(2);
++    for selection in [
++        NativeNamespaceSelection::ProviderConnections,
++        NativeNamespaceSelection::Admission,
++    ] {
++        let mut original = store
++            .prepare_native_namespace_current_with_dispatch(&gate, selection)
++            .unwrap()
++            .unwrap();
++        let bound = allowance(path, key);
++        for _ in 0..bound.advances {
++            if original.progress().complete {
++                break;
++            }
++            let before = original.progress();
++            store
++                .advance_native_namespace_current_with_dispatch(&gate, &mut original)
++                .unwrap_or_else(|error| {
++                    panic!("original fixture namespace census refused after {before:?}: {error:?}")
++                });
++        }
++        let progress = original.progress();
++        assert!(
++            progress.complete && !progress.interrupted,
++            "original fixture namespace census exhausted {bound:?}: {progress:?}"
++        );
++        completed.push(progress);
++    }
++    completed
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use codeswitch_storage::{CommitInventory, NewEvent, RetainedApplicationLock};
++    use serde_json::json;
++    use uuid::Uuid;
++
++    const KEY: [u8; 32] = [181; 32];
++
++    fn large_fixture() -> (tempfile::TempDir, RetainedApplicationLock, Store) {
++        let directory = crate::provider_fixture::directory();
++        let (service, _, lock) =
++            crate::provider_fixture::service(directory.path(), &KEY, CoordinatorService::new);
++        drop(service);
++        let path = directory.path().join("projects.db");
++        let writer = Store::open(&path, &KEY).unwrap();
++        let project = Uuid::new_v4().to_string();
++        // Many small authenticated originals exceed the old page allowance
++        // without making each physical-row check decode a huge event batch.
++        for revision in 1..=64 {
++            writer
++                .commit_with_inventory(
++                    "fixture.census.allowance.v1",
++                    revision - 1,
++                    &format!("fixture-census-allowance-{revision}"),
++                    &json!({"revision":revision}),
++                    &[NewEvent::new(
++                        &project,
++                        "fixtureCensusEvidence",
++                        json!({"revision":revision}),
++                    )],
++                    &[],
++                    &[],
++                    &CommitInventory::project(&project, 1),
++                )
++                .unwrap();
++        }
++        drop(writer);
++        let cold = Store::open(&path, &KEY).unwrap();
++        (directory, lock, cold)
++    }
++
++    #[test]
++    fn fixture_sized_census_completes_beyond_default_thousand_pages() {
++        let (directory, _lock, cold) = large_fixture();
++        let path = directory.path().join("projects.db");
++        let before = allowance(&path, &KEY);
++        assert!(before.advances > 1000);
++        let completed = warm_store_for_fixture(&cold, &path, &KEY);
++        assert_eq!(completed.len(), 2);
++        assert!(completed[0].original_records + completed[0].physical_rows > 1000);
++        assert!(completed.iter().all(|p| p.complete && !p.interrupted));
++        for selection in [
++            NativeNamespaceSelection::ProviderConnections,
++            NativeNamespaceSelection::Admission,
++        ] {
++            assert!(cold
++                .read_native_namespace_current(selection)
++                .unwrap()
++                .is_some());
++        }
++        assert_eq!(allowance(&path, &KEY), before);
++    }
++
++    #[test]
++    fn allowance_minus_one_is_incomplete_until_the_original_final_advance() {
++        let (directory, _lock, cold) = large_fixture();
++        let gate = cold.dispatch_guard().unwrap();
++        let mut original = cold
++            .prepare_native_namespace_current_with_dispatch(
++                &gate,
++                NativeNamespaceSelection::Admission,
++            )
++            .unwrap()
++            .unwrap();
++        assert!(!original.progress().complete);
++        let bound = allowance(&directory.path().join("projects.db"), &KEY);
++        assert!(bound.advances > 1000 && bound.physical_rows > 0);
++        for _ in 0..bound.advances - 1 {
++            let progress = cold
++                .advance_native_namespace_current_with_dispatch(&gate, &mut original)
++                .unwrap();
++            assert!(!progress.complete && !progress.interrupted);
++        }
++        let before = original.progress();
++        assert_eq!(before.original_records, bound.originals);
++        assert_eq!(before.physical_rows, bound.physical_rows);
++        assert!(matches!(
++            cold.read_native_namespace_current_with_dispatch(
++                &gate,
++                NativeNamespaceSelection::Admission
++            ),
++            Err(codeswitch_storage::Error::RequestClaimArchiveUnavailable)
++        ));
++        let final_progress = cold
++            .advance_native_namespace_current_with_dispatch(&gate, &mut original)
++            .unwrap();
++        assert!(final_progress.complete && !final_progress.interrupted);
++        assert_eq!(final_progress.original_records, before.original_records);
++        assert_eq!(final_progress.physical_rows, before.physical_rows);
++        assert!(cold
++            .read_native_namespace_current_with_dispatch(&gate, NativeNamespaceSelection::Admission)
++            .unwrap()
++            .is_some());
++    }
++
++    #[test]
++    fn frozen_allowance_cannot_recover_an_original_interrupted_by_a_source_write() {
++        let (directory, _lock, cold) = large_fixture();
++        let path = directory.path().join("projects.db");
++        let mut original = {
++            let gate = cold.dispatch_guard().unwrap();
++            cold.prepare_native_namespace_current_with_dispatch(
++                &gate,
++                NativeNamespaceSelection::Admission,
++            )
++            .unwrap()
++            .unwrap()
++        };
++        let bound = allowance(&path, &KEY);
++        assert!(bound.advances > 1000);
++        let writer = Store::open(&path, &KEY).unwrap();
++        let project = Uuid::new_v4().to_string();
++        let result = writer
++            .commit_with_inventory(
++                "fixture.census.concurrent.v1",
++                0,
++                "fixture-census-source-write",
++                &json!({"revision":1}),
++                &[],
++                &[],
++                &[],
++                &CommitInventory::project(&project, 0),
++            )
++            .unwrap();
++        assert_eq!(result.revision, 1);
++        assert!(!result.duplicate);
++        drop(writer);
++        let gate = cold.dispatch_guard().unwrap();
++        assert!(matches!(
++            cold.advance_native_namespace_current_with_dispatch(&gate, &mut original),
++            Err(codeswitch_storage::Error::IntegrityFailed)
++        ));
++        assert!(original.progress().interrupted && !original.progress().complete);
++        assert!(cold
++            .advance_native_namespace_current_with_dispatch(&gate, &mut original)
++            .is_err());
++        assert!(matches!(
++            cold.read_native_namespace_current_with_dispatch(
++                &gate,
++                NativeNamespaceSelection::Admission
++            ),
++            Err(codeswitch_storage::Error::RequestClaimArchiveUnavailable)
++        ));
++    }
++}

@@ -1,0 +1,41 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "test",
+    "src/ProjectHistory.test.tsx",
+    "src/OfflineBackup.test.tsx",
+    "src/IntegrationCandidates.test.tsx",
+    "src/ContextPreview.test.tsx"
+  ],
+  "startedAt": "2026-10-15T13:27:01.441Z",
+  "finishedAt": "2026-10-15T13:29:31.788Z",
+  "durationMs": 150346,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "fileCoverage": [
+    {
+      "file": "src/ProjectHistory.test.tsx",
+      "observed": true
+    },
+    {
+      "file": "src/OfflineBackup.test.tsx",
+      "observed": true
+    },
+    {
+      "file": "src/IntegrationCandidates.test.tsx",
+      "observed": true
+    },
+    {
+      "file": "src/ContextPreview.test.tsx",
+      "observed": true
+    }
+  ],
+  "passedTests": 64,
+  "logSha256": "2ce5f55ba0fd17b5adc4834e90bdb9f8fefcb9ef4506f1027a3639b46e7bbb47",
+  "status": "passed",
+  "limitations": "Focused source tests only; full application, native and installed candidate acceptance remain open."
+}

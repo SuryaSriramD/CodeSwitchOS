@@ -1,0 +1,26 @@
+{
+  "at": "2026-10-17T11:25:11.543Z",
+  "attempted": true,
+  "command": [
+    "/usr/bin/osascript",
+    "-l",
+    "AppleScript",
+    "-s",
+    "e",
+    "-e",
+    "do shell script \"/sbin/ifconfig lo0 inet 127.0.0.2 netmask 0xffffffff alias\" with administrator privileges with prompt \"CodeSwitchOS: temporarily add 127.0.0.2/32 for the approved local tests.\""
+  ],
+  "outcome": {
+    "exitCode": 0,
+    "signal": null,
+    "interrupted": false
+  },
+  "signals": [],
+  "interrupted": false,
+  "knownTerminalOutcome": true,
+  "aliasOwnershipEstablished": false,
+  "testsExecuted": false,
+  "activityFenceRetained": true,
+  "limitation": "Parent must independently settle this original owner and verify the sole interface delta before accepting ownership or running tests. Never replay an attempted add.",
+  "logSha256": "6f42442c04466a6b67c9d448fbd27ba98b7568c30e8f2fd04d57120ef8d9af1e"
+}

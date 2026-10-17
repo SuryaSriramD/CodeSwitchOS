@@ -1,0 +1,57 @@
+{
+  "scope": "BASE-03 measured group G fresh artifact-dependency inventory correction",
+  "patch": "changes.patch",
+  "patchSha256": "3d2096bc790be421ec87daf90765b50781e1c9fd007b641942aa532babab350e",
+  "designSha256": "40ddf1299c1ca617809ba73de3619e2062c8a899c793cc11aa7b7d8ade0a43ce",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/artifact_dependencies_ledger.rs",
+      "beforeSha256": "5e8b186a83757078d73d83537dea180f82192e8b14112bd8acfb10c3d28f2b4c",
+      "afterSha256": "1f87d2552d9e3fc3cc604f029fc97747559dacc695d445f6c2dcdabca2136c3a",
+      "beforeExists": true,
+      "rootMatchesBefore": true
+    },
+    {
+      "path": "crates/orchestrator/src/artifact_consumption_tests.rs",
+      "beforeSha256": "cb81d8e042c36c7aabd3da20e005edbeb9723c4a5509d7ec9c6546ef19d2d5c0",
+      "afterSha256": "54cc73e56abb76554c634e4a31c1100abe69fefd42b15d887134da7ac2c0bedb",
+      "beforeExists": true,
+      "rootMatchesBefore": true
+    },
+    {
+      "path": "crates/orchestrator/src/artifact_dependencies_inventory_tests.rs",
+      "beforeSha256": null,
+      "afterSha256": "2048abe6606851d7874ec731e8acbe1bccdf14d8a4c627934e31d664d9d6e151",
+      "beforeExists": false,
+      "rootMatchesBefore": true
+    }
+  ],
+  "constraints": {
+    "rootSourceEdited": false,
+    "cargoRun": false,
+    "runtimeTestsRun": false,
+    "migration": false,
+    "legacyBackfill": false,
+    "censusBypass": false,
+    "universalLifecycleFenceClaimed": false
+  },
+  "sourceChecks": {
+    "rustfmt": "pass",
+    "applyCheck": "pass",
+    "independentReview": "source clear; no runtime qualification"
+  },
+  "focusedQualification": [
+    "artifact_consumption::dependency_inventory",
+    "artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease"
+  ],
+  "limitations": [
+    "Legacy original receipt path unchanged; legacy records lacking inventory remain explicit Unmapped blockers after a fresh owned head.",
+    "New resource references are logical lineage only, not physical blob ownership or cleanup authority.",
+    "Existing guards remain; universal lifecycle write-fence activation is not part of this baseline repair.",
+    "No runtime or repaired-census claim until lead runs integrated checks."
+  ],
+  "independentReview": {
+    "path": "independent-review-git.json",
+    "sha256": "d8feccd8460d772b1ba9058a3e37478037d458b94851a98899f457cf3f778046"
+  }
+}

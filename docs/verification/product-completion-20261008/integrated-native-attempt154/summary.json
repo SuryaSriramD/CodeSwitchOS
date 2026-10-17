@@ -1,0 +1,176 @@
+{
+  "scope": "Active step1 BASE-03: closed physical-only census cohorts, exact desktop lifecycle and provider/admission preparation, differential and corruption/budget controls. Original navigation20s and source3s deadlines/assertions unchanged. Endpoint/full candidate/installed gates remain open.",
+  "status": "passed",
+  "sourceStable": true,
+  "suites": [
+    {
+      "name": "format",
+      "status": "passed",
+      "durationMs": 3664,
+      "sourceStable": true,
+      "filterCoverage": []
+    },
+    {
+      "name": "clippy",
+      "status": "passed",
+      "durationMs": 143316,
+      "sourceStable": true,
+      "filterCoverage": []
+    },
+    {
+      "name": "minimum-rust",
+      "status": "passed",
+      "durationMs": 108350,
+      "sourceStable": true,
+      "filterCoverage": []
+    },
+    {
+      "name": "storage-census-and-authentication",
+      "status": "passed",
+      "durationMs": 130884,
+      "sourceStable": true,
+      "filterCoverage": [
+        {
+          "filter": "execution_receipts::",
+          "selected": 166
+        },
+        {
+          "filter": "namespace_initialization::",
+          "selected": 93
+        },
+        {
+          "filter": "evidence_read_budget::tests::",
+          "selected": 10
+        }
+      ],
+      "tests": {
+        "passed": 269,
+        "failed": 0,
+        "ignored": 0
+      },
+      "failedCases": []
+    },
+    {
+      "name": "orchestrator-selection-lifecycle",
+      "status": "passed",
+      "durationMs": 117382,
+      "sourceStable": true,
+      "filterCoverage": [
+        {
+          "filter": "service::projects::selection::tests::",
+          "selected": 9
+        },
+        {
+          "filter": "project_lifecycle::current::tests::",
+          "selected": 7
+        }
+      ],
+      "tests": {
+        "passed": 16,
+        "failed": 0,
+        "ignored": 0
+      },
+      "failedCases": []
+    },
+    {
+      "name": "integration-admission-recovery-and-navigation",
+      "status": "passed",
+      "durationMs": 396434,
+      "sourceStable": true,
+      "filterCoverage": [
+        {
+          "filter": "census_allowance::tests::",
+          "selected": 3
+        },
+        {
+          "filter": "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+          "selected": 1
+        }
+      ],
+      "tests": {
+        "passed": 8,
+        "failed": 0,
+        "ignored": 0
+      },
+      "failedCases": []
+    },
+    {
+      "name": "orchestrator-source-controls",
+      "status": "passed",
+      "durationMs": 79812,
+      "sourceStable": true,
+      "filterCoverage": [
+        {
+          "filter": "experiment_workspace::native::positive_control::tests::fixed_real_runner_control_has_exact_full_native_stream_and_no_input_or_authority_changes",
+          "selected": 1
+        },
+        {
+          "filter": "experiment_workspace::native::positive_control::tests::post_read_stop_and_file_substitution_are_rechecked_before_spawn",
+          "selected": 1
+        },
+        {
+          "filter": "experiment_workspace::native::positive_control::tests::deadline_uses_original_sticky_token_and_cannot_be_reset_by_claim_ack_retry",
+          "selected": 1
+        },
+        {
+          "filter": "experiment_workspace::native::restricted_canary::tests::original_owner_fixed_sequence_has_actual_pipe_receipts_eof_and_outer_terminal_only",
+          "selected": 1
+        },
+        {
+          "filter": "experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof",
+          "selected": 1
+        },
+        {
+          "filter": "experiment_workspace::native::restricted_canary::tests::live_source_",
+          "selected": 3
+        },
+        {
+          "filter": "experiment_workspace::native::restricted_canary::tests::expired_original_stage_budget_never_spawns_or_rearms",
+          "selected": 1
+        }
+      ],
+      "tests": {
+        "passed": 9,
+        "failed": 0,
+        "ignored": 0
+      },
+      "failedCases": []
+    }
+  ],
+  "totals": {
+    "passed": 302,
+    "failed": 0,
+    "ignored": 0
+  },
+  "notRun": [],
+  "navigationTiming": {
+    "firstRefreshMs": 3264.267,
+    "projectOpenMs": 8780.778,
+    "secondRefreshMs": 3470.535,
+    "secondAvailabilityElapsedMs": 15681.336,
+    "originalApprovalSeconds": 20,
+    "decisionComplete": true,
+    "responsePrepared": true
+  },
+  "limits": [
+    "Focused source qualification only; five separate endpoint failures remain open.",
+    "No full workspace, application, installed, live-provider or later-step acceptance.",
+    "Original tests, assertions and deadlines retained; sampling disabled."
+  ]
+}

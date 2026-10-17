@@ -1,0 +1,1455 @@
+--- a/crates/storage/src/execution_receipts_desktop_project.rs
++++ b/crates/storage/src/execution_receipts_desktop_project.rs
+@@ -2,6 +2,8 @@
+ //! only a completed native current inspection can support a fresh transition.
+ //! Neither path issues Core, provider, repository-write or inference authority.
+ use super::*;
++#[path = "execution_receipts_desktop_selection.rs"]
++pub(crate) mod selection;
+ const ACTIVE: &str = "desktop.active-project.v1";
+ const CATALOG: &str = "desktop.project-catalog.v1";
+ const MAX_PROJECTS: usize = 64;
+--- /dev/null
++++ b/crates/storage/src/execution_receipts_desktop_selection.rs
+@@ -0,0 +1,614 @@
++//! Fixed project catalogue selection metadata. No arbitrary namespace writes,
++//! repository effects, reviewer inference or new Core authority are admitted.
++use super::*;
++use crate::{
++    NativeDesktopSelectionInspection, NativeDesktopSelectionRead, NativeProjectLifecycleRead,
++    NativeProjectLifecycleState,
++};
++use std::{
++    sync::atomic::{AtomicBool, Ordering},
++    time::Instant,
++};
++
++pub struct NativeDesktopSelectionTransition<'a> {
++    pub source: &'a NativeDesktopSelectionInspection,
++    pub command: &'a str,
++    pub value: &'a Value,
++    pub events: &'a [NewEvent],
++    pub updates: &'a [ProjectionUpdate],
++    pub guards: &'a [ProjectionGuard],
++    pub inventory: &'a CommitInventory,
++    pub lifecycles: &'a [NativeProjectLifecycleRead],
++    pub stopped: &'a AtomicBool,
++    pub deadline: Instant,
++}
++fn keys(value: &Value, required: &[&str], optional: &[&str]) -> Result<()> {
++    let object = value.as_object().ok_or(Error::IntegrityFailed)?;
++    if required.iter().any(|key| !object.contains_key(*key))
++        || object
++            .keys()
++            .any(|key| !required.contains(&key.as_str()) && !optional.contains(&key.as_str()))
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    Ok(())
++}
++fn number(value: &Value, field: &str) -> Result<u64> {
++    value
++        .get(field)
++        .and_then(Value::as_u64)
++        .ok_or(Error::IntegrityFailed)
++}
++fn text<'a>(value: &'a Value, field: &str) -> Result<&'a str> {
++    value
++        .get(field)
++        .and_then(Value::as_str)
++        .ok_or(Error::IntegrityFailed)
++}
++fn catalog_projects(value: &Value) -> Result<BTreeMap<String, Value>> {
++    let mut projects = BTreeMap::new();
++    let mut roots = BTreeSet::new();
++    for name in ["projects", "removedProjects"] {
++        let Some(values) = value.get(name) else {
++            if name == "removedProjects" {
++                continue;
++            }
++            return Err(Error::IntegrityFailed);
++        };
++        for (id, value) in values.as_object().ok_or(Error::IntegrityFailed)? {
++            keys(value, &["id", "rootPath", "name", "createdAt"], &[])?;
++            let (actual, root) = project(value)?;
++            if actual != id
++                || !roots.insert(root.to_owned())
++                || projects.insert(id.clone(), value.clone()).is_some()
++                || projects.len() > MAX_PROJECTS
++            {
++                return Err(Error::IntegrityFailed);
++            }
++        }
++    }
++    Ok(projects)
++}
++fn catalog_attribution(value: &Value) -> Result<InventoryAttribution> {
++    let projects = catalog_projects(value)?;
++    let mut resources = BTreeMap::new();
++    for value in projects.values() {
++        for resource in attribution(value)?.resources {
++            resources.insert(resource.identity.clone(), resource);
++        }
++    }
++    Ok(InventoryAttribution {
++        ownership: InventoryOwnership {
++            application: true,
++            projects: projects.into_keys().collect(),
++        },
++        resources: resources.into_values().collect(),
++    })
++}
++fn catalog_shape<'a>(projection: &'a Projection, command: &str) -> Result<&'a Value> {
++    let value = &projection.value;
++    keys(
++        value,
++        &[
++            "revision",
++            "commandId",
++            "requestDigest",
++            "projects",
++            "receipt",
++            "archivedDigest",
++        ],
++        &["removedProjects"],
++    )?;
++    let receipt = value.get("receipt").ok_or(Error::IntegrityFailed)?;
++    keys(
++        receipt,
++        &[
++            "commandId",
++            "projectId",
++            "projectRevision",
++            "catalogRevision",
++            "duplicate",
++            "executionAvailable",
++        ],
++        &[],
++    )?;
++    let id = text(receipt, "projectId")?;
++    let selected = value
++        .get("projects")
++        .and_then(|v| v.get(id))
++        .ok_or(Error::IntegrityFailed)?;
++    if projection.revision == 0
++        || projection.revision > i64::MAX as u64
++        || number(value, "revision")? != projection.revision
++        || text(value, "commandId")? != command
++        || text(receipt, "commandId")? != command
++        || !hash(text(value, "requestDigest")?)
++        || number(receipt, "catalogRevision")? != projection.revision
++        || number(receipt, "projectRevision")? == 0
++        || receipt.get("duplicate") != Some(&Value::Bool(false))
++        || receipt.get("executionAvailable") != Some(&Value::Bool(false))
++        || value
++            .get("archivedDigest")
++            .is_none_or(|v| !v.is_null() && v.as_str().is_none_or(|v| !hash(v)))
++        || project(selected)?.0 != id
++        || catalog_projects(value)?.is_empty()
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    Ok(selected)
++}
++fn catalog_original(
++    c: &Connection,
++    key: &[u8; 32],
++    original: &OriginalRow,
++    charge: &mut impl FnMut(usize) -> Result<()>,
++) -> Result<CommandEvidence> {
++    if original.key != CATALOG {
++        return Err(Error::IdempotencyConflict);
++    }
++    let result: CommitResult = serde_json::from_str(&original.result_json)?;
++    let projection = Projection {
++        revision: result.revision,
++        value: serde_json::from_str(&original.projection_json)?,
++    };
++    let selected = catalog_shape(&projection, &original.command)?;
++    let expected = attribution(selected)?;
++    let inventory = inventory_in(c, &original.command, charge)?.ok_or(Error::IntegrityFailed)?;
++    let catalog = catalog_attribution(&projection.value)?;
++    if inventory.primary != catalog
++        || inventory.command != catalog
++        || inventory.companions.get(ACTIVE) != Some(&expected)
++        || inventory.events != [expected]
++        || original.events.len() != 1
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    let event = &original.events[0].0;
++    if event.project_id != "application:projects"
++        || event.kind != "localProjectSelected"
++        || Some(&event.payload) != projection.value.get("receipt")
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    original_companion::authenticate_primary(
++        c,
++        key,
++        CATALOG,
++        &original.command,
++        &projection,
++        charge,
++    )?;
++    inventory::census_relations::authenticate(
++        c,
++        InventoryRecordKind::Event,
++        &event.sequence.to_string(),
++        &original.command,
++        charge,
++    )?;
++    charge(0)?;
++    Ok(CommandEvidence {
++        projection: projection.value,
++        result,
++        events: vec![event.clone()],
++    })
++}
++pub(crate) fn authenticate_catalog(
++    c: &Connection,
++    key: &[u8; 32],
++    projection: &Projection,
++    command: &str,
++    charge: &mut impl FnMut(usize) -> Result<()>,
++) -> Result<()> {
++    let original = original_bounded(c, command, charge)?.ok_or(Error::IntegrityFailed)?;
++    let evidence = catalog_original(c, key, &original, charge)?;
++    if evidence.result.revision != projection.revision || evidence.projection != projection.value {
++        return Err(Error::IntegrityFailed);
++    }
++    Ok(())
++}
++pub(crate) fn authenticate_archive(
++    c: &Connection,
++    key: &[u8; 32],
++    project_id: Uuid,
++    projection: &Projection,
++    command: &str,
++    charge: &mut impl FnMut(usize) -> Result<()>,
++) -> Result<()> {
++    keys(&projection.value, &["revision", "commandId", "state"], &[])?;
++    if projection.revision == 0
++        || number(&projection.value, "revision")? != projection.revision
++        || text(&projection.value, "commandId")? != command
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    let state = projection
++        .value
++        .get("state")
++        .ok_or(Error::IntegrityFailed)?;
++    let active = Projection {
++        revision: state
++            .pointer("/snapshot/revision")
++            .and_then(Value::as_u64)
++            .ok_or(Error::IntegrityFailed)?,
++        value: state.clone(),
++    };
++    let p = selected(&active)?;
++    if project(p)?.0 != project_id.to_string() {
++        return Err(Error::IntegrityFailed);
++    }
++    let original = original_bounded(c, command, charge)?.ok_or(Error::IntegrityFailed)?;
++    let evidence = catalog_original(c, key, &original, charge)?;
++    if evidence
++        .projection
++        .get("archivedDigest")
++        .and_then(Value::as_str)
++        .is_none_or(|v| !hash(v))
++        || catalog_projects(&evidence.projection)?.get(&project_id.to_string()) != Some(p)
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    let name = format!("desktop.project-state.v1:{project_id}");
++    let inventory = inventory_in(c, command, charge)?.ok_or(Error::IntegrityFailed)?;
++    if inventory.companions.get(&name) != Some(&attribution(p)?) {
++        return Err(Error::IntegrityFailed);
++    }
++    original_companion::authenticate(c, key, CATALOG, command, &name, projection, charge)
++}
++fn learning(project: Uuid) -> BTreeMap<String, Value> {
++    BTreeMap::from([
++        (
++            format!("learning.review.settings.v1.{project}"),
++            serde_json::json!({"format":1,"project":project,"revision":1,"enabled":false,"originalRequest":null}),
++        ),
++        (
++            format!("learning.review.quota.v1.{project}"),
++            serde_json::json!({"format":1,"project":project,"revision":1,"clockHighWaterMs":0,"reservations":[]}),
++        ),
++        (
++            format!("learning.review.catalog.v1.{project}.head"),
++            serde_json::json!({"format":1,"project":project,"revision":1,"next":0}),
++        ),
++        (
++            format!("project.learning-evaluations.v1.{project}"),
++            serde_json::json!({"revision":1,"records":[],"active":null,"previous":[]}),
++        ),
++    ])
++}
++fn fresh_state(project: &Value, revision: u64, digest: &Value) -> Value {
++    let capabilities = [
++        ("simulation", "Coordination simulation", "available", "Exercise plan approval, evidence, context receipts, fencing and replay without provider inference."),
++        ("native", "Native agent execution", "unverified", "Runtime discovery is read-only. Billing, containment and all six role combinations still require qualification."),
++        ("integration", "Apply combined changes", "unavailable", "Exact artifact integration and destination reconciliation are not implemented yet."),
++        ("continuity", "Verified provider handoff", "unavailable", "Native resume and verified cross-provider continuation require adapter qualification."),
++        ("skills", "Skills and approved learning", "unavailable", "Immutable bundles, evaluation and promotion are later implementation milestones."),
++    ].into_iter().map(|(id,name,status,detail)| serde_json::json!({"id":id,"name":name,"status":status,"detail":detail})).collect::<Vec<_>>();
++    serde_json::json!({"snapshot":{"revision":revision,"mode":"simulation","storage":"encrypted","project":project,"team":null,"events":[],"deliveries":[],"capabilities":capabilities},"lastCommandDigest":digest,"eventWatermark":0})
++}
++fn validate_fresh(
++    input: &NativeDesktopSelectionTransition<'_>,
++    read: &NativeDesktopSelectionRead,
++    next: &Projection,
++) -> Result<BTreeSet<Uuid>> {
++    let destination = catalog_shape(next, input.command)?;
++    let destination_id =
++        Uuid::parse_str(project(destination)?.0).map_err(|_| Error::IntegrityFailed)?;
++    if read.destination != Some(destination_id) || input.guards.is_empty() || input.guards.len() > 2
++    {
++        return Err(Error::InvalidInput);
++    }
++    let old_revision = read.catalog.as_ref().map_or(0, |v| v.revision);
++    if next.revision != old_revision.checked_add(1).ok_or(Error::InvalidInput)? {
++        return Err(Error::IntegrityFailed);
++    }
++    let mut old = read
++        .catalog
++        .as_ref()
++        .map(|v| catalog_projects(&v.value))
++        .transpose()?
++        .unwrap_or_default();
++    let selected_before = read.active.as_ref().map(selected).transpose()?;
++    let selected_id = selected_before
++        .map(project)
++        .transpose()?
++        .map(|(id, _)| Uuid::parse_str(id).map_err(|_| Error::IntegrityFailed))
++        .transpose()?;
++    if let Some(p) = selected_before {
++        let id = project(p)?.0;
++        if old.get(id).is_some_and(|v| v != p) {
++            return Err(Error::IntegrityFailed);
++        }
++        old.insert(id.into(), p.clone());
++    }
++    let all = catalog_projects(&next.value)?;
++    let is_new = !old.contains_key(&destination_id.to_string());
++    let mut expected_all = old.clone();
++    expected_all.insert(destination_id.to_string(), destination.clone());
++    if all != expected_all {
++        return Err(Error::IntegrityFailed);
++    }
++    let live = next
++        .value
++        .get("projects")
++        .and_then(Value::as_object)
++        .ok_or(Error::IntegrityFailed)?;
++    let mut previous_live = read
++        .catalog
++        .as_ref()
++        .and_then(|v| v.value.get("projects"))
++        .and_then(Value::as_object)
++        .cloned()
++        .unwrap_or_default();
++    if let Some(p) = selected_before {
++        previous_live.insert(project(p)?.0.into(), p.clone());
++    }
++    let removed: Vec<_> = previous_live
++        .keys()
++        .filter(|id| !live.contains_key(*id))
++        .collect();
++    if removed.len() > 1
++        || (!removed.is_empty() && selected_id != Some(destination_id))
++        || live
++            .iter()
++            .any(|(id, _)| !previous_live.contains_key(id) && id != &destination_id.to_string())
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    let mut required = BTreeSet::from([destination_id]);
++    if let Some(id) = selected_id {
++        required.insert(id);
++    }
++    for id in removed {
++        required.insert(Uuid::parse_str(id).map_err(|_| Error::IntegrityFailed)?);
++    }
++    if read.archives.keys().copied().collect::<BTreeSet<_>>()
++        != selected_id.into_iter().chain([destination_id]).collect()
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    let active = input
++        .updates
++        .iter()
++        .find(|u| u.key == ACTIVE)
++        .ok_or(Error::InvalidInput)?;
++    let active_revision = read.active.as_ref().map_or(0, |p| p.revision);
++    let active_next = Projection {
++        revision: active_revision.checked_add(1).ok_or(Error::InvalidInput)?,
++        value: active.value.clone(),
++    };
++    if active.expected_revision != active_revision
++        || selected(&active_next)? != destination
++        || active.value.get("lastCommandDigest") != next.value.get("requestDigest")
++        || next
++            .value
++            .pointer("/receipt/projectRevision")
++            .and_then(Value::as_u64)
++            != Some(active_next.revision)
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    let mut allowed = BTreeMap::from([(ACTIVE.to_string(), attribution(destination)?)]);
++    let mut expected_guards = vec![input.guards[0].clone()];
++    if input.guards[0].key != "execution.authority.v1" || input.guards[0].expected_revision == 0 {
++        return Err(Error::InvalidInput);
++    }
++    let mut prior_state = if selected_id == Some(destination_id) {
++        read.active
++            .as_ref()
++            .ok_or(Error::IntegrityFailed)?
++            .value
++            .clone()
++    } else if is_new {
++        if read.archives.get(&destination_id) != Some(&None) {
++            return Err(Error::IntegrityFailed);
++        }
++        fresh_state(
++            destination,
++            active_next.revision,
++            next.value
++                .get("requestDigest")
++                .ok_or(Error::IntegrityFailed)?,
++        )
++    } else {
++        let archive = read
++            .archives
++            .get(&destination_id)
++            .and_then(Option::as_ref)
++            .ok_or(Error::IntegrityFailed)?;
++        expected_guards.push(ProjectionGuard {
++            key: format!("desktop.project-state.v1:{destination_id}"),
++            expected_revision: archive.revision,
++        });
++        archive
++            .value
++            .get("state")
++            .ok_or(Error::IntegrityFailed)?
++            .clone()
++    };
++    prior_state["snapshot"]["revision"] = Value::from(active_next.revision);
++    prior_state["lastCommandDigest"] = next
++        .value
++        .get("requestDigest")
++        .ok_or(Error::IntegrityFailed)?
++        .clone();
++    if active.value != prior_state || input.guards != expected_guards {
++        return Err(Error::IntegrityFailed);
++    }
++    if let Some(leaving) = selected_before.filter(|_| selected_id != Some(destination_id)) {
++        let id = selected_id.ok_or(Error::IntegrityFailed)?;
++        let name = format!("desktop.project-state.v1:{id}");
++        let update = input
++            .updates
++            .iter()
++            .find(|u| u.key == name)
++            .ok_or(Error::InvalidInput)?;
++        let revision = read
++            .archives
++            .get(&id)
++            .ok_or(Error::IntegrityFailed)?
++            .as_ref()
++            .map_or(0, |p| p.revision);
++        if update.expected_revision != revision
++            || update.value
++                != serde_json::json!({"revision":revision.checked_add(1).ok_or(Error::InvalidInput)?,"commandId":input.command,"state":read.active.as_ref().ok_or(Error::IntegrityFailed)?.value})
++            || next
++                .value
++                .get("archivedDigest")
++                .and_then(Value::as_str)
++                .is_none_or(|v| !hash(v))
++        {
++            return Err(Error::IntegrityFailed);
++        }
++        allowed.insert(name, attribution(leaving)?);
++    } else if next.value.get("archivedDigest") != Some(&Value::Null) {
++        return Err(Error::IntegrityFailed);
++    }
++    if is_new {
++        for (name, value) in learning(destination_id) {
++            let update = input
++                .updates
++                .iter()
++                .find(|u| u.key == name)
++                .ok_or(Error::InvalidInput)?;
++            if update.expected_revision != 0 || update.value != value {
++                return Err(Error::IntegrityFailed);
++            }
++            allowed.insert(
++                name,
++                InventoryAttribution::project(destination_id.to_string()),
++            );
++        }
++    }
++    if input.updates.len() != allowed.len()
++        || input
++            .updates
++            .iter()
++            .map(|v| v.key.as_str())
++            .collect::<BTreeSet<_>>()
++            .len()
++            != allowed.len()
++        || input.updates.iter().any(|u| !allowed.contains_key(&u.key))
++        || input.inventory.companions != allowed
++        || input.inventory.primary != catalog_attribution(&next.value)?
++        || input.inventory.command != input.inventory.primary
++        || input.inventory.events != [attribution(destination)?]
++        || input.events.len() != 1
++        || input.events[0].project_id != "application:projects"
++        || input.events[0].kind != "localProjectSelected"
++        || Some(&input.events[0].payload) != next.value.get("receipt")
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    Ok(required)
++}
++impl Store {
++    /// Read-only original receipt. A missing public row with retained private
++    /// evidence is corruption, never permission to create another selection.
++    pub fn read_native_desktop_selection_original(
++        &self,
++        command: &str,
++    ) -> Result<Option<CommandEvidence>> {
++        let mut c = self.lock()?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
++        let mut budget = Budget::new();
++        let result = original_bounded(&tx, command, &mut |n| budget.charge(n))?
++            .map(|original| catalog_original(&tx, &self.key, &original, &mut |n| budget.charge(n)))
++            .transpose()?;
++        budget.charge(0)?;
++        tx.commit()?;
++        Ok(result)
++    }
++    pub fn commit_native_desktop_selection_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++        input: NativeDesktopSelectionTransition<'_>,
++    ) -> Result<CommitResult> {
++        self.validate_dispatch_guard(gate)?;
++        let revision = number(input.value, "revision")?;
++        let expected_revision = revision.checked_sub(1).ok_or(Error::InvalidInput)?;
++        let prepared = PreparedCommit::new(
++            CATALOG,
++            expected_revision,
++            input.command,
++            input.value,
++            input.events,
++            input.updates,
++            input.guards,
++            Some(input.inventory),
++            0,
++        )?;
++        let mut c = self.lock()?;
++        let before = crate::namespace_initialization::stamp(&c)?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
++        let mut budget = Budget::new();
++        if let Some(original) = original_bounded(&tx, input.command, &mut |n| budget.charge(n))? {
++            let mut evidence =
++                catalog_original(&tx, &self.key, &original, &mut |n| budget.charge(n))?;
++            authenticate_guarded_witness_charged(&tx, &self.key, &prepared, &mut |n| {
++                budget.charge(n)
++            })?;
++            evidence.result.duplicate = true;
++            budget.charge(0)?;
++            tx.commit()?;
++            return Ok(evidence.result);
++        }
++        let read =
++            self.require_native_desktop_selection_in(&tx, input.source, &mut |n| budget.charge(n))?;
++        let next = Projection {
++            revision,
++            value: input.value.clone(),
++        };
++        let projects = validate_fresh(&input, &read, &next)?;
++        if input.lifecycles.len() != projects.len()
++            || input
++                .lifecycles
++                .iter()
++                .map(|v| v.project())
++                .collect::<BTreeSet<_>>()
++                != projects
++        {
++            return Err(Error::InvalidInput);
++        }
++        let destination = read.destination.ok_or(Error::IntegrityFailed)?;
++        let was_known = read
++            .catalog
++            .as_ref()
++            .map(|p| {
++                catalog_projects(&p.value).map(|all| all.contains_key(&destination.to_string()))
++            })
++            .transpose()?
++            .unwrap_or(false)
++            || read
++                .active
++                .as_ref()
++                .and_then(|p| p.value.pointer("/snapshot/project/id"))
++                .and_then(Value::as_str)
++                == Some(destination.to_string().as_str());
++        for expected in input.lifecycles {
++            let current =
++                self.require_native_project_lifecycle_in(&tx, expected.project(), &mut |n| {
++                    budget.charge(n)
++                })?;
++            if current != *expected
++                || current.state() != NativeProjectLifecycleState::Active
++                || (!was_known && current.project() == destination && !current.proven_absent())
++            {
++                return Err(Error::IntegrityFailed);
++            }
++        }
++        budget.charge(0)?;
++        if input.stopped.load(Ordering::Acquire) || Instant::now() >= input.deadline {
++            return Err(Error::InvalidInput);
++        }
++        let result = prepared.apply(&tx, &self.key, &mut |_| Ok(()))?;
++        if result.duplicate {
++            return Err(Error::IntegrityFailed);
++        }
++        tx.commit()?;
++        self.advance_namespace_cache_after_native_commit(&c, before, input.command);
++        Ok(result)
++    }
++}
++
++#[cfg(test)]
++#[path = "execution_receipts_desktop_selection_tests.rs"]
++mod tests;
+--- /dev/null
++++ b/crates/storage/src/execution_receipts_desktop_selection_tests.rs
+@@ -0,0 +1,428 @@
++use super::*;
++use serde_json::json;
++struct Fixture {
++    directory: tempfile::TempDir,
++    store: Store,
++    project: Uuid,
++    stopped: AtomicBool,
++}
++impl Fixture {
++    fn new() -> Self {
++        let directory = tempfile::tempdir().unwrap();
++        let store = Store::open(directory.path().join("selection.db"), &[246; 32]).unwrap();
++        store
++            .commit_with_inventory(
++                "execution.authority.v1",
++                0,
++                "core",
++                &json!({"generation":1}),
++                &[],
++                &[],
++                &[],
++                &CommitInventory {
++                    primary: InventoryAttribution {
++                        ownership: InventoryOwnership {
++                            application: true,
++                            projects: vec![],
++                        },
++                        resources: vec![],
++                    },
++                    command: InventoryAttribution {
++                        ownership: InventoryOwnership {
++                            application: true,
++                            projects: vec![],
++                        },
++                        resources: vec![],
++                    },
++                    companions: Default::default(),
++                    events: vec![],
++                },
++            )
++            .unwrap();
++        Self {
++            directory,
++            store,
++            project: Uuid::new_v4(),
++            stopped: AtomicBool::new(false),
++        }
++    }
++    fn owner(&self, archives: bool) -> NativeDesktopSelectionInspection {
++        let gate = self.store.dispatch_guard().unwrap();
++        let mut owner = self
++            .store
++            .prepare_native_desktop_selection_inspection_with_dispatch(&gate)
++            .unwrap();
++        self.finish(&gate, &mut owner);
++        if archives {
++            self.store
++                .prepare_native_desktop_selection_archives_with_dispatch(
++                    &gate,
++                    &mut owner,
++                    self.project,
++                )
++                .unwrap();
++            self.finish(&gate, &mut owner);
++        }
++        owner
++    }
++    fn finish(&self, gate: &DispatchGuard<'_>, owner: &mut NativeDesktopSelectionInspection) {
++        for _ in 0..2000 {
++            if owner.progress().complete {
++                return;
++            }
++            self.store
++                .advance_native_desktop_selection_inspection_with_dispatch(gate, owner)
++                .unwrap();
++        }
++        panic!(
++            "bounded selection fixture did not complete: {:?}",
++            owner.progress()
++        );
++    }
++    fn lifecycle(&self) -> NativeProjectLifecycleRead {
++        let gate = self.store.dispatch_guard().unwrap();
++        let mut owner = self
++            .store
++            .prepare_native_project_lifecycle_inspection_with_dispatch(&gate, self.project)
++            .unwrap();
++        for _ in 0..2000 {
++            if owner.progress().complete {
++                return self
++                    .store
++                    .read_native_project_lifecycle_owner_with_dispatch(&gate, &owner)
++                    .unwrap();
++            }
++            self.store
++                .advance_native_project_lifecycle_inspection_with_dispatch(&gate, &mut owner)
++                .unwrap();
++        }
++        panic!("lifecycle did not complete");
++    }
++    fn project(&self) -> Value {
++        json!({"id":self.project,"name":"Native selection","rootPath":"/tmp/native-selection","createdAt":"2026-10-15T00:00:00Z"})
++    }
++    fn recipe(
++        &self,
++        command: &str,
++    ) -> (
++        Value,
++        Vec<NewEvent>,
++        Vec<ProjectionUpdate>,
++        Vec<ProjectionGuard>,
++        CommitInventory,
++    ) {
++        let project = self.project();
++        let receipt = json!({"commandId":command,"projectId":self.project,"projectRevision":1,"catalogRevision":1,"duplicate":false,"executionAvailable":false});
++        let digest = Value::from("b".repeat(64));
++        let value = json!({"revision":1,"commandId":command,"requestDigest":digest,"projects":{self.project.to_string():project},"receipt":receipt,"archivedDigest":null});
++        let mut updates = vec![ProjectionUpdate {
++            key: ACTIVE.into(),
++            expected_revision: 0,
++            value: fresh_state(&self.project(), 1, &digest),
++        }];
++        updates.extend(
++            learning(self.project)
++                .into_iter()
++                .map(|(key, value)| ProjectionUpdate {
++                    key,
++                    expected_revision: 0,
++                    value,
++                }),
++        );
++        let mut companions = BTreeMap::new();
++        for update in &updates {
++            companions.insert(
++                update.key.clone(),
++                if update.key == ACTIVE {
++                    attribution(&self.project()).unwrap()
++                } else {
++                    InventoryAttribution::project(self.project.to_string())
++                },
++            );
++        }
++        let inventory = CommitInventory {
++            primary: catalog_attribution(&value).unwrap(),
++            command: catalog_attribution(&value).unwrap(),
++            companions,
++            events: vec![attribution(&self.project()).unwrap()],
++        };
++        (
++            value,
++            vec![NewEvent::new(
++                "application:projects",
++                "localProjectSelected",
++                receipt,
++            )],
++            updates,
++            vec![ProjectionGuard {
++                key: "execution.authority.v1".into(),
++                expected_revision: 1,
++            }],
++            inventory,
++        )
++    }
++    fn publish(
++        &self,
++        owner: &NativeDesktopSelectionInspection,
++        lifecycle: &[NativeProjectLifecycleRead],
++        command: &str,
++    ) -> Result<CommitResult> {
++        let (value, events, updates, guards, inventory) = self.recipe(command);
++        let gate = self.store.dispatch_guard()?;
++        self.store.commit_native_desktop_selection_with_dispatch(
++            &gate,
++            NativeDesktopSelectionTransition {
++                source: owner,
++                command,
++                value: &value,
++                events: &events,
++                updates: &updates,
++                guards: &guards,
++                inventory: &inventory,
++                lifecycles: lifecycle,
++                stopped: &self.stopped,
++                deadline: Instant::now() + Duration::from_secs(5),
++            },
++        )
++    }
++    fn counts(&self) -> (u64, u64, u64) {
++        self.store.lock().unwrap().query_row("SELECT (SELECT count(*) FROM commands),(SELECT count(*) FROM projections),(SELECT count(*) FROM events)",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).unwrap()
++    }
++}
++#[test]
++fn empty_heads_are_unavailable_until_actual_two_source_scan_completes() {
++    let f = Fixture::new();
++    let before = f.counts();
++    let gate = f.store.dispatch_guard().unwrap();
++    let mut owner = f
++        .store
++        .prepare_native_desktop_selection_inspection_with_dispatch(&gate)
++        .unwrap();
++    assert!(!owner.progress().complete);
++    assert!(f
++        .store
++        .read_native_desktop_selection_inspection_with_dispatch(&gate, &owner)
++        .is_err());
++    f.finish(&gate, &mut owner);
++    let read = f
++        .store
++        .read_native_desktop_selection_inspection_with_dispatch(&gate, &owner)
++        .unwrap();
++    assert!(read.active.is_none() && read.catalog.is_none() && read.archives.is_empty());
++    assert_eq!(before, f.counts());
++}
++#[test]
++fn fixed_birth_requires_archive_phase_and_actual_lifecycle_absence() {
++    let f = Fixture::new();
++    let owner = f.owner(false);
++    let lifecycle = f.lifecycle();
++    let before = f.counts();
++    assert!(f.publish(&owner, &[lifecycle], "selection").is_err());
++    assert_eq!(before, f.counts());
++    let owner = f.owner(true);
++    assert!(f.publish(&owner, &[], "selection").is_err());
++    assert_eq!(before, f.counts());
++    let lifecycle = f.lifecycle();
++    assert!(lifecycle.proven_absent());
++    let result = f.publish(&owner, &[lifecycle], "selection").unwrap();
++    assert!(!result.duplicate);
++    let original = f
++        .store
++        .read_native_desktop_selection_original("selection")
++        .unwrap()
++        .unwrap();
++    assert_eq!(original.result.revision, 1);
++    assert_eq!(original.events.len(), 1);
++    let after = f.owner(true);
++    let gate = f.store.dispatch_guard().unwrap();
++    let read = f
++        .store
++        .read_native_desktop_selection_inspection_with_dispatch(&gate, &after)
++        .unwrap();
++    assert_eq!(read.active.unwrap().revision, 1);
++    assert_eq!(read.catalog.unwrap().revision, 1);
++}
++#[test]
++fn stopped_or_expired_fresh_write_has_no_effect_but_original_survives_cold_store() {
++    let f = Fixture::new();
++    let owner = f.owner(true);
++    let life = f.lifecycle();
++    let before = f.counts();
++    f.stopped.store(true, Ordering::Release);
++    assert!(f.publish(&owner, &[life], "selection").is_err());
++    assert_eq!(before, f.counts());
++    f.stopped.store(false, Ordering::Release);
++    let life = f.lifecycle();
++    f.publish(&owner, &[life], "selection").unwrap();
++    let count = f.counts();
++    let cold = Store::open(f.directory.path().join("selection.db"), &[246; 32]).unwrap();
++    let (value, events, updates, guards, inventory) = f.recipe("selection");
++    let gate = cold.dispatch_guard().unwrap();
++    f.stopped.store(true, Ordering::Release);
++    let result = cold
++        .commit_native_desktop_selection_with_dispatch(
++            &gate,
++            NativeDesktopSelectionTransition {
++                source: &owner,
++                command: "selection",
++                value: &value,
++                events: &events,
++                updates: &updates,
++                guards: &guards,
++                inventory: &inventory,
++                lifecycles: &[],
++                stopped: &f.stopped,
++                deadline: Instant::now() - Duration::from_secs(1),
++            },
++        )
++        .unwrap();
++    assert!(result.duplicate);
++    assert_eq!(count, f.counts());
++}
++#[test]
++fn modified_companion_and_foreign_owner_never_publish() {
++    let f = Fixture::new();
++    let owner = f.owner(true);
++    let life = f.lifecycle();
++    let before = f.counts();
++    let (value, events, mut updates, guards, inventory) = f.recipe("tampered");
++    updates[0].value["snapshot"]["team"] = json!({"status":"running"});
++    let gate = f.store.dispatch_guard().unwrap();
++    assert!(f
++        .store
++        .commit_native_desktop_selection_with_dispatch(
++            &gate,
++            NativeDesktopSelectionTransition {
++                source: &owner,
++                command: "tampered",
++                value: &value,
++                events: &events,
++                updates: &updates,
++                guards: &guards,
++                inventory: &inventory,
++                lifecycles: &[life],
++                stopped: &f.stopped,
++                deadline: Instant::now() + Duration::from_secs(5)
++            }
++        )
++        .is_err());
++    drop(gate);
++    assert_eq!(before, f.counts());
++    let other = Fixture::new();
++    assert!(other.publish(&owner, &[], "foreign").is_err());
++}
++#[test]
++fn actual_lifecycle_write_invalidates_frozen_source_before_selection() {
++    let f = Fixture::new();
++    let owner = f.owner(true);
++    let life = f.lifecycle();
++    f.store
++        .commit_with_inventory(
++            &format!("project.lifecycle.v1.{}", f.project),
++            0,
++            "delete",
++            &json!({"schema_version":1,"project_id":f.project,"generation":1,"state":"deleting"}),
++            &[],
++            &[],
++            &[],
++            &CommitInventory::project(&f.project.to_string(), 0),
++        )
++        .unwrap();
++    let before = f.counts();
++    assert!(f.publish(&owner, &[life], "selection").is_err());
++    assert_eq!(before, f.counts());
++}
++#[test]
++fn missing_original_never_becomes_an_unused_selection() {
++    let f = Fixture::new();
++    let owner = f.owner(true);
++    let life = f.lifecycle();
++    f.publish(&owner, &[life], "selection").unwrap();
++    f.store
++        .lock()
++        .unwrap()
++        .execute("DELETE FROM commands WHERE command_id='selection'", [])
++        .unwrap();
++    let before = f.counts();
++    assert!(f
++        .store
++        .read_native_desktop_selection_original("selection")
++        .is_err());
++    assert!(f.publish(&owner, &[], "selection").is_err());
++    assert_eq!(before, f.counts());
++}
++
++#[test]
++fn existing_selected_project_without_catalogue_does_not_create_fresh_learning_state() {
++    let f = Fixture::new();
++    let mut original = fresh_state(&f.project(), 1, &Value::from("a".repeat(64)));
++    original["eventWatermark"] = json!(1);
++    let attribution = attribution(&f.project()).unwrap();
++    f.store
++        .commit_with_inventory(
++            ACTIVE,
++            0,
++            "existing-selected",
++            &original,
++            &[NewEvent::new(
++                f.project.to_string(),
++                "evidence",
++                json!({"sequence":1,"simulation":true,"sourceRevision":1}),
++            )],
++            &[],
++            &[],
++            &CommitInventory {
++                primary: attribution.clone(),
++                command: attribution.clone(),
++                companions: BTreeMap::new(),
++                events: vec![attribution.clone()],
++            },
++        )
++        .unwrap();
++    let owner = f.owner(true);
++    let life = f.lifecycle();
++    let (mut value, mut events, _, guards, _) = f.recipe("select-existing");
++    value["receipt"]["projectRevision"] = json!(2);
++    events[0].payload = value["receipt"].clone();
++    let mut next = original.clone();
++    next["snapshot"]["revision"] = json!(2);
++    next["lastCommandDigest"] = value["requestDigest"].clone();
++    let updates = vec![ProjectionUpdate {
++        key: ACTIVE.into(),
++        expected_revision: 1,
++        value: next,
++    }];
++    let inventory = CommitInventory {
++        primary: catalog_attribution(&value).unwrap(),
++        command: catalog_attribution(&value).unwrap(),
++        companions: BTreeMap::from([(ACTIVE.into(), attribution.clone())]),
++        events: vec![attribution],
++    };
++    let gate = f.store.dispatch_guard().unwrap();
++    assert!(
++        !f.store
++            .commit_native_desktop_selection_with_dispatch(
++                &gate,
++                NativeDesktopSelectionTransition {
++                    source: &owner,
++                    command: "select-existing",
++                    value: &value,
++                    events: &events,
++                    updates: &updates,
++                    guards: &guards,
++                    inventory: &inventory,
++                    lifecycles: &[life],
++                    stopped: &f.stopped,
++                    deadline: Instant::now() + Duration::from_secs(5)
++                }
++            )
++            .unwrap()
++            .duplicate
++    );
++    for name in learning(f.project).keys() {
++        assert!(
++            f.store.load_projection(name).unwrap().is_none(),
++            "existing project must not acquire fresh default companions"
++        );
++    }
++}
+--- a/crates/storage/src/lib.rs
++++ b/crates/storage/src/lib.rs
+@@ -24,8 +24,9 @@
+ mod namespace_initialization;
+ mod native_check_search;
+ pub use namespace_initialization::current::{
+-    NativeNamespaceCurrent, NativeNamespaceCurrentProgress, NativeProjectLifecycleInspection,
+-    NativeProjectLifecycleRead, NativeProjectLifecycleState,
++    NativeDesktopSelectionInspection, NativeDesktopSelectionRead, NativeNamespaceCurrent,
++    NativeNamespaceCurrentProgress, NativeProjectLifecycleInspection, NativeProjectLifecycleRead,
++    NativeProjectLifecycleState,
+ };
+ pub use namespace_initialization::memory::{
+     learning_memory_next_state, NativeMemoryCandidate, NativeMemoryControlRecord,
+@@ -63,6 +64,7 @@
+ };
+ pub use blobs::{BlobRef, BlobStore};
+ pub use command_ids::{CommandIdEntry, CommandIdPage};
++pub use commit_engine::execution_receipts::desktop_project::selection::NativeDesktopSelectionTransition;
+ pub use commit_engine::execution_receipts::desktop_project::NativeDesktopProjectTransition;
+ pub use commit_engine::execution_receipts::{
+     ExecutionContinuityAnchorKind, ExecutionContinuityClassification,
+--- a/crates/storage/src/namespace_current.rs
++++ b/crates/storage/src/namespace_current.rs
+@@ -10,6 +10,9 @@
+ pub use lifecycle::{
+     NativeProjectLifecycleInspection, NativeProjectLifecycleRead, NativeProjectLifecycleState,
+ };
++#[path = "namespace_desktop_selection.rs"]
++mod desktop_selection;
++pub use desktop_selection::{NativeDesktopSelectionInspection, NativeDesktopSelectionRead};
+ const MAX_CACHED: usize = 64;
+ #[derive(Default)]
+ pub(crate) struct Cache {
+@@ -152,6 +155,25 @@
+             charge,
+         )?;
+     }
++    if matches!(selection, NativeNamespaceSelection::DesktopProjectCatalog) {
++        execution_receipts::desktop_project::selection::authenticate_catalog(
++            c,
++            key,
++            &projection,
++            &original,
++            charge,
++        )?;
++    }
++    if let NativeNamespaceSelection::DesktopProjectArchive { project } = selection {
++        execution_receipts::desktop_project::selection::authenticate_archive(
++            c,
++            key,
++            *project,
++            &projection,
++            &original,
++            charge,
++        )?;
++    }
+     if matches!(selection, NativeNamespaceSelection::ProviderConnections) {
+         charge(1024)?;
+         if binding.primary != selected
+--- /dev/null
++++ b/crates/storage/src/namespace_desktop_selection.rs
+@@ -0,0 +1,248 @@
++//! Actual two-source selection inspection. Missing active/catalogue heads become
++//! observable only after both protected scans close on the same unchanged cut.
++use super::*;
++
++pub struct NativeDesktopSelectionRead {
++    pub active: Option<Projection>,
++    pub catalog: Option<Projection>,
++    pub archives: BTreeMap<Uuid, Option<Projection>>,
++    pub destination: Option<Uuid>,
++}
++struct Source {
++    selection: NativeNamespaceSelection,
++    binding: Option<namespace::Binding>,
++    scan: namespace::Scan,
++}
++/// Native custody only: never serializable, cloneable, or a persisted grant.
++pub struct NativeDesktopSelectionInspection {
++    instance: Uuid,
++    stamp: (u64, u64),
++    sources: Vec<Source>,
++    destination: Option<Uuid>,
++    next: usize,
++    interrupted: bool,
++}
++impl NativeDesktopSelectionInspection {
++    pub fn progress(&self) -> NativeNamespaceCurrentProgress {
++        NativeNamespaceCurrentProgress {
++            complete: self.next == self.sources.len() && !self.interrupted,
++            interrupted: self.interrupted,
++            original_records: self.sources.iter().map(|s| s.scan.originals()).sum(),
++            physical_rows: self.sources.iter().map(|s| s.scan.rows()).sum(),
++        }
++    }
++}
++impl Store {
++    pub fn prepare_native_desktop_selection_inspection_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++    ) -> Result<NativeDesktopSelectionInspection> {
++        self.validate_dispatch_guard(gate)?;
++        let mut c = self.lock()?;
++        let before = stamp(&c)?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
++        let mut budget = Budget::new();
++        let mut prepare = |selection: NativeNamespaceSelection| -> Result<Source> {
++            let selected = selection.selected()?;
++            let bootstrap = selection.bootstrap()?;
++            let binding = candidate(&tx, &self.key, &selection, &mut |n| budget.charge(n))?
++                .map(|(_, binding)| binding);
++            let scan = namespace::Scan::capture(&tx, &self.key, &selected, &bootstrap, &mut |n| {
++                budget.charge(n)
++            })?;
++            Ok(Source {
++                selection,
++                binding,
++                scan,
++            })
++        };
++        let sources = vec![
++            prepare(NativeNamespaceSelection::DesktopActiveProject)?,
++            prepare(NativeNamespaceSelection::DesktopProjectCatalog)?,
++        ];
++        if sources[0].scan.cut() != sources[1].scan.cut() {
++            return Err(Error::IntegrityFailed);
++        }
++        budget.charge(0)?;
++        tx.commit()?;
++        if stamp(&c)? != before {
++            return Err(Error::IntegrityFailed);
++        }
++        self.validate_dispatch_guard(gate)?;
++        Ok(NativeDesktopSelectionInspection {
++            instance: self.archive_instance,
++            stamp: before,
++            sources,
++            destination: None,
++            next: 0,
++            interrupted: false,
++        })
++    }
++    /// Explicit second phase after the caller freezes its destination. Captures
++    /// at most two exact archive sources; their pages are advanced separately.
++    pub fn prepare_native_desktop_selection_archives_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++        owner: &mut NativeDesktopSelectionInspection,
++        destination: Uuid,
++    ) -> Result<()> {
++        self.validate_dispatch_guard(gate)?;
++        if destination.is_nil() || owner.destination.is_some() || owner.sources.len() != 2 {
++            return Err(Error::InvalidInput);
++        }
++        let mut c = self.lock()?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
++        let mut budget = Budget::new();
++        let read =
++            self.require_native_desktop_selection_in(&tx, owner, &mut |n| budget.charge(n))?;
++        owner.interrupted = true;
++        let mut projects = std::collections::BTreeSet::from([destination]);
++        if let Some(active) = &read.active {
++            let id = active
++                .value
++                .pointer("/snapshot/project/id")
++                .and_then(Value::as_str)
++                .ok_or(Error::IntegrityFailed)?;
++            projects.insert(Uuid::parse_str(id).map_err(|_| Error::IntegrityFailed)?);
++        }
++        let mut sources = Vec::new();
++        for project in projects {
++            let selection = NativeNamespaceSelection::DesktopProjectArchive { project };
++            let binding = candidate(&tx, &self.key, &selection, &mut |n| budget.charge(n))?
++                .map(|(_, binding)| binding);
++            let scan = namespace::Scan::capture(
++                &tx,
++                &self.key,
++                &selection.selected()?,
++                &selection.bootstrap()?,
++                &mut |n| budget.charge(n),
++            )?;
++            if scan.cut() != owner.sources[0].scan.cut() {
++                return Err(Error::IntegrityFailed);
++            }
++            sources.push(Source {
++                selection,
++                binding,
++                scan,
++            });
++        }
++        budget.charge(0)?;
++        tx.commit()?;
++        if stamp(&c)? != owner.stamp {
++            return Err(Error::IntegrityFailed);
++        }
++        self.validate_dispatch_guard(gate)?;
++        owner.sources.extend(sources);
++        owner.destination = Some(destination);
++        owner.interrupted = false;
++        Ok(())
++    }
++    /// Advances exactly one source page, never an implicit full scan.
++    pub fn advance_native_desktop_selection_inspection_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++        owner: &mut NativeDesktopSelectionInspection,
++    ) -> Result<NativeNamespaceCurrentProgress> {
++        self.validate_dispatch_guard(gate)?;
++        if owner.instance != self.archive_instance
++            || owner.interrupted
++            || owner.next >= owner.sources.len()
++        {
++            return Err(Error::InvalidInput);
++        }
++        owner.interrupted = true;
++        let mut c = self.lock()?;
++        if stamp(&c)? != owner.stamp {
++            return Err(Error::IntegrityFailed);
++        }
++        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
++        let mut budget = Budget::new();
++        let source = &mut owner.sources[owner.next];
++        source
++            .scan
++            .advance(&tx, &self.key, &mut |n| budget.charge(n))?;
++        if source.scan.complete()? {
++            let actual = candidate(&tx, &self.key, &source.selection, &mut |n| budget.charge(n))?
++                .map(|(_, binding)| binding);
++            if actual != source.binding
++                || source.scan.latest() != actual.as_ref()
++                || (actual.is_none() && source.scan.namespace_writes() != 0)
++            {
++                return Err(Error::IntegrityFailed);
++            }
++            owner.next += 1;
++        }
++        budget.charge(0)?;
++        tx.commit()?;
++        if stamp(&c)? != owner.stamp {
++            return Err(Error::IntegrityFailed);
++        }
++        self.validate_dispatch_guard(gate)?;
++        owner.interrupted = false;
++        Ok(owner.progress())
++    }
++    /// Same transaction point read of the exact completed original sources.
++    /// Conservative: any intervening Store write requires a new inspection.
++    pub(crate) fn require_native_desktop_selection_in(
++        &self,
++        c: &Connection,
++        owner: &NativeDesktopSelectionInspection,
++        charge: &mut impl FnMut(usize) -> Result<()>,
++    ) -> Result<NativeDesktopSelectionRead> {
++        if owner.instance != self.archive_instance || !owner.progress().complete {
++            return Err(Error::RequestClaimArchiveUnavailable);
++        }
++        if stamp(c)? != owner.stamp {
++            return Err(Error::IntegrityFailed);
++        }
++        let mut read = |source: &Source| -> Result<Option<Projection>> {
++            let actual = candidate(c, &self.key, &source.selection, charge)?;
++            if actual.as_ref().map(|(_, binding)| binding) != source.binding.as_ref()
++                || source.scan.latest() != source.binding.as_ref()
++                || (actual.is_none() && source.scan.namespace_writes() != 0)
++            {
++                return Err(Error::IntegrityFailed);
++            }
++            Ok(actual.map(|(projection, _)| projection))
++        };
++        let active = read(&owner.sources[0])?;
++        let catalog = read(&owner.sources[1])?;
++        let mut archives = BTreeMap::new();
++        for source in &owner.sources[2..] {
++            let NativeNamespaceSelection::DesktopProjectArchive { project } = source.selection
++            else {
++                return Err(Error::IntegrityFailed);
++            };
++            archives.insert(project, read(source)?);
++        }
++        if stamp(c)? != owner.stamp {
++            return Err(Error::IntegrityFailed);
++        }
++        charge(0)?;
++        Ok(NativeDesktopSelectionRead {
++            active,
++            catalog,
++            archives,
++            destination: owner.destination,
++        })
++    }
++    pub fn read_native_desktop_selection_inspection_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++        owner: &NativeDesktopSelectionInspection,
++    ) -> Result<NativeDesktopSelectionRead> {
++        self.validate_dispatch_guard(gate)?;
++        let mut c = self.lock()?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
++        let mut budget = Budget::new();
++        let result =
++            self.require_native_desktop_selection_in(&tx, owner, &mut |n| budget.charge(n))?;
++        budget.charge(0)?;
++        tx.commit()?;
++        if stamp(&c)? != owner.stamp {
++            return Err(Error::IntegrityFailed);
++        }
++        self.validate_dispatch_guard(gate)?;
++        Ok(result)
++    }
++}
+--- a/crates/storage/src/namespace_initialization.rs
++++ b/crates/storage/src/namespace_initialization.rs
+@@ -19,6 +19,12 @@
+     },
+     /// Current simulation metadata only; no initializer or execution grant.
+     DesktopActiveProject,
++    /// Read-only catalogue source; no initializer or selection grant.
++    DesktopProjectCatalog,
++    /// Exact retained project archive; inspection only.
++    DesktopProjectArchive {
++        project: Uuid,
++    },
+     /// Fixed project index and all original request publications; no empty bootstrap.
+     ArtifactCheckRequests {
+         project: Uuid,
+@@ -75,6 +81,8 @@
+             Self::Admission => "admission",
+             Self::ProjectLifecycle { .. } => "project-lifecycle-current",
+             Self::DesktopActiveProject => "desktop-active-project-current",
++            Self::DesktopProjectCatalog => "desktop-project-catalog-current",
++            Self::DesktopProjectArchive { .. } => "desktop-project-archive-current",
+             Self::ArtifactCheckRequests { .. } => "artifact-check-requests",
+             Self::ProviderConnections => "provider-connections",
+             Self::NativeQualification { .. } => "native-qualification-current",
+@@ -100,6 +108,13 @@
+                 Ok(format!("project.lifecycle.v1.{project}"))
+             }
+             Self::DesktopActiveProject => Ok("desktop.active-project.v1".into()),
++            Self::DesktopProjectCatalog => Ok("desktop.project-catalog.v1".into()),
++            Self::DesktopProjectArchive { project } => {
++                if project.is_nil() {
++                    return Err(Error::InvalidInput);
++                }
++                Ok(format!("desktop.project-state.v1:{project}"))
++            }
+             Self::ArtifactCheckRequests { project } => {
+                 if project.is_nil() {
+                     return Err(Error::InvalidInput);
+@@ -205,6 +220,8 @@
+             }
+             Self::ProjectLifecycle { .. }
+             | Self::DesktopActiveProject
++            | Self::DesktopProjectCatalog
++            | Self::DesktopProjectArchive { .. }
+             | Self::ArtifactCheckRequests { .. }
+             | Self::CanonicalChatEvidence { .. }
+             | Self::LearningEvaluation { .. }
+@@ -223,8 +240,10 @@
+             Self::Admission
+             | Self::ProviderConnections
+             | Self::DesktopActiveProject
++            | Self::DesktopProjectCatalog
+             | Self::LearningReviewScheduler => app(),
+             Self::ProjectLifecycle { project }
++            | Self::DesktopProjectArchive { project }
+             | Self::ArtifactCheckRequests { project }
+             | Self::ExternalReadGrant { project, .. }
+             | Self::GitHubPublicationGrant { project, .. }
+@@ -368,6 +387,8 @@
+             selection,
+             NativeNamespaceSelection::ProjectLifecycle { .. }
+                 | NativeNamespaceSelection::DesktopActiveProject
++                | NativeNamespaceSelection::DesktopProjectCatalog
++                | NativeNamespaceSelection::DesktopProjectArchive { .. }
+                 | NativeNamespaceSelection::CanonicalChatEvidence { .. }
+                 | NativeNamespaceSelection::LearningEvaluation { .. }
+                 | NativeNamespaceSelection::LearningProposal { .. }
+@@ -676,6 +697,8 @@
+         NativeNamespaceSelection::Admission
+         | NativeNamespaceSelection::ProjectLifecycle { .. }
+         | NativeNamespaceSelection::DesktopActiveProject
++        | NativeNamespaceSelection::DesktopProjectCatalog
++        | NativeNamespaceSelection::DesktopProjectArchive { .. }
+         | NativeNamespaceSelection::ArtifactCheckRequests { .. }
+         | NativeNamespaceSelection::ProviderConnections
+         | NativeNamespaceSelection::LearningMemoryControl { .. }
+@@ -731,6 +754,8 @@
+             selection,
+             NativeNamespaceSelection::ProjectLifecycle { .. }
+                 | NativeNamespaceSelection::DesktopActiveProject
++                | NativeNamespaceSelection::DesktopProjectCatalog
++                | NativeNamespaceSelection::DesktopProjectArchive { .. }
+                 | NativeNamespaceSelection::LearningMemoryControl { .. }
+                 | NativeNamespaceSelection::ArtifactCheckRequests { .. }
+                 | NativeNamespaceSelection::CanonicalChatEvidence { .. }

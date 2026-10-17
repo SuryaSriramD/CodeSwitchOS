@@ -1,0 +1,845 @@
+--- a/crates/orchestrator/src/conversation_admission.rs
++++ b/crates/orchestrator/src/conversation_admission.rs
+@@ -573,11 +573,26 @@
+         snapshot.revision += 1;
+         snapshot.last_command_digest = digest.clone();
+         snapshot.attempts.insert(record.dispatch_id, record.clone());
+-        self.store.commit_with_inventory_with_dispatch(&gate, KEY, revision, &request.command_id, &serde_json::to_value(snapshot).map_err(persistence)?, &[NewEvent::new(project.to_string(),"conversationInferenceAdmitted",serde_json::json!({"dispatchId":record.dispatch_id,"runId":owners.run.run_id,"purpose":request.purpose,"profileId":profile.id}))], &[], &[lifecycle.projection_guard], &admission_inventory(vec![InventoryAttribution::project(project.to_string())])).map_err(persistence)?;
++        let committed = self.store.commit_native_conversation_admission_with_dispatch(
++            &gate,
++            codeswitch_storage::NativeConversationAdmissionWrite {
++                command: &request.command_id,
++                expected_revision: revision,
++                project,
++                dispatch: record.dispatch_id,
++                lifecycle_generation: request.lifecycle_generation,
++                lifecycle: &lifecycle.projection_guard,
++                stage: codeswitch_storage::NativeConversationAdmissionStage::Reserve,
++                value: &serde_json::to_value(snapshot).map_err(persistence)?,
++                event: &NewEvent::new(project.to_string(), "conversationInferenceAdmitted",
++                    serde_json::json!({"dispatchId":record.dispatch_id,"runId":owners.run.run_id,"purpose":request.purpose,"profileId":profile.id})),
++            },
++        ).map_err(persistence)?;
++        // An exact original ACK never recreates its former in-memory permit.
+         Ok(AdmissionReceipt {
+             record,
+-            duplicate: false,
+-            permit: Some(DispatchPermit {
++            duplicate: committed.duplicate,
++            permit: (!committed.duplicate).then_some(DispatchPermit {
+                 dispatch_id: request.dispatch_id,
+                 core_instance: session.instance(),
+                 core_generation: session.generation(),
+@@ -763,23 +778,32 @@
+                 .get_mut(&record.dispatch_id)
+                 .ok_or_else(|| invalid("Admission disappeared"))?
+                 .state = AdmissionState::Claimed;
+-            self.store
+-                .commit_with_inventory_with_dispatch(
++            let committed = self
++                .store
++                .commit_native_conversation_admission_with_dispatch(
+                     &gate,
+-                    KEY,
+-                    revision,
+-                    &format!("conversation-claim:{}", record.dispatch_id),
+-                    &serde_json::to_value(snapshot).map_err(persistence)?,
+-                    &[NewEvent::new(
+-                        project.to_string(),
+-                        "conversationSubmissionClaimed",
+-                        serde_json::json!({"dispatchId":record.dispatch_id}),
+-                    )],
+-                    &[],
+-                    &[lifecycle.projection_guard],
+-                    &admission_inventory(vec![InventoryAttribution::project(project.to_string())]),
++                    codeswitch_storage::NativeConversationAdmissionWrite {
++                        command: &format!("conversation-claim:{}", record.dispatch_id),
++                        expected_revision: revision,
++                        project,
++                        dispatch: record.dispatch_id,
++                        lifecycle_generation: request.lifecycle_generation,
++                        lifecycle: &lifecycle.projection_guard,
++                        stage: codeswitch_storage::NativeConversationAdmissionStage::Claim,
++                        value: &serde_json::to_value(snapshot).map_err(persistence)?,
++                        event: &NewEvent::new(
++                            project.to_string(),
++                            "conversationSubmissionClaimed",
++                            serde_json::json!({"dispatchId":record.dispatch_id}),
++                        ),
++                    },
+                 )
+                 .map_err(persistence)?;
++            if committed.duplicate {
++                return Err(denied(
++                    "An original conversation claim cannot recreate a transmission",
++                ));
++            }
+         } else if record.state != AdmissionState::Claimed {
+             return Err(denied("Conversation is not a claimed native dispatch"));
+         }
+--- a/crates/orchestrator/src/conversation_admission_tests.rs
++++ b/crates/orchestrator/src/conversation_admission_tests.rs
+@@ -235,6 +235,21 @@
+             settings_digest: "f".repeat(64),
+             acknowledgment_id: None,
+         };
++        // Actual bounded native inspection, never a fixture cache flag. Fresh
++        // admission now rechecks this source inside its publication transaction.
++        let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
++        let mut inspection = service
++            .prepare_project_lifecycle_inspection(&session, project, stop)
++            .unwrap();
++        for _ in 0..1000 {
++            if inspection.progress().complete {
++                break;
++            }
++            service
++                .advance_project_lifecycle_inspection(&session, &mut inspection)
++                .unwrap();
++        }
++        assert!(inspection.progress().complete);
+         Self {
+             _directory: directory,
+             _provider_lock: provider_lock,
+--- a/crates/storage/src/execution_receipts.rs
++++ b/crates/storage/src/execution_receipts.rs
+@@ -1160,6 +1160,8 @@
+ 
+ #[path = "execution_receipts_admission.rs"]
+ mod admission;
++#[path = "execution_receipts_conversation.rs"]
++pub(crate) mod conversation;
+ 
+ #[path = "execution_receipts_provider_context.rs"]
+ mod provider_context;
+--- a/crates/storage/src/execution_receipts_conversation.rs
++++ b/crates/storage/src/execution_receipts_conversation.rs
+@@ -0,0 +1,293 @@
++//! Fixed ordinary-conversation reservation/claim ledger publisher. An original
++//! ACK is historical; this module never issues a dispatch permit or transmission.
++use super::*;
++const ADMISSION: &str = "execution.admission.v1";
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub enum NativeConversationAdmissionStage {
++    Reserve,
++    Claim,
++}
++/// Borrowed inputs to the two existing conversation recipes. No arbitrary key,
++/// companion, inventory, callback, or reconstructed current proof is accepted.
++pub struct NativeConversationAdmissionWrite<'a> {
++    pub command: &'a str,
++    pub expected_revision: u64,
++    pub project: Uuid,
++    pub dispatch: Uuid,
++    pub lifecycle_generation: u64,
++    pub lifecycle: &'a ProjectionGuard,
++    pub stage: NativeConversationAdmissionStage,
++    pub value: &'a Value,
++    pub event: &'a NewEvent,
++}
++struct Budget {
++    began: std::time::Instant,
++    bytes: usize,
++}
++impl Budget {
++    fn new() -> Self {
++        Self {
++            began: std::time::Instant::now(),
++            bytes: 0,
++        }
++    }
++    fn charge(&mut self, n: usize) -> Result<()> {
++        self.bytes = self.bytes.checked_add(n).ok_or(Error::InvalidInput)?;
++        if self.bytes > 64 * 1024 * 1024 || self.began.elapsed() > Duration::from_secs(5) {
++            return Err(Error::InvalidInput);
++        }
++        evidence_read_budget::charge(n).map_err(Into::into)
++    }
++}
++fn uuid(v: Option<&Value>) -> Result<Uuid> {
++    let text = v.and_then(Value::as_str).ok_or(Error::InvalidInput)?;
++    let id = Uuid::parse_str(text).map_err(|_| Error::InvalidInput)?;
++    if id.is_nil() || id.to_string() != text {
++        return Err(Error::InvalidInput);
++    }
++    Ok(id)
++}
++fn attempt<'a>(input: &NativeConversationAdmissionWrite<'a>) -> Result<&'a Value> {
++    input
++        .value
++        .get("attempts")
++        .and_then(Value::as_object)
++        .and_then(|v| v.get(&input.dispatch.to_string()))
++        .ok_or(Error::InvalidInput)
++}
++fn validate(input: &NativeConversationAdmissionWrite<'_>) -> Result<()> {
++    let record = attempt(input)?;
++    let subject = record.get("subject").ok_or(Error::InvalidInput)?;
++    let run = uuid(subject.get("runId"))?;
++    let profile = uuid(record.get("profileId"))?;
++    let purpose = subject
++        .get("purpose")
++        .and_then(Value::as_str)
++        .ok_or(Error::InvalidInput)?;
++    if input.project.is_nil()
++        || input.dispatch.is_nil()
++        || input.lifecycle.key != format!("project.lifecycle.v1.{}", input.project)
++        || input.value.get("revision").and_then(Value::as_u64)
++            != input.expected_revision.checked_add(1)
++        || !input
++            .value
++            .get("lastCommandDigest")
++            .and_then(Value::as_str)
++            .is_some_and(hash)
++        || uuid(record.get("dispatchId"))? != input.dispatch
++        || uuid(record.get("projectId"))? != input.project
++        || uuid(subject.get("actionId"))? != run
++        || subject.get("type").and_then(Value::as_str) != Some("conversation")
++        || !subject
++            .get("generation")
++            .and_then(Value::as_u64)
++            .is_some_and(|v| v > 0)
++        || !matches!(
++            purpose,
++            "directedTurn" | "helper" | "evaluation" | "verification" | "reflection"
++        )
++        || input.event.project_id != input.project.to_string()
++    {
++        return Err(Error::InvalidInput);
++    }
++    let (state, kind, payload) = match input.stage {
++        NativeConversationAdmissionStage::Reserve => (
++            "reserved",
++            "conversationInferenceAdmitted",
++            serde_json::json!({"dispatchId":input.dispatch,"runId":run,"purpose":purpose,"profileId":profile}),
++        ),
++        NativeConversationAdmissionStage::Claim => {
++            if input.command != format!("conversation-claim:{}", input.dispatch) {
++                return Err(Error::InvalidInput);
++            }
++            (
++                "claimed",
++                "conversationSubmissionClaimed",
++                serde_json::json!({"dispatchId":input.dispatch}),
++            )
++        }
++    };
++    if record.get("state").and_then(Value::as_str) != Some(state)
++        || input.event.kind != kind
++        || input.event.payload != payload
++    {
++        return Err(Error::InvalidInput);
++    }
++    Ok(())
++}
++/// Restrict the new projection to the actual selected attempt and its one
++/// acknowledgment. Account budgets, policy, other attempts and provenance stay
++/// byte-equivalent as JSON values; this is not a generic admission editor.
++fn validate_transition(
++    current: &Projection,
++    input: &NativeConversationAdmissionWrite<'_>,
++) -> Result<()> {
++    if current.revision != input.expected_revision {
++        return Err(Error::RevisionConflict {
++            expected: input.expected_revision,
++            actual: current.revision,
++        });
++    }
++    let mut next = current.value.clone();
++    let body = next.as_object_mut().ok_or(Error::IntegrityFailed)?;
++    body.insert("revision".into(), input.value["revision"].clone());
++    body.insert(
++        "lastCommandDigest".into(),
++        input.value["lastCommandDigest"].clone(),
++    );
++    let attempts = body
++        .get_mut("attempts")
++        .and_then(Value::as_object_mut)
++        .ok_or(Error::IntegrityFailed)?;
++    let id = input.dispatch.to_string();
++    let record = attempt(input)?;
++    match input.stage {
++        NativeConversationAdmissionStage::Reserve => {
++            if attempts.insert(id, record.clone()).is_some() {
++                return Err(Error::IdempotencyConflict);
++            }
++            if let Some(ack) = record.get("acknowledgedBy").filter(|v| !v.is_null()) {
++                let ack = uuid(Some(ack))?.to_string();
++                let ack = body
++                    .get_mut("acknowledgments")
++                    .and_then(Value::as_object_mut)
++                    .and_then(|v| v.get_mut(&ack))
++                    .and_then(Value::as_object_mut)
++                    .ok_or(Error::IntegrityFailed)?;
++                if ack.get("consumedBy") != Some(&Value::Null) {
++                    return Err(Error::IntegrityFailed);
++                }
++                ack.insert(
++                    "consumedBy".into(),
++                    Value::String(input.dispatch.to_string()),
++                );
++            }
++        }
++        NativeConversationAdmissionStage::Claim => {
++            let old = attempts
++                .get_mut(&id)
++                .and_then(Value::as_object_mut)
++                .ok_or(Error::IntegrityFailed)?;
++            if old.get("state").and_then(Value::as_str) != Some("reserved") {
++                return Err(Error::InvalidInput);
++            }
++            old.insert("state".into(), Value::String("claimed".into()));
++        }
++    }
++    if next != *input.value {
++        return Err(Error::InvalidInput);
++    }
++    Ok(())
++}
++fn original_result(
++    c: &Connection,
++    command: &str,
++    charge: &mut impl FnMut(usize) -> Result<()>,
++) -> Result<Option<CommitResult>> {
++    charge(512)?;
++    let lengths: Option<(usize,usize,usize,usize,usize)> = c.query_row(
++        "SELECT length(CAST(projection_key AS BLOB)),length(CAST(request_hash AS BLOB)),length(CAST(result_json AS BLOB)),length(CAST(projection_json AS BLOB)),length(CAST(recorded_at AS BLOB)) FROM commands WHERE command_id=?1",
++        [command], |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?)),
++    ).optional()?;
++    let Some(n) = lengths else {
++        if command_evidence_present(c, command, charge)? {
++            return Err(Error::IntegrityFailed);
++        }
++        return Ok(None);
++    };
++    if n.0 > 256 || n.1 > 64 || n.2 > 1024 || n.3 > MAX_COMMIT_BYTES || n.4 > 128 {
++        return Err(Error::InvalidInput);
++    }
++    charge(n.0 + n.1 + n.2 + n.3.checked_mul(4).ok_or(Error::InvalidInput)? + n.4)?;
++    let result: CommitResult = serde_json::from_str(&c.query_row(
++        "SELECT result_json FROM commands WHERE command_id=?1",
++        [command],
++        |r| bounded(r, 0, 1024),
++    )?)?;
++    if result.duplicate
++        || result.revision == 0
++        || result.first_sequence.is_none()
++        || result.first_sequence != result.last_sequence
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    let bytes: usize = c.query_row("SELECT length(CAST(payload_json AS BLOB))+length(CAST(project_id AS BLOB))+length(CAST(kind AS BLOB))+length(CAST(event_id AS BLOB))+length(CAST(recorded_at AS BLOB)) FROM events WHERE sequence=?1", [result.first_sequence], |r| r.get(0))?;
++    if bytes > MAX_COMMIT_BYTES {
++        return Err(Error::InvalidInput);
++    }
++    charge(bytes.checked_mul(4).ok_or(Error::InvalidInput)?)?;
++    Ok(Some(result))
++}
++impl Store {
++    /// Recover the exact original first. A fresh transition requires both the
++    /// actual admission current cut and active project lifecycle inside this
++    /// Immediate transaction; no census, fallback or implicit warming occurs.
++    pub fn commit_native_conversation_admission_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++        input: NativeConversationAdmissionWrite<'_>,
++    ) -> Result<CommitResult> {
++        self.validate_dispatch_guard(gate)?;
++        validate(&input)?;
++        let app = InventoryAttribution {
++            ownership: InventoryOwnership {
++                application: true,
++                projects: vec![],
++            },
++            resources: vec![],
++        };
++        let inventory = CommitInventory {
++            primary: app.clone(),
++            command: app,
++            events: vec![InventoryAttribution::project(input.project.to_string())],
++            companions: BTreeMap::new(),
++        };
++        let prepared = PreparedCommit::new(
++            ADMISSION,
++            input.expected_revision,
++            input.command,
++            input.value,
++            std::slice::from_ref(input.event),
++            &[],
++            std::slice::from_ref(input.lifecycle),
++            Some(&inventory),
++            0,
++        )?;
++        let mut c = self.lock()?;
++        let before = crate::namespace_initialization::stamp(&c)?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
++        let mut budget = Budget::new();
++        if let Some(mut result) = original_result(&tx, input.command, &mut |n| budget.charge(n))? {
++            authenticate_guarded_witness_charged(&tx, &self.key, &prepared, &mut |n| {
++                budget.charge(n)
++            })?;
++            result.duplicate = true;
++            return Ok(result);
++        }
++        let current = self.require_native_namespace_current_in(
++            &tx,
++            NativeNamespaceSelection::Admission,
++            &mut |n| budget.charge(n),
++        )?;
++        validate_transition(&current, &input)?;
++        let lifecycle = self
++            .require_native_project_lifecycle_in(&tx, input.project, &mut |n| budget.charge(n))?;
++        if lifecycle.state() != NativeProjectLifecycleState::Active
++            || lifecycle.revision() != input.lifecycle.expected_revision
++            || lifecycle.generation() != input.lifecycle_generation
++        {
++            return Err(Error::IntegrityFailed);
++        }
++        budget.charge(0)?;
++        let result = prepared.apply(&tx, &self.key, &mut |_| Ok(()))?;
++        if result.duplicate {
++            return Err(Error::IntegrityFailed);
++        }
++        tx.commit()?;
++        self.advance_namespace_cache_after_native_commit(&c, before, input.command);
++        Ok(result)
++    }
++}
++#[cfg(test)]
++#[path = "execution_receipts_conversation_tests.rs"]
++mod tests;
+--- a/crates/storage/src/execution_receipts_conversation_tests.rs
++++ b/crates/storage/src/execution_receipts_conversation_tests.rs
+@@ -0,0 +1,420 @@
++use super::*;
++use serde_json::json;
++const KEY: [u8; 32] = [239; 32];
++struct Fixture {
++    dir: tempfile::TempDir,
++    store: Store,
++    project: Uuid,
++    dispatch: Uuid,
++    command: String,
++}
++impl Fixture {
++    fn new() -> Self {
++        let dir = tempfile::tempdir().unwrap();
++        let store = Store::open(dir.path().join("conversation.db"), &KEY).unwrap();
++        let app = InventoryAttribution {
++            ownership: InventoryOwnership {
++                application: true,
++                projects: vec![],
++            },
++            resources: vec![],
++        };
++        store
++            .commit_with_inventory(
++                "execution.authority.v1",
++                0,
++                "fixture-core",
++                &json!({"generation":1}),
++                &[],
++                &[],
++                &[],
++                &CommitInventory {
++                    primary: app.clone(),
++                    command: app,
++                    events: vec![],
++                    companions: Default::default(),
++                },
++            )
++            .unwrap();
++        let gate = store.dispatch_guard().unwrap();
++        let mut owner = store
++            .begin_native_namespace_census_with_dispatch(
++                &gate,
++                NativeNamespaceSelection::Admission,
++                Uuid::new_v4(),
++            )
++            .unwrap();
++        for _ in 0..1000 {
++            if owner.progress().unwrap().complete {
++                break;
++            }
++            store
++                .advance_native_namespace_census_with_dispatch(&gate, &mut owner)
++                .unwrap();
++        }
++        assert!(owner.progress().unwrap().complete);
++        store
++            .initialize_empty_admission_with_dispatch(
++                &gate,
++                &mut owner,
++                &[ProjectionGuard {
++                    key: "execution.authority.v1".into(),
++                    expected_revision: 1,
++                }],
++            )
++            .unwrap();
++        drop(gate);
++        Self {
++            dir,
++            store,
++            project: Uuid::new_v4(),
++            dispatch: Uuid::new_v4(),
++            command: Uuid::new_v4().to_string(),
++        }
++    }
++    fn warm(&self) {
++        warm(&self.store, self.project);
++    }
++    fn reserve(&self) -> Value {
++        let mut body = self
++            .store
++            .load_projection(ADMISSION)
++            .unwrap()
++            .unwrap()
++            .value;
++        body["revision"] = json!(body["revision"].as_u64().unwrap() + 1);
++        body["lastCommandDigest"] = json!("a".repeat(64));
++        let run = Uuid::new_v4();
++        body["attempts"][self.dispatch.to_string()] = json!({"dispatchId":self.dispatch,"projectId":self.project,"profileId":Uuid::new_v4(),"state":"reserved","acknowledgedBy":null,"subject":{"type":"conversation","runId":run,"actionId":run,"generation":1,"purpose":"directedTurn"},"requestDigest":"b".repeat(64)});
++        body
++    }
++    fn publish(&self, body: &Value, revision: u64, generation: u64) -> Result<CommitResult> {
++        publish(
++            &self.store,
++            self.project,
++            self.dispatch,
++            &self.command,
++            body,
++            revision,
++            generation,
++            NativeConversationAdmissionStage::Reserve,
++        )
++    }
++    fn lifecycle(&self, before: u64, state: &str) {
++        self.store.commit_with_inventory(&format!("project.lifecycle.v1.{}",self.project),before,&Uuid::new_v4().to_string(),&json!({"schema_version":1,"project_id":self.project,"generation":before+1,"state":state}),&[],&[],&[],&CommitInventory::project(&self.project.to_string(),0)).unwrap();
++    }
++}
++fn warm(store: &Store, project: Uuid) {
++    let gate = store.dispatch_guard().unwrap();
++    let mut owner = store
++        .prepare_native_project_lifecycle_inspection_with_dispatch(&gate, project)
++        .unwrap();
++    for _ in 0..1000 {
++        if owner.progress().complete {
++            return;
++        }
++        store
++            .advance_native_project_lifecycle_inspection_with_dispatch(&gate, &mut owner)
++            .unwrap();
++    }
++    assert!(
++        owner.progress().complete,
++        "actual bounded lifecycle scan must complete"
++    );
++}
++#[allow(clippy::too_many_arguments)]
++fn publish(
++    store: &Store,
++    project: Uuid,
++    dispatch: Uuid,
++    command: &str,
++    body: &Value,
++    lifecycle_revision: u64,
++    lifecycle_generation: u64,
++    stage: NativeConversationAdmissionStage,
++) -> Result<CommitResult> {
++    let gate = store.dispatch_guard()?;
++    let record = &body["attempts"][dispatch.to_string()];
++    let event = match stage {
++        NativeConversationAdmissionStage::Reserve => NewEvent::new(
++            project.to_string(),
++            "conversationInferenceAdmitted",
++            json!({"dispatchId":dispatch,"runId":record["subject"]["runId"],"purpose":record["subject"]["purpose"],"profileId":record["profileId"]}),
++        ),
++        NativeConversationAdmissionStage::Claim => NewEvent::new(
++            project.to_string(),
++            "conversationSubmissionClaimed",
++            json!({"dispatchId":dispatch}),
++        ),
++    };
++    store.commit_native_conversation_admission_with_dispatch(
++        &gate,
++        NativeConversationAdmissionWrite {
++            command,
++            expected_revision: body["revision"].as_u64().unwrap() - 1,
++            project,
++            dispatch,
++            lifecycle_generation,
++            lifecycle: &ProjectionGuard {
++                key: format!("project.lifecycle.v1.{project}"),
++                expected_revision: lifecycle_revision,
++            },
++            stage,
++            value: body,
++            event: &event,
++        },
++    )
++}
++fn count(store: &Store) -> (u64, u64, u64, u64) {
++    store.lock().unwrap().query_row("SELECT (SELECT count(*) FROM commands),(SELECT count(*) FROM projections),(SELECT count(*) FROM events),(SELECT count(*) FROM data_inventory_records)",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?))).unwrap()
++}
++#[test]
++fn absent_sql_is_not_fresh_authority_but_actual_inspection_supports_one_original() {
++    let f = Fixture::new();
++    let body = f.reserve();
++    let before = count(&f.store);
++    assert!(matches!(
++        f.publish(&body, 0, 0),
++        Err(Error::RequestClaimArchiveUnavailable)
++    ));
++    assert_eq!(count(&f.store), before);
++    warm(&f.store, Uuid::new_v4());
++    assert!(
++        f.publish(&body, 0, 0).is_err(),
++        "another project proof cannot authorize this request"
++    );
++    assert_eq!(count(&f.store), before);
++    f.warm();
++    assert!(!f.publish(&body, 0, 0).unwrap().duplicate);
++    let after = count(&f.store);
++    assert_eq!(after.0, before.0 + 3);
++    assert_eq!(after.2, before.2 + 1);
++    assert!(f.publish(&body, 0, 0).unwrap().duplicate);
++    assert_eq!(count(&f.store), after);
++}
++#[test]
++fn current_lifecycle_generation_and_deletion_are_checked_at_actual_write() {
++    for state in ["active", "deleting", "deleted"] {
++        let f = Fixture::new();
++        f.lifecycle(0, state);
++        f.warm();
++        let body = f.reserve();
++        let before = count(&f.store);
++        assert!(f.publish(&body, 0, 0).is_err());
++        assert!(f.publish(&body, 1, 0).is_err());
++        if state == "active" {
++            assert!(!f.publish(&body, 1, 1).unwrap().duplicate);
++        } else {
++            assert!(f.publish(&body, 1, 1).is_err());
++            assert_eq!(count(&f.store), before);
++        }
++    }
++}
++#[test]
++fn original_ack_survives_cold_store_and_deletion_without_a_new_permit_or_write() {
++    let f = Fixture::new();
++    f.warm();
++    let body = f.reserve();
++    let first = f.publish(&body, 0, 0).unwrap();
++    f.lifecycle(0, "deleted");
++    let cold = Store::open(f.dir.path().join("conversation.db"), &KEY).unwrap();
++    let before = count(&cold);
++    let saved = publish(
++        &cold,
++        f.project,
++        f.dispatch,
++        &f.command,
++        &body,
++        0,
++        0,
++        NativeConversationAdmissionStage::Reserve,
++    )
++    .unwrap();
++    assert!(saved.duplicate);
++    assert_eq!(saved.revision, first.revision);
++    assert_eq!(count(&cold), before);
++    let mut changed = body;
++    changed["lastCommandDigest"] = json!("c".repeat(64));
++    assert!(publish(
++        &cold,
++        f.project,
++        f.dispatch,
++        &f.command,
++        &changed,
++        0,
++        0,
++        NativeConversationAdmissionStage::Reserve
++    )
++    .is_err());
++    assert_eq!(count(&cold), before);
++}
++#[test]
++fn missing_original_with_retained_private_evidence_cannot_become_a_fresh_attempt() {
++    let f = Fixture::new();
++    f.warm();
++    let body = f.reserve();
++    f.publish(&body, 0, 0).unwrap();
++    f.store
++        .lock()
++        .unwrap()
++        .execute("DELETE FROM commands WHERE command_id=?1", [&f.command])
++        .unwrap();
++    let before = count(&f.store);
++    assert!(f.publish(&body, 0, 0).is_err());
++    assert_eq!(count(&f.store), before);
++}
++#[test]
++fn same_transaction_claim_requires_active_lifecycle_and_preserves_exact_original() {
++    let f = Fixture::new();
++    f.warm();
++    let mut body = f.reserve();
++    f.publish(&body, 0, 0).unwrap();
++    body["revision"] = json!(body["revision"].as_u64().unwrap() + 1);
++    body["lastCommandDigest"] = json!("d".repeat(64));
++    body["attempts"][f.dispatch.to_string()]["state"] = json!("claimed");
++    let command = format!("conversation-claim:{}", f.dispatch);
++    assert!(
++        !publish(
++            &f.store,
++            f.project,
++            f.dispatch,
++            &command,
++            &body,
++            0,
++            0,
++            NativeConversationAdmissionStage::Claim
++        )
++        .unwrap()
++        .duplicate
++    );
++    f.lifecycle(0, "deleting");
++    let before = count(&f.store);
++    assert!(
++        publish(
++            &f.store,
++            f.project,
++            f.dispatch,
++            &command,
++            &body,
++            0,
++            0,
++            NativeConversationAdmissionStage::Claim
++        )
++        .unwrap()
++        .duplicate
++    );
++    assert_eq!(count(&f.store), before);
++    let f = Fixture::new();
++    f.warm();
++    let mut body = f.reserve();
++    f.publish(&body, 0, 0).unwrap();
++    body["revision"] = json!(body["revision"].as_u64().unwrap() + 1);
++    body["lastCommandDigest"] = json!("d".repeat(64));
++    body["attempts"][f.dispatch.to_string()]["state"] = json!("claimed");
++    f.lifecycle(0, "deleting");
++    f.warm();
++    let before = count(&f.store);
++    assert!(publish(
++        &f.store,
++        f.project,
++        f.dispatch,
++        &format!("conversation-claim:{}", f.dispatch),
++        &body,
++        1,
++        1,
++        NativeConversationAdmissionStage::Claim
++    )
++    .is_err());
++    assert_eq!(count(&f.store), before);
++}
++#[test]
++fn fixed_recipe_cannot_edit_unrelated_policy_counters_or_claim_provenance() {
++    let f = Fixture::new();
++    f.warm();
++    let body = f.reserve();
++    let before = count(&f.store);
++    let mut changed = body.clone();
++    changed["policies"][f.project.to_string()] = json!({"allow_unattended":true});
++    assert!(f.publish(&changed, 0, 0).is_err());
++    assert_eq!(count(&f.store), before);
++    f.publish(&body, 0, 0).unwrap();
++    let mut claim = body;
++    claim["revision"] = json!(claim["revision"].as_u64().unwrap() + 1);
++    claim["lastCommandDigest"] = json!("d".repeat(64));
++    claim["attempts"][f.dispatch.to_string()]["state"] = json!("claimed");
++    claim["attempts"][f.dispatch.to_string()]["requestDigest"] = json!("e".repeat(64));
++    let before = count(&f.store);
++    assert!(publish(
++        &f.store,
++        f.project,
++        f.dispatch,
++        &format!("conversation-claim:{}", f.dispatch),
++        &claim,
++        0,
++        0,
++        NativeConversationAdmissionStage::Claim
++    )
++    .is_err());
++    assert_eq!(count(&f.store), before);
++}
++#[test]
++fn external_lifecycle_writer_after_preflight_is_refused_without_implicit_reinspection() {
++    let f = Fixture::new();
++    f.warm();
++    let body = f.reserve();
++    let gate = f.store.dispatch_guard().unwrap();
++    assert_eq!(
++        f.store
++            .read_native_project_lifecycle_with_dispatch(&gate, f.project)
++            .unwrap()
++            .generation(),
++        0
++    );
++    // A separate actual Store/SQLite connection is not serialized by this gate.
++    let other = Store::open(f.dir.path().join("conversation.db"), &KEY).unwrap();
++    other
++        .commit_with_inventory(
++            &format!("project.lifecycle.v1.{}", f.project),
++            0,
++            "external-lifecycle",
++            &json!({"schema_version":1,"project_id":f.project,"generation":1,"state":"deleting"}),
++            &[],
++            &[],
++            &[],
++            &CommitInventory::project(&f.project.to_string(), 0),
++        )
++        .unwrap();
++    drop(gate);
++    let before = count(&f.store);
++    assert!(f.publish(&body, 0, 0).is_err());
++    assert_eq!(count(&f.store), before);
++}
++#[test]
++fn public_active_rollback_never_reopens_a_protected_deleting_fence() {
++    let f = Fixture::new();
++    f.lifecycle(0, "active");
++    f.warm();
++    let selected = format!("project.lifecycle.v1.{}", f.project);
++    let saved: (u64, String, String, String, String) = f.store.lock().unwrap().query_row(
++        "SELECT p.revision,p.value_json,i.origin_command_id,i.content_hash,i.ownership_json FROM projections p JOIN data_inventory_records i ON i.record_kind='projection' AND i.record_id=p.projection_key WHERE p.projection_key=?1",
++        [&selected], |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?)),
++    ).unwrap();
++    let body = f.reserve();
++    f.lifecycle(1, "deleting");
++    {
++        let c = f.store.lock().unwrap();
++        c.execute(
++            "UPDATE projections SET revision=?1,value_json=?2 WHERE projection_key=?3",
++            params![saved.0, saved.1, selected],
++        )
++        .unwrap();
++        c.execute("UPDATE data_inventory_records SET origin_command_id=?1,content_hash=?2,ownership_json=?3 WHERE record_kind='projection' AND record_id=?4",params![saved.2,saved.3,saved.4,selected]).unwrap();
++    }
++    assert_eq!(
++        f.store.load_projection(&selected).unwrap().unwrap().value["state"],
++        "active"
++    );
++    let before = count(&f.store);
++    assert!(f.publish(&body, 1, 1).is_err());
++    assert_eq!(count(&f.store), before);
++}
+--- a/crates/storage/src/lib.rs
++++ b/crates/storage/src/lib.rs
+@@ -64,6 +64,9 @@
+ };
+ pub use blobs::{BlobRef, BlobStore};
+ pub use command_ids::{CommandIdEntry, CommandIdPage};
++pub use commit_engine::execution_receipts::conversation::{
++    NativeConversationAdmissionStage, NativeConversationAdmissionWrite,
++};
+ pub use commit_engine::execution_receipts::desktop_project::selection::NativeDesktopSelectionTransition;
+ pub use commit_engine::execution_receipts::desktop_project::NativeDesktopProjectTransition;
+ pub use commit_engine::execution_receipts::{

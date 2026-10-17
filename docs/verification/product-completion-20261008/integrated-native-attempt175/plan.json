@@ -1,0 +1,272 @@
+{
+  "scope": "BASE-03 learning-review readiness fixture only; original assertions/deadlines retained with stricter same-end expiry checks",
+  "commands": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ]
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ]
+    },
+    {
+      "name": "minimum-rust",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "+1.88.0",
+        "check",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked"
+      ]
+    },
+    {
+      "name": "case-01",
+      "test": "native_activity::learning_review::tests::altered_original_request_and_poisoned_reply_never_release_retained_resources",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "native_activity::learning_review::tests::altered_original_request_and_poisoned_reply_never_release_retained_resources",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "name": "case-02",
+      "test": "native_activity::learning_review::tests::exact_original_thread_is_retained_and_receipt_requires_join_and_publication_consumption",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "native_activity::learning_review::tests::exact_original_thread_is_retained_and_receipt_requires_join_and_publication_consumption",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "name": "case-03",
+      "test": "native_activity::learning_review::tests::independent_stop_remains_available_with_runtime_store_and_activity_locks_held",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "native_activity::learning_review::tests::independent_stop_remains_available_with_runtime_store_and_activity_locks_held",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "name": "case-04",
+      "test": "native_activity::learning_review::tests::joined_result_survives_activity_contention_and_exact_resources_are_required_for_ack",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "native_activity::learning_review::tests::joined_result_survives_activity_contention_and_exact_resources_are_required_for_ack",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "name": "case-05",
+      "test": "native_activity::learning_review::tests::lifecycle_and_capture_fences_reject_original_queued_metadata_writes",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "native_activity::learning_review::tests::lifecycle_and_capture_fences_reject_original_queued_metadata_writes",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "name": "case-06",
+      "test": "native_activity::learning_review::tests::missing_task_with_any_surviving_custody_cannot_acknowledge_as_absent",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "native_activity::learning_review::tests::missing_task_with_any_surviving_custody_cannot_acknowledge_as_absent",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "name": "case-07",
+      "test": "native_activity::learning_review::tests::original_tls_cleanup_keeps_status_list_stop_responsive_and_blocks_retirement",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "native_activity::learning_review::tests::original_tls_cleanup_keeps_status_list_stop_responsive_and_blocks_retirement",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "name": "case-08",
+      "test": "native_activity::learning_review::tests::panic_payload_cleanup_holds_original_without_holding_reply_or_stop_locks",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "native_activity::learning_review::tests::panic_payload_cleanup_holds_original_without_holding_reply_or_stop_locks",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "name": "case-09",
+      "test": "native_activity::learning_review::tests::queued_runtime_service_core_blob_and_lease_replacements_never_adopt_new_sources",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "native_activity::learning_review::tests::queued_runtime_service_core_blob_and_lease_replacements_never_adopt_new_sources",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "name": "case-10",
+      "test": "native_activity::learning_review::tests::reply_observer_contention_cannot_abort_original_metadata_execution",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "native_activity::learning_review::tests::reply_observer_contention_cannot_abort_original_metadata_execution",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "name": "case-11",
+      "test": "native_activity::learning_review::tests::stop_of_actual_store_blocked_original_prevents_metadata_write_without_replacement",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "native_activity::learning_review::tests::stop_of_actual_store_blocked_original_prevents_metadata_write_without_replacement",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    }
+  ],
+  "totalTests": 1516,
+  "selectedTests": [
+    "native_activity::learning_review::tests::altered_original_request_and_poisoned_reply_never_release_retained_resources",
+    "native_activity::learning_review::tests::exact_original_thread_is_retained_and_receipt_requires_join_and_publication_consumption",
+    "native_activity::learning_review::tests::independent_stop_remains_available_with_runtime_store_and_activity_locks_held",
+    "native_activity::learning_review::tests::joined_result_survives_activity_contention_and_exact_resources_are_required_for_ack",
+    "native_activity::learning_review::tests::lifecycle_and_capture_fences_reject_original_queued_metadata_writes",
+    "native_activity::learning_review::tests::missing_task_with_any_surviving_custody_cannot_acknowledge_as_absent",
+    "native_activity::learning_review::tests::original_tls_cleanup_keeps_status_list_stop_responsive_and_blocks_retirement",
+    "native_activity::learning_review::tests::panic_payload_cleanup_holds_original_without_holding_reply_or_stop_locks",
+    "native_activity::learning_review::tests::queued_runtime_service_core_blob_and_lease_replacements_never_adopt_new_sources",
+    "native_activity::learning_review::tests::reply_observer_contention_cannot_abort_original_metadata_execution",
+    "native_activity::learning_review::tests::stop_of_actual_store_blocked_original_prevents_metadata_write_without_replacement"
+  ],
+  "noRetry": true,
+  "sourceCaptures": "before/final; also after any known failed test before continuation",
+  "qualificationAccepted": false
+}

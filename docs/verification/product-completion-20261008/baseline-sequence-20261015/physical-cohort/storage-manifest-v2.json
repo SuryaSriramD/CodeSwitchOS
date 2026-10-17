@@ -1,0 +1,57 @@
+{
+  "format": 2,
+  "scope": "BASE-03 physical-only closed census cohort/current cache/pair",
+  "patchSha256": "539ac03c86dacfd43a2c82ceaad53c1386f9fe2a0d907ac5daa68c0c62cd7ef8",
+  "files": [
+    {
+      "path": "crates/storage/src/execution_receipts_namespace_census.rs",
+      "beforeSha256": "fec1e696788609dd4988380c82d980cd301fa35c8cff82c9a8c6d606e76cd0a4",
+      "afterSha256": "82de073ca1cacc24bb3a01931a86d371f33d9356fd5d72059501dfd78d3df7d9"
+    },
+    {
+      "path": "crates/storage/src/namespace_current.rs",
+      "beforeSha256": "d09f593c19bb8c2128aab437f527b2b91625165aef08d492b06de09232b12044",
+      "afterSha256": "1a037460cdf6b3a66ff0a3dc83b5938c34c77655a5cc23d1c9a2dc728be2018a"
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "beforeSha256": "65d8f8f9e580ad00325e40d0b6ea600bc0bf4a00ca32108da1bf2bc3ced023d7",
+      "afterSha256": "797564eeb2bb27c4084f4faad0562cc878736ee53f5eb4adb2c8f712b9a1655e"
+    },
+    {
+      "path": "crates/storage/src/namespace_cohort.rs",
+      "beforeSha256": null,
+      "afterSha256": "210c8d04363f6d716b8c956647b122531449d11c397905c284595ac09dd9bc98"
+    },
+    {
+      "path": "crates/storage/src/namespace_cohort_tests.rs",
+      "beforeSha256": null,
+      "afterSha256": "dc862df80183eb7f9cf27884bc14f0a8e6b6c8fb78303aaf98e21ccad11ccc69"
+    }
+  ],
+  "checks": {
+    "rustfmt": "PASS using explicit stable rustfmt, skip_children=true",
+    "Cargo": "NOT RUN; lead owns serial native lane",
+    "runtime": "NOT RUN",
+    "rootEdits": false
+  },
+  "limits": [
+    "No performance or deadline pass claimed",
+    "Exact original proofs remain per-member; physical tuple is call-local only",
+    "Upper Stop/Core refusal can follow successful lower read-only currentness cache, while upper owner remains unusable",
+    "Capacity unit fixture inserts private cache slots only to exercise bounded eviction; those slots are never read/used as current proof"
+  ],
+  "tests": 14,
+  "preservedV1": {
+    "patch": "changes.patch",
+    "manifest": "source-manifest.json",
+    "source": "source-v1"
+  },
+  "corrections": [
+    "Doc comment attached to actual Cohort type",
+    "Preserve standalone cached-head disappearance/candidate contradiction semantics",
+    "External-write test drops original advisory gate during real external writer then reacquires it",
+    "Maximum4 exact independent Scan oracle",
+    "Aggregate candidate budget actually reaches second member"
+  ]
+}

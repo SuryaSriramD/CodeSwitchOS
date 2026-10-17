@@ -1,0 +1,21 @@
+{
+  "nativeDiscovery": {
+    "sha256": "3da647ad7e9a36c514fc4e7f6f2a02d6b332ed1b7413bd608923c710c58a0a4a",
+    "reviewer": "git_recovery",
+    "result": "source review clear",
+    "scope": "Bounded terminal/service registry discovery outside control-map lock; exact original owner Stop/ACK only; no worker/inference admission."
+  },
+  "frontend": {
+    "sha256": "5b66e83afffc8d0fec1ef42401b2e886fc6417f828959369c24bd57d67d53e50",
+    "reviewer": "storage_recovery",
+    "result": "source review clear after spawn-omission recovery correction",
+    "scope": "Original identity, independent Stop, stale/missing-list uncertainty, project/remount retention, rendered publication incorporation, exact manual joined/proven-no-worker ACK."
+  },
+  "fixture138": {
+    "sha256": "a0bc21d691e6ca9a9d7d58b089628cfbb334be70bea25a274f1a60771646180c",
+    "reviewer": "storage_recovery",
+    "result": "source review clear",
+    "scope": "Actual retained owner from exact persisted source; lifetime holders preserved; original opt-in job/pin/quota assertions unchanged plus no-inline assertion."
+  },
+  "checks": "No reviewer ran Cargo or UI tests. Parent integration and actual qualification remain required. Initial overlay worker-start/fixture-path failures are preserved separately."
+}

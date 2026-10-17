@@ -1,0 +1,98 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "admission",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts",
+    "tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision",
+    "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+    "tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect",
+    "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+    "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+    "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+    "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+    "tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once",
+    "tool_approvals::user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.32s
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 31.38s
+     Running tests/admission.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/admission-67106bd6d81957fb)
+
+running 10 tests
+test tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts ... 
+thread 'tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts' (690940) panicked at crates/orchestrator/tests/admission/tool_approvals.rs:1315:45:
+called `Result::unwrap()` on an `Err` value: Persistence("ordinary-request archive has not completed its authenticated cutover")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope ... 
+thread 'tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope' (691671) panicked at crates/orchestrator/tests/support/provider_current.rs:133:9:
+original current inspection did not complete after 1000 advances: NativeNamespaceCurrentProgress { complete: false, interrupted: false, original_records: 52, physical_rows: 948 }
+FAILED
+test tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision ... 
+thread 'tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision' (693096) panicked at crates/orchestrator/tests/support/provider_current.rs:105:5:
+original provider current inspection did not complete after 1000 advances: NativeNamespaceCurrentProgress { complete: false, interrupted: false, original_records: 52, physical_rows: 948 }
+FAILED
+test tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority ... ok
+test tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority ... ok
+test tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims ... 
+thread 'tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims' (697783) panicked at crates/orchestrator/tests/support/provider_current.rs:105:5:
+original provider current inspection did not complete after 1000 advances: NativeNamespaceCurrentProgress { complete: false, interrupted: false, original_records: 52, physical_rows: 948 }
+FAILED
+test tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once ... 
+thread 'tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once' (699345) panicked at crates/orchestrator/tests/support/provider_current.rs:133:9:
+original current inspection did not complete after 1000 advances: NativeNamespaceCurrentProgress { complete: false, interrupted: false, original_records: 51, physical_rows: 949 }
+FAILED
+test tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect ... 
+thread 'tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect' (699846) panicked at crates/orchestrator/tests/support/provider_current.rs:105:5:
+original provider current inspection did not complete after 1000 advances: NativeNamespaceCurrentProgress { complete: false, interrupted: false, original_records: 51, physical_rows: 949 }
+FAILED
+test tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent ... 
+thread 'tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent' (700516) panicked at crates/orchestrator/tests/support/provider_current.rs:105:5:
+original provider current inspection did not complete after 1000 advances: NativeNamespaceCurrentProgress { complete: false, interrupted: false, original_records: 52, physical_rows: 948 }
+FAILED
+test tool_approvals::user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply ... queue-revocation phase=qualification-start elapsed_ms=0 runtime_remaining_ms=None
+queue-revocation phase=qualification-complete elapsed_ms=10735 runtime_remaining_ms=None
+queue-revocation phase=launch-start elapsed_ms=10741 runtime_remaining_ms=None
+queue-revocation phase=launch-complete elapsed_ms=10927 runtime_remaining_ms=Some(9846)
+queue-revocation phase=approval-observed elapsed_ms=11090 runtime_remaining_ms=Some(9683)
+queue-revocation phase=decision-start elapsed_ms=11170 runtime_remaining_ms=Some(9603)
+queue-revocation phase=decision-complete elapsed_ms=11248 runtime_remaining_ms=Some(9525)
+queue-revocation phase=claim-start elapsed_ms=11315 runtime_remaining_ms=Some(9458)
+queue-revocation phase=claim-complete elapsed_ms=11398 runtime_remaining_ms=Some(9375)
+queue-revocation phase=revocation-start elapsed_ms=11398 runtime_remaining_ms=Some(9375)
+queue-revocation phase=revocation-complete elapsed_ms=11423 runtime_remaining_ms=Some(9350)
+queue-revocation phase=cancel-start elapsed_ms=11432 runtime_remaining_ms=Some(9341)
+queue-revocation phase=cancel-returned elapsed_ms=11432 runtime_remaining_ms=Some(9341)
+ok
+
+failures:
+
+failures:
+    tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts
+    tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope
+    tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision
+    tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims
+    tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once
+    tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect
+    tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent
+
+test result: FAILED. 3 passed; 7 failed; 0 ignored; 0 measured; 92 filtered out; finished in 277.82s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --test admission`

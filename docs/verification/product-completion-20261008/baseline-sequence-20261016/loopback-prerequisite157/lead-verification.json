@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-15T20:44:20.703249+00:00",
+  "proposalSha256": "7c32a4e66ebd426e46ab4b3b83649c27b465a71748496e6bed0af57c31e96445",
+  "sourceHashesVerified": 4,
+  "manualReadback": "Root independently read alias/mask/removal and super-user paragraphs, and original V1fixture setup. Command forms and host-wide privilege boundary match the proposal.",
+  "scope": "Read-only proposal; no sudo or privilege probe, no alias mutation, no fixture or source changes, no runtime qualification. Current full157 remains live. Later operation must be separately recorded and cannot be attributed to157."
+}

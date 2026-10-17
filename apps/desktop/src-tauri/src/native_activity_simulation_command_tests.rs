@@ -61,6 +61,17 @@ impl Fixture {
             },
         }
     }
+    fn original_count(&self, command: Uuid) -> u64 {
+        let c = rusqlite::Connection::open(self._dir.path().join("projects.db")).unwrap();
+        c.pragma_update(None, "key", format!("x'{}'", "da".repeat(32)))
+            .unwrap();
+        c.query_row(
+            "SELECT count(*) FROM commands WHERE command_id=?1",
+            [command.to_string()],
+            |r| r.get(0),
+        )
+        .unwrap()
+    }
     fn commands(&self) -> u64 {
         let c = rusqlite::Connection::open(self._dir.path().join("projects.db")).unwrap();
         c.pragma_update(None, "key", format!("x'{}'", "da".repeat(32)))
@@ -108,14 +119,16 @@ fn actual_transition_and_lost_reply_recover_one_original_without_second_write() 
     let view = joined(&task);
     assert!(view.error.is_none(), "{:?}", view.error);
     assert_eq!(view.snapshot.as_ref().unwrap().revision, 2);
-    assert_eq!(f.commands(), before + 1);
+    assert_eq!(f.commands(), before + 3);
+    assert_eq!(f.original_count(task.request.command_id), 1);
     assert!(Arc::ptr_eq(
         &task,
         &admit(&f.activity, &f.runtime, request.clone()).unwrap()
     ));
     task.spawn().unwrap();
     assert_eq!(joined(&task).request_digest, request.digest().unwrap());
-    assert_eq!(f.commands(), before + 1);
+    assert_eq!(f.commands(), before + 3);
+    assert_eq!(f.original_count(task.request.command_id), 1);
     let mut changed = request.clone();
     changed.operation = SimulationOperation::StopTeam;
     assert!(admit(&f.activity, &f.runtime, changed).is_err());
@@ -126,7 +139,8 @@ fn actual_transition_and_lost_reply_recover_one_original_without_second_write() 
     let historical = joined(&original);
     assert!(historical.error.is_none());
     assert_eq!(historical.snapshot.unwrap().revision, 2);
-    assert_eq!(f.commands(), before + 1);
+    assert_eq!(f.commands(), before + 3);
+    assert_eq!(f.original_count(task.request.command_id), 1);
 }
 #[test]
 fn stopped_before_release_and_replaced_source_never_apply_a_new_transition() {
@@ -310,9 +324,11 @@ fn same_original_status_contention_waits_before_one_fixed_transition() {
         let view = joined(&task);
         assert!(view.error.is_none(), "{:?}", view.error);
         assert_eq!(view.snapshot.unwrap().revision, 2);
-        assert_eq!(f.commands(), before + 1);
+        assert_eq!(f.commands(), before + 3);
+        assert_eq!(f.original_count(task.request.command_id), 1);
         task.spawn().unwrap();
-        assert_eq!(f.commands(), before + 1);
+        assert_eq!(f.commands(), before + 3);
+        assert_eq!(f.original_count(task.request.command_id), 1);
     }
 }
 #[test]

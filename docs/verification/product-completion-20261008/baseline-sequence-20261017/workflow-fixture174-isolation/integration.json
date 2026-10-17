@@ -1,0 +1,36 @@
+{
+  "at": "2026-10-17T12:08:05.364809+00:00",
+  "settled174Sha256": "3343305b51437488370e9c7fdd62131ac0736e153678ae1cd251326b213b3d8f",
+  "manifestSha256": "d9e1e7a80d7b9a17036da803599cc738a3912a1f74dd13acfb50db80c20d31d0",
+  "reviewSha256": "b02a824a2a1dceee4754986809931e1e85ed16e55bb31bbd55e626e059d96d52",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_github_publication_grant.rs",
+      "base": {
+        "sha256": "0572fb92fbe2f08dae7384edefddbe964fdf8bdaf7f9db799efabd1085321b66",
+        "bytes": 23175,
+        "mode": 448
+      },
+      "after": {
+        "sha256": "835d446eedb75c8e18dc3928bb57c74947ca588357745de642c129b84823e801",
+        "bytes": 23450,
+        "mode": 448
+      }
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+      "base": {
+        "sha256": "f83f438e68edd4325d542600bb4b3cfe330d6972d5c10aaf567c7b23e6d62bbd",
+        "bytes": 11176,
+        "mode": 448
+      },
+      "after": {
+        "sha256": "d5b9e0d72803a4a8e401ce18d18551dc2ac2dba99481b38a763117dc91ac8369",
+        "bytes": 11181,
+        "mode": 448
+      }
+    }
+  ],
+  "verification": "not-run",
+  "productionPrepareUnchanged": true
+}

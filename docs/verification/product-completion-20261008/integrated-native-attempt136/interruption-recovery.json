@@ -1,0 +1,29 @@
+{
+  "observedOn": "2026-10-15",
+  "status": "interrupted",
+  "sourceStable": true,
+  "sourceError": null,
+  "sourceQualification": "Resumption snapshot only; no contemporaneous end snapshot exists.",
+  "completedScopes": [
+    "format",
+    "clippy",
+    "minimum-rust",
+    "storage-new-originals",
+    "desktop-new-owners"
+  ],
+  "interruptedScope": {
+    "name": "orchestrator-new-originals",
+    "passed": 82,
+    "failed": 9,
+    "ignored": 0,
+    "unsettled": [
+      "experiment_workspace::native::restricted_canary::tests::original_owner_fixed_sequence_has_actual_pipe_receipts_eof_and_outer_terminal_only"
+    ],
+    "logSha256": "169737297beeb63e8c510253ed824c35cb3def5c8b9471149fc45305973d48b4"
+  },
+  "notRun": [
+    "workspace"
+  ],
+  "processObservation": "Original session unavailable; targeted process inspection found no surviving Cargo, rustc or CodeSwitchOS test process.",
+  "temporaryPatches": "Uncommitted /private/tmp patches absent after interruption; reconstruction uses new hashes and persistent workspace storage."
+}

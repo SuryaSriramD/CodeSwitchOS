@@ -1,0 +1,18 @@
+{
+  "scope": "Only add reviewed NativeDesktopSelectionTarget reexports to Storage package exports; formatted",
+  "files": [
+    {
+      "path": "crates/storage/src/namespace_current.rs",
+      "storageSha256": "1a037460cdf6b3a66ff0a3dc83b5938c34c77655a5cc23d1c9a2dc728be2018a",
+      "baseSha256": "d09f593c19bb8c2128aab437f527b2b91625165aef08d492b06de09232b12044",
+      "mergedSha256": "a706a1ffbeb9b41efbb5a9a84dc8af6e9d5bc3f5fc3c89af79e57448ef86fd1b"
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "storageSha256": "797564eeb2bb27c4084f4faad0562cc878736ee53f5eb4adb2c8f712b9a1655e",
+      "baseSha256": "65d8f8f9e580ad00325e40d0b6ea600bc0bf4a00ca32108da1bf2bc3ced023d7",
+      "mergedSha256": "17189ba4a255b5ebf0ea86f0aa393e90c6e606b8c12b694fafbb9a1aaff69de4"
+    }
+  ],
+  "deltaSha256": "c13deb71a4404fa9bbe70d4c3774805f662afb137241c9fcd7aa4fe5e656ccfc"
+}

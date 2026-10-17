@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "kind": "independent-source-and-sampled-stack-stall-review",
+  "recordedAtUtc": "2026-10-16T06:15:44.969034+00:00",
+  "scope": "Step 1 BASE-03. Read-only review; no process or host mutation performed.",
+  "sample": {
+    "source": "/private/tmp/codeswitch-qualification157-orchestrator-sample.txt",
+    "preserved": "target/completion157/qualification-stall-review/orchestrator-sample.txt",
+    "sha256": "37e3df0cc9c9da0d389ba95f4fce897f2e658305638c4c2397543fca97c89b96",
+    "processId": 22818,
+    "parentCargoProcessId": 97117,
+    "sampleTimeLocal": "2026-10-16 11:42:51.325 +0530",
+    "sampledProcessLaunchTimeLocal": "2026-10-16 01:26:52.407 +0530",
+    "threadCount": 3,
+    "observations": [
+      {
+        "thread": "1813952",
+        "samples": 254,
+        "state": "libtest completion-channel receive / semaphore wait",
+        "sampleLines": "24-40"
+      },
+      {
+        "thread": "2130154",
+        "samples": 254,
+        "state": "current test collecting worker results, JoinHandle::join / pthread_join",
+        "sampleLines": "41-67",
+        "source": "supervisor_instructions_tests.rs:1505"
+      },
+      {
+        "thread": "2130340",
+        "samples": 254,
+        "state": "sole sampled worker Barrier::wait / pthread condition wait",
+        "sampleLines": "68-82",
+        "source": "supervisor_instructions_tests.rs:1496"
+      }
+    ]
+  },
+  "sourceProof": {
+    "test": "supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record",
+    "lines": "1483-1519",
+    "barrierParticipants": 2,
+    "workersSpawned": 2,
+    "barrierWaitsPerWorker": 1,
+    "preBarrierFallibleWork": [
+      "Store::open(path, &KEY).unwrap() at 1494",
+      "inspect_current_decision_sources(&store) at 1495; helper 1789-1810 contains unwraps and completion assertion"
+    ],
+    "postBarrierBehavior": "record_decision then return; no other barrier arrival or replacement worker path exists.",
+    "joinBehavior": "Parent iterates handles in spawn order and blocks joining the current live worker; a later finished/panicked worker result need not become visible."
+  },
+  "verdict": {
+    "ordinarySourceLevelProgressExpected": false,
+    "reason": "The sampled live states contain no second barrier participant and no thread capable of creating one. On the ordinary Barrier contract, the remaining worker cannot pass, the test cannot finish its join, and libtest cannot advance its serial target.",
+    "unknowns": [
+      "The sample alone does not establish the absent worker exit status or its panic text.",
+      "A pre-barrier panic is consistent with the source and sampled states but remains an inference, not a diagnosed root cause.",
+      "The short sample does not establish when the stall began or whether it overlaps any particular sleep/wake event.",
+      "Current full source identity matching the original run is reported by the integration lead, not recomputed by this review."
+    ]
+  },
+  "boundedRecovery": {
+    "executor": "Integration lead only; this review sends no signal.",
+    "preserveBeforeAction": [
+      "Exact source identity observation owned by lead",
+      "This complete sample and immutable native log prefix",
+      "Parent/executable/start identity observation for PID 22818 immediately before action"
+    ],
+    "identityRule": "Require the same orchestrator test executable, expected Cargo parent and original process start identity; if absent/replaced/mismatched, do not reuse the PID.",
+    "action": "Terminate only the positively identified PID 22818. Do not signal Cargo, the native wrapper, the qualification harness, a process group, or unrelated processes.",
+    "continuationEvidence": [
+      "native.started.json includes --workspace --no-fail-fast --locked -- --test-threads=1.",
+      "qualification-run.mjs:109-149 records a failed command and continues the suite loop unless its own abort/interruption flag or source drift occurs.",
+      "native.mjs:40-51 propagates Cargo exit status; exact test-child termination does not itself request wrapper/harness cancellation."
+    ],
+    "followup": "Observe Cargo reaping the exact target and continuing remaining targets; later suite outcome still requires its completed result and source check. Do not assume a signal attempt proves exit or all descendants settled."
+  },
+  "reporting": {
+    "orchestrator": "Incomplete/failed by retained stall and deliberate target termination. No completed orchestrator libtest summary may be fabricated.",
+    "bufferedOutput": "Previously reported FAIL lines remain failures. Panic details buffered by libtest may be unrecoverable after termination; record missing diagnostics explicitly.",
+    "counts": "Completed target summaries remain valid for those targets. Summary aggregation does not include incomplete target totals; identify that omission separately.",
+    "gates": "No native/workspace/candidate pass, no ignored-case reclassification, no deadline or assertion change."
+  },
+  "nativePrefix": {
+    "source": "docs/verification/product-completion-20261008/baseline-candidate157/native.log",
+    "preserved": "target/completion157/qualification-stall-review/native-observed-prefix.log",
+    "lengthBytes": 416965,
+    "sha256": "dbc76eb67e933bf74ff7572e9b8a131d32300b987f7357eec574821492fc72cd",
+    "finalEvidence": false,
+    "meaning": "Immutable observed prefix only. The original native log may continue after recovery."
+  },
+  "sources": [
+    {
+      "path": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "sha256": "ec3239b3e9a14bb73d82b030fa048fecf832e27ecdbeff942c4a2f506591f153"
+    },
+    {
+      "path": "scripts/qualification-run.mjs",
+      "sha256": "b2af19d7630ab26d14e3b268b4aa43e0016127092291711189ae4ccb33fb8ba4"
+    },
+    {
+      "path": "scripts/native.mjs",
+      "sha256": "f05e938c6fa93f4d908987d0abfc3de79f24529ce630168ea2dd94bb9fe2cae3"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/native.started.json",
+      "sha256": "7146982947cc864905e1f0ad8af9d2f59541775a4cacca2f425b93e4a7a03e62"
+    }
+  ],
+  "actionsNotTaken": [
+    "No tests/Cargo/retries",
+    "No process signals or process-state changes",
+    "No source or Progress edits",
+    "No network/provider probes"
+  ]
+}

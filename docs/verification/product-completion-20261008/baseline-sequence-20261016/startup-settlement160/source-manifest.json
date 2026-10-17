@@ -1,0 +1,102 @@
+[
+  {
+    "path": "crates/orchestrator/src/ordinary_history_send_startup_tests.rs",
+    "bytes": 32161,
+    "sha256": "26228951ef9193def0be3013fe9d9d575b74debf980f2283c3e9c2f809e56559"
+  },
+  {
+    "path": "crates/orchestrator/src/ordinary_history_send_output_tests.rs",
+    "bytes": 39237,
+    "sha256": "4018948b9cd359be3063f52a49b3f7317a2ac4987ddfb44be51358a01aa45398"
+  },
+  {
+    "path": "crates/orchestrator/src/ordinary_history_send_responses_tests.rs",
+    "bytes": 9955,
+    "sha256": "99fe8880ce825e0e403b44483db35fe6a3ab0e7af330e5792f4396907a7473d3"
+  },
+  {
+    "path": "crates/orchestrator/src/ordinary_history_send_retained_cleanup_tests.rs",
+    "bytes": 4915,
+    "sha256": "ffa775bf02b2720a570a5043ca00aaff10411d54a55d35edfc7e14bcdd2431ec"
+  },
+  {
+    "path": "crates/orchestrator/src/ordinary_history_reads_tests.rs",
+    "bytes": 25812,
+    "sha256": "aec928f47ddfa334cfd14ae56c6ed256e0fa0af3269313904da0fe247010ec2a"
+  },
+  {
+    "path": "crates/orchestrator/src/connections_current_tests.rs",
+    "bytes": 8093,
+    "sha256": "b75f5b152d7323dd0da9534c805e3931e7b7a0f56d2a11f4c66d13a681e5634b"
+  },
+  {
+    "path": "crates/orchestrator/src/ordinary_history_send_origin.rs",
+    "bytes": 25992,
+    "sha256": "8755f4caa1502c7eb91054c3ab99ac0f8afdee59ea3e630293e1dfc0479331e4"
+  },
+  {
+    "path": "crates/orchestrator/src/ordinary_history_send_startup.rs",
+    "bytes": 45509,
+    "sha256": "64ce6dac1c9b0efc1e91822e3f7fdc802a7cb2ac5ddf510e5b8cf8f0c7d783f1"
+  },
+  {
+    "path": "crates/providers/src/ordinary_runtime_owner.rs",
+    "bytes": 23076,
+    "sha256": "f5330bed1e2012d648633c5da59ddd4a886c1006fa2976b0ef9f7a929db318b7"
+  },
+  {
+    "path": "crates/providers/src/runner.rs",
+    "bytes": 33681,
+    "sha256": "bd2ede163be0310646245293c63e9210269a64893ebc1dce6306eeff62537ab0"
+  },
+  {
+    "path": "crates/providers/src/runner_original_cleanup.rs",
+    "bytes": 2679,
+    "sha256": "cc32ca7674ba6c61609dffdb9d03707678f7c13a4366f8a341f69cf199e99478"
+  },
+  {
+    "path": "crates/providers/src/ordinary_runtime_retained_cleanup.rs",
+    "bytes": 866,
+    "sha256": "1588c091388a18264217dd17a3fadeb255b73d4029f9ececc7f7567be862830d"
+  },
+  {
+    "path": "crates/providers/src/runner_retained_cleanup.rs",
+    "bytes": 1121,
+    "sha256": "981ddacbed2572833e89961413ab922a0b4c8ccfee63fb66c92327ef7617c8ba"
+  },
+  {
+    "path": "crates/orchestrator/src/ordinary_egress/responses_gate.rs",
+    "bytes": 23957,
+    "sha256": "acf02c4c1235c0c0882dec4ed7637b611be10a1831d5b22d4c5ee9235817a8aa"
+  },
+  {
+    "path": "crates/orchestrator/src/ordinary_egress/responses_tls_fixture.rs",
+    "bytes": 6060,
+    "sha256": "c0cc996cedd1caa0730db7ec5251c407f02c6441804e03619e661075dc074315"
+  },
+  {
+    "path": "docs/verification/product-completion-20261008/diagnostic-native-attempt158/plan.json",
+    "bytes": 4560,
+    "sha256": "9d2c40a1e18286d7dcc2b1aff9de8fce7ba4cb14e92c067ca8c9a2541c38182c"
+  },
+  {
+    "path": "docs/verification/product-completion-20261008/diagnostic-native-attempt158/harness.mjs",
+    "bytes": 19964,
+    "sha256": "d1e31250c349e00588f5446f26de8ac597734f447488b3be7b7d8b049a91bd0e"
+  },
+  {
+    "path": "crates/orchestrator/src/projects_tests.rs",
+    "bytes": 29293,
+    "sha256": "ded0f187b3af6bd0bbd5c849d9689758d619b1849b11e021f7bec09006c344f6"
+  },
+  {
+    "path": "crates/orchestrator/src/projects.rs",
+    "bytes": 29551,
+    "sha256": "9e0a13fa299daeb7db1938c2b7ff63bb5cbb3bd9d20ae08c26b78a65f2435229"
+  },
+  {
+    "path": "crates/orchestrator/src/projects_selection.rs",
+    "bytes": 26182,
+    "sha256": "9a060e5209af014c8883323eca16690730dcc93df578a6691b8b846f2b4cba78"
+  }
+]

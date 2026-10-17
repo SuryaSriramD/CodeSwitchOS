@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-16T12:43:54.690953+00:00",
+  "workItem": "BASE-03",
+  "reviewer": "browser_recovery",
+  "scope": "Independent source-only review of getter Boolean representation correction and raw observation extension; no compile/runtime or owner adaptation.",
+  "inputs": [
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion163/endpoint-shadow-feasibility/shadow_feasibility_v2.c",
+      "bytes": 12516,
+      "sha256": "fd0087ed06ae9b435c37d6092d44019f8063c269663106e68a8946f3ee49f19e"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion163/endpoint-shadow-feasibility/shadow-v1-to-v2.patch",
+      "bytes": 2783,
+      "sha256": "db62a256c0cd2319986c8ab3ee26b485ac30004e5e4fe5b327d161b1321cb69d"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion163/endpoint-shadow-feasibility/boolean-option-review-v2.json",
+      "bytes": 5192,
+      "sha256": "63fcb2b8963998832e1efc1b8c10dd5cf6c238b5f7e71683321db3c93af13d56"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion163/endpoint-shadow-feasibility/shadow-manifest-v2.json",
+      "bytes": 1097,
+      "sha256": "ff1ab7729a3ff77b751d70e918dd16d484ccc9039414d50103a5e159cec4241f"
+    }
+  ],
+  "authorInputOutputPinsVerified": 7,
+  "verdict": "No blocking source finding. The bounded correction removes an unsupported exact-one getter assumption while independently retaining exact native option-mask state validation.",
+  "blockingFindings": [],
+  "checks": [
+    "Local getsockopt.2 documents int socket-level parameters and explicitly describes nonzero/zero Boolean input for setsockopt. It does not promise that an enabled getter normalizes to1. The new check requires successful getter, exact sizeof(int) and expected Boolean zero/nonzero state; the unchanged proc_pidfdinfo exact SO_REUSEADDR|SO_REUSEPORT mask still rejects wrong kernel state.",
+    "Getter observation rows now retain raw optionValue and optionSize alongside original stage/result/errno/expected fields. The int value uses%d and socklen_t is explicitly converted to uintmax_t for PRIuMAX. No new rows or event types are introduced; existing owner parsing tolerates these added fields.",
+    "observe_details preserves stage bounds, first failure recording and printed/fflush error behavior; the observe wrapper passes no-option mode for every original non-getter observation. Failed syscall, wrong returned size, disabled required option or wrong exact proc flag mask remain failures.",
+    "Mechanical inverse substitution of only the observer block and getter hunk reproduces every v1 byte. Socket flags/order/topology, assigned-address selector, original6+6 bind predicates, identity checks,3000ms budget, cleanup and no-retry behavior are unchanged."
+  ],
+  "originalFailure": {
+    "stage": "loopback.get_reuseaddr",
+    "result": 0,
+    "errno": 0,
+    "optionValue": "not recorded; unknown",
+    "optionSize": "not recorded; unknown",
+    "cause": "Not established by the old log. This review does not claim the new representation check explains that particular failure.",
+    "occupiedCompleted": 0,
+    "releasedCompleted": 0
+  },
+  "remainingLimits": [
+    "Compilation and runtime feasibility remain unperformed for v2.",
+    "No endpoint/fileport/child-death/production gate closes.",
+    "Any lead-selected later run must use separately pinned new binary/compile evidence and fresh output after browser settlement; original failure remains retained."
+  ],
+  "progressRead": "Overview/workflow/latest Step1 entries read; browser163 is the next/current runtime lane and endpoint work remains isolated source-only.",
+  "notPerformed": [
+    "Compiler or syntax invocation",
+    "Owner/diagnostic/socket execution",
+    "Cargo/browser probe",
+    "Root source/Progress edit",
+    "Source snapshot",
+    "Owner adaptation"
+  ]
+}

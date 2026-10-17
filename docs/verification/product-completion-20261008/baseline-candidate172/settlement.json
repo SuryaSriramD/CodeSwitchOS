@@ -1,0 +1,70 @@
+{
+  "at": "2026-10-17T11:16:26.139838+00:00",
+  "status": "settled-failed-candidate-browser-recovered",
+  "actualOuterSession": 71041,
+  "actualOuterExit": 1,
+  "actualOuterToolChunk": "efc96d",
+  "sourceStable": true,
+  "sourceSha256": "7cc573269367f58f9549a79ede9073b7c9466e2a0361ce445e7b2167bb2971ab",
+  "sourceIdentitySha256": "8abe41dce73ceb4035350cb413bbffa82473665d941a7008485562c311647394",
+  "processObservation": {
+    "at": "2026-10-17T11:10:55.116341+00:00",
+    "psExit": 0,
+    "command": [
+      "/bin/ps",
+      "-axo",
+      "pid=,ppid=,pgid=,lstart=,stat=,command="
+    ],
+    "originalGroup": 63650,
+    "recordedOwnerIds": [
+      63650,
+      63651,
+      65367,
+      65376,
+      62667,
+      59713,
+      59734,
+      59757,
+      61081,
+      61094
+    ],
+    "scopes": [
+      "target/completion172/launch.mjs",
+      "baseline-candidate172",
+      "codeswitch-editor-chromium-4XSMuU",
+      "/cargo-targets/bb476ba44205babd5604df5f/debug/deps/",
+      "scripts/editor-browser-smoke.cjs",
+      "scripts/editor-browser-owner.cjs",
+      "scripts/native.mjs",
+      "CodeSwitchOS/apps/desktop/node_modules/.bin/../vitest/vitest.mjs",
+      "CodeSwitchOS/node_modules/.pnpm/vitest@"
+    ],
+    "matches": [],
+    "signalsSent": [],
+    "limitation": "Read-only original-group, recorded-owner and bounded exact-command scope observation after actual outer session71041 exit1; unrelated process rows are not retained."
+  },
+  "browserRecovery": {
+    "status": "settled",
+    "originalRecoveryRequired": true,
+    "buildRemainsNotRun": true,
+    "reportPath": "docs/verification/product-completion-20261008/baseline-candidate172/browser-failure/report.json",
+    "reportSha256": "f12d7cabf4cde7d65770aa366e902c8610cf0f4ceb130652bb8455ce7ea198d5",
+    "ownerResultPath": "docs/verification/product-completion-20261008/baseline-candidate172/browser-failure/owner-result.json",
+    "ownerResultSha256": "70670e73accb241b545348b30ecbcd022ab330724dfc934a496dde02f22d9950",
+    "actualChildPid": 62667,
+    "actualParentPid": 62666,
+    "noBrowserOrServerAcquired": true
+  },
+  "leadVerificationSha256": "df5de8de1c0c8e1ca802d7ce6a0a2c99c68b76ddb6e519a66e7c47d867dbf222",
+  "qualificationAccepted": false,
+  "originalResultUnchanged": true,
+  "signalsSent": [],
+  "activityFenceReleaseAuthorized": true,
+  "remaining": [
+    "Seven native failures",
+    "Browser environment correction and fresh qualification",
+    "Frontend build not run",
+    "New candidate and installed startup/Context/history acceptance"
+  ],
+  "limitation": "Settles this original run and its failed pre-browser fixture only; no acceptance result is rewritten."
+}

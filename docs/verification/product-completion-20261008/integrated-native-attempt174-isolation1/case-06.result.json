@@ -1,0 +1,27 @@
+{
+  "name": "case-06",
+  "test": "native_activity::github_publication_grant::tests::join_regressions::status_list_and_stop_return_before_original_consent_tls_teardown",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::github_publication_grant::tests::join_regressions::status_list_and_stop_return_before_original_consent_tls_teardown",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T12:19:53.845Z",
+  "finishedAt": "2026-10-17T12:19:54.783Z",
+  "durationMs": 938,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 1429,
+  "logSha256": "61e7b5e0d9beaad2a92b5d2ef2fcaaeac5296ac6e69eb53894053b8c2b88ea70"
+}

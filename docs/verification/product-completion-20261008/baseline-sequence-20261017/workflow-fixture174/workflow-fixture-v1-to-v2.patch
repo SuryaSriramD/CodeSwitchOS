@@ -1,0 +1,13 @@
+--- v1/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs
++++ v2/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs
+@@ -154,6 +154,10 @@
+     waiting
+         .recv_timeout(entry_deadline.saturating_duration_since(Instant::now()))
+         .unwrap();
++    assert!(
++        Instant::now() < entry_deadline,
++        "original worker entry exceeded its five-second bound"
++    );
+     {
+         let workers = task.workers.lock().unwrap();
+         assert!(workers.prepare.handle.is_some() || workers.prepare.joining);

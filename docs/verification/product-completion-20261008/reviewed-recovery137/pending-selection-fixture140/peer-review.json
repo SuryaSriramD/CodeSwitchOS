@@ -1,0 +1,18 @@
+{
+  "date": "2026-10-15",
+  "reviewer": "/root/review_recovery",
+  "patchSha256": "8f68ef4c0a643f5d7885bbc5d7b6cf3a3b85b2e4e102cf9a8f81171f03c52c2c",
+  "exactHashConfirmed": true,
+  "sourceReview": "clear",
+  "findings": [],
+  "verifiedScope": [
+    "FK override is scoped to the disposable fixture connection for deliberate corruption.",
+    "Only the public original selection command is deleted; affected-row count must be exactly one.",
+    "Protected witnesses and inventory remain intact.",
+    "FK enforcement is restored before original read and publication refusal assertions.",
+    "The zero-fresh-write comparison is unchanged."
+  ],
+  "authorChecks": { "rustfmt": "pass", "gitApplyCheck": "pass", "cargo": "not-run", "tests": "not-run" },
+  "reviewerChecks": { "cargo": "not-run", "tests": "not-run" },
+  "tracker": "Parent records integration and actual native validation in Progress.md."
+}

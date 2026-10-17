@@ -1,0 +1,38 @@
+
+running 1 test
+test tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope ... 
+thread 'tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope' (936916) panicked at crates/orchestrator/tests/admission/tool_approvals.rs:2271:62:
+called `Result::unwrap()` on an `Err` value: Permission("Tool approval expired")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+navigation-approval phase=inspect-start elapsed_us=0 original_wall_remaining_ms=None
+navigation-approval phase=inspect-complete elapsed_us=32087 original_wall_remaining_ms=Some(20000)
+navigation-approval phase=observation-complete elapsed_us=78811 original_wall_remaining_ms=Some(19954)
+navigation-approval phase=coordinator-open-complete elapsed_us=87505 original_wall_remaining_ms=Some(19945)
+navigation-approval phase=first-project-catalog-complete elapsed_us=88477 original_wall_remaining_ms=Some(19944)
+navigation-approval phase=conversation-catalog-complete elapsed_us=89852 original_wall_remaining_ms=Some(19943)
+navigation-approval phase=rename-complete elapsed_us=99436 original_wall_remaining_ms=Some(19933)
+navigation-approval phase=first-refresh-start elapsed_us=99437 original_wall_remaining_ms=Some(19933)
+navigation-approval phase=first-refresh-complete elapsed_us=5766923 original_wall_remaining_ms=Some(14266)
+navigation-approval phase=first-availability-start elapsed_us=5766926 original_wall_remaining_ms=Some(14266)
+navigation-approval phase=first-availability-complete elapsed_us=5830606 original_wall_remaining_ms=Some(14202)
+navigation-approval phase=repository-init-start elapsed_us=5830609 original_wall_remaining_ms=Some(14202)
+navigation-approval phase=repository-init-complete elapsed_us=5834060 original_wall_remaining_ms=Some(14198)
+navigation-approval phase=second-project-catalog-complete elapsed_us=5834697 original_wall_remaining_ms=Some(14198)
+navigation-approval phase=project-open-start elapsed_us=5834697 original_wall_remaining_ms=Some(14198)
+navigation-approval phase=project-open-complete elapsed_us=30053857 original_wall_remaining_ms=Some(0)
+navigation-approval phase=second-refresh-start elapsed_us=30053860 original_wall_remaining_ms=Some(0)
+navigation-approval phase=second-refresh-complete elapsed_us=37372958 original_wall_remaining_ms=Some(0)
+navigation-approval phase=second-availability-start elapsed_us=37372962 original_wall_remaining_ms=Some(0)
+navigation-census refresh=1 namespace=provider stage=complete prepare_us=Some(5646) count_us=Some(1346) advance_us=Some(2804515) allowance=Some((52, 976, 1029)) attempted_advances=1029 successful_advances=1029 progress=Some(NativeNamespaceCurrentProgress { complete: true, interrupted: false, original_records: 52, physical_rows: 976 })
+navigation-census refresh=1 namespace=admission stage=complete prepare_us=Some(9696) count_us=Some(1406) advance_us=Some(2833556) allowance=Some((52, 976, 1029)) attempted_advances=1029 successful_advances=1029 progress=Some(NativeNamespaceCurrentProgress { complete: true, interrupted: false, original_records: 52, physical_rows: 976 })
+navigation-census refresh=2 namespace=provider stage=complete prepare_us=Some(7037) count_us=Some(1917) advance_us=Some(3814636) allowance=Some((53, 1009, 1063)) attempted_advances=1063 successful_advances=1063 progress=Some(NativeNamespaceCurrentProgress { complete: true, interrupted: false, original_records: 53, physical_rows: 1009 })
+navigation-census refresh=2 namespace=admission stage=complete prepare_us=Some(11195) count_us=Some(1609) advance_us=Some(3467627) allowance=Some((53, 1009, 1063)) attempted_advances=1063 successful_advances=1063 progress=Some(NativeNamespaceCurrentProgress { complete: true, interrupted: false, original_records: 53, physical_rows: 1009 })
+FAILED
+
+failures:
+
+failures:
+    tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 104 filtered out; finished in 56.07s
+

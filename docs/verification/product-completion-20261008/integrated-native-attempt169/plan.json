@@ -1,0 +1,65 @@
+{
+  "scope": "Step1 BASE-03 same-guard prepared-journal reuse only. Independent review required before launch; all126 integration-workspace tests, strict workspace Clippy, actual Rust1.88 and formatting. Original deadlines and authority predicates unchanged.",
+  "commands": [
+    [
+      "format",
+      [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ]
+    ],
+    [
+      "clippy",
+      [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ]
+    ],
+    [
+      "minimum-rust",
+      [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "+1.88.0",
+        "check",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked"
+      ]
+    ],
+    [
+      "integration-workspace",
+      [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "--offline",
+        "--locked",
+        "worker_artifact::tests::integration_candidate::integration_workspace::",
+        "--",
+        "--test-threads=1"
+      ]
+    ]
+  ],
+  "sourceSha256": "0867095707a3f3e161a5e4c5118f1847ffe9a1ba855b620f1bdc0c1b11ea7900",
+  "sourceIdentitySha256": "01515624532d7bc7ce4077c5517d1247a895337dbe2ff7ed6cd420b75dda2cb8"
+}

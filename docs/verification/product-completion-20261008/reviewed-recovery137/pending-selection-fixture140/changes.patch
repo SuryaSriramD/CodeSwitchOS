@@ -1,0 +1,31 @@
+--- a/crates/storage/src/execution_receipts_desktop_selection_tests.rs
++++ b/crates/storage/src/execution_receipts_desktop_selection_tests.rs
+@@ -338,11 +338,23 @@
+     let owner = f.owner(true);
+     let life = f.lifecycle();
+     f.publish(&owner, &[life], "selection").unwrap();
+-    f.store
+-        .lock()
+-        .unwrap()
+-        .execute("DELETE FROM commands WHERE command_id='selection'", [])
+-        .unwrap();
++    {
++        // Deliberately corrupt only the public original while preserving its
++        // protected receipts and inventory. Normal writes keep FK enforcement.
++        let connection = f.store.lock().unwrap();
++        connection
++            .pragma_update(None, "foreign_keys", false)
++            .unwrap();
++        assert_eq!(
++            connection
++                .execute("DELETE FROM commands WHERE command_id='selection'", [])
++                .unwrap(),
++            1
++        );
++        connection
++            .pragma_update(None, "foreign_keys", true)
++            .unwrap();
++    }
+     let before = f.counts();
+     assert!(f
+         .store

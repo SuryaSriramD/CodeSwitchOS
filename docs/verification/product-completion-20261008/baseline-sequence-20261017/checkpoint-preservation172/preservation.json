@@ -1,0 +1,381 @@
+{
+  "createdAt": "2026-10-17T08:22:39.021642+00:00",
+  "scope": "Bounded point-in-time payload preservation during172; not a Git checkpoint or current-candidate acceptance",
+  "sourceSnapshot": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-candidate172/source-before.json",
+    "sha256": "7ccd4e9435d526b6b6f37d46c0214a83cf914f50e892b7f73167d3d818f0d1d0",
+    "sourceSha256": "7cc573269367f58f9549a79ede9073b7c9466e2a0361ce445e7b2167bb2971ab",
+    "identitySha256": "8abe41dce73ceb4035350cb413bbffa82473665d941a7008485562c311647394",
+    "inputCount": 2314
+  },
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_claude.rs.orig",
+      "classification": "preserved-source-backup",
+      "bytes": 94685,
+      "mode": 448,
+      "sha256": "d0e859250219b25fd1bfb42273ef1fcb78927a733cac3bd944f517b2c8dd4536"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_tests.rs.orig",
+      "classification": "preserved-source-backup",
+      "bytes": 104577,
+      "mode": 448,
+      "sha256": "7434f066a63d3eceecb9d3f57bb176e16beb751df3677b1cf3dd2459db3dbaa0"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/ide_review_enqueue.rs",
+      "classification": "application-or-library-source",
+      "bytes": 22106,
+      "mode": 448,
+      "sha256": "a19367e7e0ea25b5906a5b1ecc24e0aed2943e388ee078cc67e4a49053f0b2a0"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/ide_review_enqueue_tests.rs",
+      "classification": "test-source",
+      "bytes": 11020,
+      "mode": 448,
+      "sha256": "04aa600659bf4e5b37ca8892e15fae29d07d3244a8a3e6228a188ebdb6c77094"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lib.rs.orig",
+      "classification": "preserved-source-backup",
+      "bytes": 63594,
+      "mode": 448,
+      "sha256": "c56063f4d4d04db2022168fdf016ff33b34f0ae3c52ad81b1aee96801148a551"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_direct_chat_preparation.rs",
+      "classification": "application-or-library-source",
+      "bytes": 23221,
+      "mode": 448,
+      "sha256": "9e797b14c895af763f8f2452531750cc231e42ef704653fbfe643f9eb57ce22b"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_direct_chat_preparation_tests.rs",
+      "classification": "test-source",
+      "bytes": 14006,
+      "mode": 448,
+      "sha256": "cfa54ecc234a3fc85b43d8faebbc7d65613f97d1813c72e248de82a8e7778f15"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_project_selection.rs",
+      "classification": "application-or-library-source",
+      "bytes": 18718,
+      "mode": 448,
+      "sha256": "4451f0cef06c07b799080a375fc02342c6c9b6ba562531c7b76f1a844d1e7af0"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_project_selection_tests.rs",
+      "classification": "test-source",
+      "bytes": 10483,
+      "mode": 448,
+      "sha256": "160113bf90f517df2ac7f1199d2c60a5d60fbdad0f8e543c0cbe80f04e1464a8"
+    },
+    {
+      "path": "apps/desktop/src/ReviewEnqueueMetadata.tsx",
+      "classification": "application-or-library-source",
+      "bytes": 3600,
+      "mode": 448,
+      "sha256": "813445a0c6e9edf41c228dca82139ae05bafc33b61a5ac049e98138f4e04d2ff"
+    },
+    {
+      "path": "apps/desktop/src/direct-chat-preparation.ts",
+      "classification": "application-or-library-source",
+      "bytes": 6891,
+      "mode": 448,
+      "sha256": "1c4289bdd1a21574bf4613288bc8e56f6595dc31a4112469d1badd27b999de3e"
+    },
+    {
+      "path": "apps/desktop/src/direct-chat-retained-preparation.test.ts",
+      "classification": "test-source",
+      "bytes": 13121,
+      "mode": 448,
+      "sha256": "9cc5a70a86d7a9a4ad135561842829575381c6b1d07d6d1e4c4b4fabcff95e47"
+    },
+    {
+      "path": "apps/desktop/src/project-selection-owner.test.ts",
+      "classification": "test-source",
+      "bytes": 13143,
+      "mode": 448,
+      "sha256": "d152be4ed1c77130c903caa5876f665a90a1f3da32476d2f5527d6dfecd953b5"
+    },
+    {
+      "path": "apps/desktop/src/project-selection-owner.ts",
+      "classification": "application-or-library-source",
+      "bytes": 13719,
+      "mode": 448,
+      "sha256": "d6b1ca2cc701ac3a686391df2b6ecca255d61da3edc4c829b8208945fc238cd1"
+    },
+    {
+      "path": "apps/desktop/src/review-enqueue-api.ts",
+      "classification": "application-or-library-source",
+      "bytes": 1937,
+      "mode": 448,
+      "sha256": "6d54a49af6c492dacd290fd926a1a0512d24d3da34ac7337f1de425ed1b00838"
+    },
+    {
+      "path": "apps/desktop/src/review-enqueue-owner.ts",
+      "classification": "application-or-library-source",
+      "bytes": 6594,
+      "mode": 448,
+      "sha256": "a882019643b553a5f985d8ced93fb9b0b211c57c453f703ab884270c38c4c2cb"
+    },
+    {
+      "path": "apps/desktop/src/review-enqueue-retention.test.ts",
+      "classification": "test-source",
+      "bytes": 7407,
+      "mode": 448,
+      "sha256": "8bf620f6f7d291792857eb44524c69efcb2e86dfa19a3f39006ac074bf4177fc"
+    },
+    {
+      "path": "apps/desktop/src/review-enqueue-validation.ts",
+      "classification": "application-or-library-source",
+      "bytes": 4747,
+      "mode": 448,
+      "sha256": "92ffa2325d9886ed5eeaf1530ac39a439a8f8521470813bdcb423717cbbfe84d"
+    },
+    {
+      "path": "apps/desktop/src/review-enqueue.test.tsx",
+      "classification": "test-source",
+      "bytes": 12908,
+      "mode": 448,
+      "sha256": "a77067b72c1880178c2afc2cdbf329281b0793bf808ca5ec61eeb40d5df21530"
+    },
+    {
+      "path": "crates/orchestrator/src/artifact_consumption_census_diagnostic.rs",
+      "classification": "test-diagnostic-source",
+      "bytes": 6601,
+      "mode": 448,
+      "sha256": "e48c59537b66028219a025ce0dcc78c35a989fecf07bde60f38756602faefac7"
+    },
+    {
+      "path": "crates/orchestrator/src/artifact_dependencies_inventory_tests.rs",
+      "classification": "test-source",
+      "bytes": 12022,
+      "mode": 448,
+      "sha256": "2048abe6606851d7874ec731e8acbe1bccdf14d8a4c627934e31d664d9d6e151"
+    },
+    {
+      "path": "crates/orchestrator/src/learning_review_enqueue.rs",
+      "classification": "application-or-library-source",
+      "bytes": 9494,
+      "mode": 448,
+      "sha256": "ea65d8642c1ffc273351cb0461b2deb692c08ba865e16ebd5faeee724391fe2f"
+    },
+    {
+      "path": "crates/orchestrator/src/learning_review_enqueue_tests.rs",
+      "classification": "test-source",
+      "bytes": 8523,
+      "mode": 448,
+      "sha256": "faff498da085620668d877656b1ef4dfa918f3a852f5fcd7c6986c161aaed370"
+    },
+    {
+      "path": "crates/orchestrator/src/projects_history_tests.rs",
+      "classification": "test-source",
+      "bytes": 8933,
+      "mode": 448,
+      "sha256": "38e19ffb694af8247048c85cb54b00b6548277e4c8aea08a0f6f8478a5eec1f8"
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection.rs",
+      "classification": "application-or-library-source",
+      "bytes": 28035,
+      "mode": 448,
+      "sha256": "26de97003aa212f9bab641c72664bc3bd7d107f2ca5c9febc47cd2c487ba70d5"
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection_tests.rs",
+      "classification": "test-source",
+      "bytes": 13354,
+      "mode": 448,
+      "sha256": "31a545c86b7578dc9ac3c757c86fa2e0d0f03229c08f711dd2855db69ee982eb"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/census_allowance.rs",
+      "classification": "integration-test-and-fixture-source",
+      "bytes": 19592,
+      "mode": 448,
+      "sha256": "7ec2cd71145b018a878a7e0e35e95e3c8960bc7b36fbcfc36b0f614efb8be5c6"
+    },
+    {
+      "path": "crates/orchestrator/tests/support/project_selection.rs",
+      "classification": "test-support-source",
+      "bytes": 1136,
+      "mode": 448,
+      "sha256": "97fbb983fafbf93bd1c5c03a31700e4b9a522400c013aa10ce5a8354c95b97fa"
+    },
+    {
+      "path": "crates/providers/src/ordinary_runtime_owner.rs.orig",
+      "classification": "preserved-source-backup",
+      "bytes": 22808,
+      "mode": 448,
+      "sha256": "09a81a1ee8bfe4e98495227363c33f8d51f721cbc94511ff718b19b9ab647b3b"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+      "classification": "application-or-library-source",
+      "bytes": 23615,
+      "mode": 448,
+      "sha256": "878f4f0a2230a945b61b2a5df63de293a3c77e027920900fc93b40875626f2c2"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection_history.rs",
+      "classification": "application-or-library-source",
+      "bytes": 3269,
+      "mode": 448,
+      "sha256": "ea1ec66cef875994261a3dcf14971f9dd9c599fd2dddd1ce78f9eaadfb66649d"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection_history_tests.rs",
+      "classification": "test-source",
+      "bytes": 7704,
+      "mode": 448,
+      "sha256": "6fcaac0007946fbceaeae89164604ccc29d28aa03f7086d5bf06b06ff97f9795"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection_tests.rs",
+      "classification": "test-source",
+      "bytes": 21153,
+      "mode": 448,
+      "sha256": "36556df8e8c82e443cbd6ca343a92615b8ec4908ca3e0945a2b4209f90fbdede"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_configuration_recipe.rs",
+      "classification": "application-or-library-source",
+      "bytes": 7922,
+      "mode": 448,
+      "sha256": "104e57545b86ddefe4783ce97164dd8133d61c7f382f8e991a673a572d97f3d0"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_configuration_recipe_tests.rs",
+      "classification": "test-source",
+      "bytes": 16905,
+      "mode": 448,
+      "sha256": "72844876ff42632604f8987d6916610e408a2f6085880d2643abc815ce0e1ede"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_dependency_reuse_tests.rs",
+      "classification": "test-source",
+      "bytes": 4468,
+      "mode": 448,
+      "sha256": "12ae6ddbd5435fe1accafbf35460b4ce176066fe0b7c78e4bf54bec25bf123bc"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_intent_pair_tests.rs",
+      "classification": "test-source",
+      "bytes": 8543,
+      "mode": 448,
+      "sha256": "ac41c1135619ae196206a0bbcb4fdec7d5688abc9bb0884e8262c5e054f2e9bb"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_q_reuse_tests.rs",
+      "classification": "test-source",
+      "bytes": 5024,
+      "mode": 448,
+      "sha256": "8ccff2354db323e0c1c51f601c9135a3c23fa9c25346a619850515cc0849873c"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_q_read_counts.rs",
+      "classification": "test-diagnostic-source",
+      "bytes": 1079,
+      "mode": 448,
+      "sha256": "f29b45f36c96626e74d85456e3f6eafe7116bb3dc7a2f27aa39c15f57b00613b"
+    },
+    {
+      "path": "crates/storage/src/namespace_cohort.rs",
+      "classification": "application-or-library-source",
+      "bytes": 16454,
+      "mode": 448,
+      "sha256": "210c8d04363f6d716b8c956647b122531449d11c397905c284595ac09dd9bc98"
+    },
+    {
+      "path": "crates/storage/src/namespace_cohort_tests.rs",
+      "classification": "test-source",
+      "bytes": 27367,
+      "mode": 448,
+      "sha256": "dc862df80183eb7f9cf27884bc14f0a8e6b6c8fb78303aaf98e21ccad11ccc69"
+    },
+    {
+      "path": "crates/storage/src/namespace_desktop_selection.rs",
+      "classification": "application-or-library-source",
+      "bytes": 11813,
+      "mode": 448,
+      "sha256": "d5d6c421fea55a1f747dd76de498061b8df3c137bbdb7e890a8a5618ef4b6cbc"
+    },
+    {
+      "path": "scripts/editor-browser-deadline.cjs",
+      "classification": "browser-test-harness",
+      "bytes": 6497,
+      "mode": 448,
+      "sha256": "6cce4c0511417aa76764f52ad92a4ee1f6f2876bffab4ddbebd3ccc968495101"
+    },
+    {
+      "path": "scripts/editor-browser-deadline.test.cjs",
+      "classification": "test-source",
+      "bytes": 16959,
+      "mode": 448,
+      "sha256": "d5d21b1ddc665d22a78ce5066ba941325d4a7ddd0104bf7635ac8b20f5dcee89"
+    },
+    {
+      "path": "scripts/editor-browser-owner.cjs",
+      "classification": "browser-test-harness",
+      "bytes": 7122,
+      "mode": 448,
+      "sha256": "7d357cd3152275ac37faaa1a18831d60336118503a9e30c930c84d1071933c12"
+    },
+    {
+      "path": "Progress.md",
+      "classification": "authoritative-project-progress",
+      "bytes": 1148671,
+      "mode": 448,
+      "sha256": "f46ff8ebe393aa22b098df016e1aa87cc4c223670cca9574b61ecd25957aec96"
+    },
+    {
+      "path": "AGENTS.md",
+      "classification": "authoritative-project-instructions",
+      "bytes": 2094,
+      "mode": 448,
+      "sha256": "5dd31c5223accebb3c1b6e6adb3346607d811d0b26b8fbc81e29f32f785688f4"
+    }
+  ],
+  "archive": {
+    "repositoryPath": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint-preservation172/untracked-source.tar.gz",
+    "additionalTemporaryInternalCopy": "/private/tmp/codeswitch-untracked172-zzfy2tos/untracked-source.tar.gz",
+    "bytes": 481312,
+    "sha256": "b938a181b827fbedcb32971afda654cb9cd2579276ea810f57985dfc1f95b0ab",
+    "memberCount": 47,
+    "verifiedAllMemberBytesSizesModes": true
+  },
+  "reviewCopies": [
+    {
+      "source": "target/completion173/checkpoint-source-review/source-classification-v1.json",
+      "preserved": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint-preservation172/source-classification-v1.json",
+      "sha256": "07f697b8be2c67a6556cd483b18d5a6050d21ce707889edefd67ebc934a230b3"
+    },
+    {
+      "source": "target/completion173/checkpoint-package-review/inspection-v1.json",
+      "preserved": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint-preservation172/inspection-v1.json",
+      "sha256": "7df4fe3c506cee32f4d47c8ed37c92a77871b8dcd37da1aa4aea404f16cec942"
+    }
+  ],
+  "leadChecks": {
+    "all47StillUntrackedBeforeCopy": true,
+    "all45SourceFilesMatch172": true,
+    "all47StableThroughCopy": true,
+    "existing61NamedPackageCopiesMatch": true
+  },
+  "exclusions": [
+    "Tracked source changes, other untracked files, ignored packages, .archify, application bundles/data, signing configuration and credentials are not part of this archive.",
+    "No extended attributes or original timestamps are preserved; source file bytes and modes are retained."
+  ],
+  "limitations": [
+    "Progress.md is a point-in-time recovery snapshot and must not overwrite later entries.",
+    "The internal /private/tmp copy is temporary and is not a long-term backup guarantee.",
+    "Repository filesystem permissions are not claimed immutable; exclusive creation and digests identify these bytes.",
+    "Remaining ignored-package mappings and full recoverable Git checkpoint remain pending after172 source/owner settlement."
+  ],
+  "rootSourceWritten": false,
+  "gitIndexChanged": false,
+  "nativeExecutionStarted": false
+}

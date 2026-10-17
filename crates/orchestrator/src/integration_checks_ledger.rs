@@ -167,14 +167,26 @@ pub(super) fn validate(r: &IntegrationCheckRecord) -> Result<()> {
     Ok(())
 }
 pub(super) fn read(store: &Store, id: Uuid) -> Result<Option<IntegrationCheckReceipt>> {
-    Ok(read_with_observation(store, id, None)?.0)
+    Ok(read_with_observation(store, id, None, None)?.0)
+}
+// Consumed only by current()'s synchronous read-only composition. The guard
+// also allows writes, so this proof must never cross a mutation or be retained
+// for a later poll. All standalone history reads keep full authentication.
+pub(super) fn read_with_prepared(
+    store: &Store,
+    id: Uuid,
+    gate: &codeswitch_storage::DispatchGuard<'_>,
+    prepared: BindingReadPass<'_, '_>,
+) -> Result<Option<IntegrationCheckReceipt>> {
+    prepared.validate_guard(store, gate)?;
+    Ok(read_with_observation(store, id, None, Some(prepared))?.0)
 }
 pub(super) fn observation(
     store: &Store,
     id: Uuid,
     index: usize,
 ) -> Result<Option<AuthenticatedCheckObservation>> {
-    let (receipt, observation) = read_with_observation(store, id, Some(index))?;
+    let (receipt, observation) = read_with_observation(store, id, Some(index), None)?;
     if receipt.is_none() {
         return Err(invalid());
     }
@@ -187,6 +199,7 @@ fn read_with_observation(
     store: &Store,
     id: Uuid,
     index: Option<usize>,
+    mut prepared_pass: Option<BindingReadPass<'_, '_>>,
 ) -> Result<(
     Option<IntegrationCheckReceipt>,
     Option<AuthenticatedCheckObservation>,
@@ -287,8 +300,15 @@ fn read_with_observation(
                 return Err(invalid());
             }
         } else {
-            let (prepared, source) = super::super::read_journal(store, r.preparation.workspace_id)?
-                .ok_or_else(invalid)?;
+            let (prepared, source) = match prepared_pass.take() {
+                Some(pass) => pass.into_history(
+                    r.preparation.command.selection.expected_project_id,
+                    r.preparation.command.candidate_id,
+                    r.preparation.workspace_id,
+                )?,
+                None => super::super::read_journal(store, r.preparation.workspace_id)?
+                    .ok_or_else(invalid)?,
+            };
             if value(&prepared.record)? != value(&r.preparation)?
                 || source != r.prepared_source
                 || source.event_sequence >= e.events[0].sequence

@@ -1,0 +1,27 @@
+{
+  "name": "case-15",
+  "test": "native_activity::github_publication_workflow::tests::replaced_original_resource_entry_never_publishes_or_retires_another_owner",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::github_publication_workflow::tests::replaced_original_resource_entry_never_publishes_or_retires_another_owner",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T12:20:02.767Z",
+  "finishedAt": "2026-10-17T12:20:04.011Z",
+  "durationMs": 1243,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 1417,
+  "logSha256": "c18abef7f6f097e2fe064e60b2bff64a6be4b8a83d475a278bb6533b017101f3"
+}

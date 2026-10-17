@@ -1,0 +1,12 @@
+{
+  "at": "2026-10-17T05:46:14.773713+00:00",
+  "test": "worker_artifact::tests::integration_candidate::integration_workspace::checks::current_batch_reuses_one_journal_read_and_reauthenticates_each_guard",
+  "status": "ok",
+  "line": 55,
+  "observedLogBytes": 6214,
+  "observedLogSha256": "74500f419bb1111b8f6c8a0a1d4effc7f6f5307f219a91a1c385b3c171378cef",
+  "originalOuterSession": 21221,
+  "lastLivePollChunk": "9c53b6",
+  "qualificationAccepted": false,
+  "limits": "Exact new one-read/receipt-equivalence/fresh-history test passes; final126-case outcome, source and owner settlement pending."
+}

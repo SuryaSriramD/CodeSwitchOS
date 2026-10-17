@@ -1,6 +1,7 @@
+import type { ReviewEnqueueApi } from "./review-enqueue-api";
 import type { ChatExportApi, CheckpointSearchApi, LearningReviewApi, LearningMemoryApi, ChatArchiveApi, FileEvidenceApi, NativeCheckEvidenceApi, NativeProcessEvidenceApi, LearningApi, LearningDraft, LearningPreview, LearningReadIdentity, LearningReadToken, LearningReadView, LearningReceipt, LearningStageView, SkillPreview, StageLearningRequest } from "@codeswitchos/shared";
 import { learningReadDigest, sameLearning, sameLearningReceipt, validateLearningDraft, validateLearningLookup, validateLearningRead, validateLearningStage, validateLearningToken, type LearningReadPlan } from "./learning-validation";
-export type LearningApiOwner = LearningApi & Partial<ChatExportApi & CheckpointSearchApi & LearningReviewApi & LearningMemoryApi & ChatArchiveApi & FileEvidenceApi & NativeCheckEvidenceApi & NativeProcessEvidenceApi> & {
+export type LearningApiOwner = LearningApi & Partial<ReviewEnqueueApi & ChatExportApi & CheckpointSearchApi & LearningReviewApi & LearningMemoryApi & ChatArchiveApi & FileEvidenceApi & NativeCheckEvidenceApi & NativeProcessEvidenceApi> & {
     transport: "native" | "browser-preview";
 };
 export interface LearningProject {

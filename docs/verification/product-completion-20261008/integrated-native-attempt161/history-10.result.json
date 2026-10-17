@@ -1,0 +1,53 @@
+{
+  "name": "history-10",
+  "exactTest": "commit_engine::execution_receipts::desktop_project::selection::tests::missing_original_never_becomes_an_unused_selection",
+  "crate": "codeswitch-storage",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "commit_engine::execution_receipts::desktop_project::selection::tests::missing_original_never_becomes_an_unused_selection",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--exact",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-16T11:48:54.707Z",
+  "finishedAt": "2026-10-16T11:48:55.185Z",
+  "durationMs": 478,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logBytes": 913,
+  "logSha256": "6dd7dfc0b6c594fbf64a624591a51ec6e64f51c878d6712ad127e3374066749f",
+  "nativeResults": {
+    "expected": "commit_engine::execution_receipts::desktop_project::selection::tests::missing_original_never_becomes_an_unused_selection",
+    "announced": [
+      1
+    ],
+    "selected": [
+      "commit_engine::execution_receipts::desktop_project::selection::tests::missing_original_never_becomes_an_unused_selection"
+    ],
+    "summaries": [
+      {
+        "outcome": "ok",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0,
+        "measured": 0,
+        "filtered": 1124,
+        "duration": "0.21s"
+      }
+    ],
+    "passed": true
+  },
+  "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+}

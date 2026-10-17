@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-15T14:12:21.802861+00:00",
+  "scope": "Step1 BASE-03 group-F native queue cancellation diagnostic only",
+  "baseDependency": {
+    "patch": "target/completion144/admission-fixtures/changes.patch",
+    "sha256": "2eb08e5081899d6e09507fd2e09a3cd59e9ac19dec33fd725dd6b7215e7551f8"
+  },
+  "patchSha256": "637c1c5f4794ba27b541111a7da30734f26c5a7bd4016b7ba8484540a6c110a8",
+  "files": [
+    {
+      "path": "crates/orchestrator/tests/admission/tool_approvals.rs",
+      "baseSha256": "36bf193177ded7ff84d82898a9eb7af590dc9dbb0c8ee05dc0591206de274909",
+      "sourceSha256": "3aa26ba6fb7ecfc1cb63b3840d26a8d6fb20dedb38a7539a509c189d94caa76a"
+    }
+  ],
+  "changes": [
+    "Move the same exact qualification call before native_session; prepared p, policy, scope/effect/expected revision and all remaining authority operations are unchanged.",
+    "Retain thirteen fixed phase markers in a sixteen-entry stack array. Each contains only static phase name, elapsed integer milliseconds and optional integer conservative runtime remaining.",
+    "Emit retained diagnostics only from local Drop at function completion or failure unwind, not during live transport/approval operations.",
+    "Use existing NativeTransport::remaining_runtime read-only observation. Store actual cancel result, capture final phase, then require the same successful unwrap; no error is accepted."
+  ],
+  "exactDeadlineApiAudit": {
+    "available": "NativeTransport::remaining_runtime delegates to RunnerClient::remaining_runtime, based on immutable approval_runtime_deadline.",
+    "notAvailable": "No existing public read-only API exposes RunnerClient absolute_deadline or finish_deadline/reason. FinishTimeout covers both; this package cannot uniquely disambiguate them.",
+    "sourceReferences": [
+      "crates/orchestrator/src/native_transport.rs:459",
+      "crates/runner/src/client.rs:314",
+      "crates/runner/src/client.rs:469",
+      "crates/runner/src/client.rs:950"
+    ],
+    "decision": "No production API or authority change. Preserve remaining unknown classification until actual bounded diagnostic evidence."
+  },
+  "preserved": [
+    "All Duration expressions unchanged",
+    "Original synthetic heartbeat2000ms/runtime10000ms/grace50ms policy untouched",
+    "Original4s live approval and5s poll deadline untouched",
+    "Exact original claim, negative revocation, failed actual queue, successful actual cancel and Uncertain/no-written assertions unchanged",
+    "No reply/effect files assertions and terminal polling unchanged",
+    "No runtime-error swallowing, retry, missing-terminal success, new writer release or broader inference"
+  ],
+  "verification": {
+    "rustfmt": "passed isolated source",
+    "durationExpressions": "identical multiset",
+    "traceEntries": 13,
+    "traceCapacity": 16,
+    "cargo": "not run",
+    "nativeRuntime": "not run",
+    "rootSources": "untouched",
+    "independentReview": "pending"
+  }
+}

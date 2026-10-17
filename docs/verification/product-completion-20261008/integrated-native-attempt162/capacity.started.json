@@ -1,0 +1,36 @@
+{
+  "name": "capacity",
+  "exactTest": "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+  "crate": "codeswitch-orchestrator",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--exact",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-16T12:04:36.782Z",
+  "host": {
+    "loadAverage": [
+      3.75341796875,
+      4.04248046875,
+      4.08544921875
+    ],
+    "freeMemoryBytes": 250429440
+  },
+  "environment": {
+    "CARGO_NET_OFFLINE": "true",
+    "CARGO_TARGET_DIR": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f",
+    "CARGO_BUILD_JOBS": "1"
+  },
+  "launch": "Lead should use caffeinate -i; idle-sleep inhibition only."
+}

@@ -1,0 +1,307 @@
+--- a/crates/orchestrator/tests/admission/tool_approvals.rs
++++ b/crates/orchestrator/tests/admission/tool_approvals.rs
+@@ -1688,6 +1688,12 @@
+ // Independent fixture mutations invalidate this Store's private current proof.
+ // Recover through the genuine bounded inspection, preserving the live approval.
+ fn inspect_after_independent_fixture_write(f: &Fixture) {
++    inspect_after_independent_fixture_write_with_timing(f, None);
++}
++fn inspect_after_independent_fixture_write_with_timing(
++    f: &Fixture,
++    reports: Option<&mut [Option<super::census_allowance::FixtureCensusTiming>; 2]>,
++) {
+     for selection in [
+         codeswitch_storage::NativeNamespaceSelection::ProviderConnections,
+         codeswitch_storage::NativeNamespaceSelection::Admission,
+@@ -1697,7 +1703,16 @@
+             Err(codeswitch_storage::Error::RequestClaimArchiveUnavailable)
+         ));
+     }
+-    let _ = super::census_allowance::warm_store_for_fixture(&f.store, &f.path(), &KEY);
++    if let Some(reports) = reports {
++        let _ = super::census_allowance::warm_store_for_fixture_with_timing(
++            &f.store,
++            &f.path(),
++            &KEY,
++            reports,
++        );
++    } else {
++        let _ = super::census_allowance::warm_store_for_fixture(&f.store, &f.path(), &KEY);
++    }
+ }
+ 
+ // This larger fixture uses the same actual Disconnect and current-proof work
+@@ -2136,12 +2151,62 @@
+     let (mut protocol, approval) = pending(&f, &p, &managed, &request);
+     qualify(&f, &p, "echo synthetic approval", 0);
+     let service = ToolApprovalService::new(&managed, &f.session, request.dispatch_id);
++    // The synthetic pending callback has a real original approval deadline,
++    // but no NativeTransport runtime. Fixed metadata is emitted only after
++    // live work or on unwind, never between pages or ordinary UI operations.
++    struct NavigationTrace {
++        started: Instant,
++        deadline_ms: Option<u64>,
++        entries: [Option<(&'static str, u128, Option<u64>)>; 32],
++        used: usize,
++        censuses: [[Option<super::census_allowance::FixtureCensusTiming>; 2]; 2],
++    }
++    impl NavigationTrace {
++        fn mark(&mut self, stage: &'static str) {
++            self.entries[self.used] = Some((
++                stage,
++                self.started.elapsed().as_micros(),
++                // This is only the original wall-clock deadline component,
++                // not remaining monotonic approval time or runner lifetime.
++                self.deadline_ms
++                    .map(|deadline| deadline.saturating_sub(now())),
++            ));
++            self.used += 1;
++        }
++    }
++    impl Drop for NavigationTrace {
++        fn drop(&mut self) {
++            for (stage, elapsed_us, wall_remaining_ms) in self.entries.iter().flatten() {
++                eprintln!(
++                    "navigation-approval phase={stage} elapsed_us={elapsed_us} original_wall_remaining_ms={wall_remaining_ms:?}"
++                );
++            }
++            for (index, reports) in self.censuses.iter().enumerate() {
++                for report in reports.iter().flatten() {
++                    report.emit(index + 1);
++                }
++            }
++        }
++    }
++    let mut trace = NavigationTrace {
++        started: Instant::now(),
++        deadline_ms: None,
++        entries: [None; 32],
++        used: 0,
++        censuses: [[None, None], [None, None]],
++    };
++    trace.mark("inspect-start");
+     let live = service
+         .inspect(&protocol, &approval, Duration::from_secs(20))
+         .unwrap();
++    trace.deadline_ms = Some(live.deadline_ms());
++    trace.mark("inspect-complete");
+     let observed = service.observe(&id(), &protocol, &live).unwrap();
++    trace.mark("observation-complete");
+     let coordinator = CoordinatorService::new(Store::open(f.path(), &KEY).unwrap());
++    trace.mark("coordinator-open-complete");
+     let project = coordinator.project_catalog(&f.session).unwrap();
++    trace.mark("first-project-catalog-complete");
+     let conversations = coordinator
+         .conversation_catalog(
+             &f.session,
+@@ -2151,6 +2216,7 @@
+             },
+         )
+         .unwrap();
++    trace.mark("conversation-catalog-complete");
+     coordinator
+         .change_conversation(
+             &f.session,
+@@ -2168,11 +2234,20 @@
+             },
+         )
+         .unwrap();
+-    inspect_after_independent_fixture_write(&f);
++    trace.mark("rename-complete");
++    trace.mark("first-refresh-start");
++    inspect_after_independent_fixture_write_with_timing(&f, Some(&mut trace.censuses[0]));
++    trace.mark("first-refresh-complete");
++    trace.mark("first-availability-start");
+     assert!(service.approve_once_available(&protocol, &live).unwrap());
++    trace.mark("first-availability-complete");
+     let other = f.directory.path().join("another-project");
++    trace.mark("repository-init-start");
+     git2::Repository::init(&other).unwrap();
++    trace.mark("repository-init-complete");
+     let catalog = coordinator.project_catalog(&f.session).unwrap();
++    trace.mark("second-project-catalog-complete");
++    trace.mark("project-open-start");
+     coordinator
+         .open_project_fixture(
+             &f.session,
+@@ -2188,8 +2263,14 @@
+             },
+         )
+         .unwrap();
+-    inspect_after_independent_fixture_write(&f);
++    trace.mark("project-open-complete");
++    trace.mark("second-refresh-start");
++    inspect_after_independent_fixture_write_with_timing(&f, Some(&mut trace.censuses[1]));
++    trace.mark("second-refresh-complete");
++    trace.mark("second-availability-start");
+     assert!(service.approve_once_available(&protocol, &live).unwrap());
++    trace.mark("second-availability-complete");
++    trace.mark("decision-start");
+     service
+         .decide(
+             &id(),
+@@ -2201,9 +2282,16 @@
+             ToolDecision::ApproveOnce,
+         )
+         .unwrap();
++    trace.mark("decision-complete");
++    trace.mark("prepare-response-start");
+     assert!(service.prepare_response(&mut protocol, &live).is_ok());
++    trace.mark("prepare-response-complete");
++    trace.mark("stop-start");
+     f.plan(PlanOperation::Stop);
++    trace.mark("stop-complete");
++    trace.mark("post-stop-availability-start");
+     assert!(service.approve_once_available(&protocol, &live).is_err());
++    trace.mark("post-stop-availability-complete");
+ }
+ 
+ #[test]
+--- a/crates/orchestrator/tests/admission/census_allowance.rs
++++ b/crates/orchestrator/tests/admission/census_allowance.rs
+@@ -3,7 +3,7 @@
+ use codeswitch_orchestrator::{execution::CoreSession, service::CoordinatorService};
+ use codeswitch_storage::{NativeNamespaceCurrentProgress, NativeNamespaceSelection, Store};
+ use rusqlite::{Connection, OpenFlags, TransactionBehavior};
+-use std::path::Path;
++use std::{path::Path, time::Instant};
+ 
+ #[derive(Debug, PartialEq, Eq)]
+ struct FixtureAllowance {
+@@ -131,33 +131,125 @@
+     path: &Path,
+     key: &[u8; 32],
+ ) -> Vec<NativeNamespaceCurrentProgress> {
++    warm_store_for_fixture_inner(store, path, key, None)
++}
++
++// Optional fixed-size test diagnostics, never a source of currentness. The
++// caller owns these reports and prints them only after the live work/unwind.
++#[derive(Debug)]
++pub(super) struct FixtureCensusTiming {
++    namespace: &'static str,
++    stage: &'static str,
++    prepare_us: Option<u128>,
++    count_us: Option<u128>,
++    advance_us: Option<u128>,
++    allowance: Option<(u64, u64, usize)>,
++    attempted_advances: usize,
++    successful_advances: usize,
++    progress: Option<NativeNamespaceCurrentProgress>,
++}
++impl FixtureCensusTiming {
++    pub(super) fn emit(&self, refresh: usize) {
++        eprintln!(
++            "navigation-census refresh={refresh} namespace={} stage={} prepare_us={:?} count_us={:?} advance_us={:?} allowance={:?} attempted_advances={} successful_advances={} progress={:?}",
++            self.namespace, self.stage, self.prepare_us, self.count_us, self.advance_us,
++            self.allowance, self.attempted_advances, self.successful_advances, self.progress
++        );
++    }
++}
++
++pub(super) fn warm_store_for_fixture_with_timing(
++    store: &Store,
++    path: &Path,
++    key: &[u8; 32],
++    reports: &mut [Option<FixtureCensusTiming>; 2],
++) -> Vec<NativeNamespaceCurrentProgress> {
++    warm_store_for_fixture_inner(store, path, key, Some(reports))
++}
++
++fn warm_store_for_fixture_inner(
++    store: &Store,
++    path: &Path,
++    key: &[u8; 32],
++    mut reports: Option<&mut [Option<FixtureCensusTiming>; 2]>,
++) -> Vec<NativeNamespaceCurrentProgress> {
+     let gate = store.dispatch_guard().unwrap();
+     let mut completed = Vec::with_capacity(2);
+-    for selection in [
++    for (index, selection) in [
+         NativeNamespaceSelection::ProviderConnections,
+         NativeNamespaceSelection::Admission,
+-    ] {
+-        let mut original = store
+-            .prepare_native_namespace_current_with_dispatch(&gate, selection)
+-            .unwrap()
+-            .unwrap();
++    ]
++    .into_iter()
++    .enumerate()
++    {
++        let mut report = reports.as_mut().map(|reports| {
++            assert!(reports[index].is_none(), "retain original census timing");
++            reports[index].insert(FixtureCensusTiming {
++                namespace: ["provider", "admission"][index],
++                stage: "prepare",
++                prepare_us: None,
++                count_us: None,
++                advance_us: None,
++                allowance: None,
++                attempted_advances: 0,
++                successful_advances: 0,
++                progress: None,
++            })
++        });
++        let started = report.as_ref().map(|_| Instant::now());
++        let prepared = store.prepare_native_namespace_current_with_dispatch(&gate, selection);
++        if let Some(report) = report.as_mut() {
++            report.prepare_us = started.map(|start| start.elapsed().as_micros());
++            report.stage = "prepare-returned";
++        }
++        let mut original = prepared.unwrap().unwrap();
++        if let Some(report) = report.as_mut() {
++            report.stage = "count";
++        }
++        let started = report.as_ref().map(|_| Instant::now());
+         let bound = allowance(path, key);
++        if let Some(report) = report.as_mut() {
++            report.count_us = started.map(|start| start.elapsed().as_micros());
++            report.allowance = Some((bound.originals, bound.physical_rows, bound.advances));
++            report.stage = "advance";
++        }
++        let started = report.as_ref().map(|_| Instant::now());
+         for _ in 0..bound.advances {
+             if original.progress().complete {
+                 break;
+             }
+             let before = original.progress();
+-            store
+-                .advance_native_namespace_current_with_dispatch(&gate, &mut original)
+-                .unwrap_or_else(|error| {
+-                    panic!("original fixture namespace census refused after {before:?}: {error:?}")
+-                });
++            if let Some(report) = report.as_mut() {
++                report.attempted_advances += 1;
++                report.progress = Some(before.clone());
++            }
++            let result = store.advance_native_namespace_current_with_dispatch(&gate, &mut original);
++            if let Some(report) = report.as_mut() {
++                report.advance_us = started.map(|start| start.elapsed().as_micros());
++                if let Ok(progress) = &result {
++                    report.successful_advances += 1;
++                    report.progress = Some(progress.clone());
++                } else {
++                    report.stage = "advance-error";
++                }
++            }
++            result.unwrap_or_else(|error| {
++                panic!("original fixture namespace census refused after {before:?}: {error:?}")
++            });
+         }
+         let progress = original.progress();
++        if let Some(report) = report.as_mut() {
++            report.advance_us = started.map(|start| start.elapsed().as_micros());
++            report.progress = Some(progress.clone());
++            report.stage = "completion-check";
++        }
+         assert!(
+             progress.complete && !progress.interrupted,
+             "original fixture namespace census exhausted {bound:?}: {progress:?}"
+         );
++        if let Some(report) = report.as_mut() {
++            report.stage = "complete";
++        }
+         completed.push(progress);
+     }
+     completed

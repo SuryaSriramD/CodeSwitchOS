@@ -1,0 +1,10 @@
+{
+  "name": "build",
+  "command": [
+    "pnpm",
+    "build"
+  ],
+  "scope": "Desktop frontend production build; no signed application is produced",
+  "status": "not-run",
+  "reason": "Browser fixture ownership is unresolved; reconcile retained owner evidence before another suite."
+}

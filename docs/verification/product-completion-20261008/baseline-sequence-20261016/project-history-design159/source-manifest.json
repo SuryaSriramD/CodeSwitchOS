@@ -1,0 +1,111 @@
+{
+  "kind": "bounded immutable source evidence; not a workspace source snapshot",
+  "createdAtUtc": "2026-10-16T06:42:17.998694+00:00",
+  "sources": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 2094,
+      "sha256": "5dd31c5223accebb3c1b6e6adb3346607d811d0b26b8fbc81e29f32f785688f4"
+    },
+    {
+      "path": "docs/project-deletion-storage.md",
+      "bytes": 11581,
+      "sha256": "4bb00e630231fa8b176f9f12b6d7e466190c29e7859f5ea76c706dc847b1c6ea"
+    },
+    {
+      "path": "crates/orchestrator/src/projects.rs",
+      "bytes": 29551,
+      "sha256": "9e0a13fa299daeb7db1938c2b7ff63bb5cbb3bd9d20ae08c26b78a65f2435229"
+    },
+    {
+      "path": "crates/orchestrator/src/projects_tests.rs",
+      "bytes": 29293,
+      "sha256": "ded0f187b3af6bd0bbd5c849d9689758d619b1849b11e021f7bec09006c344f6"
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection.rs",
+      "bytes": 26182,
+      "sha256": "9a060e5209af014c8883323eca16690730dcc93df578a6691b8b846f2b4cba78"
+    },
+    {
+      "path": "crates/orchestrator/src/service.rs",
+      "bytes": 17568,
+      "sha256": "ee9f8a59625b36868aa4f69bf2e044190b1c93a0eff72ce3ca583bcb933b4c25"
+    },
+    {
+      "path": "crates/orchestrator/src/model.rs",
+      "bytes": 6414,
+      "sha256": "2bd6be69c0282cb68714f82fd030dabf1a3588d860c05d00a12c80b282ef490a"
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "bytes": 49413,
+      "sha256": "17189ba4a255b5ebf0ea86f0aa393e90c6e606b8c12b694fafbb9a1aaff69de4"
+    },
+    {
+      "path": "crates/storage/src/inventory.rs",
+      "bytes": 50101,
+      "sha256": "5abab2feac24377dc310eb71fc99faa9b0ddba5295d45a0a3c3a75366e6dc3c1"
+    },
+    {
+      "path": "crates/storage/src/commit_engine.rs",
+      "bytes": 19647,
+      "sha256": "e4a133d6bed2b4f9ef839f1526971172a5bede6df69525f6384934fed8cf316d"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts.rs",
+      "bytes": 43097,
+      "sha256": "915c5fbca791f0561ae7f4300f6fbb4198756cc30351624921de0eeb700a2e84"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_footprint.rs",
+      "bytes": 8444,
+      "sha256": "4b27bc3e1b90e9e4fc7d6c72286add7048718e26a68ebc04b88b6fb6cc6c5359"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_original_companion.rs",
+      "bytes": 10174,
+      "sha256": "173fa09ef76a0688d3c2ee63aa0764379e08c6da8bb4ac5a6a9a7d639b9fe2c8"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_project.rs",
+      "bytes": 24722,
+      "sha256": "0deed00d0824f735f13616b4b00ced6109ce9df1b87c5777e8abddc9aabb7c4d"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_project_tests.rs",
+      "bytes": 21196,
+      "sha256": "0a1db45457b6654e5bb142499aefc5406f0604a2664c73542c65872eb25347db"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+      "bytes": 23127,
+      "sha256": "ca46df5b0533262da69a73510baeccfa266fb1036872a9283dfa1ca2828c12f9"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_guarded_budget.rs",
+      "bytes": 4893,
+      "sha256": "7f82a96cdc5ae528600f0663946f363b103583d2c109eaea949502ae538d320f"
+    },
+    {
+      "path": "target/completion157/project-failure-triage/provisional-source-map.json",
+      "bytes": 9782,
+      "sha256": "c247e286b4b83c71f767ae6e0a65711ad1c28deb585b966cda05f42f7b012b2c"
+    },
+    {
+      "path": "target/completion158/legacy-catalog-contract-review/assessment.json",
+      "bytes": 8153,
+      "sha256": "495b753a11a9dc22866144da268b596cd7f5cfa66c60adbe66a69b24cbdf65fa"
+    }
+  ],
+  "historical": {
+    "revision": "65927695",
+    "gitObject": "65927695:crates/orchestrator/src/projects.rs",
+    "fullSourceSha256": "8e6603eeabd3c5bc413a02f4222e65a6a24a34a9243e46e6f621803b467f0b45",
+    "excerpt": "historical-project-recipe-65927695.txt",
+    "originalLineStart": 194,
+    "originalLineEndInclusive": 505,
+    "excerptSha256": "7a947ca6beef9c0a3550f46614fbbb75f371bf676b1687de8e86ad4fd9b528f1",
+    "qualification": "Historical source only. This recipe uses inventoried publication; it establishes the directly referenced companion/guard shape, not that every historical pre-inventory binary had identical code."
+  }
+}

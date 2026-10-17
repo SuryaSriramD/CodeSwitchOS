@@ -1,0 +1,70 @@
+{
+  "kind": "independent-source-review",
+  "reviewer": "/root/browser_recovery",
+  "createdAt": "2026-10-17T08:13:44.172856+00:00",
+  "scope": "Step1 BASE-03 disabled join173 validation preparation only",
+  "verdict": "No blocking source finding. Final172 evidence and reviewed activation configuration remain mandatory.",
+  "pins": {
+    "native173-v1.mjs": "087e4ad711e43b189c269a35e3bd58a805332502ea848bd52d6224ae91f4cc4b",
+    "configuration-v1.json": "78394c913c02d762c1e6623ce53696891c0aa22578cbe92dc899087546c43a81",
+    "preparation-v1.json": "c147c899dcee2897107e7773d22824180ccce771bce2af46a355aa9196ca1c9e",
+    "native171-to-native173-v1.diff": "311935e41cb9eef4a3f6552677adbe00955f927f54762dcf3f2770a71a0b12f9",
+    "syntax-v1.json": "2ea728bb568c7399ff5dc66180a686cb3c949c0383461b0ce9b9693eee61f7c8"
+  },
+  "baseRunner": {
+    "path": "target/completion171/runner/native171-v1.mjs",
+    "sha256": "f101456869866efbd16da03d58522959892013694a4d1d2eed9b97d69fd17868"
+  },
+  "staticChecks": [
+    "All five frozen runner/config/preparation/diff/syntax hashes match; preparation cross-pins match.",
+    "Accepted171 base runner pin matches and the entire 171-to173 diff reconstructs the frozen runner in memory.",
+    "Existing account() function is byte-identical to171; diagnostic grammar intentionally empty. Parser not evaluated.",
+    "Disabled enabled:false plus six null predecessor pins prevents activation by boolean flip alone.",
+    "Eleven unique selected names exactly cover all three broker joins and eight grant cases, including both nested grant cases, in completed172 desktop membership.",
+    "Fixed three validation commands plus eleven exact single-thread desktop tests yield fourteen commands, with offline/locked and actual Rust1.88 controls.",
+    "Accepted171 saved source and settlement pins and identities match; both fixture bases are present and Git-clean there.",
+    "Preserved reviewed173 manifest/patch/review/after-image pins match.",
+    "Both imported helper source digests match their pinned configuration; original172 launch and qualification schemas were read as source only.",
+    "No final172 result/source-after/outer/settlement artifact or live native log was read for this review."
+  ],
+  "diffHunks": 5,
+  "commands": {
+    "count": 14,
+    "validation": [
+      "format",
+      "strict workspace/all-target Clippy",
+      "actual Rust1.88 workspace/all-target check"
+    ],
+    "exactTestCount": 11,
+    "selectedTests": [
+      "native_activity::external_broker::joins::tests::actual_join_is_retained_before_metadata_contention_and_status_never_reschedules",
+      "native_activity::external_broker::joins::tests::actual_mcp_status_and_stop_reply_before_original_starter_tls_cleanup_is_released",
+      "native_activity::external_broker::joins::tests::native_starter_join_result_precedes_panic_payload_destructor_and_observer_completion",
+      "native_activity::external_grant::tests::actual_worker_handle_precedes_release_and_status_stop_never_wait_for_runtime_or_owner",
+      "native_activity::external_grant::tests::explicit_read_only_inspection_after_join_gets_distinct_poll_identity_without_retrying_approval",
+      "native_activity::external_grant::tests::join_regressions::original_consent_result_survives_ledger_contention_without_another_observer",
+      "native_activity::external_grant::tests::join_regressions::status_list_and_stop_return_before_original_consent_tls_teardown",
+      "native_activity::external_grant::tests::queued_stop_and_capture_block_worker_before_consent_source_or_store_effect",
+      "native_activity::external_grant::tests::repeated_concurrent_approval_cannot_spawn_another_original_stage",
+      "native_activity::external_grant::tests::unknown_setup_closed_admission_and_ledger_contention_refuse_without_backend_wait",
+      "native_activity::external_grant::tests::unregistered_setup_refuses_consent_but_retains_original_for_status_and_stop"
+    ],
+    "filteredPerExactCase": 1515
+  },
+  "controlFlowReview": {
+    "predecessorGate": "Checks absence of target/completion172/active-native before reading prerequisites, before exclusive output creation and before every dispatch. Requires real digest-pinned final172 source-before/source-after/result/checks/outer/settlement; validates saved snapshots against accepted171, terminal source-integrity record, actual outer session71041/exit and empty successful owner observation. Failed final172 is retained as failed, not accepted.",
+    "sourceDelta": "Only exact two reviewed base-to-after byte/size/mode changes; complete inputs, Git clean-to-unstaged-M delta, dependencies and toolchains compared before dispatch. Final snapshot compared to before; known explicit101 additionally requires unchanged-source snapshot before next command.",
+    "accounting": "Raw log bytes and terminal result saved before parser. Requires one exact announced outcome, summary, membership count and matching0/101 exit; failed footer must identify the same test. Unknown/interrupted/signal/spawn/missing/negative outcomes, compiler failures and accounting refusals stop dispatch. No retry path.",
+    "failureSemantics": "Known explicitly accounted101 failures may continue to remaining distinct tests only after source recheck; non-test failure stops. Aggregate cannot pass with any failed command, interrupted signal, source drift, missing command or accounting error.",
+    "persistenceAndOwnership": "Exclusive output mkdir, wx evidence writes and retained active-native fence; no automatic fence deletion. runCommand awaits direct-child close and syncs/closes log. Final source and result are written while signal listeners remain installed; final result is synchronous. Actual outer exit and descendant settlement remain separate lead obligations.",
+    "preparation": "Original disabled configuration is immutable. Final172 pins must be collected after the original run settles; lead reviews a fresh completed active configuration and unchanged remaining fields before enablement. No placeholder settlement or inferred owner claim is accepted by this review."
+  },
+  "findings": [],
+  "limitations": [
+    "No runner, accounting parser, syntax check, sourceSnapshot, compiler, native test, process probe or host action executed by reviewer. Author syntax-only exit0 evidence was read and pinned.",
+    "Final172 prerequisite values are unavailable by design; this source review does not attest future artifacts, final source stability, actual outer exit or descendant settlement. Lead must review real pins and fresh activation configuration.",
+    "The saved snapshot comparison helpers were inspected as source but not called. Static string/data comparisons and in-memory diff reconstruction do not constitute runtime validation.",
+    "Existing runCommand stops only its direct child on abort; neither direct-child closure nor inner result is a complete descendant-settlement claim. Fence persists until independent lead settlement.",
+    "No root source, clone, active runner or Progress edit; only this immutable review artifact written."
+  ]
+}

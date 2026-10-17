@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "at": "2026-10-17T10:28:46.106337+00:00",
+  "workItem": "BASE-03",
+  "scope": "Independent source-only review of disabled174 runner; no runtime or syntax execution.",
+  "verdict": "No blocking source finding. Final173 evidence and separately reviewed activation remain mandatory.",
+  "checks": [
+    "pin target/completion174/runner/native174-v1.mjs",
+    "pin target/completion174/runner/configuration-v1.json",
+    "pin target/completion174/runner/preparation-v1.json",
+    "pin target/completion174/runner/source-validation-v1.json",
+    "pin target/completion174/runner/native173-to-native174-v1.diff",
+    "pin target/completion173/runner/native173-v1.mjs",
+    "pin target/completion173/runner/independent-review-v1.json",
+    "preparation runner identity",
+    "preparation configuration identity",
+    "preparation diff identity",
+    "preparation sourceValidation identity",
+    "diff header exists",
+    "diff header exists",
+    "exact173-to174 patch reconstruction and inverse",
+    "account parser byte-identical",
+    "no diagnostic grammar expansion",
+    "command builder identical",
+    "execution/failure/capture/final-sync-write/finally tail identical except fence and limit text",
+    "disabled configuration",
+    "all18 future pins and session unknown",
+    "pin scripts/qualification-run.mjs",
+    "pin scripts/release-evidence.mjs",
+    "pin docs/verification/product-completion-20261008/integrated-native-attempt171/source-after.json",
+    "pin docs/verification/product-completion-20261008/integrated-native-attempt171/settlement.json",
+    "accepted171 provenance/source matches config",
+    "pin docs/verification/product-completion-20261008/baseline-candidate172/desktop-case-outcomes.json",
+    "1516 unique retained desktop names",
+    "all4 workflow names exact and1 retained failed case",
+    "original11 predecessor names in exactly173 command order",
+    "7-command4-case scope and1515 filtered",
+    "pin docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/manifest-v1.json",
+    "pin docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/join-fixture-v1.patch",
+    "pin docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/independent-review-v1.json",
+    "captured base apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+    "clean-to-M base apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+    "pin docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/source-v1/apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+    "after bytes/mode apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+    "captured base apps/desktop/src-tauri/src/native_activity_external_broker_join_tests.rs",
+    "clean-to-M base apps/desktop/src-tauri/src/native_activity_external_broker_join_tests.rs",
+    "pin docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/source-v1/apps/desktop/src-tauri/src/native_activity_external_broker_join_tests.rs",
+    "after bytes/mode apps/desktop/src-tauri/src/native_activity_external_broker_join_tests.rs",
+    "pin docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/manifest-v2.json",
+    "pin docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/workflow-fixture-v2.patch",
+    "pin docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/independent-review-v2.json",
+    "captured base apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+    "clean-to-M base apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+    "pin docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/source-v2/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+    "after bytes/mode apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+    "pin docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/base/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+    "pin docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/base/apps/desktop/src-tauri/src/native_activity_github_publication_workflow.rs",
+    "runtime support is accepted171 input",
+    "both172 and173 fences named",
+    "no fence removal/retry command",
+    "unknown outcome persisted before refusal",
+    "future173 acceptance gates explicit",
+    "exclusive output and sync final publication retained",
+    "finally removes both signal listeners"
+  ],
+  "checkCount": 57,
+  "pins": {
+    "target/completion174/runner/native174-v1.mjs": {
+      "sha256": "1136cfea45edc9e3fb5768eeb2963bd193f6fbc4a79b2c0a3b9ddafd499a9282",
+      "bytes": 23145
+    },
+    "target/completion174/runner/configuration-v1.json": {
+      "sha256": "89b11ff97df8f6bad005828e823b26f5b71d65ced1771a7eb13c906b5d22b3ce",
+      "bytes": 2154
+    },
+    "target/completion174/runner/preparation-v1.json": {
+      "sha256": "201dd472fd7d702f43c96462478fb291a707af8aecd65e5cd33a728991da689c",
+      "bytes": 4777
+    },
+    "target/completion174/runner/source-validation-v1.json": {
+      "sha256": "ed4475b8d59c2967ba10bf3b834735771e6d4524267ced99c349c3bb218050fe",
+      "bytes": 7970
+    },
+    "target/completion174/runner/native173-to-native174-v1.diff": {
+      "sha256": "538c557289763898b9e26668c61e5a05d6585e875b8a44875d6f073294b7eccd",
+      "bytes": 22437
+    },
+    "target/completion173/runner/native173-v1.mjs": {
+      "sha256": "087e4ad711e43b189c269a35e3bd58a805332502ea848bd52d6224ae91f4cc4b",
+      "bytes": 19507
+    },
+    "target/completion173/runner/independent-review-v1.json": {
+      "sha256": "6f6fbfa1dc71336857675d7778d0f896f1c9caa2303db44b8bfff79015fcb92a",
+      "bytes": 7087
+    },
+    "scripts/qualification-run.mjs": {
+      "sha256": "767116623839dae2ef20f4f1508e1ce3102e1092a302d3e23cd5eda53d26489d",
+      "bytes": 12647
+    },
+    "scripts/release-evidence.mjs": {
+      "sha256": "b5b2372b0c3069a37cf2dc02000176903f66f90557f2fe1b4b3483dcd1c3c959",
+      "bytes": 19798
+    },
+    "docs/verification/product-completion-20261008/integrated-native-attempt171/source-after.json": {
+      "sha256": "4c01c3578821fc16d67fda9381332db6ffcb44a4e1025b935f6f574b2f2c86f7",
+      "bytes": 550267
+    },
+    "docs/verification/product-completion-20261008/integrated-native-attempt171/settlement.json": {
+      "sha256": "5b8d90e9d7558e3eeaddef9dc37e4e206e47970ce7a080699e6b961a65bc0766",
+      "bytes": 2627
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/desktop-case-outcomes.json": {
+      "sha256": "231f8d2bb0e19da6fea987350d7feedde89b4796b53c65e6a2de50cd5a563a1b",
+      "bytes": 437288
+    },
+    "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/manifest-v1.json": {
+      "sha256": "3e5909e43a0f830f7290af5fb224096774f8cba9352bfaebcc3a7572f2750f60",
+      "bytes": 4278
+    },
+    "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/join-fixture-v1.patch": {
+      "sha256": "9d252af6937fc9086c2785fe260f94089e321a8d999a85deca078060d4101fcb",
+      "bytes": 1471
+    },
+    "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/independent-review-v1.json": {
+      "sha256": "1b4dea71af247ac4ff071a64d6fed3a4dd556cf79472674fb1c523757a42961d",
+      "bytes": 6227
+    },
+    "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/source-v1/apps/desktop/src-tauri/src/native_activity_external_grant.rs": {
+      "sha256": "9830ac9ff2ad8000fe6e6c2e8fddbf1fead20ac40751d2265345c5fccb0d7bd7",
+      "bytes": 18690
+    },
+    "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173/source-v1/apps/desktop/src-tauri/src/native_activity_external_broker_join_tests.rs": {
+      "sha256": "238e2166c652a6db5faf5a1e9e7f89cca8c435bf3e578e3c5c0950285477bd72",
+      "bytes": 8276
+    },
+    "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/manifest-v2.json": {
+      "sha256": "4af95cf257dd834e3ff5c1d346f68d6884a48f0bdb987e8ab34244148d503ad3",
+      "bytes": 5008
+    },
+    "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/workflow-fixture-v2.patch": {
+      "sha256": "8a9575142b4e9ca1e2985319cbe5835181dfa7e5af0da6b8f8a58f243d570bd7",
+      "bytes": 1652
+    },
+    "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/independent-review-v2.json": {
+      "sha256": "758abeb3b162ca521d6630df8e0bcaff89f1a1adaa6c6a93149ebb78f150bdc3",
+      "bytes": 4144
+    },
+    "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/source-v2/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs": {
+      "sha256": "f83f438e68edd4325d542600bb4b3cfe330d6972d5c10aaf567c7b23e6d62bbd",
+      "bytes": 11176
+    },
+    "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/base/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs": {
+      "sha256": "b21800d8b388330aacbdb3d2a29172d90da8bb967d8dc2a6aa8a7d111702b9cf",
+      "bytes": 10180
+    },
+    "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/base/apps/desktop/src-tauri/src/native_activity_github_publication_workflow.rs": {
+      "sha256": "8a2e6e1c6dcca1527820efe6f60779d75c1db1317a7e0964d4f83c76834765fb",
+      "bytes": 27333
+    }
+  },
+  "membership": {
+    "commands": 7,
+    "cases": [
+      "native_activity::github_publication_workflow::tests::actual_original_worker_precedes_release_and_stop_is_independent_of_native_waits",
+      "native_activity::github_publication_workflow::tests::actual_tls_join_never_blocks_status_stop_or_original_slot",
+      "native_activity::github_publication_workflow::tests::original_preparation_retry_and_stop_cannot_manufacture_qualification",
+      "native_activity::github_publication_workflow::tests::replaced_original_resource_entry_never_publishes_or_retires_another_owner"
+    ],
+    "totalDesktopTests": 1516,
+    "filteredPerCase": 1515,
+    "predecessorCommands": 14,
+    "predecessorCases": 11
+  },
+  "semantics": [
+    "Disabled configuration fails before output. A boolean change alone cannot supply required future173 hashes/session/accounting evidence.",
+    "Accepted173 must bind unchanged snapshots and accepted171 plus exactly the reviewed two-file173 delta. All14 exact command records/logs and11 exact-case accounting results must pass. Existing focused171-style settlement supplies actual outer0 and independent empty-owner observation.",
+    "Current174 source must be that accepted173 source plus the reviewed workflow test file only, with exact hashes/bytes/modes, one clean-to-M Git addition, unchanged dependencies/toolchain and pinned implementation support.",
+    "Unknown/interrupted/non-libtest/compiler/parser outcomes stop. Original result/log bytes are saved before refusal; ordinary explicit101 failure may continue only after unchanged-source capture. No retries.",
+    "Before/final snapshots, retained activity fence, synchronous final result/exit assignment and finally listener removal preserve the reviewed173 controls. Actual descendant settlement remains external."
+  ],
+  "limitations": [
+    "No runner/parser/helper, Node syntax, source snapshot, formatter/compiler/native command or process probe executed by reviewer.",
+    "Future173 evidence does not exist and remains null. Parent must review actual activation values after172 settlement and173 acceptance.",
+    "Canonical formatting of174 source remains pending. Any changed after-image requires preserved updated package/review/configuration.",
+    "Read-only source review does not accept172/173/174 or close full candidate/installed gates. Parent owns Progress recording and sequential integration."
+  ]
+}

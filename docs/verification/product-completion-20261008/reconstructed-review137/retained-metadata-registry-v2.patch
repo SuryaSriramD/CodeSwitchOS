@@ -1,0 +1,1273 @@
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/ide_review_enqueue.rs
+@@ -0,0 +1,574 @@
++//! Optional review metadata workers are separate from replaceable task delivery.
++//! Actual thread handles, original Stop and resources stay owned until known ACK.
++use super::*;
++use crate::native_activity::resources::Resources;
++use codeswitch_orchestrator::{
++    learning_review::{
++        LearningReviewEnqueuePreparation, ReviewEnqueueReceipt, REVIEW_DEADLINE_SECONDS,
++    },
++    native_process_evidence::NativeProcessReceipt,
++    native_process_evidence_query::NativeProcessEvidenceRef,
++};
++use std::{
++    future::Future,
++    pin::Pin,
++    sync::mpsc,
++    task::{Context, Poll, Waker},
++    thread::JoinHandle,
++};
++const CAPACITY: usize = 4;
++const RECENT: usize = 32;
++
++#[derive(Clone, Debug, Serialize)]
++#[serde(rename_all = "camelCase")]
++pub struct ReviewEnqueueView {
++    pub reference: NativeProcessEvidenceRef,
++    pub returned: bool,
++    pub joined: bool,
++    pub no_worker_started: bool,
++    pub stopped: bool,
++    pub recovery_required: bool,
++    pub receipt: Option<ReviewEnqueueReceipt>,
++    pub error: Option<String>,
++    pub publication: Option<Uuid>,
++    pub acknowledged: bool,
++    pub history_only: bool,
++    pub execution_available: bool,
++}
++#[derive(Default)]
++struct ResultState {
++    returned: bool,
++    joined: bool,
++    no_worker_started: bool,
++    recovery_required: bool,
++    receipt: Option<ReviewEnqueueReceipt>,
++    error: Option<String>,
++    publication: Option<Uuid>,
++}
++type Outcome = Result<ReviewEnqueueReceipt, String>;
++struct OriginalJoin {
++    worker: Mutex<Option<JoinHandle<Outcome>>>,
++    joined: AtomicBool,
++    result: Mutex<Option<Outcome>>,
++}
++impl OriginalJoin {
++    fn join(&self) {
++        let worker = self.worker.lock().unwrap_or_else(|p| p.into_inner()).take();
++        let Some(worker) = worker else {
++            return;
++        };
++        let joined = worker.join();
++        self.joined.store(true, Ordering::Release);
++        let (outcome, panic) = match joined {
++            Ok(outcome) => (outcome, None),
++            Err(payload) => (
++                Err("Original metadata worker panicked; recovery required.".into()),
++                Some(payload),
++            ),
++        };
++        *self.result.lock().unwrap_or_else(|p| p.into_inner()) = Some(outcome);
++        drop(panic);
++    }
++}
++#[derive(Default)]
++struct Handles {
++    join: Option<Arc<OriginalJoin>>,
++    observer: Option<tauri::async_runtime::JoinHandle<()>>,
++    observer_complete: bool,
++    observer_failed: bool,
++    incorporated: bool,
++}
++impl Handles {
++    fn retain(&mut self, worker: JoinHandle<Outcome>) {
++        let join = Arc::new(OriginalJoin {
++            worker: Mutex::new(Some(worker)),
++            joined: AtomicBool::new(false),
++            result: Mutex::new(None),
++        });
++        self.join = Some(Arc::clone(&join));
++        self.observer = Some(tauri::async_runtime::spawn_blocking(move || join.join()));
++    }
++    /// Poll the actual asynchronous join task. Never invoke OS join on a caller
++    /// thread, including when a native handle's is_finished flag is already set.
++    fn observe(&mut self) -> Result<Option<Outcome>, String> {
++        if let Some(observer) = self.observer.as_mut() {
++            let mut context = Context::from_waker(Waker::noop());
++            if let Poll::Ready(result) = Pin::new(observer).poll(&mut context) {
++                self.observer = None;
++                self.observer_complete = true;
++                self.observer_failed = result.is_err();
++            }
++        }
++        if self.incorporated || !self.observer_complete {
++            return Ok(None);
++        }
++        let join = self
++            .join
++            .as_ref()
++            .ok_or("Original metadata join owner disappeared")?;
++        if !join.joined.load(Ordering::Acquire) {
++            return Err("Original metadata thread has not joined".into());
++        }
++        let result = join
++            .result
++            .try_lock()
++            .map_err(err)?
++            .take()
++            .ok_or("Original metadata result is unavailable")?;
++        self.incorporated = true;
++        Ok(Some(if self.observer_failed {
++            Err("Original metadata observer failed".into())
++        } else {
++            result
++        }))
++    }
++}
++struct Entry {
++    reference: NativeProcessEvidenceRef,
++    backend: Backend,
++    _resources: Option<Arc<Resources>>,
++    stop: Arc<AtomicBool>,
++    parent_stop: Arc<AtomicBool>,
++    deadline: Instant,
++    #[cfg(test)]
++    panic_worker: bool,
++    #[cfg(test)]
++    before_work: Mutex<Option<Box<dyn FnOnce() + Send>>>,
++    state: Mutex<ResultState>,
++    handles: Mutex<Handles>,
++}
++impl Entry {
++    fn view(&self) -> Result<ReviewEnqueueView, String> {
++        if let Some(outcome) = self.handles.try_lock().map_err(err)?.observe()? {
++            let mut state = self.state.lock().map_err(err)?;
++            state.joined = true;
++            match outcome {
++                Ok(receipt) => {
++                    state.receipt = Some(receipt);
++                    state.publication = Some(Uuid::new_v4());
++                }
++                Err(error) => {
++                    state.error = Some(error);
++                    state.recovery_required = true;
++                }
++            }
++        }
++        let state = self.state.lock().map_err(err)?;
++        Ok(ReviewEnqueueView {
++            reference: self.reference.clone(),
++            returned: state.returned,
++            joined: state.joined,
++            no_worker_started: state.no_worker_started,
++            stopped: self.stop.load(Ordering::Acquire) || self.parent_stop.load(Ordering::Acquire),
++            recovery_required: state.recovery_required,
++            receipt: state.receipt.clone(),
++            error: state.error.clone(),
++            publication: state.publication,
++            acknowledged: false,
++            history_only: false,
++            execution_available: false,
++        })
++    }
++    fn before_write(&self) -> bool {
++        !self.stop.load(Ordering::Acquire)
++            && !self.parent_stop.load(Ordering::Acquire)
++            && Instant::now() < self.deadline
++    }
++}
++#[derive(Default)]
++struct RegistryState {
++    active: BTreeMap<Uuid, Arc<Entry>>,
++    recent: VecDeque<ReviewEnqueueView>,
++}
++#[derive(Default)]
++pub(super) struct Registry {
++    state: Mutex<RegistryState>,
++    #[cfg(test)]
++    panic_worker: AtomicBool,
++    #[cfg(test)]
++    before_work: Mutex<Option<Box<dyn FnOnce() + Send>>>,
++}
++impl Registry {
++    /// The caller has persisted the exact event already. Starting optional work
++    /// never waits for Store access, a source page, or the worker's response.
++    pub(super) fn submit(
++        self: &Arc<Self>,
++        backend: &Backend,
++        resources: Option<Arc<Resources>>,
++        parent_stop: Arc<AtomicBool>,
++        receipt: &NativeProcessReceipt,
++    ) -> Result<Option<ReviewEnqueueView>, String> {
++        self.retire_known()?;
++        let reference = reference(receipt)?;
++        let event = reference.command_id;
++        if let Some(resources) = &resources {
++            if !Arc::ptr_eq(resources.service(), &backend.service)
++                || !Arc::ptr_eq(resources.session(), &backend.session)
++            {
++                return Err("Review metadata resources changed".into());
++            }
++        } else {
++            #[cfg(not(test))]
++            return Err("Review metadata native resources are unavailable".into());
++        }
++        let mut registry = self.state.lock().map_err(err)?;
++        if let Some(original) = registry.active.get(&event) {
++            if original.reference != reference
++                || !Arc::ptr_eq(&original.backend.service, &backend.service)
++                || !Arc::ptr_eq(&original.backend.session, &backend.session)
++                || !Arc::ptr_eq(&original.parent_stop, &parent_stop)
++                || match (&original._resources, &resources) {
++                    (Some(original), Some(current)) => !Arc::ptr_eq(original, current),
++                    (None, None) => false,
++                    _ => true,
++                }
++            {
++                return Err("Review metadata original source/control changed".into());
++            }
++            return original.view().map(Some);
++        }
++        if let Some(original) = registry
++            .recent
++            .iter()
++            .find(|v| v.reference.command_id == event)
++        {
++            if original.reference != reference {
++                return Err("Review metadata original changed".into());
++            }
++            return Ok(Some(original.clone()));
++        }
++        if registry.active.len() >= CAPACITY {
++            // Optional work can be omitted. Pending or uncertain originals are
++            // never evicted and do not block the foreground process receipt.
++            return Ok(None);
++        }
++        let entry = Arc::new(Entry {
++            reference,
++            backend: Backend {
++                service: Arc::clone(&backend.service),
++                session: Arc::clone(&backend.session),
++                _lock: backend._lock.try_clone().map_err(err)?,
++            },
++            _resources: resources,
++            parent_stop,
++            stop: Arc::new(AtomicBool::new(false)),
++            deadline: Instant::now() + Duration::from_secs(REVIEW_DEADLINE_SECONDS),
++            #[cfg(test)]
++            panic_worker: self.panic_worker.load(Ordering::Acquire),
++            #[cfg(test)]
++            before_work: Mutex::new(self.before_work.lock().unwrap().take()),
++            state: Mutex::default(),
++            handles: Mutex::default(),
++        });
++        registry.active.insert(event, Arc::clone(&entry));
++        // Keep the bounded registry lock through handle attachment so another
++        // submit cannot acknowledge this same event during a spawn handoff gap.
++        let (release, wait) = mpsc::sync_channel(1);
++        let worker_entry = Arc::clone(&entry);
++        let worker = std::thread::Builder::new()
++            .name("review-enqueue-metadata".into())
++            .spawn(move || {
++                let outcome = if wait.recv().is_ok() {
++                    collect(&worker_entry)
++                } else {
++                    Ok(omitted("Original metadata worker was not released."))
++                };
++                worker_entry
++                    .state
++                    .lock()
++                    .unwrap_or_else(|p| p.into_inner())
++                    .returned = true;
++                outcome
++            });
++        let worker = match worker {
++            Ok(worker) => worker,
++            Err(error) => {
++                let mut state = entry.state.lock().map_err(err)?;
++                state.returned = true;
++                state.no_worker_started = true;
++                state.receipt = Some(omitted("Optional metadata worker could not start."));
++                state.error = Some(codeswitch_storage::redact_text(&error.to_string()));
++                state.publication = Some(Uuid::new_v4());
++                drop(state);
++                return entry.view().map(Some);
++            }
++        };
++        entry.handles.lock().map_err(err)?.retain(worker);
++        // Both actual handles have an owner before any source work or before
++        // the caller releases the private process acknowledgement.
++        release.send(()).map_err(err)?;
++        drop(registry);
++        entry.view().map(Some)
++    }
++    pub(super) fn list(&self, project: Uuid) -> Result<Vec<ReviewEnqueueView>, String> {
++        let state = self.state.lock().map_err(err)?;
++        let mut views = state
++            .recent
++            .iter()
++            .filter(|v| v.reference.project_id == project)
++            .cloned()
++            .collect::<Vec<_>>();
++        for entry in state
++            .active
++            .values()
++            .filter(|e| e.reference.project_id == project)
++        {
++            views.push(entry.view()?);
++        }
++        Ok(views)
++    }
++    pub(super) fn stop(&self, project: Uuid, event: Uuid) -> Result<ReviewEnqueueView, String> {
++        let entry = self.entry(project, event)?;
++        entry.stop.store(true, Ordering::Release);
++        entry.view()
++    }
++    pub(super) fn stop_all(&self) {
++        let state = self.state.lock().unwrap_or_else(|p| p.into_inner());
++        for entry in state.active.values() {
++            entry.stop.store(true, Ordering::Release);
++        }
++    }
++    fn entry(&self, project: Uuid, event: Uuid) -> Result<Arc<Entry>, String> {
++        self.state
++            .lock()
++            .map_err(err)?
++            .active
++            .get(&event)
++            .filter(|e| e.reference.project_id == project)
++            .cloned()
++            .ok_or("Original review metadata worker is unavailable".into())
++    }
++    pub(super) fn acknowledge(
++        &self,
++        project: Uuid,
++        event: Uuid,
++        publication: Uuid,
++    ) -> Result<ReviewEnqueueView, String> {
++        if let Some(previous) = self.state.lock().map_err(err)?.recent.iter().find(|v| {
++            v.reference.project_id == project
++                && v.reference.command_id == event
++                && v.publication == Some(publication)
++        }) {
++            return Ok(previous.clone());
++        }
++        let entry = self.entry(project, event)?;
++        let view = entry.view()?;
++        if !(view.joined || view.no_worker_started)
++            || !view.returned
++            || view.recovery_required
++            || view.receipt.is_none()
++            || view.publication != Some(publication)
++        {
++            return Err("Original metadata result is not ready for acknowledgement".into());
++        }
++        {
++            let handles = entry.handles.try_lock().map_err(err)?;
++            if !view.no_worker_started
++                && (!handles.observer_complete
++                    || !handles.incorporated
++                    || handles.observer.is_some())
++            {
++                return Err("Original metadata observer is still retained".into());
++            }
++        }
++        let mut registry = self.state.lock().map_err(err)?;
++        if !registry
++            .active
++            .get(&event)
++            .is_some_and(|current| Arc::ptr_eq(current, &entry))
++        {
++            return Err("Original metadata acknowledgement changed".into());
++        }
++        let mut view = entry.view()?;
++        if view.publication != Some(publication) || view.recovery_required {
++            return Err("Original metadata publication changed".into());
++        }
++        view.acknowledged = true;
++        view.history_only = true;
++        registry.active.remove(&event);
++        registry.recent.push_back(view.clone());
++        while registry.recent.len() > RECENT {
++            registry.recent.pop_front();
++        }
++        Ok(view)
++    }
++    fn retire_known(&self) -> Result<(), String> {
++        let candidates = self
++            .state
++            .lock()
++            .map_err(err)?
++            .active
++            .values()
++            .cloned()
++            .collect::<Vec<_>>();
++        for entry in candidates {
++            let view = entry.view()?;
++            if let Some(publication) = view.publication.filter(|_| {
++                (view.joined || view.no_worker_started)
++                    && !view.recovery_required
++                    && view.receipt.is_some()
++            }) {
++                // A normal joined result has already incorporated the exact
++                // authenticated durable queue receipt or a verified no-effect
++                // omission. Retirement never settles its parent process.
++                let _ = self.acknowledge(
++                    view.reference.project_id,
++                    view.reference.command_id,
++                    publication,
++                )?;
++            }
++        }
++        Ok(())
++    }
++}
++fn reference(receipt: &NativeProcessReceipt) -> Result<NativeProcessEvidenceRef, String> {
++    if receipt.execution_available
++        || receipt.event_id != Some(receipt.command_id)
++        || receipt.command_id.is_nil()
++        || receipt.process_run_id.is_nil()
++        || receipt.project_id.is_nil()
++    {
++        return Err("Review metadata requires its exact retained process observation".into());
++    }
++    Ok(NativeProcessEvidenceRef {
++        project_id: receipt.project_id,
++        process_run_id: receipt.process_run_id,
++        command_id: receipt.command_id,
++        project_sequence: receipt.project_sequence,
++        revision: receipt.revision,
++        event_id: receipt.event_id,
++        request_digest: receipt.request_digest.clone(),
++    })
++}
++fn omitted(detail: &str) -> ReviewEnqueueReceipt {
++    ReviewEnqueueReceipt {
++        original: None,
++        phase: None,
++        duplicate: false,
++        omitted: Some(detail.into()),
++        execution_available: false,
++    }
++}
++fn collect(entry: &Entry) -> Result<ReviewEnqueueReceipt, String> {
++    #[cfg(test)]
++    if let Some(before) = entry.before_work.lock().unwrap().take() {
++        before();
++    }
++    #[cfg(test)]
++    if entry.panic_worker {
++        panic!("actual optional metadata worker panic fixture");
++    }
++    if !entry.before_write() {
++        return Ok(omitted(
++            "Optional metadata collection was stopped before work.",
++        ));
++    }
++    let mut owner = match LearningReviewEnqueuePreparation::begin(
++        Arc::clone(&entry.backend.service),
++        Arc::clone(&entry.backend.session),
++        entry.reference.clone(),
++        Arc::clone(&entry.stop),
++        Arc::clone(&entry.parent_stop),
++        entry.deadline,
++    ) {
++        Ok(owner) => owner,
++        Err(error) => {
++            return Ok(omitted(&format!(
++                "Optional metadata preparation unavailable: {}",
++                codeswitch_storage::redact_text(&error.to_string())
++            )))
++        }
++    };
++    while !owner.ready() {
++        if let Err(error) = owner.advance() {
++            return Ok(omitted(&format!(
++                "Optional metadata collection incomplete: {}",
++                codeswitch_storage::redact_text(&error.to_string())
++            )));
++        }
++        std::thread::yield_now();
++    }
++    if !entry.before_write() {
++        return Ok(omitted(
++            "Optional metadata collection was stopped before publication.",
++        ));
++    }
++    // After entering this publisher, an error may conceal a committed result.
++    // Keep that original pending; do not automatically create another attempt.
++    owner
++        .finish()
++        .map_err(|error| codeswitch_storage::redact_text(&error.to_string()))
++}
++
++#[derive(Clone, Deserialize)]
++#[serde(tag = "kind", rename_all = "camelCase", deny_unknown_fields)]
++pub enum ReviewEnqueueOwner {
++    Service {
++        #[serde(rename = "sessionId")]
++        session_id: Uuid,
++    },
++    Terminal,
++}
++#[derive(Clone, Deserialize)]
++#[serde(rename_all = "camelCase", deny_unknown_fields)]
++pub struct ReviewEnqueueQuery {
++    owner: ReviewEnqueueOwner,
++    project_id: Uuid,
++}
++#[derive(Deserialize)]
++#[serde(rename_all = "camelCase", deny_unknown_fields)]
++pub struct ReviewEnqueueStop {
++    owner: ReviewEnqueueOwner,
++    project_id: Uuid,
++    event_id: Uuid,
++}
++#[derive(Deserialize)]
++#[serde(rename_all = "camelCase", deny_unknown_fields)]
++pub struct ReviewEnqueueAcknowledge {
++    owner: ReviewEnqueueOwner,
++    project_id: Uuid,
++    event_id: Uuid,
++    publication: Uuid,
++}
++fn registry(
++    owner: &ReviewEnqueueOwner,
++    terminal: &IdeWorkspaceBroker,
++    services: &IdeServiceBroker,
++) -> Result<Arc<Registry>, String> {
++    match owner {
++        ReviewEnqueueOwner::Terminal => Ok(Arc::clone(&terminal.review_enqueues)),
++        ReviewEnqueueOwner::Service { session_id } => services.review_registry(*session_id),
++    }
++}
++#[tauri::command]
++pub async fn ide_review_enqueue_list(
++    terminal: State<'_, Arc<IdeWorkspaceBroker>>,
++    services: State<'_, Arc<IdeServiceBroker>>,
++    request: ReviewEnqueueQuery,
++) -> Result<Vec<ReviewEnqueueView>, String> {
++    registry(&request.owner, &terminal, &services)?.list(request.project_id)
++}
++#[tauri::command]
++pub async fn ide_review_enqueue_stop(
++    terminal: State<'_, Arc<IdeWorkspaceBroker>>,
++    services: State<'_, Arc<IdeServiceBroker>>,
++    request: ReviewEnqueueStop,
++) -> Result<ReviewEnqueueView, String> {
++    registry(&request.owner, &terminal, &services)?.stop(request.project_id, request.event_id)
++}
++#[tauri::command]
++pub async fn ide_review_enqueue_acknowledge(
++    terminal: State<'_, Arc<IdeWorkspaceBroker>>,
++    services: State<'_, Arc<IdeServiceBroker>>,
++    request: ReviewEnqueueAcknowledge,
++) -> Result<ReviewEnqueueView, String> {
++    registry(&request.owner, &terminal, &services)?.acknowledge(
++        request.project_id,
++        request.event_id,
++        request.publication,
++    )
++}
++
++#[cfg(test)]
++#[path = "ide_review_enqueue_tests.rs"]
++mod tests;
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/ide_review_enqueue_tests.rs
+@@ -0,0 +1,312 @@
++use super::*;
++use crate::ide_workspace::tests::Fixture;
++fn receipt(project: Uuid) -> NativeProcessReceipt {
++    let event = Uuid::new_v4();
++    NativeProcessReceipt {
++        project_id: project,
++        process_run_id: Uuid::new_v4(),
++        command_id: event,
++        event_id: Some(event),
++        revision: 2,
++        project_sequence: 1,
++        request_digest: "a".repeat(64),
++        duplicate: false,
++        execution_available: false,
++    }
++}
++fn until(mut condition: impl FnMut() -> bool) {
++    let end = Instant::now() + Duration::from_secs(12);
++    while !condition() {
++        assert!(
++            Instant::now() < end,
++            "original metadata thread did not finish"
++        );
++        std::thread::sleep(Duration::from_millis(5));
++    }
++}
++fn joined(registry: &Registry, project: Uuid, event: Uuid) -> ReviewEnqueueView {
++    until(|| {
++        registry
++            .list(project)
++            .unwrap()
++            .iter()
++            .any(|v| v.reference.command_id == event && (v.joined || v.recovery_required))
++    });
++    registry
++        .list(project)
++        .unwrap()
++        .into_iter()
++        .find(|v| v.reference.command_id == event)
++        .unwrap()
++}
++#[test]
++fn blocked_store_never_blocks_foreground_delivery_and_stop_only_cancels_metadata() {
++    let f = Fixture::new();
++    let registry = Arc::new(Registry::default());
++    let store =
++        codeswitch_storage::Store::open(f.root.parent().unwrap().join("state.db"), &[71; 32])
++            .unwrap();
++    let gate = store.dispatch_guard().unwrap();
++    let parent_stop = Arc::new(AtomicBool::new(false));
++    let request = receipt(f.scope.expected_project_id);
++    let started = Instant::now();
++    let first = registry
++        .submit(&f.backend, None, Arc::clone(&parent_stop), &request)
++        .unwrap()
++        .unwrap();
++    assert!(
++        started.elapsed() < Duration::from_secs(1),
++        "optional preparation delayed receipt handoff"
++    );
++    assert!(!first.returned);
++    let entry = registry
++        .entry(request.project_id, request.command_id)
++        .unwrap();
++    assert!(
++        entry.handles.lock().unwrap().observer.is_some(),
++        "actual join observer must precede process ACK"
++    );
++    let deadline = entry.deadline;
++    let duplicate = registry
++        .submit(&f.backend, None, Arc::clone(&parent_stop), &request)
++        .unwrap()
++        .unwrap();
++    assert_eq!(first.reference, duplicate.reference);
++    assert_eq!(
++        deadline,
++        registry
++            .entry(request.project_id, request.command_id)
++            .unwrap()
++            .deadline
++    );
++    registry
++        .stop(request.project_id, request.command_id)
++        .unwrap();
++    assert!(
++        !parent_stop.load(Ordering::Acquire),
++        "metadata Stop must not stop or release its process"
++    );
++    assert!(registry
++        .acknowledge(request.project_id, request.command_id, Uuid::new_v4())
++        .is_err());
++    drop(gate);
++    let view = joined(&registry, request.project_id, request.command_id);
++    assert!(view.receipt.unwrap().omitted.is_some());
++    assert!(!view.recovery_required);
++    let publication = view.publication.unwrap();
++    let ack = registry
++        .acknowledge(request.project_id, request.command_id, publication)
++        .unwrap();
++    assert!(ack.acknowledged && ack.history_only);
++    assert!(
++        registry
++            .acknowledge(request.project_id, request.command_id, publication)
++            .unwrap()
++            .acknowledged
++    );
++    assert!(registry
++        .entry(request.project_id, request.command_id)
++        .is_err());
++    let historical = registry
++        .submit(&f.backend, None, Arc::new(AtomicBool::new(false)), &request)
++        .unwrap()
++        .unwrap();
++    assert!(historical.history_only && historical.acknowledged);
++    assert!(registry
++        .entry(request.project_id, request.command_id)
++        .is_err());
++}
++#[test]
++fn four_pending_originals_omit_new_optional_work_then_known_joins_restore_capacity() {
++    let f = Fixture::new();
++    let registry = Arc::new(Registry::default());
++    let store =
++        codeswitch_storage::Store::open(f.root.parent().unwrap().join("state.db"), &[71; 32])
++            .unwrap();
++    let gate = store.dispatch_guard().unwrap();
++    let parent_stop = Arc::new(AtomicBool::new(false));
++    let mut originals = vec![];
++    for _ in 0..CAPACITY {
++        let r = receipt(f.scope.expected_project_id);
++        registry
++            .submit(&f.backend, None, Arc::clone(&parent_stop), &r)
++            .unwrap()
++            .unwrap();
++        originals.push(r);
++    }
++    let omitted = receipt(f.scope.expected_project_id);
++    assert!(registry
++        .submit(&f.backend, None, Arc::clone(&parent_stop), &omitted)
++        .unwrap()
++        .is_none());
++    assert_eq!(registry.state.lock().unwrap().active.len(), CAPACITY);
++    registry.stop_all();
++    assert!(!parent_stop.load(Ordering::Acquire));
++    drop(gate);
++    for r in &originals {
++        assert!(!joined(&registry, r.project_id, r.command_id).recovery_required);
++    }
++    assert!(registry.state.lock().unwrap().active.values().all(|e| e
++        .handles
++        .lock()
++        .unwrap()
++        .observer_complete));
++    for _ in 0..CAPACITY + 2 {
++        let next = receipt(f.scope.expected_project_id);
++        let view = registry
++            .submit(&f.backend, None, Arc::new(AtomicBool::new(true)), &next)
++            .unwrap()
++            .unwrap();
++        assert_eq!(view.reference.command_id, next.command_id);
++        joined(&registry, next.project_id, next.command_id);
++    }
++    assert!(
++        registry.state.lock().unwrap().active.len() <= 1,
++        "four is an active worker bound, not a lifetime cap"
++    );
++}
++#[test]
++fn genuine_worker_panic_preserves_unknown_original_and_cannot_be_acknowledged() {
++    let f = Fixture::new();
++    let registry = Arc::new(Registry::default());
++    registry.panic_worker.store(true, Ordering::Release);
++    let request = receipt(f.scope.expected_project_id);
++    let parent_stop = Arc::new(AtomicBool::new(false));
++    registry
++        .submit(&f.backend, None, Arc::clone(&parent_stop), &request)
++        .unwrap()
++        .unwrap();
++    let original = registry
++        .entry(request.project_id, request.command_id)
++        .unwrap();
++    let view = joined(&registry, request.project_id, request.command_id);
++    assert!(view.recovery_required);
++    assert!(
++        view.joined,
++        "actual OS join remains a fact even for a panicked worker"
++    );
++    assert!(view.publication.is_none());
++    assert!(registry
++        .acknowledge(request.project_id, request.command_id, Uuid::new_v4())
++        .is_err());
++    registry.panic_worker.store(false, Ordering::Release);
++    let duplicate = registry
++        .submit(&f.backend, None, Arc::clone(&parent_stop), &request)
++        .unwrap()
++        .unwrap();
++    assert!(duplicate.recovery_required);
++    assert!(Arc::ptr_eq(
++        &original,
++        &registry
++            .entry(request.project_id, request.command_id)
++            .unwrap()
++    ));
++}
++#[test]
++fn changed_original_source_or_control_never_rebinds_metadata() {
++    let f = Fixture::new();
++    let replacement = Fixture::new();
++    let registry = Arc::new(Registry::default());
++    let store =
++        codeswitch_storage::Store::open(f.root.parent().unwrap().join("state.db"), &[71; 32])
++            .unwrap();
++    let gate = store.dispatch_guard().unwrap();
++    let request = receipt(f.scope.expected_project_id);
++    let parent_stop = Arc::new(AtomicBool::new(false));
++    registry
++        .submit(&f.backend, None, Arc::clone(&parent_stop), &request)
++        .unwrap()
++        .unwrap();
++    let mut changed = request.clone();
++    changed.request_digest = "b".repeat(64);
++    assert!(registry
++        .submit(&f.backend, None, Arc::clone(&parent_stop), &changed)
++        .is_err());
++    assert!(registry
++        .submit(
++            &replacement.backend,
++            None,
++            Arc::clone(&parent_stop),
++            &request
++        )
++        .is_err());
++    assert!(registry
++        .submit(&f.backend, None, Arc::new(AtomicBool::new(false)), &request)
++        .is_err());
++    assert!(registry.stop(Uuid::new_v4(), request.command_id).is_err());
++    assert!(registry.list(Uuid::new_v4()).unwrap().is_empty());
++    assert_eq!(registry.state.lock().unwrap().active.len(), 1);
++    registry.stop_all();
++    drop(gate);
++    joined(&registry, request.project_id, request.command_id);
++}
++struct Cleanup(mpsc::SyncSender<()>, mpsc::Receiver<()>);
++impl Drop for Cleanup {
++    fn drop(&mut self) {
++        self.0.send(()).unwrap();
++        self.1.recv_timeout(Duration::from_secs(5)).unwrap();
++    }
++}
++thread_local! { static CLEANUP: std::cell::RefCell<Option<Cleanup>> = const { std::cell::RefCell::new(None) }; }
++#[test]
++fn original_tls_teardown_does_not_block_list_stop_acknowledge_or_foreground_submit() {
++    let f = Fixture::new();
++    let registry = Arc::new(Registry::default());
++    let (entered, waiting) = mpsc::sync_channel(1);
++    let (release, cleanup) = mpsc::sync_channel(1);
++    *registry.before_work.lock().unwrap() = Some(Box::new(move || {
++        CLEANUP.with(|slot| *slot.borrow_mut() = Some(Cleanup(entered, cleanup)));
++    }));
++    let request = receipt(f.scope.expected_project_id);
++    registry
++        .submit(&f.backend, None, Arc::new(AtomicBool::new(true)), &request)
++        .unwrap()
++        .unwrap();
++    waiting.recv_timeout(Duration::from_secs(5)).unwrap();
++    let entry = registry
++        .entry(request.project_id, request.command_id)
++        .unwrap();
++    assert!(entry.state.lock().unwrap().returned);
++    assert!(!entry
++        .handles
++        .lock()
++        .unwrap()
++        .join
++        .as_ref()
++        .unwrap()
++        .joined
++        .load(Ordering::Acquire));
++    let other = Arc::clone(&registry);
++    let backend = f.backend();
++    let request2 = receipt(f.scope.expected_project_id);
++    let project = request.project_id;
++    let event = request.command_id;
++    let (sent, received) = mpsc::sync_channel(1);
++    let caller = std::thread::spawn(move || {
++        sent.send((
++            other.list(project),
++            other.stop(project, event),
++            other.acknowledge(project, event, Uuid::new_v4()),
++            other.submit(&backend, None, Arc::new(AtomicBool::new(true)), &request2),
++        ))
++        .unwrap();
++    });
++    let response = received.recv_timeout(Duration::from_secs(2));
++    let still_unjoined = !entry
++        .handles
++        .lock()
++        .unwrap()
++        .join
++        .as_ref()
++        .unwrap()
++        .joined
++        .load(Ordering::Acquire);
++    release.send(()).unwrap();
++    caller.join().unwrap();
++    let (listed, stopped, ack, submitted) =
++        response.expect("metadata controls and foreground submit must precede TLS release");
++    assert!(listed.is_ok() && stopped.is_ok() && ack.is_err() && submitted.unwrap().is_some());
++    assert!(still_unjoined);
++    let finished = joined(&registry, project, event);
++    assert!(finished.joined && !finished.recovery_required);
++}
+--- a/apps/desktop/src-tauri/src/ide_service_owner.rs
++++ b/apps/desktop/src-tauri/src/ide_service_owner.rs
+@@ -20,6 +20,7 @@
+     pub(super) stop: Arc<AtomicBool>,
+     pub(super) done: Arc<AtomicBool>,
+     pub(super) tasks: tasks::Tasks,
++    pub(super) review_enqueues: Arc<super::super::review_enqueue::Registry>,
+     pub(super) state: OnceLock<Arc<ServiceState>>,
+     pub(super) process: Mutex<Process>,
+     pub(super) writer: Mutex<Option<DirectChatWriter>>,
+@@ -68,6 +69,7 @@
+             stop: Arc::new(AtomicBool::new(false)),
+             done: Arc::new(AtomicBool::new(false)),
+             tasks: tasks::Tasks::default(),
++            review_enqueues: Arc::new(super::super::review_enqueue::Registry::default()),
+             state: OnceLock::new(),
+             process: Mutex::default(),
+             writer: Mutex::new(None),
+--- a/apps/desktop/src-tauri/src/ide_services.rs
++++ b/apps/desktop/src-tauri/src/ide_services.rs
+@@ -232,6 +232,7 @@
+         let controls = self.controls.get_mut().unwrap_or_else(|p| p.into_inner());
+         for original in controls.values() {
+             original.stop.store(true, Ordering::SeqCst);
++            original.review_enqueues.stop_all();
+         }
+     }
+ }
+@@ -270,6 +271,17 @@
+         }
+         controls.insert(original.id, Arc::clone(original));
+         Ok(())
++    }
++    pub(super) fn review_registry(
++        &self,
++        session: Uuid,
++    ) -> Result<Arc<super::review_enqueue::Registry>, String> {
++        self.controls
++            .lock()
++            .map_err(err)?
++            .get(&session)
++            .map(|owner| Arc::clone(&owner.review_enqueues))
++            .ok_or("Original IDE review metadata registry is unavailable".into())
+     }
+     fn stop_original(&self, request: ServiceStop) -> Result<ServiceView, String> {
+         let original = {
+@@ -283,6 +295,7 @@
+                 return Err("Original IDE control scope changed".into());
+             }
+             original.stop.store(true, Ordering::SeqCst);
++            original.review_enqueues.stop_all();
+             Arc::clone(original)
+         };
+         let error = original
+@@ -406,6 +419,7 @@
+             Ok(pipes) => pipes,
+             Err(error) => {
+                 original.stop.store(true, Ordering::SeqCst);
++                original.review_enqueues.stop_all();
+                 let _ = original.cleanup();
+                 return Err(error);
+             }
+@@ -459,6 +473,7 @@
+             });
+         if let Err(error) = cleanup {
+             original.stop.store(true, Ordering::SeqCst);
++            original.review_enqueues.stop_all();
+             let _ = original.cleanup();
+             return Err(error);
+         }
+@@ -561,6 +576,7 @@
+         })();
+         if let Err(error) = workers {
+             original.stop.store(true, Ordering::SeqCst);
++            original.review_enqueues.stop_all();
+             return Err(error);
+         }
+         let view = service.view();
+@@ -587,6 +603,7 @@
+             .collect::<Vec<_>>();
+         for original in &all {
+             original.stop.store(true, Ordering::SeqCst);
++            original.review_enqueues.stop_all();
+         }
+         let start = Instant::now();
+         while all.iter().any(|o| {
+--- a/apps/desktop/src-tauri/src/ide_task_evidence.rs
++++ b/apps/desktop/src-tauri/src/ide_task_evidence.rs
+@@ -463,7 +463,7 @@
+             .filter(|s| s.receipt.process_run_id == frame.run_id)
+             .ok_or("Task owner changed")?;
+         if receipt.revision >= state.receipt.revision {
+-            state.receipt = receipt;
++            state.receipt = receipt.clone();
+             state.terminal_retained = terminal(&frame.data);
+         }
+         state.ack_pending = true;
+@@ -472,6 +472,28 @@
+             event_id: frame.event_id,
+             sequence: frame.sequence,
+         });
++    }
++    if terminal(&frame.data) {
++        // The independent registry retains both actual handles before private
++        // process ACK. Its Store pages and queue result never hold TaskDelivery
++        // or delay foreground acknowledgement/new task admission.
++        if service
++            .original
++            .review_enqueues
++            .submit(
++                &service.original.backend,
++                service.original.resources.clone(),
++                Arc::clone(&service.original.stop),
++                &receipt,
++            )
++            .ok()
++            .flatten()
++            .is_none()
++        {
++            tracing::warn!(
++                "Optional task review metadata unavailable; original process receipt retained"
++            );
++        }
+     }
+     // This bounded write never waits for an ACK or response, and holds no Store,
+     // task-state, or request-reply lock. A lost ACK yields an exact host retry.
+--- a/apps/desktop/src-tauri/src/ide_terminal_evidence.rs
++++ b/apps/desktop/src-tauri/src/ide_terminal_evidence.rs
+@@ -25,6 +25,13 @@
+     receipt: NativeProcessReceipt,
+     pending: VecDeque<AppendNativeProcessObservation>,
+     detail: Option<String>,
++    review: Option<ReviewDelivery>,
++}
++struct ReviewDelivery {
++    backend: Backend,
++    registry: Arc<review_enqueue::Registry>,
++    resources: Option<Arc<crate::native_activity::resources::Resources>>,
++    parent_stop: Arc<AtomicBool>,
+ }
+ impl TerminalEvidence {
+     pub(super) fn prepare(backend: &Backend, input: &PrepareNativeProcess) -> Result<Self, String> {
+@@ -42,7 +49,37 @@
+             receipt: batch.receipt,
+             pending: VecDeque::new(),
+             detail: None,
++            review: None,
+         })
++    }
++    pub(super) fn attach_reviews(
++        &mut self,
++        backend: &Backend,
++        registry: Arc<review_enqueue::Registry>,
++        original: &OriginalStart,
++    ) {
++        let resources = match original
++            .activity
++            .as_ref()
++            .map(|owner| owner.resources())
++            .transpose()
++        {
++            Ok(resources) => resources,
++            Err(_) => return, // Optional metadata must not fail process persistence.
++        };
++        let Ok(lock) = backend._lock.try_clone() else {
++            return;
++        };
++        self.review = Some(ReviewDelivery {
++            backend: Backend {
++                service: Arc::clone(&backend.service),
++                session: Arc::clone(&backend.session),
++                _lock: lock,
++            },
++            registry,
++            resources,
++            parent_stop: Arc::clone(&original.stop),
++        });
+     }
+     pub(super) fn run_id(&self) -> Uuid {
+         self.receipt.process_run_id
+@@ -87,6 +124,29 @@
+             };
+             match result {
+                 Ok(receipt) => {
++                    if matches!(
++                        input.data,
++                        NativeProcessData::LeaderExited { .. }
++                            | NativeProcessData::LaunchNotStarted { .. }
++                            | NativeProcessData::SpawnFailed { .. }
++                    ) {
++                        if let Some(review) = &self.review {
++                            if review
++                                .registry
++                                .submit(
++                                    &review.backend,
++                                    review.resources.clone(),
++                                    Arc::clone(&review.parent_stop),
++                                    &receipt,
++                                )
++                                .ok()
++                                .flatten()
++                                .is_none()
++                            {
++                                tracing::warn!("Optional terminal review metadata unavailable; original process receipt retained");
++                            }
++                        }
++                    }
+                     self.receipt = receipt;
+                     self.pending.pop_front();
+                 }
+--- a/apps/desktop/src-tauri/src/ide_workspace.rs
++++ b/apps/desktop/src-tauri/src/ide_workspace.rs
+@@ -35,6 +35,11 @@
+ 
+ #[path = "ide_files.rs"]
+ mod files;
++#[path = "ide_review_enqueue.rs"]
++mod review_enqueue;
++pub use review_enqueue::{
++    ide_review_enqueue_acknowledge, ide_review_enqueue_list, ide_review_enqueue_stop,
++};
+ #[path = "ide_terminal_evidence.rs"]
+ mod terminal_evidence;
+ pub(crate) use files::NativeFileCompletion;
+@@ -1050,6 +1055,7 @@
+     }
+ }
+ pub struct IdeWorkspaceBroker {
++    review_enqueues: Arc<review_enqueue::Registry>,
+     activity: Option<Arc<crate::native_activity::NativeActivity>>,
+     sessions: Mutex<BTreeMap<Uuid, Arc<Terminal>>>,
+     starts: Mutex<BTreeMap<(Uuid, Uuid), Arc<OriginalStart>>>,
+@@ -1062,6 +1068,7 @@
+     pub(crate) fn with_activity(activity: Arc<crate::native_activity::NativeActivity>) -> Self {
+         Self {
+             activity: Some(activity),
++            review_enqueues: Arc::new(review_enqueue::Registry::default()),
+             sessions: Mutex::new(BTreeMap::new()),
+             starts: Mutex::new(BTreeMap::new()),
+             settled_failures: Mutex::new(BTreeMap::new()),
+@@ -1405,6 +1412,7 @@
+             // without retaining its identity. A later exact retry could then spawn.
+             // Retain a separate no-launch result before rejecting the conflict.
+             let mut evidence = TerminalEvidence::prepare(&backend, &descriptor)?;
++            evidence.attach_reviews(&backend, Arc::clone(&self.review_enqueues), original);
+             let detail = format!(
+                 "Terminal process {} is already active in this working copy; this request was not launched",
+                 existing.id
+@@ -1428,6 +1436,7 @@
+         }
+         if self.pending_start_in_copy(&request, &resolved.binding)? {
+             let mut evidence = TerminalEvidence::prepare(&backend, &descriptor)?;
++            evidence.attach_reviews(&backend, Arc::clone(&self.review_enqueues), original);
+             let detail = "An original terminal request in this working copy still requires recovery; this request was not launched".to_string();
+             let _ = evidence.record(NativeProcessData::LaunchNotStarted {
+                 detail: detail.clone(),
+@@ -1447,6 +1456,7 @@
+             return Err("Stop an existing terminal before opening another".into());
+         }
+         let mut evidence = TerminalEvidence::prepare(&backend, &descriptor)?;
++        evidence.attach_reviews(&backend, Arc::clone(&self.review_enqueues), original);
+         if original.cancelled() {
+             let detail = "Original terminal request was cancelled before spawn".to_string();
+             let _ = evidence.record(NativeProcessData::LaunchNotStarted {
+@@ -1698,6 +1708,7 @@
+         terminal.view(0)
+     }
+     pub fn shutdown(&self) {
++        self.review_enqueues.stop_all();
+         self.closing.store(true, Ordering::SeqCst);
+         let originals = self
+             .starts
+--- a/apps/desktop/src-tauri/src/lib.rs
++++ b/apps/desktop/src-tauri/src/lib.rs
+@@ -1336,6 +1336,9 @@
+             ide_workspace::ide_service_start,
+             ide_workspace::ide_service_request,
+             ide_workspace::ide_service_stop,
++            ide_workspace::ide_review_enqueue_list,
++            ide_workspace::ide_review_enqueue_stop,
++            ide_workspace::ide_review_enqueue_acknowledge,
+             peer_integration::get_peer_integrations,
+             peer_integration::prepare_peer_integration,
+             peer_integration::get_peer_integration_file,
+--- a/crates/orchestrator/src/native_process_evidence.rs
++++ b/crates/orchestrator/src/native_process_evidence.rs
+@@ -431,32 +431,9 @@
+         head.observations.push(observation);
+         commit(&self.store, &gate, &batch, &head, &guards)?;
+         drop(gate);
+-        if matches!(
+-            &request.data,
+-            NativeProcessData::LeaderExited { .. }
+-                | NativeProcessData::LaunchNotStarted { .. }
+-                | NativeProcessData::SpawnFailed { .. }
+-        ) {
+-            let pin = crate::learning::LearningNativePin::Process {
+-                reference: crate::native_process_evidence_query::NativeProcessEvidenceRef {
+-                    project_id: receipt.project_id,
+-                    process_run_id: receipt.process_run_id,
+-                    command_id: receipt.command_id,
+-                    project_sequence: receipt.project_sequence,
+-                    revision: receipt.revision,
+-                    event_id: receipt.event_id,
+-                    request_digest: receipt.request_digest.clone(),
+-                },
+-            };
+-            // Learning is a secondary, opt-in consumer of already authenticated
+-            // native evidence. Its failure never rewrites the process receipt.
+-            if self
+-                .enqueue_learning_review(session, receipt.project_id, &pin)
+-                .is_err()
+-            {
+-                tracing::warn!("Automatic review enqueue unavailable; original native process evidence retained");
+-            }
+-        }
++        // Optional automatic-review preparation belongs to a separately retained
++        // native metadata worker. This receipt path never performs its source
++        // census, queue publication or waits for its completion.
+         Ok(receipt)
+     }
+     fn validate_native_process_launch(
+--- a/crates/orchestrator/src/native_process_evidence_tests.rs
++++ b/crates/orchestrator/src/native_process_evidence_tests.rs
+@@ -865,7 +865,7 @@
+ }
+ 
+ #[test]
+-fn unavailable_current_opt_in_never_undoes_original_native_process_evidence() {
++fn optional_review_preparation_is_independent_of_original_native_process_evidence() {
+     use crate::learning::LearningScope;
+     use crate::learning_review::{ReviewQueueRequest, ReviewSettingsRequest};
+     let f = Fixture::new();
+@@ -884,8 +884,45 @@
+             },
+         )
+         .unwrap();
+-    // Deliberately do not warm the current opt-in proof. This tests the real
+-    // automatic evidence hook's failure isolation, not a process or reviewer.
++    // Even genuine current opt-in and lifecycle proofs do not put optional
++    // review work on the process persistence/acknowledgement call stack.
++    {
++        let gate = f.service.store.dispatch_guard().unwrap();
++        let mut lifecycle = f
++            .service
++            .store
++            .prepare_native_project_lifecycle_inspection_with_dispatch(&gate, project)
++            .unwrap();
++        for _ in 0..1000 {
++            if lifecycle.progress().complete {
++                break;
++            }
++            f.service
++                .store
++                .advance_native_project_lifecycle_inspection_with_dispatch(&gate, &mut lifecycle)
++                .unwrap();
++        }
++        assert!(lifecycle.progress().complete);
++        let mut setting = f
++            .service
++            .store
++            .prepare_native_namespace_current_with_dispatch(
++                &gate,
++                codeswitch_storage::NativeNamespaceSelection::LearningReviewSettings { project },
++            )
++            .unwrap()
++            .unwrap();
++        for _ in 0..1000 {
++            if setting.progress().complete {
++                break;
++            }
++            f.service
++                .store
++                .advance_native_namespace_current_with_dispatch(&gate, &mut setting)
++                .unwrap();
++        }
++        assert!(setting.progress().complete);
++    }
+     let batch = f.prepare();
+     let input = f.input(
+         &batch.receipt,

@@ -200,3 +200,34 @@ test('actual child records stdout/stderr, nonzero exit and startup failure witho
   assert.equal(missing.spawnError, 'ENOENT');
   assert.notEqual(missing.exitCode, 0);
 });
+
+// A forced browser owner exit is not proof that detached browser work settled.
+test('unsettled editor browser ownership stops later suites without changing failure or source evidence', async t => {
+  for (const outcome of [
+    { exitCode: 70, signal: null, interrupted: false },
+    { exitCode: null, signal: 'SIGKILL', interrupted: false },
+    { exitCode: null, signal: null, interrupted: false, spawnError: 'ENOENT' },
+    { exitCode: null, signal: null, interrupted: false },
+    { signal: null, interrupted: false },
+    { exitCode: -1, signal: null, interrupted: false },
+    { exitCode: 143, signal: null, interrupted: false },
+    { exitCode: 2, signal: null, interrupted: false },
+    { exitCode: 0, signal: null, interrupted: false, processOutcomeUnknown: true },
+  ]) {
+    const options = await fixture(t); let calls = 0;
+    options.execute = async (_command, { logPath }) => { calls++; await writeFile(logPath, 'Unsettled fixture'); return outcome; };
+    const result = await runQualification({ ...options, suites: ['editor-browser', 'build'] });
+    const checks = await read(join(options.root, options.output, 'checks.json'));
+    assert.equal(calls, 1); assert.equal(result.recoveryRequired, true);
+    assert.equal(result.status, 'failed'); assert.equal(result.sourceStable, true);
+    assert.deepEqual(checks.map(check => check.status), ['failed', 'not-run', 'passed']);
+    assert.match(checks[1].reason, /ownership is unresolved/);
+  }
+});
+
+test('settled ordinary editor browser assertion failure remains failed while independent suites can run', async t => {
+  const options = await fixture(t); let calls = 0;
+  options.execute = async (_command, { logPath }) => { calls++; await writeFile(logPath, 'Known outcome'); return { exitCode: calls === 1 ? 1 : 0, signal: null, interrupted: false }; };
+  const result = await runQualification({ ...options, suites: ['editor-browser', 'build'] });
+  assert.equal(calls, 2); assert.equal(result.status, 'failed'); assert.equal(result.recoveryRequired, undefined);
+});

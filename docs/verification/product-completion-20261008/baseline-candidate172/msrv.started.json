@@ -1,0 +1,27 @@
+{
+  "name": "msrv",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "+1.88.0",
+    "check",
+    "--workspace",
+    "--all-targets",
+    "--locked"
+  ],
+  "scope": "Actual declared minimum Rust 1.88.0 workspace/all-target compilation; no runtime test or installed qualification",
+  "startedAt": "2026-10-17T07:26:46.215Z",
+  "host": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      2.20654296875,
+      2.4501953125,
+      2.93994140625
+    ],
+    "freeMemoryBytes": 1178091520,
+    "totalMemoryBytes": 25769803776
+  }
+}

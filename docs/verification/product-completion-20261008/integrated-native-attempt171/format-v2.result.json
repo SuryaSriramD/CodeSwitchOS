@@ -1,0 +1,47 @@
+{
+  "scope": "canonical rustfmt of isolated single file only",
+  "command": [
+    "/Users/suryasriramduvvuri/.rustup/toolchains/stable-aarch64-apple-darwin/bin/rustfmt",
+    "--edition",
+    "2021",
+    "--config",
+    "skip_children=true",
+    "/private/tmp/codeswitch-profile170-yz6efr8t/CodeSwitchOS/crates/orchestrator/src/native_worker.rs"
+  ],
+  "cwd": "/private/tmp",
+  "startedAt": "2026-10-17T07:04:14.867927+00:00",
+  "elapsedSeconds": 0.119996334,
+  "exitCode": 0,
+  "beforeSha256": "d49b120e2c6d96452bd5389bb828ea73e9cfb8e1cb6abf422a1fd4cc6dacdeb6",
+  "afterSha256": "3e9c4ae72c340905198ac3d5eb03f20cd27221266427a8bd73d61bd8d826a184",
+  "changed": true,
+  "stdout": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion171/initialization-diagnostics/format-v2.stdout.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stderr": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion171/initialization-diagnostics/format-v2.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "otherKnownCloneInputs": [
+    {
+      "path": "crates/orchestrator/src/artifact_consumption_tests.rs",
+      "beforeSha256": "54cc73e56abb76554c634e4a31c1100abe69fefd42b15d887134da7ac2c0bedb",
+      "afterSha256": "54cc73e56abb76554c634e4a31c1100abe69fefd42b15d887134da7ac2c0bedb"
+    },
+    {
+      "path": "crates/orchestrator/src/admission.rs",
+      "beforeSha256": "cdb570e011c2e1222ba577abced76c776e8b0797335ca167d68bd18e43e8c674",
+      "afterSha256": "cdb570e011c2e1222ba577abced76c776e8b0797335ca167d68bd18e43e8c674"
+    },
+    {
+      "path": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "beforeSha256": "201ffdbb03924dfca9b97d84e36d42d9044c9bbeafbdc8a6b7ec942659ab6ddf",
+      "afterSha256": "201ffdbb03924dfca9b97d84e36d42d9044c9bbeafbdc8a6b7ec942659ab6ddf"
+    }
+  ],
+  "rootSourceEdited": false,
+  "runtimeRun": false
+}

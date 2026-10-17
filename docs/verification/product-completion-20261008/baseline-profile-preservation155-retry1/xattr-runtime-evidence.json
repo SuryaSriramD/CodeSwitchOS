@@ -1,0 +1,80 @@
+{
+  "scope": "Only read-only Darwin xattr helper on a self-created disposable /private/tmp fixture; main preservation script was not executed.",
+  "status": "passed_with_explicit_native_empty_list_limitation",
+  "pythonExecutable": "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+  "pythonVersion": "3.9.6 (default, Aug 25 2026, 21:26:21) \n[Clang 21.0.0 (clang-2100.3.34.2)]",
+  "helperSha256": "d8c27da2bb1dbc30facf4d381a565a20eeb79c227dc03304c833112cf80bfbad",
+  "header": "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/xattr.h",
+  "headerSha256": "60e1518429a9df2501dbec28b09642cc3a67cf1508bef0c6d8e9c1de3e1ef408",
+  "preservedInitialFailure": {
+    "exitCode": 1,
+    "stage": "Assertion before native binary/missing/bounds checks: newly written regular file expected no attrs",
+    "cause": "Automatic com.apple.provenance; also remains after /usr/bin/xattr -c",
+    "fixtureWasCleaned": true,
+    "productionCodeChangeRequired": false
+  },
+  "cases": [
+    {
+      "case": "native_initial_attribute_list",
+      "status": "passed",
+      "initialNames": [
+        "com.apple.provenance"
+      ],
+      "namesAfterOwnFixtureClear": [
+        "com.apple.provenance"
+      ],
+      "noNativeEmptyListClaim": true
+    },
+    {
+      "case": "no_attributes_empty_list_branch",
+      "status": "passed",
+      "evidenceKind": "fixed zero-return native-call stub; actual host supplies com.apple.provenance",
+      "calls": 2
+    },
+    {
+      "case": "present_binary_attribute",
+      "status": "passed",
+      "valueBytes": 11,
+      "valueSha256": "74c0ff1d908e12ded65419d80f1a9ba3ab31ca868de959ae1af44479340598d8",
+      "writer": "/usr/bin/xattr -w -x"
+    },
+    {
+      "case": "missing_attribute",
+      "status": "passed",
+      "errno": 93
+    },
+    {
+      "case": "value_bound_before_allocation",
+      "status": "passed",
+      "errno": 27
+    },
+    {
+      "case": "names_bound_before_allocation",
+      "status": "passed",
+      "errno": 27
+    },
+    {
+      "case": "nofollow_reads_link_not_target",
+      "status": "passed"
+    },
+    {
+      "case": "caller_refuses_symlink_before_xattr_read",
+      "status": "passed",
+      "xattrCalls": 0,
+      "error": "Unsupported profile entry; no external target is followed"
+    },
+    {
+      "case": "follow_true_refused",
+      "status": "passed"
+    },
+    {
+      "case": "nul_path_refused",
+      "status": "passed"
+    }
+  ],
+  "temporaryFixtureRemovedByContext": true,
+  "profileAccessed": false,
+  "keychainAccessed": false,
+  "cargoRun": false,
+  "preservationMainChanged": false
+}

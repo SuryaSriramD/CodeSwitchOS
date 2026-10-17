@@ -1,0 +1,60 @@
+{
+  "name": "integration-admission-recovery-and-navigation",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "admission",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "census_allowance::tests::",
+    "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+    "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+    "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+    "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+    "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims"
+  ],
+  "startedAt": "2026-10-15T16:53:50.681Z",
+  "finishedAt": "2026-10-15T17:00:27.116Z",
+  "durationMs": 396434,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "33f4b641caa75b4b76c04129325e6939cce69fb14303b98e62896a9066253d7d",
+  "filterCoverage": [
+    {
+      "filter": "census_allowance::tests::",
+      "selected": 3
+    },
+    {
+      "filter": "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+      "selected": 1
+    },
+    {
+      "filter": "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+      "selected": 1
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

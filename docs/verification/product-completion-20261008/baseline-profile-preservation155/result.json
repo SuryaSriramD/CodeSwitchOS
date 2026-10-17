@@ -1,0 +1,12 @@
+{
+  "scope": "Lock-held verified byte preservation of one known disposable verification profile; not authenticated application backup/restore, cold process settlement or native ownership",
+  "startedAt": "2026-10-15T17:33:56.817078+00:00",
+  "source": "/Users/suryasriramduvvuri/Library/Application Support/dev.codeswitchos.desktop/verification-profiles/core-beta-20261005-0c05941-workbench",
+  "status": "failed",
+  "upgradeBackupSibling": "/Users/suryasriramduvvuri/Library/Application Support/dev.codeswitchos.desktop/verification-profiles/core-beta-20261005-0c05941-workbench-upgrade-backups",
+  "openFilePidsBefore": [
+    86660
+  ],
+  "error": "module 'os' has no attribute 'listxattr'",
+  "finishedAt": "2026-10-15T17:33:57.040038+00:00"
+}

@@ -1,0 +1,84 @@
+{
+  "at": "2026-10-16T12:41:25.264004+00:00",
+  "status": "integrated-awaiting-validation",
+  "checks": [
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--check",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/browser-timeout-reviewed162/package/browser-timeout-v3.patch"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/browser-timeout-reviewed162/package/browser-timeout-v3.patch"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--reverse",
+        "--check",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/browser-timeout-reviewed162/package/browser-timeout-v3.patch"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "files": [
+    {
+      "path": "package.json",
+      "bytes": 1610,
+      "sha256": "816e8a4b7177087824a7640f3dcb58abd56139eb266fb1ee635d461f6a7bfca4",
+      "mode": 448
+    },
+    {
+      "path": "scripts/editor-browser-deadline.cjs",
+      "bytes": 6497,
+      "sha256": "6cce4c0511417aa76764f52ad92a4ee1f6f2876bffab4ddbebd3ccc968495101",
+      "mode": 448
+    },
+    {
+      "path": "scripts/editor-browser-deadline.test.cjs",
+      "bytes": 16959,
+      "sha256": "d5d21b1ddc665d22a78ce5066ba941325d4a7ddd0104bf7635ac8b20f5dcee89",
+      "mode": 448
+    },
+    {
+      "path": "scripts/editor-browser-owner.cjs",
+      "bytes": 7122,
+      "sha256": "7d357cd3152275ac37faaa1a18831d60336118503a9e30c930c84d1071933c12",
+      "mode": 448
+    },
+    {
+      "path": "scripts/editor-browser-smoke.cjs",
+      "bytes": 29335,
+      "sha256": "cb3c5bed24c6694826cc8009f1bb177e44075b36b1a03a085ade6baa546fc70a",
+      "mode": 448
+    },
+    {
+      "path": "scripts/qualification-run.mjs",
+      "bytes": 12647,
+      "sha256": "767116623839dae2ef20f4f1508e1ce3102e1092a302d3e23cd5eda53d26489d",
+      "mode": 448
+    },
+    {
+      "path": "scripts/qualification-run.test.mjs",
+      "bytes": 12733,
+      "sha256": "cad2a0c68898d232d6e24f456d11ed004900dd39b05a52f89fe4b78ad570b944",
+      "mode": 448
+    }
+  ],
+  "limits": "Only seven reviewed files. No browser or installed acceptance yet; actual mode0700 preserved on this volume."
+}

@@ -1,0 +1,296 @@
+{
+  "checks": {
+    "allInstallationSymlinksResolveInternally": true,
+    "allObservedRegularFilesHashedWithStablePerFileIdentity": true,
+    "allOriginalInputHashesUnchanged": true,
+    "expectedLaunchersRegularAndExecutable": true,
+    "installationAndDependencyMarkersPresentAndEmpty": true,
+    "logRetainsBothDownloads": true,
+    "matchingPackageAndRevisionMetadata": true
+  },
+  "expectedDescriptors": {
+    "ffmpeg": {
+      "installByDefault": true,
+      "name": "ffmpeg",
+      "revision": "1011"
+    },
+    "webkit": {
+      "browserVersion": "26.5",
+      "installByDefault": true,
+      "name": "webkit",
+      "revision": "2336",
+      "revisionOverrides": {
+        "mac14": "2251",
+        "mac14-arm64": "2251",
+        "ubuntu20.04-arm64": "2092",
+        "ubuntu20.04-x64": "2092"
+      },
+      "title": "WebKit"
+    }
+  },
+  "finishedAt": "2026-10-16T07:52:18.749462+00:00",
+  "host": {
+    "architecture": "arm64",
+    "macOS": "27.0.1"
+  },
+  "inputFiles": [
+    {
+      "bytes": 698,
+      "ctimeNs": 1792060214516573459,
+      "device": 16777229,
+      "inode": 76809473,
+      "matchesOriginalPlan": true,
+      "mode": "0o755",
+      "mtimeNs": 1791948655000000000,
+      "path": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/cli.js",
+      "sha256": "5e79302a6aad7d835d92d5ae6b4244c91cf61b28e94d7917279090e6c231f7a1"
+    },
+    {
+      "bytes": 1416,
+      "ctimeNs": 1792060214517505788,
+      "device": 16777229,
+      "inode": 76809478,
+      "matchesOriginalPlan": true,
+      "mode": "0o644",
+      "mtimeNs": 1791948655000000000,
+      "path": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/package.json",
+      "sha256": "ca170ec143a88ed3043ac953eb3b2377b2b97304104f4e1e23316684ce2c35af"
+    },
+    {
+      "bytes": 1780,
+      "ctimeNs": 1792060214386439808,
+      "device": 16777229,
+      "inode": 76809113,
+      "matchesOriginalPlan": true,
+      "mode": "0o644",
+      "mtimeNs": 1791948654000000000,
+      "path": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/browsers.json",
+      "sha256": "f306eed529599b1eaf2f8a85db9de2b23e1a3fe36c2b66434b7c9434fb627a99"
+    },
+    {
+      "bytes": 876,
+      "ctimeNs": 1792060214457960835,
+      "device": 16777229,
+      "inode": 76809266,
+      "mode": "0o644",
+      "mtimeNs": 1791948654000000000,
+      "path": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/package.json",
+      "sha256": "07c47543631fef9508760365dee9fbe958c562093ec8d122543949ed231f233f"
+    },
+    {
+      "bytes": 3425603,
+      "ctimeNs": 1792060214403236944,
+      "device": 16777229,
+      "inode": 76809117,
+      "mode": "0o644",
+      "mtimeNs": 1791948654000000000,
+      "path": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/lib/coreBundle.js",
+      "sha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+    },
+    {
+      "bytes": 121304480,
+      "ctimeNs": 1792060215459361423,
+      "device": 16777229,
+      "inode": 76810013,
+      "mode": "0o755",
+      "mtimeNs": 1791949683000000000,
+      "path": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "sha256": "3c9448363b9976bf3d9e8f4d320397975800131b42c7b1be342dadc05871dd25"
+    }
+  ],
+  "installationCommandEvidence": {
+    "explanation": "The parent supplies the previously observed exit 0. Preserved plan/log contain no durable process-exit result, so this review verifies installed state and download-completion text, not the original process exit or interruption history.",
+    "independentExitVerification": false,
+    "log": {
+      "bytes": 4476,
+      "ctimeNs": 1792135597380000000,
+      "device": 16777237,
+      "inode": 2093249,
+      "mode": "0o700",
+      "mtimeNs": 1792135597380000000,
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion158/browser-install/install.log",
+      "sha256": "d3a95afeb2a3753c163618066755854482a3c7463289a90c6eb5538d775b4a8f"
+    },
+    "originalResultFilePresent": false,
+    "plan": {
+      "bytes": 1548,
+      "ctimeNs": 1792135587390000000,
+      "device": 16777237,
+      "inode": 2059486,
+      "mode": "0o700",
+      "mtimeNs": 1792135587390000000,
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion158/browser-install/plan.json",
+      "sha256": "b03f88cfebc69cbf0876095766038d09d1590ef67ced23acb7fc12d7e76c64e2"
+    },
+    "toolExitReportedByLead": 0,
+    "toolSessionReportedByLead": 75909
+  },
+  "installedCounts": {
+    "ffmpeg-1011": {
+      "bytes": 2606838,
+      "directories": 0,
+      "files": 4,
+      "symlinks": 0
+    },
+    "webkit-2336": {
+      "bytes": 294689615,
+      "directories": 152,
+      "files": 6866,
+      "symlinks": 40
+    }
+  },
+  "installedInventory": {
+    "bytes": 2712090,
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/browser-recovery/installed-inventory.json",
+    "sha256": "5615b8ec05968abb2242cd797376bf9c251017ea4679143d87f61331ed8f6f21"
+  },
+  "keyInstalledFiles": [
+    {
+      "bytes": 0,
+      "ctimeNs": 1792135597379608632,
+      "device": 16777229,
+      "inode": 78552111,
+      "mode": "0o644",
+      "mtimeNs": 1792135597379595631,
+      "path": "ffmpeg-1011/DEPENDENCIES_VALIDATED",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "type": "file"
+    },
+    {
+      "bytes": 0,
+      "ctimeNs": 1792135597375351931,
+      "device": 16777229,
+      "inode": 78552109,
+      "mode": "0o644",
+      "mtimeNs": 1792135597375332597,
+      "path": "ffmpeg-1011/INSTALLATION_COMPLETE",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "type": "file"
+    },
+    {
+      "bytes": 2580312,
+      "ctimeNs": 1792135597375223138,
+      "device": 16777229,
+      "inode": 78552107,
+      "mode": "0o755",
+      "mtimeNs": 1792135597374191380,
+      "path": "ffmpeg-1011/ffmpeg-mac",
+      "sha256": "662398c99429f5493ff0ff40cdcd97ea25132addcbdedafd0741389964147825",
+      "type": "file"
+    },
+    {
+      "bytes": 0,
+      "ctimeNs": 1792135597379512339,
+      "device": 16777229,
+      "inode": 78552110,
+      "mode": "0o644",
+      "mtimeNs": 1792135597379494756,
+      "path": "webkit-2336/DEPENDENCIES_VALIDATED",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "type": "file"
+    },
+    {
+      "bytes": 0,
+      "ctimeNs": 1792135597102641410,
+      "device": 16777229,
+      "inode": 78552098,
+      "mode": "0o644",
+      "mtimeNs": 1792135597102622993,
+      "path": "webkit-2336/INSTALLATION_COMPLETE",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "type": "file"
+    },
+    {
+      "bytes": 171232,
+      "ctimeNs": 1792135596666300702,
+      "device": 16777229,
+      "inode": 78550993,
+      "mode": "0o755",
+      "mtimeNs": 1792135596666300702,
+      "path": "webkit-2336/Playwright.app/Contents/MacOS/Playwright",
+      "sha256": "fbb73b3ee767f999e312bdf67095b95c81421185513e196a74f6f62a2f702845",
+      "type": "file"
+    },
+    {
+      "bytes": 3049,
+      "ctimeNs": 1792135597102512034,
+      "device": 16777229,
+      "inode": 78550986,
+      "mode": "0o755",
+      "mtimeNs": 1792135596664662313,
+      "path": "webkit-2336/pw_run.sh",
+      "sha256": "a85baad3d8c07173ac387a59b41500c382b21ed692afe0964d29aac247ccc63b",
+      "type": "file"
+    }
+  ],
+  "limits": [
+    "Version 26.5 is package/browser metadata and retained download text; no running-browser version query occurred.",
+    "Full tree inventory is not an atomic filesystem snapshot.",
+    "No durable original process-exit record was found; earlier reported tool exit is attributed to the lead.",
+    "Qualification157 browser failure remains failed before launch; this new evidence does not retroactively pass it.",
+    "Original plan permits dependency installation concurrently with project-capacity diagnostic158; no timing or failure causality is inferred."
+  ],
+  "links": {
+    "allResolveWithinTheirInstallation": true,
+    "allTargetsExist": true,
+    "count": 40
+  },
+  "markerMeaningSource": {
+    "dependenciesValidatedLines": [
+      33393,
+      33410
+    ],
+    "installationCompleteLines": [
+      32181,
+      32191
+    ],
+    "meaning": "INSTALLATION_COMPLETE is written after archive extraction and launcher chmod; DEPENDENCIES_VALIDATED after the package host-requirement validator resolves. Neither marker represents browser test or application acceptance.",
+    "path": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/lib/coreBundle.js"
+  },
+  "notPerformed": [
+    "browser launch",
+    "browser version process query",
+    "browser scenario assertions",
+    "application build",
+    "source edit",
+    "Cargo invocation",
+    "download or reinstall",
+    "network access",
+    "signature or upstream archive authenticity validation"
+  ],
+  "plistMetadata": {
+    "webkit-2336/JavaScriptCore.framework/Versions/A/Resources/Info.plist": {
+      "CFBundleExecutable": "JavaScriptCore",
+      "CFBundleIdentifier": "com.apple.JavaScriptCore",
+      "CFBundleShortVersionString": "626+",
+      "CFBundleVersion": "626.1.1+",
+      "DTPlatformVersion": "26.5",
+      "LSMinimumSystemVersion": "26.5"
+    },
+    "webkit-2336/Playwright.app/Contents/Info.plist": {
+      "CFBundleExecutable": "Playwright",
+      "CFBundleIdentifier": "org.webkit.Playwright",
+      "CFBundleShortVersionString": "1.0",
+      "CFBundleVersion": "1",
+      "DTPlatformVersion": "26.5",
+      "LSMinimumSystemVersion": "26.5"
+    },
+    "webkit-2336/WebKit.framework/Versions/A/Resources/Info.plist": {
+      "CFBundleExecutable": "WebKit",
+      "CFBundleIdentifier": "com.apple.WebKit",
+      "CFBundleShortVersionString": "626+",
+      "CFBundleVersion": "626.1.1+",
+      "DTPlatformVersion": "26.5",
+      "LSMinimumSystemVersion": "26.5"
+    }
+  },
+  "schemaVersion": 1,
+  "scope": "Read-only browser prerequisite verification after external-drive restoration",
+  "startedAt": "2026-10-16T07:52:17.154433+00:00",
+  "status": "installed-prerequisite-present",
+  "versions": {
+    "playwright": "1.62.1",
+    "playwright-core": "1.62.1"
+  },
+  "workItem": "BASE-03"
+}

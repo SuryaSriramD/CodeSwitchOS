@@ -29,7 +29,7 @@ impl Store {
 // Fixed source reuse for later native experiment journals. No Store reentry,
 // independent budget reset, caller keys, or authority is introduced.
 pub(super) fn read_original(
-    c: &Connection,
+    c: &rusqlite::Transaction<'_>,
     key: &[u8; 32],
     experiment: Uuid,
     revision: u64,
@@ -132,14 +132,21 @@ pub(super) fn read_original(
     {
         return Err(Error::IntegrityFailed);
     }
-    original_companion::authenticate_primary(c, key, &name, &command, &projection, charge)?;
-
     // The execution dependency is recovered from the protected original.
-    // Derive its revision from the authenticated original Q, never today's
-    // head and never a caller-supplied revision; use it solely as recipe data.
-    let receipt_command = receipt_command(&command);
-    archive_exclusion::charge_private(c, HEAD, &receipt_command, false, charge)?;
-    let receipt = original_receipt(c, key, &receipt_command)?.ok_or(Error::IntegrityFailed)?;
+    // Reuse the primary helper's authenticated Q in this same transaction,
+    // solely as recipe data, never as today's head or execution authority.
+    let receipt = if revision == 1 {
+        original_companion::authenticate_intent_one(c, key, experiment, &projection, charge)?
+    } else {
+        original_companion::authenticate_primary_receipt(
+            c,
+            key,
+            &name,
+            &command,
+            &projection,
+            charge,
+        )?
+    };
     if receipt.original.command_id != command
         || receipt.before.revision == 0
         || receipt.before != receipt.after
@@ -217,25 +224,11 @@ pub(super) fn read_original(
         vec![ProjectionUpdate {
             key: index_key.clone(),
             expected_revision: 0,
-            value: index.clone(),
+            value: index,
         }]
     } else {
         vec![]
     };
-    if revision == 1 {
-        original_companion::authenticate(
-            c,
-            key,
-            &name,
-            &command,
-            &index_key,
-            &Projection {
-                revision: 1,
-                value: index,
-            },
-            charge,
-        )?;
-    }
     let expected = intent_inventory(experiment, workspace, volume, revision);
     charge(512)?;
     let inventoried: bool = c.query_row(

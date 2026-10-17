@@ -1,0 +1,589 @@
+{
+  "kind": "immutable-archival-source-image-recovery",
+  "workItem": "BASE-01",
+  "createdAt": "2026-10-17T08:29:51.360961+00:00",
+  "reviewer": "/root/browser_recovery",
+  "scope": "Read-only exact named Git revision/path retrieval and exact in-memory unified-diff reconstruction; writes restricted to this recovery directory. No feature implementation/integration or source checkout changes.",
+  "priorInspection": {
+    "path": "target/completion173/checkpoint-package-review/parked-package-mappings-v1.json",
+    "sha256": "eb969815e051241ec4992dad83a76e9696cc3fb95f305c4c9ad5662a141cadbc"
+  },
+  "progressInput": {
+    "path": "Progress.md",
+    "sha256": "55f46938fcf6a92841ef07b2c470bb6913a24bb613b7bed5b345744ffbb88ebe"
+  },
+  "inputs": [
+    {
+      "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/manifest.json",
+      "sha256": "a1f2fd86a7cce20757ba8b50253a8d20949735d3b88e7b514fb9766f57017d15"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/changes.patch",
+      "sha256": "d178f1bcb2a440563f42adfa0dbc7b3855569990605f9b3c5aac385305208d34"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/manifest.json",
+      "sha256": "0a390a48ba1a0977f977103e5171ecb02f5eb756201ab19039916a01fd75065e"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/changes.patch",
+      "sha256": "4c9fc481dc2270cd90ef4678d9aa233abbda66cf0e366341f664bf3b41bcf894"
+    }
+  ],
+  "gitRevision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+  "gitReads": [
+    {
+      "command": [
+        "git",
+        "-C",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS",
+        "show",
+        "7a675ffbada4f936dc53d43d6a5a1e86390e9eac:crates/orchestrator/src/conversation_admission.rs"
+      ],
+      "repositoryPath": "crates/orchestrator/src/conversation_admission.rs",
+      "revision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+      "exitCode": 0,
+      "stderr": "",
+      "observedBytes": 38284,
+      "observedSha256": "b328374b06fcdb249323342eb5b7c65702e6c2b1b1cecb550ea431b1800d20a3",
+      "matchesDeclaredBase": true
+    },
+    {
+      "command": [
+        "git",
+        "-C",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS",
+        "show",
+        "7a675ffbada4f936dc53d43d6a5a1e86390e9eac:crates/orchestrator/src/conversation_admission_tests.rs"
+      ],
+      "repositoryPath": "crates/orchestrator/src/conversation_admission_tests.rs",
+      "revision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+      "exitCode": 0,
+      "stderr": "",
+      "observedBytes": 66637,
+      "observedSha256": "89abc76eabf3bfd2e0add095590de9746dcd8e857ad12111f17f973461e40417",
+      "matchesDeclaredBase": true
+    },
+    {
+      "command": [
+        "git",
+        "-C",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS",
+        "show",
+        "7a675ffbada4f936dc53d43d6a5a1e86390e9eac:crates/storage/src/execution_receipts.rs"
+      ],
+      "repositoryPath": "crates/storage/src/execution_receipts.rs",
+      "revision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+      "exitCode": 0,
+      "stderr": "",
+      "observedBytes": 43024,
+      "observedSha256": "d6763fec73d7e6de4d2e9b01b737cc4a040d3ce4cf0df12a81994e2906e27bfd",
+      "matchesDeclaredBase": true
+    },
+    {
+      "command": [
+        "git",
+        "-C",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS",
+        "show",
+        "7a675ffbada4f936dc53d43d6a5a1e86390e9eac:crates/storage/src/lib.rs"
+      ],
+      "repositoryPath": "crates/storage/src/lib.rs",
+      "revision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+      "exitCode": 0,
+      "stderr": "",
+      "observedBytes": 49105,
+      "observedSha256": "40287145870c6c6d2d2ea70d6453dfe21872f5663cc88f11dce31b2664a7ebb5",
+      "matchesDeclaredBase": false
+    },
+    {
+      "command": [
+        "git",
+        "-C",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS",
+        "show",
+        "7a675ffbada4f936dc53d43d6a5a1e86390e9eac:apps/desktop/src-tauri/src/direct_chat_archive_execution.rs"
+      ],
+      "repositoryPath": "apps/desktop/src-tauri/src/direct_chat_archive_execution.rs",
+      "revision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+      "exitCode": 0,
+      "stderr": "",
+      "observedBytes": 7760,
+      "observedSha256": "b61ffa717866a95a5c7ab200352d49329debbab74803636aba4fef27f7e15cc5",
+      "matchesDeclaredBase": true
+    },
+    {
+      "command": [
+        "git",
+        "-C",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS",
+        "show",
+        "7a675ffbada4f936dc53d43d6a5a1e86390e9eac:apps/desktop/src-tauri/src/direct_chat_archive_send.rs"
+      ],
+      "repositoryPath": "apps/desktop/src-tauri/src/direct_chat_archive_send.rs",
+      "revision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+      "exitCode": 0,
+      "stderr": "",
+      "observedBytes": 31030,
+      "observedSha256": "ed450bcea8024ae400d77bc59a448f8eaf5c2764571188e9af591f513edf09af",
+      "matchesDeclaredBase": true
+    },
+    {
+      "command": [
+        "git",
+        "-C",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS",
+        "show",
+        "7a675ffbada4f936dc53d43d6a5a1e86390e9eac:apps/desktop/src-tauri/src/direct_chat_archive_worker.rs"
+      ],
+      "repositoryPath": "apps/desktop/src-tauri/src/direct_chat_archive_worker.rs",
+      "revision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+      "exitCode": 0,
+      "stderr": "",
+      "observedBytes": 23010,
+      "observedSha256": "b9fd136974cb5f51c3c9ca8ae562dbcc0c5d87c1c347dcbcc2c4577e11c0d4e3",
+      "matchesDeclaredBase": true
+    },
+    {
+      "command": [
+        "git",
+        "-C",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS",
+        "show",
+        "7a675ffbada4f936dc53d43d6a5a1e86390e9eac:crates/orchestrator/src/ordinary_history_send_origin.rs"
+      ],
+      "repositoryPath": "crates/orchestrator/src/ordinary_history_send_origin.rs",
+      "revision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+      "exitCode": 0,
+      "stderr": "",
+      "observedBytes": 25992,
+      "observedSha256": "8755f4caa1502c7eb91054c3ab99ac0f8afdee59ea3e630293e1dfc0479331e4",
+      "matchesDeclaredBase": true
+    },
+    {
+      "command": [
+        "git",
+        "-C",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS",
+        "show",
+        "7a675ffbada4f936dc53d43d6a5a1e86390e9eac:crates/orchestrator/src/ordinary_history_send_startup.rs"
+      ],
+      "repositoryPath": "crates/orchestrator/src/ordinary_history_send_startup.rs",
+      "revision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+      "exitCode": 0,
+      "stderr": "",
+      "observedBytes": 45509,
+      "observedSha256": "64ce6dac1c9b0efc1e91822e3f7fdc802a7cb2ac5ddf510e5b8cf8f0c7d783f1",
+      "matchesDeclaredBase": true
+    },
+    {
+      "command": [
+        "git",
+        "-C",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS",
+        "show",
+        "7a675ffbada4f936dc53d43d6a5a1e86390e9eac:crates/orchestrator/src/ordinary_history_send_startup_tests.rs"
+      ],
+      "repositoryPath": "crates/orchestrator/src/ordinary_history_send_startup_tests.rs",
+      "revision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+      "exitCode": 0,
+      "stderr": "",
+      "observedBytes": 32161,
+      "observedSha256": "26228951ef9193def0be3013fe9d9d575b74debf980f2283c3e9c2f809e56559",
+      "matchesDeclaredBase": true
+    }
+  ],
+  "files": [
+    {
+      "package": "pending-conversation-lifecycle",
+      "repositoryPath": "crates/orchestrator/src/conversation_admission.rs",
+      "declaredBaseSha256": "b328374b06fcdb249323342eb5b7c65702e6c2b1b1cecb550ea431b1800d20a3",
+      "declaredAfterSha256": "8d64cff1c913d28c21e2b94726384d63f0e1ec34dbd513120ce8f1514d9eff2f",
+      "patchPath": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/changes.patch",
+      "patchSha256": "d178f1bcb2a440563f42adfa0dbc7b3855569990605f9b3c5aac385305208d34",
+      "baseOrigin": {
+        "kind": "exact-named-Git-revision-file",
+        "revision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+        "repositoryPath": "crates/orchestrator/src/conversation_admission.rs",
+        "computedGitBlobSha1": "b468eb10257b6d9587300c6489959cef0c7d4949",
+        "gitReadIndex": 0
+      },
+      "preservedBase": {
+        "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-lifecycle/base/crates/orchestrator/src/conversation_admission.rs",
+        "bytes": 38284,
+        "sha256": "b328374b06fcdb249323342eb5b7c65702e6c2b1b1cecb550ea431b1800d20a3",
+        "observedMode": "0o700",
+        "readbackEqual": true
+      },
+      "hunks": 2,
+      "computedAfterSha256": "8d64cff1c913d28c21e2b94726384d63f0e1ec34dbd513120ce8f1514d9eff2f",
+      "preservedAfter": {
+        "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-lifecycle/after/crates/orchestrator/src/conversation_admission.rs",
+        "bytes": 39353,
+        "sha256": "8d64cff1c913d28c21e2b94726384d63f0e1ec34dbd513120ce8f1514d9eff2f",
+        "observedMode": "0o700",
+        "readbackEqual": true
+      },
+      "status": "recovered-and-readback-verified"
+    },
+    {
+      "package": "pending-conversation-lifecycle",
+      "repositoryPath": "crates/orchestrator/src/conversation_admission_tests.rs",
+      "declaredBaseSha256": "89abc76eabf3bfd2e0add095590de9746dcd8e857ad12111f17f973461e40417",
+      "declaredAfterSha256": "ea20c2b684dce159f201d2c19f13e1156c3073c9c4cb6409725edbbca5594cf8",
+      "patchPath": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/changes.patch",
+      "patchSha256": "d178f1bcb2a440563f42adfa0dbc7b3855569990605f9b3c5aac385305208d34",
+      "baseOrigin": {
+        "kind": "exact-named-Git-revision-file",
+        "revision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+        "repositoryPath": "crates/orchestrator/src/conversation_admission_tests.rs",
+        "computedGitBlobSha1": "301d541cd151c54dba6dc3702e28a2d9c01ed683",
+        "gitReadIndex": 1
+      },
+      "preservedBase": {
+        "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-lifecycle/base/crates/orchestrator/src/conversation_admission_tests.rs",
+        "bytes": 66637,
+        "sha256": "89abc76eabf3bfd2e0add095590de9746dcd8e857ad12111f17f973461e40417",
+        "observedMode": "0o700",
+        "readbackEqual": true
+      },
+      "hunks": 1,
+      "computedAfterSha256": "ea20c2b684dce159f201d2c19f13e1156c3073c9c4cb6409725edbbca5594cf8",
+      "preservedAfter": {
+        "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-lifecycle/after/crates/orchestrator/src/conversation_admission_tests.rs",
+        "bytes": 67315,
+        "sha256": "ea20c2b684dce159f201d2c19f13e1156c3073c9c4cb6409725edbbca5594cf8",
+        "observedMode": "0o700",
+        "readbackEqual": true
+      },
+      "status": "recovered-and-readback-verified"
+    },
+    {
+      "package": "pending-conversation-lifecycle",
+      "repositoryPath": "crates/storage/src/execution_receipts.rs",
+      "declaredBaseSha256": "d6763fec73d7e6de4d2e9b01b737cc4a040d3ce4cf0df12a81994e2906e27bfd",
+      "declaredAfterSha256": "e859f28143cb6c5db2edbdcd1a6bda4c8d1792dfdb931f285732928432939b82",
+      "patchPath": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/changes.patch",
+      "patchSha256": "d178f1bcb2a440563f42adfa0dbc7b3855569990605f9b3c5aac385305208d34",
+      "baseOrigin": {
+        "kind": "exact-named-Git-revision-file",
+        "revision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+        "repositoryPath": "crates/storage/src/execution_receipts.rs",
+        "computedGitBlobSha1": "d989ee23156f6c24d3c9cdeeacd10890b6be2d35",
+        "gitReadIndex": 2
+      },
+      "preservedBase": {
+        "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-lifecycle/base/crates/storage/src/execution_receipts.rs",
+        "bytes": 43024,
+        "sha256": "d6763fec73d7e6de4d2e9b01b737cc4a040d3ce4cf0df12a81994e2906e27bfd",
+        "observedMode": "0o700",
+        "readbackEqual": true
+      },
+      "hunks": 1,
+      "computedAfterSha256": "e859f28143cb6c5db2edbdcd1a6bda4c8d1792dfdb931f285732928432939b82",
+      "preservedAfter": {
+        "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-lifecycle/after/crates/storage/src/execution_receipts.rs",
+        "bytes": 43100,
+        "sha256": "e859f28143cb6c5db2edbdcd1a6bda4c8d1792dfdb931f285732928432939b82",
+        "observedMode": "0o700",
+        "readbackEqual": true
+      },
+      "status": "recovered-and-readback-verified"
+    },
+    {
+      "package": "pending-conversation-lifecycle",
+      "repositoryPath": "crates/storage/src/execution_receipts_conversation.rs",
+      "declaredBaseSha256": null,
+      "declaredAfterSha256": "93848987330ac0c6545c60ffc229a4422759b07cc86d9c7d3414973e5f7309fb",
+      "patchPath": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/changes.patch",
+      "patchSha256": "d178f1bcb2a440563f42adfa0dbc7b3855569990605f9b3c5aac385305208d34",
+      "baseOrigin": {
+        "kind": "declared-zero-base-new-file"
+      },
+      "hunks": 1,
+      "computedAfterSha256": "93848987330ac0c6545c60ffc229a4422759b07cc86d9c7d3414973e5f7309fb",
+      "preservedAfter": {
+        "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-lifecycle/after/crates/storage/src/execution_receipts_conversation.rs",
+        "bytes": 11466,
+        "sha256": "93848987330ac0c6545c60ffc229a4422759b07cc86d9c7d3414973e5f7309fb",
+        "observedMode": "0o700",
+        "readbackEqual": true
+      },
+      "status": "recovered-and-readback-verified"
+    },
+    {
+      "package": "pending-conversation-lifecycle",
+      "repositoryPath": "crates/storage/src/execution_receipts_conversation_tests.rs",
+      "declaredBaseSha256": null,
+      "declaredAfterSha256": "ad8dd8fa2121daa46827935caa9b45d74b079c24789ea35f600c713d1228f779",
+      "patchPath": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/changes.patch",
+      "patchSha256": "d178f1bcb2a440563f42adfa0dbc7b3855569990605f9b3c5aac385305208d34",
+      "baseOrigin": {
+        "kind": "declared-zero-base-new-file"
+      },
+      "hunks": 1,
+      "computedAfterSha256": "ad8dd8fa2121daa46827935caa9b45d74b079c24789ea35f600c713d1228f779",
+      "preservedAfter": {
+        "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-lifecycle/after/crates/storage/src/execution_receipts_conversation_tests.rs",
+        "bytes": 14237,
+        "sha256": "ad8dd8fa2121daa46827935caa9b45d74b079c24789ea35f600c713d1228f779",
+        "observedMode": "0o700",
+        "readbackEqual": true
+      },
+      "status": "recovered-and-readback-verified"
+    },
+    {
+      "package": "pending-conversation-lifecycle",
+      "repositoryPath": "crates/storage/src/lib.rs",
+      "declaredBaseSha256": "65d8f8f9e580ad00325e40d0b6ea600bc0bf4a00ca32108da1bf2bc3ced023d7",
+      "declaredAfterSha256": "ea3ccdf0989cf4eff5ce855bcc92a198485e930080ba7795521f5999b44da355",
+      "patchPath": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/changes.patch",
+      "patchSha256": "d178f1bcb2a440563f42adfa0dbc7b3855569990605f9b3c5aac385305208d34",
+      "status": "unresolved-base",
+      "reason": "Named Git revision does not supply exact declared base; no verified lower after-image matches. No broader search or substitution."
+    },
+    {
+      "package": "pending-conversation-sources",
+      "repositoryPath": "apps/desktop/src-tauri/src/direct_chat_archive_execution.rs",
+      "declaredBaseSha256": "b61ffa717866a95a5c7ab200352d49329debbab74803636aba4fef27f7e15cc5",
+      "declaredAfterSha256": "98e375ac22af540f4d9e8cb201d36ed5c77c26df034391e4232bfe50e7238660",
+      "patchPath": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/changes.patch",
+      "patchSha256": "4c9fc481dc2270cd90ef4678d9aa233abbda66cf0e366341f664bf3b41bcf894",
+      "baseOrigin": {
+        "kind": "exact-named-Git-revision-file",
+        "revision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+        "repositoryPath": "apps/desktop/src-tauri/src/direct_chat_archive_execution.rs",
+        "computedGitBlobSha1": "027ebab71c8f933c63ff8cf8e46c8be5f62be787",
+        "gitReadIndex": 4
+      },
+      "preservedBase": {
+        "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-sources/base/apps/desktop/src-tauri/src/direct_chat_archive_execution.rs",
+        "bytes": 7760,
+        "sha256": "b61ffa717866a95a5c7ab200352d49329debbab74803636aba4fef27f7e15cc5",
+        "observedMode": "0o700",
+        "readbackEqual": true
+      },
+      "hunks": 1,
+      "computedAfterSha256": "98e375ac22af540f4d9e8cb201d36ed5c77c26df034391e4232bfe50e7238660",
+      "preservedAfter": {
+        "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-sources/after/apps/desktop/src-tauri/src/direct_chat_archive_execution.rs",
+        "bytes": 8882,
+        "sha256": "98e375ac22af540f4d9e8cb201d36ed5c77c26df034391e4232bfe50e7238660",
+        "observedMode": "0o700",
+        "readbackEqual": true
+      },
+      "status": "recovered-and-readback-verified"
+    },
+    {
+      "package": "pending-conversation-sources",
+      "repositoryPath": "apps/desktop/src-tauri/src/direct_chat_archive_send.rs",
+      "declaredBaseSha256": "ed450bcea8024ae400d77bc59a448f8eaf5c2764571188e9af591f513edf09af",
+      "declaredAfterSha256": "c6c4726b44ed003383874786828f692e4a4494c5a187e5f320cba9e7c7d57e06",
+      "patchPath": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/changes.patch",
+      "patchSha256": "4c9fc481dc2270cd90ef4678d9aa233abbda66cf0e366341f664bf3b41bcf894",
+      "baseOrigin": {
+        "kind": "exact-named-Git-revision-file",
+        "revision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+        "repositoryPath": "apps/desktop/src-tauri/src/direct_chat_archive_send.rs",
+        "computedGitBlobSha1": "e7515c71ae33790b30cc583a5508461cdd5495c8",
+        "gitReadIndex": 5
+      },
+      "preservedBase": {
+        "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-sources/base/apps/desktop/src-tauri/src/direct_chat_archive_send.rs",
+        "bytes": 31030,
+        "sha256": "ed450bcea8024ae400d77bc59a448f8eaf5c2764571188e9af591f513edf09af",
+        "observedMode": "0o700",
+        "readbackEqual": true
+      },
+      "hunks": 1,
+      "computedAfterSha256": "c6c4726b44ed003383874786828f692e4a4494c5a187e5f320cba9e7c7d57e06",
+      "preservedAfter": {
+        "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-sources/after/apps/desktop/src-tauri/src/direct_chat_archive_send.rs",
+        "bytes": 31782,
+        "sha256": "c6c4726b44ed003383874786828f692e4a4494c5a187e5f320cba9e7c7d57e06",
+        "observedMode": "0o700",
+        "readbackEqual": true
+      },
+      "status": "recovered-and-readback-verified"
+    },
+    {
+      "package": "pending-conversation-sources",
+      "repositoryPath": "apps/desktop/src-tauri/src/direct_chat_archive_worker.rs",
+      "declaredBaseSha256": "b9fd136974cb5f51c3c9ca8ae562dbcc0c5d87c1c347dcbcc2c4577e11c0d4e3",
+      "declaredAfterSha256": "28904a1ac1a785331c2d03364a35cf02790e2170b4457ca48c2d005486684f0f",
+      "patchPath": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/changes.patch",
+      "patchSha256": "4c9fc481dc2270cd90ef4678d9aa233abbda66cf0e366341f664bf3b41bcf894",
+      "baseOrigin": {
+        "kind": "exact-named-Git-revision-file",
+        "revision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+        "repositoryPath": "apps/desktop/src-tauri/src/direct_chat_archive_worker.rs",
+        "computedGitBlobSha1": "fba995a42292873d0039837f68fca748552dd20d",
+        "gitReadIndex": 6
+      },
+      "preservedBase": {
+        "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-sources/base/apps/desktop/src-tauri/src/direct_chat_archive_worker.rs",
+        "bytes": 23010,
+        "sha256": "b9fd136974cb5f51c3c9ca8ae562dbcc0c5d87c1c347dcbcc2c4577e11c0d4e3",
+        "observedMode": "0o700",
+        "readbackEqual": true
+      },
+      "hunks": 1,
+      "computedAfterSha256": "28904a1ac1a785331c2d03364a35cf02790e2170b4457ca48c2d005486684f0f",
+      "preservedAfter": {
+        "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-sources/after/apps/desktop/src-tauri/src/direct_chat_archive_worker.rs",
+        "bytes": 23745,
+        "sha256": "28904a1ac1a785331c2d03364a35cf02790e2170b4457ca48c2d005486684f0f",
+        "observedMode": "0o700",
+        "readbackEqual": true
+      },
+      "status": "recovered-and-readback-verified"
+    },
+    {
+      "package": "pending-conversation-sources",
+      "repositoryPath": "crates/orchestrator/src/ordinary_history_send_admission_sources.rs",
+      "declaredBaseSha256": null,
+      "declaredAfterSha256": "ce51f6560a20442e2485d7447c76d6ff9e83e7396ac0de20150dbe95c447ac56",
+      "patchPath": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/changes.patch",
+      "patchSha256": "4c9fc481dc2270cd90ef4678d9aa233abbda66cf0e366341f664bf3b41bcf894",
+      "baseOrigin": {
+        "kind": "declared-zero-base-new-file"
+      },
+      "hunks": 1,
+      "computedAfterSha256": "ce51f6560a20442e2485d7447c76d6ff9e83e7396ac0de20150dbe95c447ac56",
+      "preservedAfter": {
+        "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-sources/after/crates/orchestrator/src/ordinary_history_send_admission_sources.rs",
+        "bytes": 9818,
+        "sha256": "ce51f6560a20442e2485d7447c76d6ff9e83e7396ac0de20150dbe95c447ac56",
+        "observedMode": "0o700",
+        "readbackEqual": true
+      },
+      "status": "recovered-and-readback-verified"
+    },
+    {
+      "package": "pending-conversation-sources",
+      "repositoryPath": "crates/orchestrator/src/ordinary_history_send_origin.rs",
+      "declaredBaseSha256": "8755f4caa1502c7eb91054c3ab99ac0f8afdee59ea3e630293e1dfc0479331e4",
+      "declaredAfterSha256": "16cf0b64e225466d9575ee0eacba5833e7181676faf00d455d3dcfabe7ff8b1c",
+      "patchPath": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/changes.patch",
+      "patchSha256": "4c9fc481dc2270cd90ef4678d9aa233abbda66cf0e366341f664bf3b41bcf894",
+      "baseOrigin": {
+        "kind": "exact-named-Git-revision-file",
+        "revision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+        "repositoryPath": "crates/orchestrator/src/ordinary_history_send_origin.rs",
+        "computedGitBlobSha1": "569d1e21df6b521545d6f0b57fdc6368272ad19b",
+        "gitReadIndex": 7
+      },
+      "preservedBase": {
+        "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-sources/base/crates/orchestrator/src/ordinary_history_send_origin.rs",
+        "bytes": 25992,
+        "sha256": "8755f4caa1502c7eb91054c3ab99ac0f8afdee59ea3e630293e1dfc0479331e4",
+        "observedMode": "0o700",
+        "readbackEqual": true
+      },
+      "hunks": 4,
+      "computedAfterSha256": "16cf0b64e225466d9575ee0eacba5833e7181676faf00d455d3dcfabe7ff8b1c",
+      "preservedAfter": {
+        "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-sources/after/crates/orchestrator/src/ordinary_history_send_origin.rs",
+        "bytes": 26382,
+        "sha256": "16cf0b64e225466d9575ee0eacba5833e7181676faf00d455d3dcfabe7ff8b1c",
+        "observedMode": "0o700",
+        "readbackEqual": true
+      },
+      "status": "recovered-and-readback-verified"
+    },
+    {
+      "package": "pending-conversation-sources",
+      "repositoryPath": "crates/orchestrator/src/ordinary_history_send_startup.rs",
+      "declaredBaseSha256": "64ce6dac1c9b0efc1e91822e3f7fdc802a7cb2ac5ddf510e5b8cf8f0c7d783f1",
+      "declaredAfterSha256": "2dcefb3707e5b94ac3f35c4e7605eaca03d49f2cbd0e70a949904d1c27ae821d",
+      "patchPath": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/changes.patch",
+      "patchSha256": "4c9fc481dc2270cd90ef4678d9aa233abbda66cf0e366341f664bf3b41bcf894",
+      "baseOrigin": {
+        "kind": "exact-named-Git-revision-file",
+        "revision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+        "repositoryPath": "crates/orchestrator/src/ordinary_history_send_startup.rs",
+        "computedGitBlobSha1": "7cfa4c74128500266d6e703a9cb4a442386b4501",
+        "gitReadIndex": 8
+      },
+      "preservedBase": {
+        "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-sources/base/crates/orchestrator/src/ordinary_history_send_startup.rs",
+        "bytes": 45509,
+        "sha256": "64ce6dac1c9b0efc1e91822e3f7fdc802a7cb2ac5ddf510e5b8cf8f0c7d783f1",
+        "observedMode": "0o700",
+        "readbackEqual": true
+      },
+      "hunks": 6,
+      "computedAfterSha256": "2dcefb3707e5b94ac3f35c4e7605eaca03d49f2cbd0e70a949904d1c27ae821d",
+      "preservedAfter": {
+        "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-sources/after/crates/orchestrator/src/ordinary_history_send_startup.rs",
+        "bytes": 46114,
+        "sha256": "2dcefb3707e5b94ac3f35c4e7605eaca03d49f2cbd0e70a949904d1c27ae821d",
+        "observedMode": "0o700",
+        "readbackEqual": true
+      },
+      "status": "recovered-and-readback-verified"
+    },
+    {
+      "package": "pending-conversation-sources",
+      "repositoryPath": "crates/orchestrator/src/ordinary_history_send_startup_tests.rs",
+      "declaredBaseSha256": "26228951ef9193def0be3013fe9d9d575b74debf980f2283c3e9c2f809e56559",
+      "declaredAfterSha256": "bb3129e86811d7ed30e41024b3d32c68ea55fad1d8259d5cb7dd6cb16c486e95",
+      "patchPath": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/changes.patch",
+      "patchSha256": "4c9fc481dc2270cd90ef4678d9aa233abbda66cf0e366341f664bf3b41bcf894",
+      "baseOrigin": {
+        "kind": "exact-named-Git-revision-file",
+        "revision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+        "repositoryPath": "crates/orchestrator/src/ordinary_history_send_startup_tests.rs",
+        "computedGitBlobSha1": "147e0666525bfa39a16817fd48061c0f480c3eb7",
+        "gitReadIndex": 9
+      },
+      "preservedBase": {
+        "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-sources/base/crates/orchestrator/src/ordinary_history_send_startup_tests.rs",
+        "bytes": 32161,
+        "sha256": "26228951ef9193def0be3013fe9d9d575b74debf980f2283c3e9c2f809e56559",
+        "observedMode": "0o700",
+        "readbackEqual": true
+      },
+      "hunks": 4,
+      "computedAfterSha256": "bb3129e86811d7ed30e41024b3d32c68ea55fad1d8259d5cb7dd6cb16c486e95",
+      "preservedAfter": {
+        "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-sources/after/crates/orchestrator/src/ordinary_history_send_startup_tests.rs",
+        "bytes": 39568,
+        "sha256": "bb3129e86811d7ed30e41024b3d32c68ea55fad1d8259d5cb7dd6cb16c486e95",
+        "observedMode": "0o700",
+        "readbackEqual": true
+      },
+      "status": "recovered-and-readback-verified"
+    }
+  ],
+  "summary": {
+    "declaredFiles": 13,
+    "gitReads": 10,
+    "gitBaseMatches": 9,
+    "verifiedDependencyBaseUses": 0,
+    "recoveredAfterImages": 12,
+    "recoveredBaseImages": 9,
+    "zeroBaseAfterImages": 3,
+    "unresolvedFiles": [
+      {
+        "path": "crates/storage/src/lib.rs",
+        "package": "pending-conversation-lifecycle",
+        "reason": "Named Git revision does not supply exact declared base; no verified lower after-image matches. No broader search or substitution."
+      }
+    ]
+  },
+  "preparationError": {
+    "toolChunk": "50f284",
+    "exitCode": 1,
+    "phase": "Python parse before execution",
+    "error": "Keyword argument used colon instead of equals in TimeoutExpired record construction. Corrected only that syntax before this run; no Git read, directory creation or image write occurred in the failed parse."
+  },
+  "limits": [
+    "Only declared paths were retrieved once from the named revision. No arbitrary history, filesystem or worktree search; no Git mutations.",
+    "Every stored base matches its declared SHA256; every stored after-image satisfies exact old/new hunk positions/counts/context and its declared SHA256, followed by byte-equal readback. No fuzz or patch execution.",
+    "Stored file permissions are recovery-container observations, not a claim about original Git/worktree modes; timestamps/xattrs and executable-mode restoration were not reconstructed.",
+    "Unavailable/mismatched bases remain explicit gaps; a Git revision label does not override a source manifest digest.",
+    "Packages remain parked. No semantic review, compiler/test/native/provider/host action, runtime acceptance or source applicability claim.",
+    "No original package, Progress.md, root source or index changed. Parent owns dated preservation and Progress recording after this bounded recovery."
+  ]
+}

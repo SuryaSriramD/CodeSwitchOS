@@ -1,0 +1,44 @@
+{
+  "id": "startup-revocation",
+  "name": "ordinary_history::append::send_origin::startup::tests::responses_tests::responses_input_revocation_or_replaced_transmission_cannot_reuse_armed_listener",
+  "externalCeilingMs": 600000,
+  "startedAt": "2026-10-16T08:01:08.753Z",
+  "finishedAt": "2026-10-16T08:01:56.641Z",
+  "exitCode": 0,
+  "signal": null,
+  "directChildClosed": true,
+  "pid": 13563,
+  "timedOut": false,
+  "parentInterrupted": false,
+  "spawnError": null,
+  "childEvidenceError": null,
+  "signalAttempts": [],
+  "durationMs": 13354,
+  "processGroup": {
+    "state": "absent"
+  },
+  "status": "passed",
+  "completeExact": true,
+  "summaries": [
+    {
+      "result": "ok",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0
+    }
+  ],
+  "primarySummary": {
+    "result": "ok",
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0
+  },
+  "zeroTestSummaries": 0,
+  "exactNamedCaseSeen": true,
+  "logSha256": "d00dd7b3d1fe645e61ec9e53888e79d90e1b22d4db0c619518f1e0cc28696316",
+  "logBytes": 3235,
+  "logFinal": false,
+  "logDigestMeaning": "Observed bytes at direct-child return; separately grouped child/descriptor settlement is lead-owned.",
+  "descendantsSettled": "not-established-by-this-runner",
+  "furtherCase": "No automatic continuation; root must verify prior owned-child settlement before invoking another case."
+}

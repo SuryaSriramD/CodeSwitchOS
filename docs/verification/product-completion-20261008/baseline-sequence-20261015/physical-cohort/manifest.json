@@ -1,0 +1,66 @@
+{
+  "scope": "Integrated BASE-03 physical-only cohorts; all production/test/fixture source reviews clear, runtime pending",
+  "files": [
+    {
+      "path": "integrated.patch",
+      "source": "target/completion154/lead/integrated154.patch",
+      "sha256": "db6d1e5a1bfa0f3e63583ded3b706f3ebecd0a52eb29262f7ce756e51f851c84"
+    },
+    {
+      "path": "integration-manifest.json",
+      "source": "target/completion154/lead/integration-manifest.json",
+      "sha256": "a715131da060e147eeb6bbb8b162fe2bd8cdb9dcad4d73d56f68465e8d254129"
+    },
+    {
+      "path": "integration-result.json",
+      "source": "target/completion154/lead/integration-result.json",
+      "sha256": "d30cf48feb27b393e8b8cd5758eabdc542223a2f3959becf7bc67c1ca587c6af"
+    },
+    {
+      "path": "storage-manifest-v2.json",
+      "source": "target/completion154/storage-cohort/source-manifest-v2.json",
+      "sha256": "2ae85a6e9a42e0ae69d1f04f4df712f20573f02e9e1889bf658269fa1bc0829a"
+    },
+    {
+      "path": "storage-production-review.json",
+      "source": "target/completion154/storage-cohort/independent-production-review-git-v2.json",
+      "sha256": "e8c9022a9f662732917f51b36bc8b60cca302894907b7d065033f182dccea227"
+    },
+    {
+      "path": "storage-tests-review.json",
+      "source": "target/completion154/storage-cohort/independent-tests-review-v2.json",
+      "sha256": "196ab28bcf39bdf905e735497a7e56a7023f7b3edfb74d7443aaba967e7ded8a"
+    },
+    {
+      "path": "storage-structural-review.json",
+      "source": "target/completion154/storage-cohort/structural-review-git-v2.json",
+      "sha256": "860aa4124944b181cc02ab57aff0de11a2c9422a336e8832004f7f15aa3bf910"
+    },
+    {
+      "path": "desktop-manifest-v2.json",
+      "source": "target/completion154/desktop-cohort/manifest-v2.json",
+      "sha256": "7a9d2628f9058e2cd6fdfa4795e07c7efe29f1fac8880b9c9a7b5d94ac2ccf98"
+    },
+    {
+      "path": "desktop-review-v2.json",
+      "source": "target/completion154/desktop-cohort/independent-review-git-v2.json",
+      "sha256": "6391c3c7835e084cc5ee167942dffca8b9d348486f293c530ecf7e52e5409a23"
+    },
+    {
+      "path": "admission-pair-manifest.json",
+      "source": "target/completion154/admission-pair/manifest.json",
+      "sha256": "c4c1a0c87a2f4d596d769e32b35d52eed3ba4c02f49498167fd6b13011f9ef9d"
+    },
+    {
+      "path": "admission-pair-review.json",
+      "source": "target/completion154/admission-pair/independent-review-git.json",
+      "sha256": "d0b587c8e646d0568e7e656c16e469559c988f26b79bc75ecbb6d598406aedd6"
+    },
+    {
+      "path": "merged-exports-manifest.json",
+      "source": "target/completion154/lead/merged-exports/manifest.json",
+      "sha256": "b5fc6639232d60fc12f58c29b78ce3eb913d5e8722f1d49ec2d0c5087dd3291a"
+    }
+  ],
+  "qualification": "No performance or deadline acceptance until unchanged native154 checks complete."
+}

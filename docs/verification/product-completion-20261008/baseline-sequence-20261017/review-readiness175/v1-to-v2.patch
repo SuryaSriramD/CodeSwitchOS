@@ -1,0 +1,24 @@
+--- v1/apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs
++++ v2/apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs
+@@ -240,6 +240,10 @@
+         );
+         std::thread::yield_now();
+     }
++    assert!(
++        Instant::now() < end,
++        "original join observer did not take its handle"
++    );
+     drop(runtime);
+     // The observer now waits on the original native join and cannot take the
+     // slot again before the original returns. Both waits share one deadline.
+@@ -253,6 +257,10 @@
+         );
+         std::thread::yield_now();
+     }
++    assert!(
++        Instant::now() < end,
++        "original never reached its Store wait"
++    );
+     assert!(f.runtime.try_lock().is_err());
+     stop(&f.activity, request.request_id).unwrap();
+     // Status stays nonblocking. A pending view must retain the stopped

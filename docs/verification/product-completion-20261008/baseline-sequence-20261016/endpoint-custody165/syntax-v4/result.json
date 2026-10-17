@@ -1,0 +1,100 @@
+{
+  "scope": "Strict C syntax only for frozen isolated v4 after-images; no runtime or root source edits",
+  "sourceStable": true,
+  "status": "passed",
+  "commands": [
+    {
+      "name": "sdk-path",
+      "argv": [
+        "/usr/bin/xcrun",
+        "--sdk",
+        "macosx",
+        "--show-sdk-path"
+      ],
+      "startedAt": "2026-10-16T13:27:17.850777+00:00",
+      "finishedAt": "2026-10-16T13:27:17.859765+00:00",
+      "exitCode": 0,
+      "signal": null,
+      "timeout": false,
+      "stdoutBytes": 99,
+      "stdoutSha256": "7da0fd6d11521838939c36a6c45bfaeb893ecd0f8db281f9093f2c93af465ed1",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": "passed"
+    },
+    {
+      "name": "compiler-version",
+      "argv": [
+        "/usr/bin/xcrun",
+        "--sdk",
+        "macosx",
+        "clang",
+        "--version"
+      ],
+      "startedAt": "2026-10-16T13:27:17.861426+00:00",
+      "finishedAt": "2026-10-16T13:27:17.874580+00:00",
+      "exitCode": 0,
+      "signal": null,
+      "timeout": false,
+      "stdoutBytes": 201,
+      "stdoutSha256": "4e8a77bcb032deb6591b0db384ff9808d01d9030f00e2d877394df88a12a2536",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": "passed"
+    },
+    {
+      "name": "ordinary_endpoint_fileport_fixture",
+      "argv": [
+        "/usr/bin/xcrun",
+        "--sdk",
+        "macosx",
+        "clang",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-fsyntax-only",
+        "-isysroot",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/source-v4/crates/providers/src/ordinary_endpoint_fileport_fixture.c"
+      ],
+      "startedAt": "2026-10-16T13:27:17.876439+00:00",
+      "finishedAt": "2026-10-16T13:27:17.991967+00:00",
+      "exitCode": 0,
+      "signal": null,
+      "timeout": false,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": "passed"
+    },
+    {
+      "name": "ordinary_endpoint_fileport_probe",
+      "argv": [
+        "/usr/bin/xcrun",
+        "--sdk",
+        "macosx",
+        "clang",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-fsyntax-only",
+        "-isysroot",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/source-v4/crates/providers/src/ordinary_endpoint_fileport_probe.c"
+      ],
+      "startedAt": "2026-10-16T13:27:18.015260+00:00",
+      "finishedAt": "2026-10-16T13:27:18.044137+00:00",
+      "exitCode": 0,
+      "signal": null,
+      "timeout": false,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": "passed"
+    }
+  ]
+}

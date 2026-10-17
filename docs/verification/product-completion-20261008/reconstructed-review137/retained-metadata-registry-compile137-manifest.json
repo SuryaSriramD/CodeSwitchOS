@@ -1,0 +1,31 @@
+{
+  "patch": "retained-metadata-registry-compile137.patch",
+  "sha256": "29591ed67508453bf97218ed357acd983daafd9a7f2c0ffc315cff711c9a9900",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/ide_task_evidence.rs",
+      "beforeSha256": "bf8f05042ae4b9660e027bb92c9c55fdaeb0422d3a746e08e1cc94a769442d8c",
+      "afterSha256": "4b2df75ad0d1650d9df6b6454929b3b39835a2b23cdad1e46c8fdea9a0fc8a5f"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/ide_terminal_evidence.rs",
+      "beforeSha256": "e42916a78a03d0b215d397502615830f1a7c50b7dd189cf2e8b45b96b71653b5",
+      "afterSha256": "883b1ba0bec0fd7a517bebf01c92964189ad1cdb6f57f8ba2d68b392616cd3cc"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/ide_workspace.rs",
+      "beforeSha256": "72819d496e54c4f4776237d00a2b38333a5c8c1b330b6b324997c44a8d5a8c5f",
+      "afterSha256": "020176966866fec074ec3f424ffdd6f150b6cc1a89a40f2317269d4f4e23209b"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lib.rs",
+      "beforeSha256": "bd8a2d17c66372159eef9317da831e334d9e6728f7a261d26c49de42a60f361f",
+      "afterSha256": "0d832d619d0c83917cc8f7503f7badb54101ef11611374c9a553ec1dba8456c7"
+    }
+  ],
+  "checks": {
+    "rustfmt": "passed",
+    "cargo": "not run; parent owns serial native checks"
+  },
+  "reason": "Qualify Tauri helper macro path and remove undeclared optional synchronous logging without changing submit, process ACK, worker custody or assertions/deadlines."
+}

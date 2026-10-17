@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-16T10:27:24.681201+00:00",
+  "pid": 20836,
+  "parentPid": 20150,
+  "processGroup": 20836,
+  "originalArgvMatched": true,
+  "directChildren": [],
+  "signal": "SIGTERM",
+  "scope": "Only exact owned stalled diagnostic child; parent harness remains to record interrupted outcome.",
+  "reason": "Nocapture worker DispatchBusy at Store::open before barrier; surviving worker sampled at Barrier::wait with failed worker absent. No test assertion or deadline changed.",
+  "logPrefixSha256": "d36d9512ec676a5590af43a27779d16bb40220476b82d8ef62ec5fb8a05016bc",
+  "logPrefixBytes": 3260,
+  "sampleSha256": "d3d4fe51b36b2966315dfd46debf67c3094358a41556af339131000f50c9d115",
+  "acceptance": "Incomplete diagnostic; intervention is not a test pass."
+}

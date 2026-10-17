@@ -1,0 +1,36 @@
+{
+  "name": "history-05",
+  "exactTest": "service::projects::tests::history_tests::legacy_history_ack_survives_overwritten_companions_and_reopened_store",
+  "crate": "codeswitch-orchestrator",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "service::projects::tests::history_tests::legacy_history_ack_survives_overwritten_companions_and_reopened_store",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--exact",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-16T11:47:16.561Z",
+  "host": {
+    "loadAverage": [
+      2.732421875,
+      3.3408203125,
+      3.408203125
+    ],
+    "freeMemoryBytes": 2399322112
+  },
+  "environment": {
+    "CARGO_NET_OFFLINE": "true",
+    "CARGO_TARGET_DIR": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f",
+    "CARGO_BUILD_JOBS": "1"
+  },
+  "launch": "Lead should use caffeinate -i; idle-sleep inhibition only."
+}

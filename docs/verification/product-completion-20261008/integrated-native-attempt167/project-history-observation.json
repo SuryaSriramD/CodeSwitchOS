@@ -1,0 +1,25 @@
+{
+  "at": "2026-10-16T17:07:23.845250+00:00",
+  "kind": "partial assembled native167 legacy project-history result",
+  "originalSession": 40897,
+  "case": {
+    "name": "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+    "status": "ok",
+    "startLine": 1992,
+    "statusLine": 1993,
+    "exactLines": [
+      "test service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows ... project selection fixture failed: stage=prepare",
+      "ok"
+    ]
+  },
+  "originalLogPrefix": {
+    "path": "orchestrator.log",
+    "bytes": 237960,
+    "sha256": "c43578e1591741e6c2a2dd37b1c87d5d36f79e7645876ab7b4ec343592021311"
+  },
+  "capacityStarted": true,
+  "nativeTargetCompleted": false,
+  "finalSourceVerified": false,
+  "acceptance": false,
+  "limitations": "Known fixed diagnostic separates explicit original test start from terminal ok. Current full target remains live; no capacity outcome, final source settlement or full-target acceptance inferred."
+}

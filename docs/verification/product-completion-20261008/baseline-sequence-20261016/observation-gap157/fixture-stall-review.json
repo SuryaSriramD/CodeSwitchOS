@@ -1,0 +1,232 @@
+{
+  "schema": 1,
+  "createdAt": "2026-10-16T06:16:02.151212+00:00",
+  "scope": "Read-only Step1 BASE-03 investigation of the current157 supervisor decision concurrency stall. No signal, test, source edit or patch performed by reviewer.",
+  "sample": {
+    "path": "/private/tmp/codeswitch-qualification157-orchestrator-sample.txt",
+    "sha256": "37e3df0cc9c9da0d389ba95f4fce897f2e658305638c4c2397543fca97c89b96",
+    "pid": 22818,
+    "parentPid": 97117,
+    "binaryUuid": "D5E9CE61-75F7-3E0B-A91B-EFE3F72B6CF2",
+    "sampleDate": "2026-10-16 11:42:51.325 +0530",
+    "launchDate": "2026-10-16 01:26:52.407 +0530",
+    "source": "Parent captured original process once; reviewer read existing file only.",
+    "threads": [
+      {
+        "line": 24,
+        "text": "254 Thread_1813952   DispatchQueue_1: com.apple.main-thread  (serial)"
+      },
+      {
+        "line": 41,
+        "text": "254 Thread_2130154: supervisor_instructions::tests::concurrent_exact_decision_comma"
+      },
+      {
+        "line": 68,
+        "text": "254 Thread_2130340"
+      }
+    ],
+    "observedStacks": [
+      {
+        "lines": [
+          24,
+          40
+        ],
+        "state": "libtest main receives CompletedTest and waits on semaphore"
+      },
+      {
+        "lines": [
+          41,
+          67
+        ],
+        "state": "named test parent joining worker at supervisor_instructions_tests.rs1505; pthread_join/ulock wait"
+      },
+      {
+        "lines": [
+          68,
+          82
+        ],
+        "state": "only remaining worker at supervisor_instructions_tests.rs1496; Barrier::wait/pthread_cond_wait"
+      }
+    ],
+    "limits": "254 samples per listed thread, three listed threads. No active Store/SQLite/I/O frames are observed. This snapshot establishes waiting structure, not the missing worker panic payload or prior timing."
+  },
+  "originalTest": {
+    "source": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+    "lines": [
+      1483,
+      1520
+    ],
+    "sequence": [
+      "1484\u20131485: genuine synthetic-review fixture is prepared before starting the two workers.",
+      "1486\u20131502: Barrier(2); both independent worker handles are spawned and collected. Each opens same fixture path and performs cold current-source inspection before its sole barrier.wait1496.",
+      "1497\u20131499: only after barrier release do both workers call the original record_decision and unwrap its result.",
+      "1503\u20131506: parent joins handles in vector order with no timeout.",
+      "1507\u20131518: original records must be equal and exactly one supervisorDecisionRecorded event must exist."
+    ],
+    "waitInvariant": "No early successful return exists before barrier.wait in either worker. If pre-barrier setup panics, its sibling never receives a second arrival; the barrier has no cancellation or timeout and the parent may block joining that sibling before observing the other JoinHandle panic.",
+    "sampleConclusion": "The observed parent join plus lone barrier waiter and absent second worker matches an orphaned barrier after the peer terminated before its one arrival. Under the ordinary Rust control flow shown, pre-barrier panic is the expected explanation. Exact originating error remains unavailable; do not assert DispatchBusy or a timeout as measured fact."
+  },
+  "preBarrierFailures": {
+    "source": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+    "sites": [
+      {
+        "line": 1494,
+        "operation": "Store::open(path,&KEY).unwrap()"
+      },
+      {
+        "line": 1790,
+        "operation": "store.dispatch_guard().unwrap() inside inspect_current_decision_sources"
+      },
+      {
+        "lines": [
+          1795,
+          1798
+        ],
+        "operation": "actual namespace preparation Result and Option unwrap for ProviderConnections then Admission"
+      },
+      {
+        "lines": [
+          1799,
+          1807
+        ],
+        "operation": "at most1000 real advances per namespace; every advance unwrap plus complete assertion"
+      }
+    ],
+    "contentionShape": "The helper retains one dispatch guard across both full cold namespace scans. A second worker concurrently opening the same Store or entering the helper must acquire the same database advisory gate. If one holds it beyond the unchanged5s acquisition bound, its peer can return DispatchBusy and panic before reaching the barrier. This is a source-supported candidate mechanism, not the captured error.",
+    "bounds": [
+      {
+        "source": "crates/storage/src/dispatch_gate.rs",
+        "lines": [
+          21,
+          23
+        ],
+        "bound": "acquisition WAIT5s, polling5ms"
+      },
+      {
+        "source": "crates/storage/src/dispatch_gate.rs",
+        "lines": [
+          256,
+          270
+        ],
+        "bound": "LOCK_EX|LOCK_NB loop returns DispatchBusy at deadline"
+      },
+      {
+        "source": "crates/storage/src/lib.rs",
+        "lines": [
+          317,
+          361
+        ],
+        "bound": "Store::open acquires gate before keyed connection/configuration/migration and drops it before return; SQLite busy_timeout5s at333"
+      },
+      {
+        "source": "crates/storage/src/evidence_read_budget.rs",
+        "lines": [
+          19,
+          20
+        ],
+        "bound": "scoped native evidence checks have32MiB/5s bounds; these are distinct from the unbounded barrier/join"
+      }
+    ],
+    "notAStoreDeadlockAtSample": "The surviving worker has returned from inspect_current_decision_sources before barrier1496, so its local helper dispatch guard is already dropped. No currently blocked database gate is shown in the sample. No record_decision call can have started through this two-party barrier if it never released."
+  },
+  "diagnostics": {
+    "available": "Existing immutable stack sample, retained emitted log prefix/status lines, source-before manifest, native.started.json command identity. Log line3436 names the unresolved test with no outcome. No matching status was found in interrupted155.",
+    "notAvailable": "No worker-stage/status channel, timed barrier, local panic hook, saved pre-barrier Result or per-worker timing in this fixture. Exact missing-worker panic is not in retained native.log.",
+    "storageTraceLimit": "dispatch_gate.rs25\u201337 OPEN_STAGE is cfg(test), thread-local and private; it is not a process-wide diagnostic endpoint or persisted evidence, and cannot retrieve a terminated thread state. No attempt was made to read process memory or invoke private code.",
+    "captureMechanics": [
+      {
+        "source": "scripts/qualification-run.mjs",
+        "lines": [
+          57,
+          80
+        ],
+        "fact": "stdout/stderr of the native wrapper are direct inherited log FDs; there is no Node pipe backlog to flush. Log is synced/closed after wrapper completion."
+      },
+      {
+        "source": "scripts/native.mjs",
+        "lines": [
+          40,
+          49
+        ],
+        "fact": "Cargo uses inherited stdio; wrapper forwards signals sent to itself to Cargo. Therefore avoid signaling wrapper/Cargo when the intended scope is only the stalled test executable."
+      },
+      {
+        "source": "scripts/qualification-run.mjs",
+        "lines": [
+          16,
+          18
+        ],
+        "fact": "native command is cargo test --workspace --no-fail-fast --locked -- --test-threads=1, with no nocapture flag."
+      },
+      {
+        "source": "scripts/qualification-run.mjs",
+        "lines": [
+          119,
+          143
+        ],
+        "fact": "Command result/digest is finalized on command completion. A failed command alone does not skip subsequent suites; abort/source drift does. External termination of an inner target is not automatically recorded as suite-controller interrupted, so a separate intervention record is required."
+      }
+    ],
+    "panicLimit": "Default test capture can retain panic output until the test/harness completes. External termination does not make those in-memory captures durably available; prior seven/other failure payloads may remain unavailable. Do not claim recovery by simply syncing the external log."
+  },
+  "boundedTerminationReview": {
+    "verdict": "After preserving source/log-prefix identity and this sample, terminating only the revalidated original orchestrator test process22818 is a bounded recovery action supported by the orphaned-barrier evidence. Parent owns any actual action; none executed here.",
+    "preconditions": [
+      "Revalidate PID22818 is still the same executable, launch identity and Cargo child, preventing PID-reuse targeting.",
+      "Retain the current emitted log prefix by length/digest, sample and explicit unfinished test list before intervention.",
+      "Target only that positive PID; do not signal a process group, Cargo97117, native wrapper or qualification controller."
+    ],
+    "expectedEffect": "Cargo --no-fail-fast should record this executable as failed and can continue remaining test targets; observe that continuation rather than assuming it. Later completed suites remain independent evidence.",
+    "limitations": [
+      "Classify orchestrator target as externally terminated/incomplete/failed, not a normal completed failure summary or pass.",
+      "Earlier observed failure statuses remain failures; absent buffered panic details remain unknown.",
+      "SIGTERM is not Rust unwinding, destructor completion, temporary-data cleanup or descendant settlement proof. Preserve cleanup uncertainty and verify any relevant original descendants separately through lead-owned evidence.",
+      "Do not convert this intervention to a deadline increase, skipped test or acceptance exemption. Final native status and source-after still must be recorded."
+    ]
+  },
+  "nextRepairBoundary": "Once the frozen run is closed, the fixture needs a failure-reporting pre-barrier setup protocol so either preparation error cannot strand its peer. A later minimal correction must retain two genuinely prepared Store instances and simultaneous original record_decision calls plus both original equality/single-event assertions. Exact setup failure still requires diagnostic reproduction under original bounds; no production concurrency repair is established by this sample.",
+  "sourceManifest": [
+    {
+      "path": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "bytes": 68004,
+      "sha256": "ec3239b3e9a14bb73d82b030fa048fecf832e27ecdbeff942c4a2f506591f153",
+      "matches157SourceBefore": true
+    },
+    {
+      "path": "crates/orchestrator/src/supervisor_instructions.rs",
+      "bytes": 52757,
+      "sha256": "382060b75972af5eaa113241b5b3c1d66bf5cd81a1a3c191f0144b3d12338144",
+      "matches157SourceBefore": true
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "bytes": 49413,
+      "sha256": "17189ba4a255b5ebf0ea86f0aa393e90c6e606b8c12b694fafbb9a1aaff69de4",
+      "matches157SourceBefore": true
+    },
+    {
+      "path": "crates/storage/src/dispatch_gate.rs",
+      "bytes": 14956,
+      "sha256": "45fe8063a7f38262ec1f46cb6ebabc4759138bfab3eedc212614eaf8f350b153",
+      "matches157SourceBefore": true
+    },
+    {
+      "path": "crates/storage/src/evidence_read_budget.rs",
+      "bytes": 9898,
+      "sha256": "d7d7e9afde2a8e556540f164bddd41e9d4b8c2ab7d295f87ed525040cd69c7dd",
+      "matches157SourceBefore": true
+    },
+    {
+      "path": "scripts/qualification-run.mjs",
+      "bytes": 12146,
+      "sha256": "b2af19d7630ab26d14e3b268b4aa43e0016127092291711189ae4ccb33fb8ba4",
+      "matches157SourceBefore": true
+    },
+    {
+      "path": "scripts/native.mjs",
+      "bytes": 2347,
+      "sha256": "f05e938c6fa93f4d908987d0abfc3de79f24529ce630168ea2dd94bb9fe2cae3",
+      "matches157SourceBefore": true
+    }
+  ]
+}

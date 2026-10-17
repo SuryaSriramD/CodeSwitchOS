@@ -1,0 +1,14 @@
+{
+  "scope": "BASE-03 test-only bounded source-stage timings after native144 original deadline failure",
+  "patchSha256": "03da0c81196e06d396ac00945dda9147861dbe3dfad6aa73987f6b87550d87fd",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/experiment_restricted_owner.rs",
+      "baseSha256": "66bfabab78560c389e4f65bdc206f72f02750bab2fd319f992d1fc5540b31c55",
+      "sourceSha256": "77653d3a13d55e93bd4c30c6378296fa2690fdf30c4e63bb6e299424a2778290"
+    }
+  ],
+  "contract": "Six fixed cfg(test) timing spans using existing bounded metadata recorder; calls/order/arguments/? propagation and source checks retained. Includes each source read and its existing check; no new retained values or cache. Original three-second test/deadlines untouched. No raw data or output logging in timed boundary. Existing cap16 retained; observed active6+new6 fits, cancel/stopping labels remain belowcap.",
+  "runtime": "not run",
+  "sourceReview": "pending"
+}

@@ -1,0 +1,46 @@
+{
+  "name": "frontend",
+  "command": [
+    "pnpm",
+    "test"
+  ],
+  "scope": "Desktop frontend tests; installed UI is not exercised",
+  "status": "passed",
+  "startedAt": "2026-10-17T11:03:25.284Z",
+  "finishedAt": "2026-10-17T11:08:30.794Z",
+  "recordedAt": "2026-10-17T11:08:30.794Z",
+  "durationMs": 305508,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "hostBefore": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      2.79833984375,
+      3.12060546875,
+      3.322265625
+    ],
+    "freeMemoryBytes": 1175207936,
+    "totalMemoryBytes": 25769803776
+  },
+  "hostAfter": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      4.89404296875,
+      3.77001953125,
+      3.509765625
+    ],
+    "freeMemoryBytes": 1030914048,
+    "totalMemoryBytes": 25769803776
+  },
+  "evidence": [
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate172/frontend.log",
+      "sha256": "74b1d35e60633a4967245064ccc790ea649ee7f619d20e2fb3a31f6d80b0d94d"
+    }
+  ]
+}

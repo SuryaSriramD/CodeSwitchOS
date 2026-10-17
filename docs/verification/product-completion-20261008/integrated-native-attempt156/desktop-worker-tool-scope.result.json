@@ -1,0 +1,34 @@
+{
+  "name": "desktop-worker-tool-scope",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "worker_tool_scope::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-15T19:17:52.755Z",
+  "finishedAt": "2026-10-15T19:22:40.186Z",
+  "durationMs": 287432,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "b9c73bd0de14956af4fbe99129f63f9c76fb5f360b16c980b6c06e5ac7353cc9",
+  "filterCoverage": [
+    {
+      "filter": "worker_tool_scope::tests::",
+      "selected": 17
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

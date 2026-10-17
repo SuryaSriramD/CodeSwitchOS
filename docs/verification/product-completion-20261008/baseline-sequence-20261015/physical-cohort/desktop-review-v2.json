@@ -1,0 +1,84 @@
+{
+  "format": 1,
+  "reviewer": "git_recovery",
+  "scope": "BASE-03 isolated desktop physical-cohort adopter, final v2 plus separate shared exports.",
+  "status": "Clear by source inspection, dependent on final lower Storage cohort implementation review; no compilation/runtime qualification.",
+  "patch": {
+    "path": "target/completion154/desktop-cohort/changes-v2.patch",
+    "sha256": "c9002674705434bd07f06b9e46132e8054e0f47cd6fb978976c942218a0f0062"
+  },
+  "exports": {
+    "path": "target/completion154/desktop-cohort/exports.patch",
+    "sha256": "fc3009220ccc9624aa98eabc48cf358e4625555fad2eb88c7e5f2ca163a69c3b"
+  },
+  "manifestSha256": "7a9d2628f9058e2cd6fdfa4795e07c7efe29f1fac8880b9c9a7b5d94ac2ccf98",
+  "blockingFindings": [],
+  "resolvedFinding": "Phase2 previously allocated fixed target metadata before lower capture charged it. V2 adds exactly comment plus budget.charge(4096) immediately after sticky interruption and before active ID strings, sets or Vec. Removing those two lines reconstructs v1 desktop source byte-for-byte; other three owned files and shared exports are unchanged.",
+  "verifiedFiles": [
+    {
+      "path": "crates/storage/src/namespace_desktop_selection.rs",
+      "baseSha256": "170c9f559cec6a6207a2b5936f7ad8cfd300df992b7524749416d5814addada3",
+      "sourceSha256": "d5d6c421fea55a1f747dd76de498061b8df3c137bbdb7e890a8a5618ef4b6cbc",
+      "rootMatchesCapturedBase": true,
+      "orderedDurationExpressionsUnchanged": true
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection_tests.rs",
+      "baseSha256": "a5fb15c329ea3ff1613ba8759a175241e44b1e5c8d56d26bba0f953c312a9cda",
+      "sourceSha256": "878a1cce6aee6241330236ca3ded78b8841d49485ec11abf49446457c58410f2",
+      "rootMatchesCapturedBase": true,
+      "originalTestsExactPrefix": true
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection.rs",
+      "baseSha256": "ae64bcd1f039d703cdf65f09bddf922350e6858a8ca1acb32c6a90b281650f9a",
+      "sourceSha256": "9a060e5209af014c8883323eca16690730dcc93df578a6691b8b846f2b4cba78",
+      "rootMatchesCapturedBase": true,
+      "orderedDurationExpressionsUnchanged": true
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection_tests.rs",
+      "baseSha256": "755952c24bb5d2d2789ff10e819cfdb5cb5afee6f6a33353293c4b9a8665d0bd",
+      "sourceSha256": "31a545c86b7578dc9ac3c757c86fa2e0d0f03229c08f711dd2855db69ee982eb",
+      "rootMatchesCapturedBase": true,
+      "originalTestsExactPrefix": true
+    },
+    {
+      "path": "crates/storage/src/namespace_current.rs",
+      "baseSha256": "d09f593c19bb8c2128aab437f527b2b91625165aef08d492b06de09232b12044",
+      "sourceSha256": "59dfc4cfff4c6425e578e81a4c1972dcc2f47dec22323982510fe4476344c6ca",
+      "rootMatchesCapturedBase": true,
+      "orderedDurationExpressionsUnchanged": true
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "baseSha256": "65d8f8f9e580ad00325e40d0b6ea600bc0bf4a00ca32108da1bf2bc3ced023d7",
+      "sourceSha256": "98df6f91c73e958a2e69774e28aa86913de2cf8b04e95a5b89ad7e8f859f25bc",
+      "rootMatchesCapturedBase": true,
+      "orderedDurationExpressionsUnchanged": true
+    }
+  ],
+  "reviewedProduction": [
+    "Actual NativeDesktopSelectionInspection retains separate completed heads and newly captured resolved targets, same original instance/stamp; no arbitrary imported owner/member or cross-page tuple is introduced by this adopter.",
+    "Typed Destination derives deduplicated active/destination archives and lifecycles. Remove requires canonical nonnil nonactive subject in authenticated current projects map, derives destination=active and adds removed lifecycle only. removedProjects is not accepted as membership. Maximum target count remains four.",
+    "Phase2 completes exact phase1 point-read in a real Deferred Transaction before capture. It compares new target cut with heads, checks final budget/commit/stamp/guard before installing targets; invalid target after work starts stays interrupted. Existing wrong-instance/guard precheck semantics remain.",
+    "One lower bounded advance runs inside actual Deferred Transaction; outer interrupted stays set across budget/commit/stamp/guard/cache failure. On genuine complete targets only the lower closed cache publisher may seed lifecycle evidence. No new fallible step follows successful cache publication in this adopter.",
+    "Completed reads now require explicit &Transaction. Both own methods pass actual Deferred transactions; execution_receipts_desktop_selection.rs fresh publisher passes its existing Immediate transaction. No Connection/autocommit inference or publisher body change.",
+    "Orchestrator production delta is limited to import and typed target selection. Original request, Stop/Core checks, sticky upper failure, enclosing absolute deadline, original-first receipt recovery, lifecycle prepare/finish and final publisher recipe/lifecycle checks remain unchanged.",
+    "Lifecycle read-only evidence may survive successful lower publication followed by upper Stop refusal; exact upper owner remains unusable. New ready lifecycle owners are constructed through genuine existing current-cache checks, not fabricated tokens."
+  ],
+  "regressionsInspected": [
+    "Storage differential effort fixture counts real original rows and all eight physical surfaces; asserts two member original passes per phase, one physical walk per phase, no early lifecycle completion, real ready lifecycle absence after completion and unchanged write counts.",
+    "Invalid Remove fixture proves sticky refusal/no retargeting/no read result/no write. Foreign Store refusal preserves existing precheck behavior; a subsequent real external write makes advancing original owner fail stickily and prevents lifecycle completion.",
+    "Orchestrator ready-lifecycle fixture advances actual lower phase, observes genuine complete lifecycle owner with zero additional scan rows, unchanged enclosing deadline, then finishes and commits through actual publisher.",
+    "Stop-after-cohort fixture refuses advance, refuses reopening after clearing Stop, refuses commit/no receipt, while allowing a separate genuine readonly lifecycle owner to observe valid lower evidence.",
+    "Remove fixture performs two actual registrations, resolves active-only archive plus both lifecycle subjects, actually publishes removal, and refuses active/missing/previously-removed subjects through fresh exact lower owners.",
+    "Both original test files remain exact prefixes, no original assertions or deadlines removed. Existing unchanged proof and publisher regressions remain part of combined validation."
+  ],
+  "validationLimits": [
+    "Initial independent export-hash script used the wrong base-directory name and reported FileNotFoundError; rerun against exports-base/exports-source verified both exact hashes. This was review tooling only.",
+    "No Cargo, compiler, runtime, live probe, network or root source mutation performed.",
+    "Final Storage source/package hashes and combined exports are pending separate review. No runtime timing improvement, deadline pass or candidate acceptance is claimed.",
+    "Parent owns integration and the sole test lane; only immutable review artifact written."
+  ]
+}

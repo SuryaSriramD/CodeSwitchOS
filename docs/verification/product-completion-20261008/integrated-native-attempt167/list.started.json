@@ -1,0 +1,17 @@
+{
+  "name": "list",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--list"
+  ],
+  "startedAt": "2026-10-16T16:03:20.869Z"
+}

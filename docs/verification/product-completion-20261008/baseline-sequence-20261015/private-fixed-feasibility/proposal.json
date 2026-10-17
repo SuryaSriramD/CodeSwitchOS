@@ -1,0 +1,112 @@
+{
+  "format": 1,
+  "scope": "BASE-03 read-only feasibility refinement of private-fixed-inner work; not an implementation selection",
+  "baseline": "native151 passed the eight affected recipe tests; native152 admission/navigation timing is running separately under lead ownership. No new runtime measurements in this audit.",
+  "conclusion": "A private reader can reuse freshly authenticated same-origin inventory inside its actual Transaction while retaining both original-command authentications and all current-record checks. It is not a drop-in replacement for fixed(): that helper also runs in publishing and outside transactions. Keep existing fixed(), general publishing and standalone inventory APIs unchanged; the cost of explicit census-only transaction wiring must be reviewed before any implementation.",
+  "current_graph": {
+    "source": "crates/storage/src/execution_receipts.rs:239",
+    "stages": [
+      "A: authenticated_command_projection_bounded_in(expected command) creates one ReadBudget, hashes exact public command bytes, authenticates its saved inventory record and origin, authenticates/canonical-hashes inventory+bindings, validates command attribution, exact key, decoded projection and original result, then checks its budget.",
+      "Latest/current locator: latest_command_id_in(key) checks the indexed top-two revisions, rejecting ties/nonpositive revisions; independently loads current revision/value_json. Neither the original command nor a prior selected-key stamp replaces this read.",
+      "B (if locator/current are present): independently authenticates latest command with a new ReadBudget, then compares decoded current value and revision against that original. In a successful fixed result latest must ultimately equal expected command, so A and B authenticate the same immutable command.",
+      "C (after value/revision equality): projection_revision_with_ownership_in creates its own new ReadBudget, reads current revision and saved hash/ownership/origin, hashes actual projection bytes, authenticates the inventory for THAT saved origin, checks the raw projection binding and ownership, then checks its budget.",
+      "fixed match: only both absent can return None; both present must have application ownership, exact expected latest command, equal original/current projection and result; snapshot-content records additionally require revision one and no event range."
+    ],
+    "normal_counts": "On a successful same-origin present record: two complete command authentications, one projection ownership authentication, and three inventory proof SQL-fetch/JSON-parse/canonical-hash executions. These are static calls, not timing or SQL operation totals. A different projection origin causes an independently required third-origin proof and cannot use the expected-command cache.",
+    "public_inventory_limit": "The reused inventory proof authenticates its owned request fingerprint/bindings, not protected P/Q provenance or all physical resource references. Upper HMAC/original/footprint/content and physical resource-relation checks remain independent and unchanged."
+  },
+  "actual_transaction_ownership": [
+    {
+      "family": "namespace current/cold initialization/lifecycle/desktop selection",
+      "examples": [
+        "namespace_current.rs:335,407",
+        "namespace_initialization.rs:376,427",
+        "namespace_project_lifecycle.rs:185",
+        "namespace_desktop_selection.rs:145"
+      ],
+      "ownership": "Store methods hold the connection mutex and explicitly open Deferred transactions; Scan receives &tx but erases its type to &Connection in shared range/footprint/anchor helpers. These are eligible caller roots after explicit typed wiring. The original owner never stores the Transaction across pages."
+    },
+    {
+      "family": "execution observation",
+      "examples": [
+        "execution_receipts_observation.rs:449,461"
+      ],
+      "ownership": "Both observe and validate explicitly open Deferred transactions around capture. These are actual transactional callers but outside the initial proposed census-only adoption."
+    },
+    {
+      "family": "archive census/accounting/exclusion",
+      "examples": [
+        "ordinary_archive_domain_accounting.rs:1172,1194",
+        "execution_receipts_archive_exclusion.rs:90",
+        "execution_receipts_archive_controls.rs:93"
+      ],
+      "ownership": "Shared lower routines take Connection; inspected accounting Store entries open Deferred transactions. Their other callers and budgets are not migrated by this proposal."
+    },
+    {
+      "family": "commit duplicate/fresh prepare/guarded-witness paths",
+      "examples": [
+        "commit_engine.rs:290,353,388",
+        "execution_receipts.rs:754,769,886"
+      ],
+      "ownership": "PreparedCommit::apply has an actual caller Transaction, typically Immediate. It reaches fixed via anchor, footprint, duplicate/absence and content validation. Exclude this publishing dependency tree; changing the shared fixed body would affect it."
+    },
+    {
+      "family": "migration/bootstrap",
+      "examples": [
+        "lib.rs:1025,1059,1062",
+        "execution_receipts.rs:1056"
+      ],
+      "ownership": "Schema migration uses an actual Immediate transaction and bootstrap receives &Transaction. Leave this path unchanged."
+    },
+    {
+      "family": "already-current schema open, restore/backup checks, creation provenance",
+      "examples": [
+        "lib.rs:1021,1148",
+        "creation.rs:10,67",
+        "namespace_provider_connections_fresh.rs:82,156",
+        "ordinary_archive_fresh_bootstrap.rs:266"
+      ],
+      "ownership": "Current-schema open verifies with a bare Connection before the migration transaction branch; creation and fresh-bootstrap observations hold a Store mutex without opening a Transaction. Therefore a Connection parameter or being inside fixed does not prove snapshot custody. Some verification APIs also run inside migration transactions; ownership is mixed, not universally Deferred."
+    },
+    {
+      "family": "direct tests",
+      "examples": [
+        "execution_receipts_tests.rs:301,651,1034"
+      ],
+      "ownership": "Several fixed calls pass a bare fixture connection. Preserve these legacy helper semantics; add separate tests for a new actual-Transaction entry."
+    }
+  ],
+  "direct_call_inventory": "direct-callers.json lists all 15 non-test direct fixed() sites found in execution_receipts modules; the three direct test sites above are separate. Shared anchor/footprint/original-companion callers fan out to many Store roots; this is an adoption boundary inventory, not a claim every transitive caller is transaction-qualified.",
+  "closed_candidate": {
+    "entry": "A new storage-internal fixed continuity-record reader must require &rusqlite::Transaction. No runtime Connection/autocommit guess, caller Boolean, source stamp, previous receipt or public proof argument can substitute. Input selectors must be internal exact Anchor/Footprint/Snapshot/Baseline record identities with their existing size classes, not an arbitrary publishing recipe. No helper constructs or applies PreparedCommit.",
+    "implementation_boundary": "Inside inventory only, retain freshly authenticated inventory/descriptor data for the duration of this one fixed-record invocation. No Clone/Serde/Store cache, caller-owned token or proof returned from a stage; only the existing historical AuthenticatedCommandProjection/None result may leave after all fixed checks. The internal function itself owns all stages, and no arbitrary callback can mutate its Transaction between them.",
+    "minimal_work_removed": "Keep both actual original/latest command read+hash/decode stages A/B and the actual projection ownership/content/hash stage C. Only share the inventory recipe SQL-fetch/parse/canonical-hash for an exact same origin. For a normal same-origin present record, three inventory authentications become one. This is deliberately narrower than also removing the second complete command read.",
+    "origin_handling": "A successful command proof requires its saved origin to equal that command through authenticated_attribution. Stage C still reads its own current saved origin. If it differs from the retained origin, run the unchanged full inventory authentication for that origin; do not force equality or treat it as corruption solely to get a cache hit. Continue all binding/ownership comparisons. If latest != expected, preserve the original latest authentication and final mismatch behavior; no early shortcut may hide corrupt latest data.",
+    "budget_semantics": "Retain separate original per-stage ReadBudget objects and their original creation/check order, individual 32 MiB totals and five-second deadlines. Do not collapse them into one stricter combined budget, reset an outer EvidenceReadBudget, or start a replacement scope. The cache may move privately between stages but stage counters/deadlines do not. Existing conservative per-use inventory/binding budget.add charges remain. Preserve the six bounded_text evidence-scope charges from each skipped inventory SQL row using the exact bounded lengths captured on the original authenticated fetch, with charge(0)/final checks on every reused path. Do not replace them with one combined charge that could change the per-row cap. Retained data and any new length metadata are bounded; no uncharged clone/scratch.",
+    "unchanged_external_checks": "All existing charge_private preflight calls, aggregate namespace budget callbacks, fixed result/error ordering, absent-row witnesses, upper HMAC/P/Q/footprint/content checks, per-page stamp checks, selected-key closure and final owner-current checks stay in place.",
+    "wiring_cost": "Current census helpers erase Transaction into Connection and several are shared with publishing, startup, fresh bootstrap and other historical readers. One new helper alone does not reach physical pages. Adoption needs explicit census-only typed entries/variants down to fixed anchor/footprint/content reads, with the general Connection wrappers preserved. A generic executor/context/callback or broad signature sweep is not approved by this proposal. The exact smallest plumbing patch must be designed and independently reviewed if parent selects it after timing evidence."
+  },
+  "corruption_and_absence_matrix": [
+    "Expected command absent with retained command inventory or inventory commit: original stage still errors, never returns None.",
+    "Both original and latest/current absent: preserve the exact projection-inventory witness probe and only then None. This is historical fixed-record absence, not namespace-unused authority.",
+    "Current projection without latest command, latest command without projection, or stray projection inventory: preserve mismatch/retained-evidence rejection.",
+    "Latest revision invalid/tied, different latest command, wrong stored key, malformed original/current JSON or original result: preserve original ordering and error classes wherever skipped identical inventory work cannot affect the result.",
+    "Coherently altered inventory JSON/binding map or original request hash, wrong saved content hash/ownership, changed raw current projection bytes/revision: authenticate and reject as before.",
+    "Projection saved origin differs: retain full independent attribution/binding validation and existing result, not a new same-origin assumption.",
+    "Next call, next page, reopened Store or outside write must perform new inventory authentication. A previous success/stamp/owner does not provide this local proof.",
+    "Original per-stage byte/deadline failure, active scope interruption, and final callback failure must refuse without partial result or new authority."
+  ],
+  "required_checks_if_selected": [
+    "Differential old-vs-new results for present/missing/partial/corrupt fixed records across all eligible private record families, including different-origin current attribution and mixed byte-size limits.",
+    "Bounded counters for the actual inventory proof work: same-origin 3\u21921 while command record hashes and projection binding hashes remain unchanged; different origin has the required independent proof.",
+    "Per-stage local-byte/deadline rejection and outer aggregate/sticky interruption; conservative per-use charges and final check on all successful/None branches.",
+    "Fresh invocation corruption and transaction/page boundary tests; no proof reused after function return.",
+    "Caller-source review demonstrating actual Transaction entry and unchanged general fixed/publishing/startup wrappers; original 20-second navigation assertion remains untouched.",
+    "Run affected storage/census/observation protections and the unchanged original navigation case in the lead native lane. No acceptance from counts alone."
+  ],
+  "remaining_limits": [
+    "No production implementation, Rust compiler, Cargo, runtime probe or deadline/profile change was performed.",
+    "No per-table or inventory-phase time measurement yet establishes this work as the navigation bottleneck. Native152 timing is required before selecting a correction.",
+    "The new helper algorithm is feasible under the stated custody/semantics, but a small safe census-only wiring patch is not yet implemented or qualified. No speedup, resolved deadline or BASE exit is claimed."
+  ]
+}

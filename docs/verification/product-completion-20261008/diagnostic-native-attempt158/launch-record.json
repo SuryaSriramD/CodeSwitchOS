@@ -1,0 +1,25 @@
+{
+  "full157Closed": true,
+  "soleNativeLane": true,
+  "priorChildrenSettled": true,
+  "noSourceIntegrationSince157": true,
+  "runtimeEnvironmentReviewed": true,
+  "binarySha256": "e3c6bfeb649c7af74bfca43060636ff56e8b4a7724eb8335b46c2387dcae4033",
+  "helperSha256": "7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b",
+  "environment": {
+    "PATH": "/Users/suryasriramduvvuri/.cargo/bin:/Applications/ChatGPT.app/Contents/Resources/codex-cli/codex-path:/Users/suryasriramduvvuri/Library/Application Support/DroidDock/Android/sdk/platform-tools:/Users/suryasriramduvvuri/Library/Application Support/DroidDock/Android/sdk/emulator:/Users/suryasriramduvvuri/.local/bin:/opt/homebrew/opt/libpq/bin:/Users/suryasriramduvvuri/.antigravity-ide/antigravity-ide/bin:/Users/suryasriramduvvuri/Library/Android/sdk/emulator:/Users/suryasriramduvvuri/Library/Android/sdk/platform-tools:/opt/homebrew/lib/ruby/gems/4.0.0/bin:/Users/suryasriramduvvuri/.gem/ruby/4.0.0/bin:/opt/homebrew/opt/ruby/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/pkg/env/global/bin:/Library/Apple/usr/bin:/opt/homebrew/bin:/Users/suryasriramduvvuri/.codex/tmp/arg0/codex-arg0NpTWJ4:/Applications/ChatGPT.app/Contents/Resources/codex-cli/codex-path:/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/bin/override:/opt/homebrew/opt/libpq/bin:/Users/suryasriramduvvuri/.antigravity-ide/antigravity-ide/bin:/Users/suryasriramduvvuri/Library/Android/sdk/emulator:/Users/suryasriramduvvuri/Library/Android/sdk/platform-tools:/opt/homebrew/lib/ruby/gems/4.0.0/bin:/Users/suryasriramduvvuri/.gem/ruby/4.0.0/bin:/opt/homebrew/opt/ruby/bin:/Users/suryasriramduvvuri/.docker/bin:/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/bin/fallback:/Applications/ChatGPT.app/Contents/Resources:/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS:/Users/suryasriramduvvuri/.docker/bin",
+    "CARGO_TARGET_DIR": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f",
+    "CARGO_NET_OFFLINE": "true",
+    "CARGO_BUILD_JOBS": "1",
+    "MACOSX_DEPLOYMENT_TARGET": "14.0",
+    "CODESWITCH_RUNNER_TEST_HELPER": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/aarch64-apple-darwin/debug/codeswitch-runner",
+    "CARGO_MANIFEST_DIR": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator",
+    "CARGO_MANIFEST_PATH": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/Cargo.toml"
+  },
+  "settlementEvidence": "target/completion158/lead/prior-lane-settlement.json",
+  "limits": [
+    "Historical full inherited environment was not captured; reviewed native wrapper/fixture required values are reconstructed.",
+    "Prior-child settlement is scoped to the recorded qualification owners and exact native test/helper executable inventory.",
+    "No source integration after157; final sourceStable verified again by diagnostic init."
+  ]
+}

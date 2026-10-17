@@ -52,7 +52,7 @@ fn register(
 ) -> Uuid {
     std::fs::create_dir_all(&path).unwrap();
     let c = s.project_catalog(session).unwrap();
-    s.open_project(
+    s.open_project_fixture(
         session,
         &OpenProjectRequest {
             command_id: Uuid::new_v4().to_string(),
@@ -70,7 +70,7 @@ fn register(
 }
 fn select_project(s: &CoordinatorService, session: &CoreSession, id: Uuid) {
     let c = s.project_catalog(session).unwrap();
-    s.open_project(
+    s.open_project_fixture(
         session,
         &OpenProjectRequest {
             command_id: Uuid::new_v4().to_string(),

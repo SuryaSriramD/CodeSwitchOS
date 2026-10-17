@@ -1,0 +1,32 @@
+{
+  "kind": "loopback166 prepare result",
+  "at": "2026-10-16T13:54:37.073Z",
+  "status": "prepared",
+  "interrupted": false,
+  "build": {
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-runner",
+      "--test",
+      "egress_canary",
+      "--no-run",
+      "--offline",
+      "--locked",
+      "--message-format=json-render-diagnostics"
+    ],
+    "exitCode": 0,
+    "signal": null,
+    "interrupted": false,
+    "logBytes": 57278,
+    "logSha256": "9fa89f913b6d87b501b96cf9c3043ee54cc90f5312b1b6311ceab6b17a7942a5",
+    "complete": true
+  },
+  "sourceSha256": "2c18d180818ccf1bb9f3f4c5d4ee1266b05e386b4d2530976617c795725f2d1d",
+  "sourceIdentitySha256": "47a6ecca2e5ed2fe288dc0cac4036e6faaa2813ae595b7a23eebb633621f86a7",
+  "aliasAttempted": false,
+  "limitation": "Lead must retain actual outer exit and separate build-owner settlement before enabling the window."
+}

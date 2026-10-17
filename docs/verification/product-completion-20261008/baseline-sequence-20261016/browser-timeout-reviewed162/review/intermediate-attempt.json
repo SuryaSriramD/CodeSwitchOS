@@ -1,0 +1,18 @@
+{
+  "kind": "Preserved intermediate review attempt",
+  "command": [
+    "node",
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion162/browser-timeout-review/reproduce-v2.cjs"
+  ],
+  "exitCode": 1,
+  "result": "Expected old owner gap was not reproduced: incomplete was true, contrary to asserted false.",
+  "assertion": {
+    "file": "reproduce-v2.cjs",
+    "line": 28,
+    "actual": true,
+    "expected": false
+  },
+  "limitation": "Author changed source-v2 concurrently to correct this gap before final package pinning. No runtime acceptance, stable input hash or second gap outcome is inferred. This is a reviewer script failure, not a product test failure.",
+  "browserOrProcessLaunch": false,
+  "scriptSha256": "4057612aa9330c80d07cf24d7f74370f05929c3003f9983125d13b4e9a6f63b4"
+}

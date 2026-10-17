@@ -1,0 +1,27 @@
+{
+  "name": "case-06",
+  "test": "native_activity::learning_review::tests::missing_task_with_any_surviving_custody_cannot_acknowledge_as_absent",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::learning_review::tests::missing_task_with_any_surviving_custody_cannot_acknowledge_as_absent",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T12:30:55.126Z",
+  "finishedAt": "2026-10-17T12:30:56.194Z",
+  "durationMs": 1067,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 1383,
+  "logSha256": "513e48dac32356cc80a9aa89ea906dfaf8df34df9a0ea6f9e04d1bfd6dcdc7f4"
+}

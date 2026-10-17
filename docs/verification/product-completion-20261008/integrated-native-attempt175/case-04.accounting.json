@@ -1,0 +1,21 @@
+{
+  "complete": true,
+  "outcome": {
+    "name": "native_activity::learning_review::tests::joined_result_survives_activity_contention_and_exact_resources_are_required_for_ack",
+    "status": "ok",
+    "startLine": 34,
+    "statusLine": 34
+  },
+  "summary": {
+    "line": 36,
+    "status": "ok",
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "measured": 0,
+    "filtered": 1515,
+    "duration": "0.11s"
+  },
+  "diagnostics": [],
+  "rawLogUnmodified": true
+}

@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "startedAt": "2026-10-15T19:25:55.862Z",
+  "sourceSha256": "228145bc858d799e3c3f5498be207836b43d97b99ad456191de18b5b654e24ae",
+  "sourceIdentitySha256": "34052b92bf0b6f2cbaaa12c6a2264b0c952ed018043cfb28063f1667af8537a0",
+  "host": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      2.9970703125,
+      3.95166015625,
+      4.20458984375
+    ],
+    "freeMemoryBytes": 71630848,
+    "totalMemoryBytes": 25769803776
+  },
+  "suites": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "scope": "Read-only Rust formatting verification"
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "scope": "Strict Rust workspace lint checks"
+    },
+    {
+      "name": "msrv",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "+1.88.0",
+        "check",
+        "--workspace",
+        "--all-targets",
+        "--locked"
+      ],
+      "scope": "Actual declared minimum Rust 1.88.0 workspace/all-target compilation; no runtime test or installed qualification"
+    },
+    {
+      "name": "native",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "--workspace",
+        "--no-fail-fast",
+        "--locked",
+        "--",
+        "--test-threads=1"
+      ],
+      "scope": "Serial Rust workspace tests, including desktop; ignored live tests remain unqualified"
+    },
+    {
+      "name": "packaging",
+      "command": [
+        "pnpm",
+        "test:packaging"
+      ],
+      "scope": "Packaging and release evidence unit tests"
+    },
+    {
+      "name": "typecheck",
+      "command": [
+        "pnpm",
+        "typecheck"
+      ],
+      "scope": "Desktop TypeScript type checking"
+    },
+    {
+      "name": "frontend",
+      "command": [
+        "pnpm",
+        "test"
+      ],
+      "scope": "Desktop frontend tests; installed UI is not exercised"
+    },
+    {
+      "name": "ide-services",
+      "command": [
+        "pnpm",
+        "test:ide-services"
+      ],
+      "scope": "Packaged language, task and debugger service fixtures"
+    },
+    {
+      "name": "editor-browser",
+      "command": [
+        "pnpm",
+        "test:editor-browser"
+      ],
+      "scope": "Source browser extension fixtures; installed Tauri assets are separate"
+    },
+    {
+      "name": "build",
+      "command": [
+        "pnpm",
+        "build"
+      ],
+      "scope": "Desktop frontend production build; no signed application is produced"
+    }
+  ],
+  "qualification": "Only completed result files establish an outcome. An interrupted run never implies a pass. Installed, authenticated-provider and public-distribution acceptance are separate."
+}

@@ -1,0 +1,20 @@
+{
+  "subject": "fixed project selection protected source and publisher",
+  "patchSha256": "c175d6dbec6d1f02ef3d05cdc03d331c936cdcf3d5f3498340ba7d84baf8630b",
+  "reviewer": "/root/review_recovery",
+  "method": "independent source review",
+  "findings": [],
+  "verified": [
+    "Actual two initial sources share the frozen protected cut and connection stamp.",
+    "Explicit archive phase adds at most selected/destination sources; protected scans distinguish exact absence from missing locators.",
+    "Fixed recipe allowlist covers catalogue, active selection, leaving archive and four exact learning births.",
+    "Fresh same transaction rechecks source, original Core guard, selected/destination/removed lifecycle observations, Stop and deadline.",
+    "Historical guarded original receipt precedes all fresh-source requirements; damaged retained original never becomes unused.",
+    "Appended existing-active/no-catalogue fixture leaves existing learning missing rather than creating defaults."
+  ],
+  "limitations": [
+    "Typed legacy archivedDigest verification remains in the upper caller.",
+    "Unrelated writes invalidate retained source inspection conservatively.",
+    "Cargo and tests not run; installed acceptance not run."
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "base": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+  "files": [
+    {
+      "path": "apps/desktop/src/DirectConversation.tsx",
+      "baseSha256": "51bc1bc2479d54f06f2c48a14dd55dc55ff0dd7941ba1cfd4d95e86133a9b46d",
+      "sourceSha256": "765ab4e548dbcb13cca67788f5bc119a6467ca2565505553364c547c37d5fa5a"
+    },
+    {
+      "path": "apps/desktop/src/direct-chat-api.ts",
+      "baseSha256": "798075ce048ec74901b779bb5d9bb0fccc3ff77a40c1bfb8be78c65a2b8fc537",
+      "sourceSha256": "3d3137e36c4344b983bd0afd4b7439a83ac12af11534c874e713980b96c3f4a0"
+    },
+    {
+      "path": "apps/desktop/src/direct-chat-owner.ts",
+      "baseSha256": "876d938bc8d49bdf5d12c1f9cec08849dfcd339adab5c05f1b32a8355507a202",
+      "sourceSha256": "d5fe0bcf65a1e35dbf2563cb3c7aa36426ffc3b969c7b3d9e3c282c941d034b5"
+    },
+    {
+      "path": "apps/desktop/src/direct-chat-preparation-api.test.ts",
+      "baseSha256": "e924c8ceee5bd620de5c50319c0829e9506148c95d4bfbec4e1265e050a56084",
+      "sourceSha256": "b20e8b38d26d64fd4f330cd3b3c27f1b7b7e8534c0287902dbb30785e248029f"
+    },
+    {
+      "path": "apps/desktop/src/direct-chat-preparation.ts",
+      "baseSha256": null,
+      "sourceSha256": "1c4289bdd1a21574bf4613288bc8e56f6595dc31a4112469d1badd27b999de3e"
+    },
+    {
+      "path": "apps/desktop/src/direct-chat-retained-preparation.test.ts",
+      "baseSha256": null,
+      "sourceSha256": "d8ca52e46c13d50102a82d1136b6d71cfa677a71d51688cb6a75b030fe702880"
+    }
+  ],
+  "patchSha256": "8753e0c6814b3a99b1bd073a663a70369e590f812f57948f5d35bce2e86d2acc",
+  "qualification": "Source review in progress; tests not yet run."
+}

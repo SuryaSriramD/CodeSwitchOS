@@ -1,0 +1,256 @@
+{
+  "kind": "immutable-four-block-archival-recovery-addendum",
+  "workItem": "BASE-01",
+  "createdAt": "2026-10-17T08:39:01.034121+00:00",
+  "reviewer": "/root/browser_recovery",
+  "priorUnresolvedEightHunkSubsets": {
+    "path": "target/completion173/checkpoint-package-review/recovered-lib-v1/recovery-addendum-v1.json",
+    "sha256": "3869d6537ac48cc8302c24c0cc2c82e76caa7cf7e724a824f2f56797eaee253f"
+  },
+  "scope": "Only16 subsets of exactly4 contiguous +/- edit blocks from the same pinned three-hunk diff; each block indivisible and separated by actual unchanged context. No invented/normalized text, fuzzy apply or history search.",
+  "repositoryPath": "crates/storage/src/lib.rs",
+  "revision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+  "inputs": {
+    "gitBase": "40287145870c6c6d2d2ea70d6453dfe21872f5663cc88f11dce31b2664a7ebb5",
+    "currentSource": "61d188e8bbca455c8e0f6286c78efa974ab87ee44f218019efae4d8b9dba0133",
+    "currentDiff": "0c86cb0b8cdffe4c2f2893787eea14d6e55223554e710f519fb1afa8de137456",
+    "packageManifest": "a1f2fd86a7cce20757ba8b50253a8d20949735d3b88e7b514fb9766f57017d15",
+    "packagePatch": "d178f1bcb2a440563f42adfa0dbc7b3855569990605f9b3c5aac385305208d34"
+  },
+  "commands": [
+    {
+      "command": [
+        "git",
+        "-C",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS",
+        "show",
+        "7a675ffbada4f936dc53d43d6a5a1e86390e9eac:crates/storage/src/lib.rs"
+      ],
+      "exitCode": 0,
+      "stdoutBytes": 49105,
+      "stdoutSha256": "40287145870c6c6d2d2ea70d6453dfe21872f5663cc88f11dce31b2664a7ebb5",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "-C",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS",
+        "diff",
+        "--no-ext-diff",
+        "--no-textconv",
+        "--unified=3",
+        "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+        "--",
+        "crates/storage/src/lib.rs"
+      ],
+      "exitCode": 0,
+      "stdoutBytes": 2095,
+      "stdoutSha256": "0c86cb0b8cdffe4c2f2893787eea14d6e55223554e710f519fb1afa8de137456",
+      "stderr": ""
+    }
+  ],
+  "allInputHashesEqualPriorAttempt": true,
+  "blocks": [
+    {
+      "number": 1,
+      "hunk": 1,
+      "oldStartZeroBased": 26,
+      "removedLines": 0,
+      "addedLines": 1,
+      "exactEditBytesSha256": "de66b20336e146603c7f511a75972be8a7cb6bfd0ce20f06278738062f5eb2e5",
+      "removedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "addedSha256": "253c1591e565ff1664f1741343a0b7b1c11d56a01f9ce241d05f8d30471eb9f0"
+    },
+    {
+      "number": 2,
+      "hunk": 1,
+      "oldStartZeroBased": 27,
+      "removedLines": 1,
+      "addedLines": 2,
+      "exactEditBytesSha256": "f925340f50f238aedead46bd77da2c658cdaab5f41c305714ccd954851f14014",
+      "removedSha256": "0436c0cb934df33ec7efb9a90a528811ef255d6363be1ea978180e41670ce7f1",
+      "addedSha256": "fd3377f9b03a6bef695496e6d3a08e21b0fe708e1c092dbc7ab3b6a0fd620b94"
+    },
+    {
+      "number": 3,
+      "hunk": 2,
+      "oldStartZeroBased": 65,
+      "removedLines": 0,
+      "addedLines": 3,
+      "exactEditBytesSha256": "22e791d1c6d742e6a4202982695c917c595d726dc7e72e1d641986263c4303f7",
+      "removedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "addedSha256": "06f97e4d3c0be4d49d396d546014bb22465f66a910588805a8ac0e15ce969910"
+    },
+    {
+      "number": 4,
+      "hunk": 3,
+      "oldStartZeroBased": 104,
+      "removedLines": 2,
+      "addedLines": 2,
+      "exactEditBytesSha256": "d11b914de52645086c540ad653040d45e683bc7ce76aca05218d1a124c21d3cb",
+      "removedSha256": "639f7b3ee5608281996bf3357396640c349189f27470439380260ded61a989ec",
+      "addedSha256": "55376e7d8c14200819e61552837b3dc9835cdb5b5eb48088eeb14113693f8f59"
+    }
+  ],
+  "fullFourBlockReconstructionEqualsCurrent": true,
+  "comparisons": [
+    {
+      "selectedIndivisibleBlocks": [],
+      "bytes": 49105,
+      "sha256": "40287145870c6c6d2d2ea70d6453dfe21872f5663cc88f11dce31b2664a7ebb5",
+      "matchesDeclaredBase": false
+    },
+    {
+      "selectedIndivisibleBlocks": [
+        1
+      ],
+      "bytes": 49201,
+      "sha256": "725f0cfe55361e319f7bb5d767b3972360c0ac1369097d51b68a2582f79a0ff2",
+      "matchesDeclaredBase": false
+    },
+    {
+      "selectedIndivisibleBlocks": [
+        2
+      ],
+      "bytes": 49170,
+      "sha256": "31ad75afd8063cb094364f4bcacb186a4622df7a79fa2c74b58fc0e581a96bbd",
+      "matchesDeclaredBase": false
+    },
+    {
+      "selectedIndivisibleBlocks": [
+        1,
+        2
+      ],
+      "bytes": 49266,
+      "sha256": "ba2e607abe28c3d22860d422c97b38a84517f1f6b17dd4135fe35a4b4cc405cc",
+      "matchesDeclaredBase": false
+    },
+    {
+      "selectedIndivisibleBlocks": [
+        3
+      ],
+      "bytes": 49250,
+      "sha256": "12bfd209e359e32333175dd0f64803906324b6fdb1f8187c1937fc4beb37eb21",
+      "matchesDeclaredBase": false
+    },
+    {
+      "selectedIndivisibleBlocks": [
+        1,
+        3
+      ],
+      "bytes": 49346,
+      "sha256": "2a05a3f305f63be3152adfcb65c9687576e158d38ed232498d9d588fbc3e1354",
+      "matchesDeclaredBase": false
+    },
+    {
+      "selectedIndivisibleBlocks": [
+        2,
+        3
+      ],
+      "bytes": 49315,
+      "sha256": "8e8076b243ca7e86bd421edab6db3e222115621ed7fd37dfca49e968846c20a8",
+      "matchesDeclaredBase": false
+    },
+    {
+      "selectedIndivisibleBlocks": [
+        1,
+        2,
+        3
+      ],
+      "bytes": 49411,
+      "sha256": "a7b86bbf80e790982aec942f21f803b5967617a09d4829e326d0d95c8b89d804",
+      "matchesDeclaredBase": false
+    },
+    {
+      "selectedIndivisibleBlocks": [
+        4
+      ],
+      "bytes": 49147,
+      "sha256": "eda950a5744ae34c904eeb9063b032790bc7007cdb1a7d41cdd63ccb5063e3cc",
+      "matchesDeclaredBase": false
+    },
+    {
+      "selectedIndivisibleBlocks": [
+        1,
+        4
+      ],
+      "bytes": 49243,
+      "sha256": "f37be1f2680b6c9ce4022b76eb2cfbf3b2c5d62e242aa2c92bfcdfe1b2b6cb18",
+      "matchesDeclaredBase": false
+    },
+    {
+      "selectedIndivisibleBlocks": [
+        2,
+        4
+      ],
+      "bytes": 49212,
+      "sha256": "6355126475a28fe7225ffeedc8125f574feb44bf7da475293580b6bb8024c057",
+      "matchesDeclaredBase": false
+    },
+    {
+      "selectedIndivisibleBlocks": [
+        1,
+        2,
+        4
+      ],
+      "bytes": 49308,
+      "sha256": "720607bc1d1c1287c6627c46aa85258004c25d7fc4339c1c42b5575911482075",
+      "matchesDeclaredBase": false
+    },
+    {
+      "selectedIndivisibleBlocks": [
+        3,
+        4
+      ],
+      "bytes": 49292,
+      "sha256": "f33343b9c0a92f596910f1cc83564df8dee8c43d971246544f9fb1c5aee25821",
+      "matchesDeclaredBase": false
+    },
+    {
+      "selectedIndivisibleBlocks": [
+        1,
+        3,
+        4
+      ],
+      "bytes": 49388,
+      "sha256": "1bf54313dfd602bb36fb54d2293efc0adad0bcc10cd8651a8d2c21641e4ae0f2",
+      "matchesDeclaredBase": false
+    },
+    {
+      "selectedIndivisibleBlocks": [
+        2,
+        3,
+        4
+      ],
+      "bytes": 49357,
+      "sha256": "1178f2560288cb56d17daa7df4abbf47b7f7a460f94fd812070430e8c4a95625",
+      "matchesDeclaredBase": false
+    },
+    {
+      "selectedIndivisibleBlocks": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "bytes": 49453,
+      "sha256": "61d188e8bbca455c8e0f6286c78efa974ab87ee44f218019efae4d8b9dba0133",
+      "matchesDeclaredBase": false
+    }
+  ],
+  "uniqueMatches": 0,
+  "declaredBaseSha256": "65d8f8f9e580ad00325e40d0b6ea600bc0bf4a00ca32108da1bf2bc3ced023d7",
+  "declaredAfterSha256": "ea3ccdf0989cf4eff5ce855bcc92a198485e930080ba7795521f5999b44da355",
+  "rootAndPackageInputsUnchanged": true,
+  "savedImages": [],
+  "status": "unresolved-no-unique-match",
+  "remainingDeclaredSourceImageGaps": 1,
+  "limits": [
+    "Original two parked patches/manifests and both earlier recovery manifests are untouched. This is additive archival evidence only.",
+    "All13 declared after-images are recovered only if combined with the earlier12 verified images; this addendum stores the final pair, not a complete checkpoint or independent backup.",
+    "No feature behavior/applicability review, compilation, native execution, package activation, source/Git/index/Progress change or host mutation.",
+    "Original modes/timestamps/xattrs are not reconstructed; saved modes are recovery-container observations.",
+    "Root owns dated preservation and Progress recording; later-phase packages remain parked."
+  ]
+}

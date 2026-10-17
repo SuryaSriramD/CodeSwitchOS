@@ -1,6 +1,6 @@
 # CodeSwitchOS project context
 
-Imported on 15 September 2026 from the complete PRD and TRD, including their tables and comments. The source DOCX documents remain unchanged. Later user decisions supersede conflicting original requirements; current implementation and acceptance live in [PRODUCT_TRACKER.md](PRODUCT_TRACKER.md).
+Imported on 15 September 2026 from the complete PRD and TRD, including their tables and comments. The source DOCX documents remain unchanged. Later user decisions supersede conflicting original requirements; current implementation and acceptance live in [Progress.md](Progress.md).
 
 ## Current project context · 26 September 2026
 
@@ -24,9 +24,9 @@ The sections below preserve the original specification baseline and dated clarif
 
 ## Product intent
 
-**Authoritative correction, 26 September 2026:** independent conversations and optional additional agents share project context through native scheduling, brief delivery and receipts. No permanent supervisor is required. Parallel agents controls additional task proposals only; it does not turn shared awareness off. Preserve original identities, frozen working-copy baselines, explicit dependencies and reviewed integration. The active [implementation plan](IMPLEMENTATION_PLAN.md) and [tracker](PRODUCT_TRACKER.md) govern this architecture.
+**Authoritative correction, 26 September 2026:** independent conversations and optional additional agents share project context through native scheduling, brief delivery and receipts. No permanent supervisor is required. Parallel agents controls additional task proposals only; it does not turn shared awareness off. Preserve original identities, frozen working-copy baselines, explicit dependencies and reviewed integration. The active [implementation plan](Progress.md#delivery-phases) and [tracker](Progress.md) govern this architecture.
 
-**Latest correction, 25 September 2026:** integrate IDE features into the existing CodeSwitchOS app. Keep the React/Tauri shell, current application identity, conversations and data store. The separate Code-OSS application was an assistant misinterpretation; it is not the approved product direction. The requested feature scope remains editor, search, terminal, Source Control, graph/worktrees, compatible plugins and flexible multi-agent orchestration. Open VSX remains excluded. [PRODUCT_TRACKER.md](PRODUCT_TRACKER.md) records this correction, reusable work and the remaining in-app integrations; [integration design](docs/ide-product-direction.md) explains the boundaries.
+**Latest correction, 25 September 2026:** integrate IDE features into the existing CodeSwitchOS app. Keep the React/Tauri shell, current application identity, conversations and data store. The separate Code-OSS application was an assistant misinterpretation; it is not the approved product direction. The requested feature scope remains editor, search, terminal, Source Control, graph/worktrees, compatible plugins and flexible multi-agent orchestration. Open VSX remains excluded. [Progress.md](Progress.md) records this correction, reusable work and the remaining in-app integrations; [integration design](docs/ide-product-direction.md) explains the boundaries.
 
 CodeSwitchOS is a local-first agentic coding tool for developers using Claude Code and Codex through their existing subscriptions and supported official runtimes. A developer opens a project, chooses a provider, and codes through a conversation: the agent reads and edits code, runs permitted commands, explains results, and responds to follow-up requests. The product preserves project context when the developer resumes work or continues with another provider.
 
@@ -212,7 +212,7 @@ Sources: PRD §§5, 7–8; TRD §§2, 4, 6, 10.
 
 ## Working baseline for subsequent tasks
 
-Use the original documents, latest user clarifications and this summary together. Separate required behavior, proposed architecture, open decisions, and demonstrated implementation. The repository was specifications-only at import; current code and remaining work are recorded in [implementation status](docs/IMPLEMENTATION_STATUS.md). Before implementing provider-dependent behavior, validate current official protocols and applicable integration conditions, and record supported versions and evidence.
+Use the original documents, latest user clarifications and this summary together. Separate required behavior, proposed architecture, open decisions, and demonstrated implementation. The repository was specifications-only at import; current code and remaining work are recorded in [implementation status](Progress.md#current-completion-baseline). Before implementing provider-dependent behavior, validate current official protocols and applicable integration conditions, and record supported versions and evidence.
 
 ## Architecture design
 
@@ -236,7 +236,7 @@ Earlier scope interpretation and design defaults, retained as reference rather t
 - Persist tasks, observed actions, blockers, decisions, artifacts, supervisor instructions and delivery evidence outside model context windows. Workers receive relevant updates at supported boundaries, with freshness and receipt states.
 - Encryption, Keychain integration, tested backup recovery, and strict unknown-charge admission remain beta requirements. Supervisor and native-child inference follow the same policy as workers.
 
-[MULTI_AGENT_CONTEXT.md](MULTI_AGENT_CONTEXT.md) defines coordination and integration. [SUPERVISOR_ARCHITECTURE.md](SUPERVISOR_ARCHITECTURE.md) defines the hierarchy and supervisor loop. [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) is the current delivery plan and supersedes the earlier VM-first conversational plan.
+[MULTI_AGENT_CONTEXT.md](MULTI_AGENT_CONTEXT.md) defines coordination and integration. [SUPERVISOR_ARCHITECTURE.md](SUPERVISOR_ARCHITECTURE.md) defines the hierarchy and supervisor loop. [Progress.md](Progress.md#delivery-phases) is the current delivery plan and supersedes the earlier VM-first conversational plan.
 
 ## Current implementation priority: developer coding workflow
 

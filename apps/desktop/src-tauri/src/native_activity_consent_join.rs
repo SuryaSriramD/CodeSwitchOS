@@ -90,12 +90,20 @@ pub(super) fn retain_observer<T: Send + 'static>(slot: &mut Slot<T>) -> Result<(
     Ok(())
 }
 pub(super) fn observe<T: Send + 'static>(slot: &mut Slot<T>) -> Result<()> {
+    observe_with_context(slot, &mut Context::from_waker(Waker::noop()))
+}
+/// Registers the waiting adapter with the actual async observer. The legacy
+/// finished hint only retains an observer; completion still requires real join.
+/// This never joins an OS thread on the caller.
+pub(super) fn observe_with_context<T: Send + 'static>(
+    slot: &mut Slot<T>,
+    context: &mut Context<'_>,
+) -> Result<()> {
     if slot.join.is_none() && slot.handle.as_ref().is_some_and(JoinHandle::is_finished) {
         retain_observer(slot)?;
     }
     if let Some(observer) = slot.observer.as_mut() {
-        let mut context = Context::from_waker(Waker::noop());
-        if let Poll::Ready(result) = Pin::new(observer).poll(&mut context) {
+        if let Poll::Ready(result) = Pin::new(observer).poll(context) {
             slot.observer = None;
             slot.observer_complete = true;
             slot.observer_failed = result.is_err();

@@ -1,0 +1,26 @@
+{
+  "name": "format",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "fmt",
+    "--all",
+    "--",
+    "--check"
+  ],
+  "scope": "Read-only Rust formatting verification",
+  "startedAt": "2026-10-17T07:25:18.303Z",
+  "host": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      2.0517578125,
+      2.54052734375,
+      3.02392578125
+    ],
+    "freeMemoryBytes": 147685376,
+    "totalMemoryBytes": 25769803776
+  }
+}

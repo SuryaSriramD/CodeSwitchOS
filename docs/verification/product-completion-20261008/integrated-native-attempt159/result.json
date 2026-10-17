@@ -1,0 +1,255 @@
+{
+  "scope": "Active step1 BASE-03: one-file concurrency fixture correction. Five exact supervisor decision concurrency, identity, account/policy, restart and corruption cases; original assertions/deadlines retained. Other current baseline failures, endpoint/full candidate/installed gates remain open.",
+  "status": "passed",
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-16T10:35:29.909Z",
+      "finishedAt": "2026-10-16T10:36:01.293Z",
+      "durationMs": 31382,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--keep-going",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "startedAt": "2026-10-16T10:36:01.326Z",
+      "finishedAt": "2026-10-16T10:36:58.415Z",
+      "durationMs": 57089,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "00bb4361342aea8b57a6c02e5d428decc84e5b2a0c4bbb637d395808386915ef",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "minimum-rust",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "+1.88.0",
+        "check",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked"
+      ],
+      "startedAt": "2026-10-16T10:37:01.991Z",
+      "finishedAt": "2026-10-16T10:38:11.418Z",
+      "durationMs": 69426,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "8e2eedf656c3161611cc70544c4d696c5774d6e346ceed76bf05722ea154ac60",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "supervisor-1",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T10:38:11.445Z",
+      "finishedAt": "2026-10-16T10:39:44.484Z",
+      "durationMs": 93053,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "db9c34bbddba1751289f0d04eb2c88f648e836906530504488b04f454dc74392",
+      "filterCoverage": [
+        {
+          "filter": "supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record",
+          "selected": 1
+        }
+      ],
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "supervisor-2",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "supervisor_instructions::tests::exact_retry_preserves_original_receipt_and_successful_action_is_single_use",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T10:39:44.543Z",
+      "finishedAt": "2026-10-16T10:39:49.587Z",
+      "durationMs": 5043,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "eb41925200580bf747dfa8cb674e039de69f0a310e4a125d2394cea790bed144",
+      "filterCoverage": [
+        {
+          "filter": "supervisor_instructions::tests::exact_retry_preserves_original_receipt_and_successful_action_is_single_use",
+          "selected": 1
+        }
+      ],
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "supervisor-3",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "supervisor_instructions::tests::changing_account_or_policy_after_review_fences_new_proposals",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T10:39:49.592Z",
+      "finishedAt": "2026-10-16T10:39:59.725Z",
+      "durationMs": 10132,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "3cf74548112142fb65645ea8d59e0cc8ca39861f902dca075d03342918e21b7b",
+      "filterCoverage": [
+        {
+          "filter": "supervisor_instructions::tests::changing_account_or_policy_after_review_fences_new_proposals",
+          "selected": 1
+        }
+      ],
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "supervisor-4",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "supervisor_instructions::tests::encrypted_reopen_keeps_history_but_new_core_cannot_reuse_source_authority",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T10:39:59.730Z",
+      "finishedAt": "2026-10-16T10:40:02.498Z",
+      "durationMs": 2767,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "5178554110eb37bd5835a53eabe8313cf881af9ebc6f1280962770a9a716abe5",
+      "filterCoverage": [
+        {
+          "filter": "supervisor_instructions::tests::encrypted_reopen_keeps_history_but_new_core_cannot_reuse_source_authority",
+          "selected": 1
+        }
+      ],
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "supervisor-5",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "supervisor_instructions::tests::overwritten_decision_instruction_and_progress_projections_fail_authentication",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-16T10:40:02.508Z",
+      "finishedAt": "2026-10-16T10:40:09.822Z",
+      "durationMs": 7314,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "6da049c9cc516bf60c5e3d8c5d9b91e43443e2749fbb2ffdfa5bc0acae65adaf",
+      "filterCoverage": [
+        {
+          "filter": "supervisor_instructions::tests::overwritten_decision_instruction_and_progress_projections_fail_authentication",
+          "selected": 1
+        }
+      ],
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    }
+  ],
+  "notRun": []
+}

@@ -1,0 +1,219 @@
+{
+  "schema": 1,
+  "observedAt": "2026-10-17T10:16:34.706757+00:00",
+  "workItem": "BASE-03",
+  "kind": "Eight original167 failures compared with completed172 orchestrator target",
+  "version": 4,
+  "qualificationAccepted": false,
+  "finalSourceOrOwnerSettlementVerified": false,
+  "priorObservations": [
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate172/original167-controls-observation.json",
+      "sha256": "19a4cd51ef5d2c21cbfcfec99b8d1cc8d24501f5fbd965c88b520cc5b2b8c630",
+      "prefixVerifiedUnchanged": true
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate172/original167-controls-observation-v2.json",
+      "sha256": "4de79fc72e51731c9a4596e2f2e209bc4ce2039f8bcbab4f78f99aa3861645c6",
+      "prefixVerifiedUnchanged": true
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate172/original167-controls-observation-v3.json",
+      "sha256": "e44bc3b07756b44b9dc049fbe605778d08a07220fcc2be094e361af504acfebe",
+      "prefixVerifiedUnchanged": true
+    }
+  ],
+  "completedTarget": {
+    "path": "docs/verification/product-completion-20261008/baseline-candidate172/orchestrator-target-accounting.json",
+    "bytes": 15723,
+    "sha256": "501ccde6c669f248439789789e5d5edc134b184059ed5b815a7ecf30a952e7e4"
+  },
+  "currentEvidence": {
+    "path": "docs/verification/product-completion-20261008/baseline-candidate172/native.log",
+    "startLine": 1593,
+    "endLine": 4350,
+    "startByteOffset": 188824,
+    "endByteOffsetExclusive": 526766,
+    "prefixBytes": 526766,
+    "prefixSha256": "7e7750c36cf8a6a07456cf679cfa6363a76f5cff8c50c9aad643b6586266c31d",
+    "prefixRecheckedUnchanged": true,
+    "fullNativeCommandTerminalKnown": false
+  },
+  "counts": {
+    "selected": 8,
+    "passed": 8,
+    "failed": 0,
+    "ignored": 0,
+    "absentPending": 0
+  },
+  "cases": [
+    {
+      "name": "supervisor_instructions::tests::accepted_failed_review_is_explicitly_reselected_after_delivery_and_decided_once",
+      "original167": {
+        "name": "supervisor_instructions::tests::accepted_failed_review_is_explicitly_reselected_after_delivery_and_decided_once",
+        "status": "FAILED",
+        "startLine": 2180,
+        "statusLine": 2180,
+        "diagnosticLines": []
+      },
+      "current172": {
+        "name": "supervisor_instructions::tests::accepted_failed_review_is_explicitly_reselected_after_delivery_and_decided_once",
+        "startLine": 3752,
+        "sectionStartLine": 2160,
+        "diagnosticLines": [],
+        "status": "ok",
+        "statusLine": 3752,
+        "sectionStatusLine": 2160
+      }
+    },
+    {
+      "name": "supervisor_instructions::tests::exact_retry_preserves_original_receipt_and_successful_action_is_single_use",
+      "original167": {
+        "name": "supervisor_instructions::tests::exact_retry_preserves_original_receipt_and_successful_action_is_single_use",
+        "status": "FAILED",
+        "startLine": 2184,
+        "statusLine": 2184,
+        "diagnosticLines": []
+      },
+      "current172": {
+        "name": "supervisor_instructions::tests::exact_retry_preserves_original_receipt_and_successful_action_is_single_use",
+        "startLine": 3756,
+        "sectionStartLine": 2164,
+        "diagnosticLines": [],
+        "status": "ok",
+        "statusLine": 3756,
+        "sectionStatusLine": 2164
+      }
+    },
+    {
+      "name": "supervisor_instructions::tests::large_decided_backlog_advances_in_bounded_bookkeeping_without_model_decisions",
+      "original167": {
+        "name": "supervisor_instructions::tests::large_decided_backlog_advances_in_bounded_bookkeeping_without_model_decisions",
+        "status": "FAILED",
+        "startLine": 2186,
+        "statusLine": 2186,
+        "diagnosticLines": []
+      },
+      "current172": {
+        "name": "supervisor_instructions::tests::large_decided_backlog_advances_in_bounded_bookkeeping_without_model_decisions",
+        "startLine": 3758,
+        "sectionStartLine": 2166,
+        "diagnosticLines": [],
+        "status": "ok",
+        "statusLine": 3758,
+        "sectionStatusLine": 2166
+      }
+    },
+    {
+      "name": "supervisor_instructions_desktop::tests::nested_summary_string_and_evidence_bounds_are_independent",
+      "original167": {
+        "name": "supervisor_instructions_desktop::tests::nested_summary_string_and_evidence_bounds_are_independent",
+        "status": "FAILED",
+        "startLine": 2195,
+        "statusLine": 2195,
+        "diagnosticLines": []
+      },
+      "current172": {
+        "name": "supervisor_instructions_desktop::tests::nested_summary_string_and_evidence_bounds_are_independent",
+        "startLine": 3767,
+        "sectionStartLine": 2175,
+        "diagnosticLines": [],
+        "status": "ok",
+        "statusLine": 3767,
+        "sectionStatusLine": 2175
+      }
+    },
+    {
+      "name": "supervisor_instructions_desktop::tests::pagination_authenticates_fixed_bounds_target_and_current_progress",
+      "original167": {
+        "name": "supervisor_instructions_desktop::tests::pagination_authenticates_fixed_bounds_target_and_current_progress",
+        "status": "FAILED",
+        "startLine": 2197,
+        "statusLine": 2197,
+        "diagnosticLines": []
+      },
+      "current172": {
+        "name": "supervisor_instructions_desktop::tests::pagination_authenticates_fixed_bounds_target_and_current_progress",
+        "startLine": 3769,
+        "sectionStartLine": 2177,
+        "diagnosticLines": [],
+        "status": "ok",
+        "statusLine": 3769,
+        "sectionStatusLine": 2177
+      }
+    },
+    {
+      "name": "worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation",
+      "original167": {
+        "name": "worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation",
+        "status": "FAILED",
+        "startLine": 2414,
+        "statusLine": 2414,
+        "diagnosticLines": []
+      },
+      "current172": {
+        "name": "worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation",
+        "startLine": 3990,
+        "sectionStartLine": 2398,
+        "diagnosticLines": [],
+        "status": "ok",
+        "statusLine": 3990,
+        "sectionStatusLine": 2398
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming",
+      "original167": {
+        "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming",
+        "status": "FAILED",
+        "startLine": 2467,
+        "statusLine": 2467,
+        "diagnosticLines": []
+      },
+      "current172": {
+        "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming",
+        "startLine": 4043,
+        "sectionStartLine": 2451,
+        "diagnosticLines": [],
+        "status": "ok",
+        "statusLine": 4043,
+        "sectionStatusLine": 2451
+      }
+    },
+    {
+      "name": "workspace_jobs::recovery_desktop::tests::old_scope_cannot_use_historical_fast_path_and_fresh_core_can_inspect",
+      "original167": {
+        "name": "workspace_jobs::recovery_desktop::tests::old_scope_cannot_use_historical_fast_path_and_fresh_core_can_inspect",
+        "status": "FAILED",
+        "startLine": 2717,
+        "statusLine": 2717,
+        "diagnosticLines": []
+      },
+      "current172": {
+        "name": "workspace_jobs::recovery_desktop::tests::old_scope_cannot_use_historical_fast_path_and_fresh_core_can_inspect",
+        "startLine": 4295,
+        "sectionStartLine": 2703,
+        "diagnosticLines": [],
+        "status": "ok",
+        "statusLine": 4295,
+        "sectionStatusLine": 2703
+      }
+    }
+  ],
+  "originalEvidence": {
+    "docs/verification/product-completion-20261008/integrated-native-attempt167/selected-tests.json": {
+      "bytes": 289824,
+      "sha256": "782b77f9d1182db34ce09d1df3c3826109be11950c5792863c617e08ea5bb62b"
+    },
+    "docs/verification/product-completion-20261008/integrated-native-attempt167/settlement.json": {
+      "bytes": 5316,
+      "sha256": "41fe5de6afdf408d4e8f22f8910a823c03a6d59e1f391a54c7b27e418c021ef9"
+    }
+  },
+  "limitations": [
+    "Only the completed orchestrator unit target is accounted. The native workspace command, later suites, final source and descendants are not settled by this observation.",
+    "No final172 accounting module or prior helper was executed. Strict fixed grammar was applied only to the preserved target section; unknown lines are explicit issues.",
+    "Ignored cases remain unqualified. Individual prior-failure passes do not diagnose original167 failure causes or accept the full candidate.",
+    "No compiler/test/process/host action, source/Progress edit or additional native lane."
+  ]
+}

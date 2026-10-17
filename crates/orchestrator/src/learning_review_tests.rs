@@ -60,6 +60,21 @@ impl Fixture {
             )
             .unwrap();
         let gate = self.service.store.dispatch_guard().unwrap();
+        let mut lifecycle = self
+            .service
+            .store
+            .prepare_native_project_lifecycle_inspection_with_dispatch(&gate, self.project)
+            .unwrap();
+        for _ in 0..1000 {
+            if lifecycle.progress().complete {
+                break;
+            }
+            self.service
+                .store
+                .advance_native_project_lifecycle_inspection_with_dispatch(&gate, &mut lifecycle)
+                .unwrap();
+        }
+        assert!(lifecycle.progress().complete);
         let mut owner = self
             .service
             .store
@@ -438,7 +453,60 @@ fn original_native_terminal_observation_produces_only_an_opted_in_queue_job() {
             .append_native_launcher_observation(&f.core, &terminal)
             .unwrap();
         assert_eq!(receipt.revision, 2);
-        let page = f.page(0, None, 16);
+        assert!(
+            f.page(0, None, 16).jobs.is_empty(),
+            "process persistence must not synchronously prepare optional reviews"
+        );
+        // Drive the actual retained preparation owner separately from process
+        // persistence. Both the opted-in and disabled paths keep the same pin.
+        let Fixture {
+            dir: _dir,
+            _application_lock,
+            service,
+            core,
+            project,
+            blobs: _blobs,
+        } = f;
+        let service = std::sync::Arc::new(service);
+        let core = std::sync::Arc::new(core);
+        let mut preparation = LearningReviewEnqueuePreparation::begin(
+            std::sync::Arc::clone(&service),
+            std::sync::Arc::clone(&core),
+            crate::native_process_evidence_query::NativeProcessEvidenceRef {
+                project_id: receipt.project_id,
+                process_run_id: receipt.process_run_id,
+                command_id: receipt.command_id,
+                project_sequence: receipt.project_sequence,
+                revision: receipt.revision,
+                event_id: receipt.event_id,
+                request_digest: receipt.request_digest.clone(),
+            },
+            std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)),
+            std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)),
+            std::time::Instant::now() + std::time::Duration::from_secs(REVIEW_DEADLINE_SECONDS),
+        )
+        .unwrap();
+        for _ in 0..1000 {
+            if preparation.ready() {
+                break;
+            }
+            preparation.advance().unwrap();
+        }
+        assert!(preparation.ready(), "actual source pages must complete");
+        let prepared = preparation.finish().unwrap();
+        assert_eq!(prepared.original.is_some(), enabled);
+        assert!(!prepared.execution_available);
+        let page = service
+            .learning_review_queue(
+                &core,
+                &ReviewQueueRequest {
+                    project,
+                    after: 0,
+                    upper_bound: None,
+                    limit: 16,
+                },
+            )
+            .unwrap();
         assert_eq!(page.jobs.len(), usize::from(enabled));
         if enabled {
             let job = &page.jobs[0];

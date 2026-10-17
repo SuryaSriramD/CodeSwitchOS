@@ -1,0 +1,39 @@
+--- a/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs
++++ b/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs
+@@ -130,8 +130,34 @@
+         entered.send(()).unwrap();
+         continued.recv().unwrap();
+     }));
+-    task.start(Stage::Prepare, None).unwrap();
+-    waiting.recv_timeout(Duration::from_secs(5)).unwrap();
++    // Retained grant preview work can briefly own the activity ledger. Retry
++    // only an unattempted original, sharing the worker's five-second entry bound.
++    let entry_deadline = Instant::now() + Duration::from_secs(5);
++    loop {
++        assert!(
++            Instant::now() < entry_deadline,
++            "original start stayed unavailable"
++        );
++        match task.start(Stage::Prepare, None) {
++            Ok(()) => break,
++            Err(_) => {
++                let workers = task.workers.lock().unwrap();
++                assert!(!workers.prepare.attempted);
++                assert!(workers.prepare.handle.is_none());
++                assert!(workers.prepare.observer.is_none());
++                assert!(!task.control.stopped());
++                drop(workers);
++                std::thread::sleep(Duration::from_millis(2));
++            }
++        }
++    }
++    waiting
++        .recv_timeout(entry_deadline.saturating_duration_since(Instant::now()))
++        .unwrap();
++    assert!(
++        Instant::now() < entry_deadline,
++        "original worker entry exceeded its five-second bound"
++    );
+     {
+         let workers = task.workers.lock().unwrap();
+         assert!(workers.prepare.handle.is_some() || workers.prepare.joining);

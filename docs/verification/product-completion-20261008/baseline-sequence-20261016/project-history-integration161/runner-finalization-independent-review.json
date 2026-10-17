@@ -1,0 +1,84 @@
+{
+  "kind": "Independent source-only review of native161 final-result publication correction",
+  "createdAtUtc": "2026-10-16T11:34:15.008912+00:00",
+  "reviewer": "/root/startup_recovery",
+  "workItem": "BASE-03",
+  "verdict": "R1 identified asynchronous publication window is corrected. No blocking source finding for the bounded v2 runner; activation and runtime acceptance remain lead-controlled.",
+  "reviewedFiles": [
+    {
+      "path": "target/completion161/predecessor-retry2/native161.mjs",
+      "bytes": 26136,
+      "sha256": "81e3d01ef308c6fef51bdf34fab6aa278e6becf615c1be541dcf442b3b2627e2"
+    },
+    {
+      "path": "target/completion161/independent-runner-review/native161-v2.mjs",
+      "bytes": 26221,
+      "sha256": "2bfebed09feebf9553af7030a7942c609ade66d8ece48e6bc4fec5cef5851a4d"
+    },
+    {
+      "path": "target/completion161/independent-runner-review/configuration-v2.json",
+      "bytes": 9803,
+      "sha256": "fa4dc79e19f1cc05e0c4c00c3a5a1774cebdec0da08d3a609492f5f1545dd50f"
+    },
+    {
+      "path": "target/completion161/independent-runner-review/runner-v1-to-v2.patch",
+      "bytes": 1201,
+      "sha256": "c50287ce7e831d1ed8b76677ca05e598fa82fea15009c518ae1ada1f79f85930"
+    },
+    {
+      "path": "target/completion161/independent-runner-review/v2-checks.json",
+      "bytes": 1325,
+      "sha256": "44743f616afbed9c69a0ed35d0c2042492e7ad93efb75f4ce3865934a8cdbec0"
+    },
+    {
+      "path": "target/completion161/independent-runner-review/review-v1.json",
+      "bytes": 19435,
+      "sha256": "0f6e965929b9fef1a443a178f93510ce78435a4b63aa86afebcac66e0ef06d9d"
+    }
+  ],
+  "independentVerification": {
+    "allDeclaredHashesRecomputed": true,
+    "exactInverseTwoEditReconstruction": true,
+    "originalPinnedPreparationManifestFilesUnchanged": true,
+    "configurationUnchangedAndInlineExact": true,
+    "launchEnabled": false,
+    "exactCases": 23,
+    "commands": 26,
+    "historyDeltaFiles": 8,
+    "noAwaitFromFinalResultConstructionThroughWriteExitAssignmentAndListenerRemoval": true,
+    "exclusiveWriteAnd0600ModePreserved": true,
+    "runtimeExecution": false,
+    "sourceSnapshots": 0,
+    "cargo": 0,
+    "nativeOrBrowserTests": 0,
+    "processProbes": 0,
+    "rootSourceOrProgressEdits": 0
+  },
+  "findingResolution": [
+    "V1 built a result from controller.signal.aborted, then yielded during final writeNew. The installed stop callback could observe an abort during that await while the frozen result and subsequent zero exit code still represented a pass.",
+    "V2 adds only the named node:fs writeFileSync import and replaces that final awaited call with synchronous exclusive result publication. Result construction, publication, exitCode assignment and listener removal now form one uninterrupted JavaScript turn; the identified callback-after-status-before-zero-exit await window is absent.",
+    "Aborts observed in earlier command, source capture or per-command finalization waits remain sticky and participate in final status. Their handlers and every earlier failure path are unchanged.",
+    "Exclusive final write failure throws and cannot execute the subsequent passed exit assignment. A missing/partial final result or abnormal wrapper termination remains nonaccepting. This is not an atomic-filesystem or power-loss durability proof."
+  ],
+  "preservedGuardReview": [
+    "Disabled-before-output gate and exact retry2 predecessor/harness binding remain unchanged.",
+    "Prior complete27-case ACK pass, actual settlement-evidence digest, internal Cargo target, offline/locked policy and six lead prerequisites are unchanged.",
+    "Exact eight-file history delta, base/after hashes and bytes, existing modes, three new0700 files and exact Git/dependency/toolchain checks remain unchanged.",
+    "Format/strict all-target Clippy/actual Rust1.88 plus23 serialized exact lib tests remain unchanged; nonempty exact name and summary checks still reject missing, repeated, failed or ignored cases.",
+    "Source drift invalidates earlier passes; first failed/incomplete command prevents later commands. Missing attempted outcome stays incomplete, untouched commands stay not-run.",
+    "The active-native fence remains retained; neither wrapper completion nor final-result publication releases descendant uncertainty."
+  ],
+  "mandatoryTerminalAcceptance": [
+    "Do not accept or start another increment when result.json first appears. Wait for the actual owning wrapper/session completion.",
+    "Require a complete parseable passed result, all exact command/log/source checks, normal observed terminal exit0 with no signal or known interruption/recovery, and separately recorded native-owner settlement.",
+    "A known stop, forced recovery, abnormal/missing terminal outcome, drive loss or unresolved owner overrides a passed file; retain the original file and record the separate incomplete/uncertain terminal outcome rather than silently rewriting acceptance.",
+    "Synchronous publication does not prove that no OS signal or machine interruption occurred. Signal delivery or event-loop callback scheduling outside this synchronous region is not certified by this source review; the separate terminal and owner evidence remains necessary.",
+    "A filesystem stall during synchronous publication remains incomplete while the wrapper is alive. This patch adds no deadline and does not diagnose filesystem delays."
+  ],
+  "activationUpdate": "Use native161-v2.mjs and configuration-v2.json as the preserved activation bases, superseding the older runner byte source in activation-procedure.json. Create a new activated artifact with only launchEnabled:false changed to true in inline/file configuration; keep all remaining instructions and guards identical, syntax-check and pin its new digest before launch.",
+  "validationLimits": [
+    "Author syntax-only node --check exit0 is retained in v2-checks.json; reviewer performed readback/hash/inverse/config checks only.",
+    "No runner import/launch, compiler, Cargo, native/browser test, snapshot, process probe, production edit or Progress edit performed.",
+    "No runtime pass, whole candidate acceptance or later-step permission follows from this runner review. Parent must record the bounded correction and acceptance limitations in Progress.md."
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "kind": "independent read-only source and retained-evidence review",
+  "reviewer": "/root/review_recovery",
+  "date": "2026-10-15",
+  "activeScope": "Step 1 / BASE-03",
+  "audit": "target/completion143/endpoint-audit/audit-v3.md",
+  "auditSha256": "75afcac4613e8fabe719c3b819368a074998f5069dd2e21139bf0fa338a07ffa",
+  "sourceManifest": "target/completion143/endpoint-audit/source-manifest-v3.json",
+  "sourceManifestSha256": "7813062dbe708e5734586294924bde185abb0005f5afeed48083e66031236fb3",
+  "result": "source review clear",
+  "blockers": [],
+  "verifiedSourceManifestEntries": 26,
+  "reviewedFindings": [
+    {
+      "claim": "V1 exact-address prerequisite fails before child/control execution",
+      "evidence": [
+        "crates/runner/tests/egress_canary.rs:35",
+        "docs/verification/product-completion-20261008/integrated-native-attempt131/native-full.log:5446"
+      ],
+      "assessment": "Both enabled V1 cases fail at the 127.0.0.2 bind with errno49; this is neither observed positive reachability nor sandbox denial. Audit keeps the original matrix enabled. A later V1 numeric-address parser failure is explicitly an inference from the separate native55 measured parser error."
+    },
+    {
+      "claim": "V2 current policy admits a forbidden route on the measured host",
+      "evidence": [
+        "crates/runner/tests/egress_canary_v2.rs:280",
+        "crates/runner/src/egress_canary_v2.rs:188",
+        "crates/runner/src/egress_canary_v2_collector.rs:98",
+        "docs/verification/product-completion-20261008/integrated-native-attempt131/native-full.log:5468"
+      ],
+      "assessment": "Actual positive runs precede restricted collection; exact assigned-address/same-port observation succeeds initially and after self-exec while other forbidden routes are denied. Collector rejection is correct. No inference that credentials, a simple setup change or parser acceptance alone repairs enforcement."
+    },
+    {
+      "claim": "Fileport occupied bind fails before its later capability assertion",
+      "evidence": [
+        "crates/providers/src/ordinary_endpoint_fileport_fixture.c:40",
+        "crates/providers/src/ordinary_endpoint_fileport_fixture.c:67",
+        "crates/providers/src/ordinary_endpoint_fileport_fixture.c:216",
+        "crates/providers/src/ordinary_endpoint_fileport_fixture.c:308",
+        "crates/providers/src/ordinary_endpoint_fileport_probe.c:53",
+        "docs/verification/product-completion-20261008/integrated-native-attempt131/native-full.log:5114"
+      ],
+      "assessment": "Both original listener reuse options are disabled and inspected; stage132 identifies successful reuse-enabled loopback bind. Composite232041 preserves that failure plus separate cleanup EPERM/reap. Mode1 makefd assertion is not reached. Audit does not mislabel the cleanup diagnostic as the bind cause."
+    },
+    {
+      "claim": "Retained normal FD does not isolate conversion",
+      "evidence": [
+        "docs/verification/product-completion-20261008/fileport-private-transport-20261012/codeswitch-fileport-fixture-fd-control.c:321",
+        "docs/verification/product-completion-20261008/fileport-private-transport-20261012/result.json"
+      ],
+      "assessment": "The frozen control still calls fileport_makeport and observes through fileport; its retained FD only rules out closing that descriptor as a sufficient explanation/repair. V3 removed the table claim about transport generally. A pure-FD/no-conversion diagnostic remains proposed, unrun and cannot replace either original test."
+    },
+    {
+      "claim": "Capability conclusions remain bounded",
+      "evidence": [
+        "target/completion143/endpoint-audit/audit-v3.md",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/socket.h"
+      ],
+      "assessment": "No supported replacement primitive is claimed. The local header search is explicitly not an exhaustive API/kernel impossibility proof. Proposed exact-address and pure-FD investigations retain original positive/negative controls, identities, six bind predicates and deadlines. Stronger isolation or host provisioning is not silently authorized or activated."
+    }
+  ],
+  "verificationLimits": [
+    "Read existing source, manifests and retained logs only.",
+    "No Cargo, compilation, fresh test, socket/network probe, host mutation or external research.",
+    "No root source edit or test exclusion.",
+    "All five enabled failures and BASE-03 acceptance remain open; no new passing runtime or platform-wide impossibility conclusion.",
+    "Parent owns Progress.md recording."
+  ]
+}

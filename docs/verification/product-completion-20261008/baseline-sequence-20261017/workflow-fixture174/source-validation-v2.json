@@ -1,0 +1,89 @@
+{
+  "kind": "static-source-validation",
+  "createdAt": "2026-10-17T09:10:46.327355+00:00",
+  "preservedV1Validation": {
+    "path": "target/completion174/workflow-fixture/source-validation-v1.json",
+    "bytes": 2648,
+    "sha256": "f4cc4c352d9f98b1ca40af302d777c0cd940cf0f6114f33314699ed164147466",
+    "mode": 448
+  },
+  "checks": [
+    {
+      "check": "Frozen v1 manifest source patch and validation match",
+      "passed": true
+    },
+    {
+      "check": "Only one post-entry assertion added to all v1 bytes",
+      "passed": true
+    },
+    {
+      "check": "New deadline assertion immediately after original entry receive",
+      "passed": true
+    },
+    {
+      "check": "Original base root bytes and mode unchanged",
+      "passed": true
+    },
+    {
+      "check": "Edited clone mode unchanged",
+      "passed": true
+    },
+    {
+      "check": "Read-only implementation unchanged root",
+      "passed": true
+    },
+    {
+      "check": "Read-only implementation unchanged clone",
+      "passed": true
+    },
+    {
+      "check": "Read-only implementation unchanged preserved",
+      "passed": true
+    },
+    {
+      "check": "Entire remainder of all other tests unchanged",
+      "passed": true
+    },
+    {
+      "check": "All original post-entry worker Stop ownership cleanup bytes unchanged",
+      "passed": true
+    },
+    {
+      "check": "One entry deadline and unchanged five-second Stop wait",
+      "passed": true
+    },
+    {
+      "check": "Entry deadline checked both before start and after receive",
+      "passed": true
+    },
+    {
+      "check": "All four tests unchanged in membership",
+      "passed": true
+    },
+    {
+      "check": "Full patch and v1 follow-up each one file/hunk",
+      "passed": true
+    },
+    {
+      "check": "Full patch exact-context reconstruction",
+      "passed": true
+    },
+    {
+      "check": "Follow-up patch exact-context reconstruction",
+      "passed": true
+    }
+  ],
+  "count": 16,
+  "allPassed": true,
+  "reviewFinding": "V1 could accept an already queued entry after a zero remaining receive timeout. V2 requires the same original entry deadline still unexpired immediately after receive.",
+  "notRun": [
+    "rustfmt",
+    "Cargo/compiler/Clippy/MSRV",
+    "native/helper/provider/app tests",
+    "sourceSnapshot",
+    "root integration"
+  ],
+  "limits": [
+    "Exact follow-up source checks only; no runtime or historical root-cause claim."
+  ]
+}

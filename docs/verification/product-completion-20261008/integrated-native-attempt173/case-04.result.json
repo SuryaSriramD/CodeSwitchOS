@@ -1,0 +1,27 @@
+{
+  "name": "case-04",
+  "test": "native_activity::external_grant::tests::actual_worker_handle_precedes_release_and_status_stop_never_wait_for_runtime_or_owner",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::external_grant::tests::actual_worker_handle_precedes_release_and_status_stop_never_wait_for_runtime_or_owner",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T11:43:53.387Z",
+  "finishedAt": "2026-10-17T11:43:54.438Z",
+  "durationMs": 1051,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 1415,
+  "logSha256": "ea6c387e9f9c849f91f10b0cd68a5a2be54c34dd63b44a999305a4442c6dd982"
+}

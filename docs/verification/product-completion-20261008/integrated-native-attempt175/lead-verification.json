@@ -1,0 +1,40 @@
+{
+  "at": "2026-10-17T12:34:17.374270+00:00",
+  "actualOuterSession": 18131,
+  "actualOuterExit": 0,
+  "outerCompletionChunk": "d3e476",
+  "independentReviewer": "/root/startup_recovery",
+  "review": "All14 command/start/result records and11 exact original raw outcomes/accounting verified independently.2314 inputs/Git/dependencies/toolchains stable; exactonefile reviewed source/Git delta. Original names/durations preserved. Repaired case11 passed0.10seconds. No discrepancy.",
+  "sourceSha256": "ad419300ae03dfb109651c0dc883710c540b8fbcbaaeb86f6ffddd10f902b321",
+  "sourceIdentitySha256": "ce45e1a2180365f312e9f3d6585a5188ea2fef1a14abf1bb31823f7c51493d42",
+  "sourceStable": true,
+  "accountingSha256": {
+    "case-01": "065576c574e9fe65df74b501cc6960aec2f5f13dd5c356134205c76ec7a68c16",
+    "case-02": "60fae54bdb85847aef235d9723f8bf856ca939ea73d0fba823381e8c23a3ceb6",
+    "case-03": "3d8d4255ec1cb822df5d1a33b1dd6bafa5703000f51e2f62a922ceaf3a0a7ac3",
+    "case-04": "8da11fc09e479bd1797d2003d87ca9cd83ca7c93a37fa2625ee8ff8897b0c36f",
+    "case-05": "c00252e376d346e2c7a262b2332c18bd74149b1fb1d706abfe9bcdc05f5f6b01",
+    "case-06": "dee0ef1ad0e478ab3bbf2421811cda5e9cd3c9fb90f02da3b81fc9e0d776faf9",
+    "case-07": "11c4194eac49752965fe0310a5bfa7f810b5f881b797334b8bcf742a1ce01483",
+    "case-08": "db63a61c4838c10b248adfcf8da69a3d26704b1376f71161e0243209fdc0f7f1",
+    "case-09": "ec1d0831f377a5306a5788197971eed947469f695a4b5f6c78e2b3ebb3cba173",
+    "case-10": "e2598b632228ca5c3cfd0c07321f69662f767fe7f4ea3b7f9f46c37cd5205f3b",
+    "case-11": "1cc48115ade6fd84208cffb7f835c199f2971bd4b9bef10be1f24e28e46401b0"
+  },
+  "processObservation": {
+    "at": "2026-10-17T12:32:14.271450+00:00",
+    "psExit": 0,
+    "ownerPid": 95827,
+    "ownerGroup": 95827,
+    "scopeTokens": [
+      "native175-v3.mjs",
+      "codeswitch_desktop-",
+      "/cargo-targets/bb476ba44205babd5604df5f/"
+    ],
+    "excludedInspectionPids": [
+      98217
+    ],
+    "matches": []
+  },
+  "qualificationAccepted": false
+}

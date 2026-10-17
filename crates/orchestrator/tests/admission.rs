@@ -1,6 +1,8 @@
 //! Synthetic integration evidence only. These tests exercise live-mode domain paths
 //! with explicitly fabricated native qualification facts. No provider process,
 //! account cache, Keychain item or real inference is accessed.
+#[path = "support/project_selection.rs"]
+mod project_selection_fixture;
 use codeswitch_orchestrator::{
     admission::*, connections::*, context::*, context_delivery::*, execution::*, plans::*,
     service::CoordinatorService, Actor, Assignment, Error, EvidenceKind,
@@ -10,6 +12,7 @@ use codeswitch_providers::{
     ConnectionObservation, InferenceMode, ProviderKind,
 };
 use codeswitch_storage::Store;
+use project_selection_fixture::ProjectSelectionFixture as _;
 use std::{
     collections::BTreeSet,
     path::PathBuf,
@@ -17,6 +20,8 @@ use std::{
 };
 use uuid::Uuid;
 
+#[path = "admission/census_allowance.rs"]
+mod census_allowance;
 #[path = "support/runtime_policy.rs"]
 mod policy_fixture;
 #[path = "support/provider_current.rs"]

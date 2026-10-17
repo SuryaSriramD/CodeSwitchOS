@@ -1,0 +1,165 @@
+{
+  "kind": "immutable-bounded-lib-archival-recovery-addendum",
+  "workItem": "BASE-01",
+  "createdAt": "2026-10-17T08:33:08.055658+00:00",
+  "reviewer": "/root/browser_recovery",
+  "priorRecoveryManifest": {
+    "path": "target/completion173/checkpoint-package-review/recovered-images-v1/recovery-manifest-v1.json",
+    "sha256": "c1223e25c5274261684df48c1ee2099b64d6a1631c644ab4b6d61d71aaf843e8"
+  },
+  "scope": "At most8 subsets of exactly3 complete current diff hunks against the single named Git base; no content invention, fuzzy matching, reformatting or broader search. No package/root/index/runtime changes.",
+  "repositoryPath": "crates/storage/src/lib.rs",
+  "revision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+  "inputHashes": {
+    "gitBase": "40287145870c6c6d2d2ea70d6453dfe21872f5663cc88f11dce31b2664a7ebb5",
+    "currentSource": "61d188e8bbca455c8e0f6286c78efa974ab87ee44f218019efae4d8b9dba0133",
+    "currentDiff": "0c86cb0b8cdffe4c2f2893787eea14d6e55223554e710f519fb1afa8de137456",
+    "packageManifest": "a1f2fd86a7cce20757ba8b50253a8d20949735d3b88e7b514fb9766f57017d15",
+    "packagePatch": "d178f1bcb2a440563f42adfa0dbc7b3855569990605f9b3c5aac385305208d34"
+  },
+  "commands": [
+    {
+      "command": [
+        "git",
+        "-C",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS",
+        "show",
+        "7a675ffbada4f936dc53d43d6a5a1e86390e9eac:crates/storage/src/lib.rs"
+      ],
+      "exitCode": 0,
+      "stdoutBytes": 49105,
+      "stdoutSha256": "40287145870c6c6d2d2ea70d6453dfe21872f5663cc88f11dce31b2664a7ebb5",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "-C",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS",
+        "diff",
+        "--no-ext-diff",
+        "--no-textconv",
+        "--unified=3",
+        "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+        "--",
+        "crates/storage/src/lib.rs"
+      ],
+      "exitCode": 0,
+      "stdoutBytes": 2095,
+      "stdoutSha256": "0c86cb0b8cdffe4c2f2893787eea14d6e55223554e710f519fb1afa8de137456",
+      "stderr": ""
+    }
+  ],
+  "currentSourceMatchesDeclaredMissingBase": false,
+  "fullThreeHunkReconstructionEqualsCurrentSource": true,
+  "hunks": [
+    {
+      "number": 1,
+      "oldStart": 24,
+      "oldCount": 8,
+      "newStart": 24,
+      "newCount": 10,
+      "completeHunkSha256": "808101cc1d19a9b18b9362dce972ffca475bc2476679f90c34e84f44f7eb66c7"
+    },
+    {
+      "number": 2,
+      "oldStart": 63,
+      "oldCount": 6,
+      "newStart": 65,
+      "newCount": 9,
+      "completeHunkSha256": "38d2cd3810d8b29a868a7d09d48be8e9f6669d2549ebaf784c470cc953b82a12"
+    },
+    {
+      "number": 3,
+      "oldStart": 102,
+      "oldCount": 8,
+      "newStart": 107,
+      "newCount": 8,
+      "completeHunkSha256": "7d69e09da5d2e75c137f50d9c191507598c95b2e1e54fd0be73e8704cb957e80"
+    }
+  ],
+  "subsetComparisons": [
+    {
+      "selectedCompleteHunks": [],
+      "bytes": 49105,
+      "sha256": "40287145870c6c6d2d2ea70d6453dfe21872f5663cc88f11dce31b2664a7ebb5",
+      "matchesDeclaredBase": false
+    },
+    {
+      "selectedCompleteHunks": [
+        1
+      ],
+      "bytes": 49266,
+      "sha256": "ba2e607abe28c3d22860d422c97b38a84517f1f6b17dd4135fe35a4b4cc405cc",
+      "matchesDeclaredBase": false
+    },
+    {
+      "selectedCompleteHunks": [
+        2
+      ],
+      "bytes": 49250,
+      "sha256": "12bfd209e359e32333175dd0f64803906324b6fdb1f8187c1937fc4beb37eb21",
+      "matchesDeclaredBase": false
+    },
+    {
+      "selectedCompleteHunks": [
+        1,
+        2
+      ],
+      "bytes": 49411,
+      "sha256": "a7b86bbf80e790982aec942f21f803b5967617a09d4829e326d0d95c8b89d804",
+      "matchesDeclaredBase": false
+    },
+    {
+      "selectedCompleteHunks": [
+        3
+      ],
+      "bytes": 49147,
+      "sha256": "eda950a5744ae34c904eeb9063b032790bc7007cdb1a7d41cdd63ccb5063e3cc",
+      "matchesDeclaredBase": false
+    },
+    {
+      "selectedCompleteHunks": [
+        1,
+        3
+      ],
+      "bytes": 49308,
+      "sha256": "720607bc1d1c1287c6627c46aa85258004c25d7fc4339c1c42b5575911482075",
+      "matchesDeclaredBase": false
+    },
+    {
+      "selectedCompleteHunks": [
+        2,
+        3
+      ],
+      "bytes": 49292,
+      "sha256": "f33343b9c0a92f596910f1cc83564df8dee8c43d971246544f9fb1c5aee25821",
+      "matchesDeclaredBase": false
+    },
+    {
+      "selectedCompleteHunks": [
+        1,
+        2,
+        3
+      ],
+      "bytes": 49453,
+      "sha256": "61d188e8bbca455c8e0f6286c78efa974ab87ee44f218019efae4d8b9dba0133",
+      "matchesDeclaredBase": false
+    }
+  ],
+  "uniqueMatches": 0,
+  "declaredBaseSha256": "65d8f8f9e580ad00325e40d0b6ea600bc0bf4a00ca32108da1bf2bc3ced023d7",
+  "declaredAfterSha256": "ea3ccdf0989cf4eff5ce855bcc92a198485e930080ba7795521f5999b44da355",
+  "rootAndPackageInputsUnchanged": true,
+  "status": "unresolved-no-unique-match",
+  "savedFiles": [],
+  "remainingSourceImageGaps": 1,
+  "limits": [
+    "Original recovery manifest and its earlier unresolved result remain unchanged; this is additive evidence.",
+    "Subset construction retains every selected hunk body unchanged and uses exact old positions/context/counts. New line offsets account only for omitted complete hunks; the full three-hunk reconstruction equals current bytes.",
+    "Unique digest match is verified-byte recovery supported by recorded rebase provenance, not feature integration, semantic review, current applicability or runtime validation.",
+    "File modes are observed recovery-container modes; original timestamps/xattrs and executable modes are outside this reconstruction.",
+    "Only one named Git blob and one exact-file Git diff were read. No arbitrary history/worktree scan, Git mutation, test/compiler/native/provider/host command or original172 owner action.",
+    "Parent owns dated preservation and Progress recording; packages remain parked."
+  ]
+}

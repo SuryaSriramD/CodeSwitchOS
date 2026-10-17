@@ -1,0 +1,196 @@
+{
+  "createdAtUtc": "2026-10-16T07:57:32.090565+00:00",
+  "retainedSourceMapChecks": [
+    {
+      "path": "crates/orchestrator/src/projects_tests.rs",
+      "matchesRetainedMap": true,
+      "actual": {
+        "path": "crates/orchestrator/src/projects_tests.rs",
+        "bytes": 29293,
+        "sha256": "ded0f187b3af6bd0bbd5c849d9689758d619b1849b11e021f7bec09006c344f6"
+      }
+    },
+    {
+      "path": "crates/orchestrator/src/projects.rs",
+      "matchesRetainedMap": true,
+      "actual": {
+        "path": "crates/orchestrator/src/projects.rs",
+        "bytes": 29551,
+        "sha256": "9e0a13fa299daeb7db1938c2b7ff63bb5cbb3bd9d20ae08c26b78a65f2435229"
+      }
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection.rs",
+      "matchesRetainedMap": true,
+      "actual": {
+        "path": "crates/orchestrator/src/projects_selection.rs",
+        "bytes": 26182,
+        "sha256": "9a060e5209af014c8883323eca16690730dcc93df578a6691b8b846f2b4cba78"
+      }
+    },
+    {
+      "path": "crates/orchestrator/src/project_lifecycle_current.rs",
+      "matchesRetainedMap": true,
+      "actual": {
+        "path": "crates/orchestrator/src/project_lifecycle_current.rs",
+        "bytes": 9407,
+        "sha256": "d386e0b0aeb76dce827b4a7a8b5dfadf9d068d16d8b1134ae61f4d83c276a30e"
+      }
+    },
+    {
+      "path": "crates/orchestrator/src/execution.rs",
+      "matchesRetainedMap": true,
+      "actual": {
+        "path": "crates/orchestrator/src/execution.rs",
+        "bytes": 53259,
+        "sha256": "aaf582d5888666106d28066c3d0d095abe044903e2f64433080e7030fde4af8f"
+      }
+    },
+    {
+      "path": "crates/storage/src/namespace_desktop_selection.rs",
+      "matchesRetainedMap": true,
+      "actual": {
+        "path": "crates/storage/src/namespace_desktop_selection.rs",
+        "bytes": 11813,
+        "sha256": "d5d6c421fea55a1f747dd76de498061b8df3c137bbdb7e890a8a5618ef4b6cbc"
+      }
+    },
+    {
+      "path": "crates/storage/src/namespace_cohort.rs",
+      "matchesRetainedMap": true,
+      "actual": {
+        "path": "crates/storage/src/namespace_cohort.rs",
+        "bytes": 16454,
+        "sha256": "210c8d04363f6d716b8c956647b122531449d11c397905c284595ac09dd9bc98"
+      }
+    },
+    {
+      "path": "crates/storage/src/namespace_project_lifecycle.rs",
+      "matchesRetainedMap": true,
+      "actual": {
+        "path": "crates/storage/src/namespace_project_lifecycle.rs",
+        "bytes": 13230,
+        "sha256": "a5c43227611f965f431169145f445faa217cbb2b289169f45da47bdc21a8e8b6"
+      }
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_namespace_census.rs",
+      "matchesRetainedMap": true,
+      "actual": {
+        "path": "crates/storage/src/execution_receipts_namespace_census.rs",
+        "bytes": 26573,
+        "sha256": "82de073ca1cacc24bb3a01931a86d371f33d9356fd5d72059501dfd78d3df7d9"
+      }
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+      "matchesRetainedMap": true,
+      "actual": {
+        "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+        "bytes": 23127,
+        "sha256": "ca46df5b0533262da69a73510baeccfa266fb1036872a9283dfa1ca2828c12f9"
+      }
+    },
+    {
+      "path": "crates/storage/src/inventory.rs",
+      "matchesRetainedMap": true,
+      "actual": {
+        "path": "crates/storage/src/inventory.rs",
+        "bytes": 50101,
+        "sha256": "5abab2feac24377dc310eb71fc99faa9b0ddba5295d45a0a3c3a75366e6dc3c1"
+      }
+    }
+  ],
+  "rootPreservationChecks": [
+    {
+      "path": "crates/orchestrator/src/projects.rs",
+      "rootStillEqualsBase": true
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection.rs",
+      "rootStillEqualsBase": true
+    },
+    {
+      "path": "crates/orchestrator/src/projects_tests.rs",
+      "rootStillEqualsBase": true
+    },
+    {
+      "path": "crates/storage/src/namespace_initialization.rs",
+      "rootStillEqualsBase": true
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_project.rs",
+      "rootStillEqualsBase": true
+    },
+    {
+      "path": "crates/storage/src/inventory.rs",
+      "rootStillEqualsBase": true
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+      "rootStillEqualsBase": true
+    }
+  ],
+  "inputDigests": [
+    {
+      "path": "docs/verification/product-completion-20261008/diagnostic-native-attempt158/project-capacity.log",
+      "bytes": 3611,
+      "sha256": "2d7b4fd8f540566432936659f928269c6fccd55fd8316616d7314f41eb17e7f9"
+    },
+    {
+      "path": "target/completion158/project-capacity-triage/static-cost-map-v2.json",
+      "bytes": 12460,
+      "sha256": "69649b92a445080dc5ee2edeb90e5cc0d4e68bc9ad2fcaeac3988a54b3c5fff0"
+    },
+    {
+      "path": "target/completion158/lead/capacity-progress-observation1.json",
+      "bytes": 608,
+      "sha256": "fb495913432124370cd1194e01eb252fb8a9c4535c80dd00bf6fdf4e075fe524"
+    },
+    {
+      "path": "target/completion158/lead/capacity-progress-observation2.json",
+      "bytes": 568,
+      "sha256": "8b84da6ac9b89819588ed4fc6f25b464a21d4550a39a7650af12127e9c7b7368"
+    },
+    {
+      "path": "crates/orchestrator/Cargo.toml",
+      "bytes": 2923,
+      "sha256": "111601ecd507be15c56abd365c9b2e14a23653866e4c046c8db2d29298b98c9c"
+    },
+    {
+      "path": "crates/storage/Cargo.toml",
+      "bytes": 1019,
+      "sha256": "c403d99cecc8566953a7df36ac8bd626c7efdda585ce37b462b2efc60e4780ad"
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "bytes": 49413,
+      "sha256": "17189ba4a255b5ebf0ea86f0aa393e90c6e606b8c12b694fafbb9a1aaff69de4"
+    },
+    {
+      "path": "crates/storage/src/evidence_read_budget.rs",
+      "bytes": 9898,
+      "sha256": "d7d7e9afde2a8e556540f164bddd41e9d4b8c2ab7d295f87ed525040cd69c7dd"
+    },
+    {
+      "path": "crates/storage/src/inventory_census_relations.rs",
+      "bytes": 6948,
+      "sha256": "35673b34bec8b50fc3e5ad8bcfdca0cdfe431e985b1c31d88239e6ddb91d7bdf"
+    },
+    {
+      "path": "crates/storage/src/namespace_current.rs",
+      "bytes": 35977,
+      "sha256": "a706a1ffbeb9b41efbb5a9a84dc8af6e9d5bc3f5fc3c89af79e57448ef86fd1b"
+    }
+  ],
+  "findings": {
+    "path": "target/completion160/capacity-recovery/findings.json",
+    "bytes": 6649,
+    "sha256": "c76883e9303914b8a9662d8774dd06a0805f1fa09bc618017c382c7220950cb1"
+  },
+  "diagnosticPatch": {
+    "path": "target/completion160/capacity-recovery/diagnostic-v2.patch",
+    "bytes": 12364,
+    "sha256": "e104d35bcc19bdb0c25c84419fd1a28a1eb364ebd3d9d8488a833834c8e8e7b4"
+  }
+}

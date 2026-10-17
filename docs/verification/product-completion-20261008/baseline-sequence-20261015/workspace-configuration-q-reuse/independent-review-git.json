@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "reviewedUtc": "2026-10-15T14:39:56.032256+00:00",
+  "reviewer": "git_recovery",
+  "scope": "Step1 BASE-03 narrow same-transaction workspace/configuration historical Q reuse",
+  "patchSha256": "d20d203ac2e1b12dc35a5d0b00c6ed798e1121362631d95d63e1b3adbd6594be",
+  "manifestSha256": "ce9762b75ceb55fb780d7e4a36194a5ae6132d4b4fdde3aaf9ff41ae54a9b3ea",
+  "status": "clear within stated scope",
+  "findings": [],
+  "checks": [
+    "All three declared source/base/root hashes and exact patch/manifest hashes match; git apply --check --whitespace=error-all passes.",
+    "Only two production primary calls switch to existing authenticate_primary_receipt, retaining the fully authenticated historical Q. Only the immediately repeated HEAD precharge/original_receipt read is removed; helper implementation and interfaces are unchanged.",
+    "authenticate_primary was already a discard wrapper around this exact helper. The returned Receipt is available only after original/anchor/Q/full footprint/selected primary/content-or-absence checks and helper final charge(0). No proof cloning, cross-call cache, authority or partial return is introduced.",
+    "Workspace reader owns its actual Deferred Transaction. Private configuration reader remains called only by its public Store reader and the fixed metadata reader, each passing its actual Deferred Transaction and one shared charge callback. Metadata implementation is unchanged, though its nested configuration read correctly inherits this substitution.",
+    "Byte comparison confirms every predicate, recipe, legal workspace-guard loop, exactly-one fingerprint match, inventory/resource authentication, final reader charge and return following each modified Q block is unchanged. Duration expressions are unchanged.",
+    "Both existing test files are byte-identical prefixes of their extended versions; no existing assertion or deadline changed. Existing missing-original/Q/footprint, erased/corrupt inventory, finite guard-domain, later head/Core, reopen and nested metadata-dependency tests remain.",
+    "New count tests cover legacy and owned originals on two independent public invocations each, compare complete CommandEvidence, require precisely one direct-Q site per exact original and retain unchanged command counts. Counts do not claim SQL/crypto or elapsed work.",
+    "New mutation fixtures perform an actual exact-row UPDATE via a second encrypted disposable connection after one successful public read. They assert one affected row, then refusal on changed Q or complete-footprint bytes and unchanged command counts.",
+    "Workspace budget regression exercises the complete existing Receipt-returning helper in a real transaction; configuration budget regression exercises the complete fixed reader. Both capture successful charge order, reject its exact final zero charge, then reject a cumulative budget whose limit individually fits every single charge. No successful partial evidence is accepted.",
+    "Test module visibility and referenced crate dependencies are present: original_companion/q_read_counts are available to these child modules; Connection/Transaction helpers and hex already belong to codeswitch-storage. No dependency or production instrumentation added."
+  ],
+  "limits": [
+    "No Cargo/compiler/runtime/performance tests performed by reviewer. This source review does not qualify the original three-second predicate; run unchanged source controls and affected workspace/configuration plus nested metadata/full-proof families.",
+    "New corruption cases directly cover Q and footprint, while other missing/anchor/content/inventory proof obligations continue to rely on unchanged shared helper logic and existing broader regressions. Do not report those cases as newly tested here.",
+    "Workspace final-budget regression covers the existing complete primary helper, not the whole public reader; the unchanged public reader tail and final charge were checked by exact source comparison.",
+    "The change is a read-cost correction only; history does not restore currentness, native owners or execution authority."
+  ],
+  "rootEdits": false,
+  "cargoRun": false,
+  "runtimeRun": false
+}

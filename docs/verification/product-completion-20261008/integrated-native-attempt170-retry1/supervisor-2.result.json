@@ -1,0 +1,27 @@
+{
+  "name": "supervisor-2",
+  "test": "supervisor_instructions::tests::exact_retry_preserves_original_receipt_and_successful_action_is_single_use",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "supervisor_instructions::tests::exact_retry_preserves_original_receipt_and_successful_action_is_single_use",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T07:00:15.486Z",
+  "finishedAt": "2026-10-17T07:00:18.925Z",
+  "durationMs": 3439,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 1006,
+  "logSha256": "7e60af2a859d7e714a316873bd65e66be915a1ea9b6cf5cbc4f81809f6c1bbae"
+}

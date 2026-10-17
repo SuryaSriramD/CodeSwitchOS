@@ -1,0 +1,17 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "worker_artifact::tests::integration_candidate::integration_workspace::",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T05:39:06.035Z"
+}

@@ -1,0 +1,20 @@
+{
+  "name": "supervisor-2",
+  "test": "supervisor_instructions::tests::exact_retry_preserves_original_receipt_and_successful_action_is_single_use",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "supervisor_instructions::tests::exact_retry_preserves_original_receipt_and_successful_action_is_single_use",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T07:00:15.486Z"
+}

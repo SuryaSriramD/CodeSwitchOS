@@ -1,0 +1,15 @@
+{
+  "case": "actual_restricted_claim_inventory_stopped_cold_history_and_index_remain_metadata_only",
+  "failureEvidence": "docs/verification/product-completion-20261008/integrated-native-attempt136/orchestrator-new-originals.log:139-142",
+  "sourceEvidence": "docs/verification/product-completion-20261008/integrated-native-attempt136/source-before.json",
+  "exactFailedSourceSha256": "ea8261ce1449d67a3574e5aa8b50f486ed8a67ff42581a395f494e9c65de805b",
+  "failedSourceMatches": "git show HEAD:crates/orchestrator/src/experiment_restricted_canary_tests.rs",
+  "failedLine": 1096,
+  "failedExpression": "inventory.resources.iter().find(|r| r.resource.identity == positive_control::key(id)).unwrap()",
+  "diagnosis": "The old fixture searched an unrelated project deletion preview for an application-only resource. project_deletion_inventory filters resources to those referenced by the requested project. The unwrap therefore failed after all stopped-state and cold-original receipt assertions had succeeded. This is unrelated to heartbeat starvation or a missing cold original.",
+  "productionEvidence": "crates/storage/src/inventory.rs:732-740 filters out a resource if referenced_by_projects lacks project_id.",
+  "existingCorrection": "The integrated fixture calls experiment_workspace::tests::application_resources, which first asserts application resources are absent from an unrelated project deletion preview, then advances the actual authenticated inventory scan to completion and requires each exact identity once. Original managed-resource, application ownership, no-project-reference, no-physical-verification and cold-receipt assertions remain.",
+  "sourceChangedByInvestigation": false,
+  "runtimeVerification": "not run by specialist; native139 full restricted-canary scope will cover existing correction",
+  "nextAction": "Retain native136 failure; inspect actual native139 result. No additional source patch indicated by this diagnosis."
+}

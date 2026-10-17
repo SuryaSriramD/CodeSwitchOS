@@ -1,0 +1,108 @@
+{
+  "status": "passed",
+  "launchPath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-custody165/launch-v2.json",
+  "launchSha256": "d8abc47eedbc0fa68588681bced631d96847aedfefbc64ea33f5500435b2e156",
+  "launch": {
+    "kind": "native165 fileport-custody launch prerequisites",
+    "recordedAt": "2026-10-16T13:37:24.402382+00:00",
+    "browser163Settled": true,
+    "shadow164Settled": true,
+    "soleNativeLane": true,
+    "noConcurrentSourceWrites": true,
+    "noConcurrentHeavyFrontend": true,
+    "custodyFixtureOnlyIntegrated": true,
+    "freshCustodyAttemptNeverStarted": true,
+    "settlementEvidence": "docs/verification/product-completion-20261008/baseline-browser163/settlement.json",
+    "settlementEvidenceSha256": "94e82a3e0aba55de89549a493be87df28900ce3c3aefe7c6ceed4238069fe790",
+    "processObservation": {
+      "exitCode": 0,
+      "matchingProcesses": [],
+      "excludedObservationAncestorPids": [
+        1,
+        1930,
+        2003,
+        10732
+      ]
+    },
+    "integrationSha256": "eda7e632603a2cb9d8cbf46fb445eca689e750978eb8f470a4c22d1a1fc7c88d",
+    "disabledRunnerSha256": "04b299daf5f04a862b3cfc42e1628a4b315f2a4ade6d046aa55ff4b3f4b95917",
+    "enabledRunnerSha256": "59e12d302fbb58fa4efcbb59ccfc09449c161da302b0a285f1d6662ead531c01",
+    "runnerReviewSha256": "6985d2526e7dc7075bf58d3f4f14e15d224d07cb8349fe2462734c4978cd902a",
+    "activation": "Only launchEnabled false to true; exact byte inverse verified",
+    "syntax": {
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "hostMutationPerformed": false
+  },
+  "settlementPath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-browser163/settlement.json",
+  "settlementSha256": "94e82a3e0aba55de89549a493be87df28900ce3c3aefe7c6ceed4238069fe790",
+  "browser163Directory": "baseline-browser163",
+  "priorSourceSha256": "c56487ac36b598d1487b579175f789210589d6bbf482ff4d991cf61d364182a6",
+  "priorSourceIdentitySha256": "8206f53ac1f83e17926b0bd4faaf4d0cfeeb5188dfcd148c47f6a12355095048",
+  "currentSourceSha256": "2c18d180818ccf1bb9f3f4c5d4ee1266b05e386b4d2530976617c795725f2d1d",
+  "currentSourceIdentitySha256": "47a6ecca2e5ed2fe288dc0cac4036e6faaa2813ae595b7a23eebb633621f86a7",
+  "changed": [
+    "crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+    "crates/providers/src/ordinary_endpoint_fileport_probe.c",
+    "crates/providers/src/ordinary_endpoint_fileport_probe.rs"
+  ],
+  "packageEvidence": [
+    {
+      "file": "manifest-v4.json",
+      "bytes": 8776,
+      "sha256": "0c6ab3cf17911fb703979847ac3d707db56e2e1b77dd79ffa77090a586de6e74"
+    },
+    {
+      "file": "resource-set-v4.patch",
+      "bytes": 31023,
+      "sha256": "eb1aa2e66d21404e4a5a421b96fb09ceec60da9b6301224915a6c48fb7615ff8"
+    }
+  ],
+  "priorEvidence": [
+    {
+      "name": "source-before.json",
+      "bytes": 548800,
+      "sha256": "8d3ef4fc5f6b0d56e5381dd8bde26570e038b4d982da50de0478237b17ed358e"
+    },
+    {
+      "name": "source-after.json",
+      "bytes": 548800,
+      "sha256": "788bdd41c4f7ad8925e63b70fe1b4268fca628a836ef3cbf2130e1be32217a46"
+    },
+    {
+      "name": "result.json",
+      "bytes": 229,
+      "sha256": "0c729766d6968e39951dc85b2f3d5108eb0d409a88670b26c1c9cb9b3033071d"
+    },
+    {
+      "name": "editor-browser.result.json",
+      "bytes": 1149,
+      "sha256": "a967377be1984153cecf88fdf17eeaa68ba4c2a0333b50e34a6898cb9649f983"
+    },
+    {
+      "name": "lead-verification.json",
+      "bytes": 2507,
+      "sha256": "333ce7b58e5839c2a54611fc03a534243e0d9e50c4ad858859655c1e17a70faa"
+    },
+    {
+      "name": "settlement.json",
+      "bytes": 839,
+      "sha256": "94e82a3e0aba55de89549a493be87df28900ce3c3aefe7c6ceed4238069fe790"
+    },
+    {
+      "name": "checks.json",
+      "bytes": 2014,
+      "sha256": "da2fea9de92bb7af0693385d9f223bc392d117a28c6ada5ebe36727075617fe3"
+    },
+    {
+      "name": "editor-browser.log",
+      "bytes": 16454,
+      "sha256": "22d14fc0d2dce92be3d4d36d8be53b29501bb2fa7ea4fbac9dcfc5bbd36bd8c0"
+    }
+  ],
+  "codeReviewPath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/independent-implementation-review-v4.json",
+  "codeReviewSha256": "544cfeb27b31a798597775a17f06afb431f482a8618a43149e478cadff85e7c5",
+  "shadowSettlementSha256": "c53513978f7d8f2e5b28311e5aeb6360839cc76830774bc8039c77cd764bf450"
+}

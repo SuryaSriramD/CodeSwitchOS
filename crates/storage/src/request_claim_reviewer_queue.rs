@@ -2,6 +2,52 @@
 //! queue occupancy is never a reviewer dispatch or runtime qualification.
 use super::*;
 use crate::commit_engine::execution_receipts::{self, original_companion};
+use std::{
+    sync::atomic::{AtomicBool, Ordering},
+    time::Instant,
+};
+/// Borrowed cancellation/deadline for one retained enqueue worker. This can only
+/// refuse a fresh write; it cannot grant access, inference or reviewer authority.
+pub struct ReviewerEnqueueControl<'a> {
+    stopped: &'a AtomicBool,
+    parent_stopped: Option<&'a AtomicBool>,
+    deadline: Instant,
+}
+impl<'a> ReviewerEnqueueControl<'a> {
+    pub fn new(stopped: &'a AtomicBool, deadline: Instant) -> Self {
+        Self {
+            stopped,
+            parent_stopped: None,
+            deadline,
+        }
+    }
+    pub fn with_parent_stop(mut self, parent_stopped: &'a AtomicBool) -> Self {
+        self.parent_stopped = Some(parent_stopped);
+        self
+    }
+    fn check(&self) -> Result<()> {
+        if self.stopped.load(Ordering::Acquire)
+            || self
+                .parent_stopped
+                .is_some_and(|stop| stop.load(Ordering::Acquire))
+            || Instant::now() >= self.deadline
+        {
+            return Err(Error::RequestClaimArchiveUnavailable);
+        }
+        Ok(())
+    }
+}
+/// Closed queue metadata recipe. Its contents do not issue a dispatch permit.
+pub struct ReviewerJobWrite<'a> {
+    pub project: Uuid,
+    pub name: &'a str,
+    pub revision: u64,
+    pub command: Uuid,
+    pub value: &'a Value,
+    pub updates: &'a [ProjectionUpdate],
+    pub guards: &'a [ProjectionGuard],
+    pub inventory: &'a CommitInventory,
+}
 const JOB: &str = "learning.review.job.v1.";
 /// Private transaction binding. Only this fixed publisher can construct one;
 /// generic commit callers cannot bypass the format2 job-write fence.
@@ -196,6 +242,69 @@ impl Store {
         guards: &[ProjectionGuard],
         inventory: &CommitInventory,
     ) -> Result<CommitResult> {
+        self.commit_reviewer_job_in(
+            gate,
+            ReviewerJobWrite {
+                project,
+                name,
+                revision,
+                command,
+                value,
+                updates,
+                guards,
+                inventory,
+            },
+            None,
+        )
+    }
+    /// Fresh queue births require a retained worker's negative control. Existing
+    /// exact receipts are recovered before evaluating Stop or current policy.
+    pub fn commit_reviewer_job_controlled_with_dispatch(
+        &self,
+        gate: &DispatchGuard<'_>,
+        write: ReviewerJobWrite<'_>,
+        control: &ReviewerEnqueueControl<'_>,
+    ) -> Result<CommitResult> {
+        self.commit_reviewer_job_in(gate, write, Some(control))
+    }
+    fn require_reviewer_enqueue_lifecycle_in(
+        &self,
+        c: &Connection,
+        project: Uuid,
+        value: &Value,
+        guards: &[ProjectionGuard],
+        budget: &mut reviewer_namespace::Budget,
+    ) -> Result<()> {
+        let lifecycle =
+            self.require_native_project_lifecycle_in(c, project, &mut |n| budget.charge(n))?;
+        if lifecycle.state() != crate::NativeProjectLifecycleState::Active
+            || value.get("lifecycleGeneration").and_then(Value::as_u64)
+                != Some(lifecycle.generation())
+            || !guards.iter().any(|g| {
+                g.key == format!("project.lifecycle.v1.{project}")
+                    && g.expected_revision == lifecycle.revision()
+            })
+        {
+            return Err(Error::RequestClaimArchiveUnavailable);
+        }
+        Ok(())
+    }
+    fn commit_reviewer_job_in(
+        &self,
+        gate: &DispatchGuard<'_>,
+        write: ReviewerJobWrite<'_>,
+        control: Option<&ReviewerEnqueueControl<'_>>,
+    ) -> Result<CommitResult> {
+        let ReviewerJobWrite {
+            project,
+            name,
+            revision,
+            command,
+            value,
+            updates,
+            guards,
+            inventory,
+        } = write;
         self.validate_dispatch_guard(gate)?;
         if project.is_nil() || command.is_nil() || revision >= i64::MAX as u64 - 1 {
             return Err(Error::InvalidInput);
@@ -242,6 +351,16 @@ impl Store {
                 return Ok(receipt);
             }
             if revision == 0 {
+                control
+                    .ok_or(Error::RequestClaimArchiveUnavailable)?
+                    .check()?;
+                self.require_reviewer_enqueue_lifecycle_in(
+                    &tx,
+                    project,
+                    value,
+                    guards,
+                    &mut budget,
+                )?;
                 self.require_reviewer_enqueue_settings_in(
                     &tx,
                     project,
@@ -251,6 +370,11 @@ impl Store {
                 )?;
             }
             budget.charge(0)?;
+            if revision == 0 {
+                control
+                    .ok_or(Error::RequestClaimArchiveUnavailable)?
+                    .check()?;
+            }
             let receipt = prepared.apply(&tx, &self.key, &mut |_| Ok(()))?;
             tx.commit()?;
             if !receipt.duplicate {
@@ -313,20 +437,10 @@ impl Store {
             )? {
                 return Err(Error::IntegrityFailed);
             }
-            let lifecycle = guards
-                .iter()
-                .find(|g| g.key == format!("project.lifecycle.v1.{project}"))
-                .ok_or(Error::InvalidInput)?;
-            active_lifecycle(&tx, lifecycle)?;
-            let generation: Option<u64> = tx.query_row("SELECT json_extract(value_json,'$.generation') FROM projections WHERE projection_key=?1", [&lifecycle.key], |r| r.get(0)).optional()?;
-            if generation.unwrap_or(0) != leaf.identity.lifecycle_generation
-                || !guards.iter().any(|g| {
-                    g.key == format!("learning.review.settings.v1.{project}")
-                        && g.expected_revision == leaf.identity.settings_revision
-                })
-            {
-                return Err(Error::IntegrityFailed);
-            }
+            control
+                .ok_or(Error::RequestClaimArchiveUnavailable)?
+                .check()?;
+            self.require_reviewer_enqueue_lifecycle_in(&tx, project, value, guards, &mut budget)?;
             self.require_reviewer_enqueue_settings_in(&tx, project, value, guards, &mut budget)?;
             let claim = prospective_root(root, &leaf, proof, &self.key)?;
             events.push(claim.root_event()?);
@@ -400,6 +514,11 @@ impl Store {
         let prepared = prepared.with_reviewer(permit);
         if let Some(claim) = &claim {
             claim.validate(&tx, &self.key)?;
+        }
+        if revision == 0 {
+            control
+                .ok_or(Error::RequestClaimArchiveUnavailable)?
+                .check()?;
         }
         let receipt = prepared.apply(&tx, &self.key, &mut |_| Ok(()))?;
         if receipt.duplicate {

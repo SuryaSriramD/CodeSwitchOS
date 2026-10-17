@@ -1,0 +1,86 @@
+{
+  "kind": "Independent final v3 package and assertion-preservation checks",
+  "status": "passed",
+  "manifestSha256": "63dc728afccdd3bd7aac8b68acd374e00966850ceaccc9a782f315785fdfbc2b",
+  "checked": [
+    {
+      "role": "base",
+      "path": "target/completion162/browser-timeout/base/package.json",
+      "bytes": 1569,
+      "sha256": "72c9acc556760e542798affe813a2c5e0dfb1a41f684262244947fafd1a41571"
+    },
+    {
+      "role": "after",
+      "path": "target/completion162/browser-timeout/source-v3/package.json",
+      "bytes": 1610,
+      "sha256": "816e8a4b7177087824a7640f3dcb58abd56139eb266fb1ee635d461f6a7bfca4"
+    },
+    {
+      "role": "after",
+      "path": "target/completion162/browser-timeout/source-v3/scripts/editor-browser-deadline.cjs",
+      "bytes": 6497,
+      "sha256": "6cce4c0511417aa76764f52ad92a4ee1f6f2876bffab4ddbebd3ccc968495101"
+    },
+    {
+      "role": "after",
+      "path": "target/completion162/browser-timeout/source-v3/scripts/editor-browser-deadline.test.cjs",
+      "bytes": 16959,
+      "sha256": "d5d21b1ddc665d22a78ce5066ba941325d4a7ddd0104bf7635ac8b20f5dcee89"
+    },
+    {
+      "role": "after",
+      "path": "target/completion162/browser-timeout/source-v3/scripts/editor-browser-owner.cjs",
+      "bytes": 7122,
+      "sha256": "7d357cd3152275ac37faaa1a18831d60336118503a9e30c930c84d1071933c12"
+    },
+    {
+      "role": "base",
+      "path": "target/completion162/browser-timeout/base/scripts/editor-browser-smoke.cjs",
+      "bytes": 24607,
+      "sha256": "09099268e2243e73704423807fbc775adbd7241daccb8e2fb212ae5e4a6eb946"
+    },
+    {
+      "role": "after",
+      "path": "target/completion162/browser-timeout/source-v3/scripts/editor-browser-smoke.cjs",
+      "bytes": 29335,
+      "sha256": "cb3c5bed24c6694826cc8009f1bb177e44075b36b1a03a085ade6baa546fc70a"
+    },
+    {
+      "role": "base",
+      "path": "target/completion162/browser-timeout/base/scripts/qualification-run.mjs",
+      "bytes": 12146,
+      "sha256": "b2af19d7630ab26d14e3b268b4aa43e0016127092291711189ae4ccb33fb8ba4"
+    },
+    {
+      "role": "after",
+      "path": "target/completion162/browser-timeout/source-v3/scripts/qualification-run.mjs",
+      "bytes": 12647,
+      "sha256": "767116623839dae2ef20f4f1508e1ce3102e1092a302d3e23cd5eda53d26489d"
+    },
+    {
+      "role": "base",
+      "path": "target/completion162/browser-timeout/base/scripts/qualification-run.test.mjs",
+      "bytes": 10698,
+      "sha256": "3f182f69862f2e91db02d02fe0cac122912e96d26d180aa966735c1b4ffdd790"
+    },
+    {
+      "role": "after",
+      "path": "target/completion162/browser-timeout/source-v3/scripts/qualification-run.test.mjs",
+      "bytes": 12733,
+      "sha256": "cad2a0c68898d232d6e24f456d11ed004900dd39b05a52f89fe4b78ad570b944"
+    }
+  ],
+  "assertions": {
+    "callCounts": {
+      "createServer": 1,
+      "launch": 1,
+      "goto": 1,
+      "waitForFunction": 4,
+      "evaluate": 12
+    },
+    "passPredicateSha256": "b6224a7412fa8378196ed86159a053732018c12c698d373e1c19a448bb042042",
+    "archiveExtractionSha256": "d9de9015b92d2d6f6c53974de29917c20728089d54bca01f6ef92263c9684124",
+    "byteIdentical": true
+  },
+  "limits": "Static file digests and TypeScript parsing only; no compile, source snapshot, browser, app, Cargo, process inspection or installed acceptance."
+}

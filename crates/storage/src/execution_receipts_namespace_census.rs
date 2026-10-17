@@ -141,6 +141,74 @@ impl Scan {
     pub(crate) fn digest(&self) -> &str {
         &self.chain
     }
+    fn advance_original(
+        &mut self,
+        c: &Connection,
+        key: &[u8; 32],
+        charge: &mut impl FnMut(usize) -> Result<()>,
+    ) -> Result<()> {
+        let (next, facts) = read_page(c, key, &self.cut, &self.cursor, 1, charge)?;
+        let command = command_at(c, next.sequence(), charge)?;
+        let (receipt, _) = receipt_charged(c, key, &command, charge)?;
+        archive_exclusion::charge_private(
+            c,
+            &receipt.footprint.key,
+            &receipt.footprint.command,
+            true,
+            charge,
+        )?;
+        let footprint = footprint::read(c, &receipt)?.ok_or(Error::IntegrityFailed)?;
+        authenticate_related_original(
+            c,
+            key,
+            &self.selected,
+            &receipt.original.command_id,
+            charge,
+        )?;
+        let mut selected = vec![];
+        for write in footprint.writes {
+            if write.key == self.selected {
+                if self.latest.as_ref().map_or(0, |v| v.revision) != write.before_revision {
+                    return Err(Error::IntegrityFailed);
+                }
+                self.latest = Some(Binding {
+                    primary: receipt.original.primary_key.clone(),
+                    original: receipt.original.command_id.clone(),
+                    sequence: receipt.sequence,
+                    revision: write.after_revision,
+                    digest: write.value_digest.clone(),
+                });
+            }
+            if write.key == self.selected
+                || write.key == self.bootstrap
+                || related_write(&self.selected, &write.key)
+                || self
+                    .selected
+                    .strip_prefix("artifact.check.index.v1.")
+                    .is_some_and(|project| {
+                        receipt
+                            .original
+                            .command_id
+                            .starts_with(&format!("artifact-check:{project}:"))
+                    })
+            {
+                self.namespace_writes = self
+                    .namespace_writes
+                    .checked_add(1)
+                    .ok_or(Error::InvalidInput)?;
+                selected.push(write);
+            }
+        }
+        // Every selected routing write is bounded by the original commit
+        // footprint. Precharge serialization before allocating its bytes.
+        charge(selected.len().checked_mul(512).ok_or(Error::InvalidInput)? + 4096)?;
+        self.chain = digest(
+            "CodeSwitchOS/native-namespace-original/v1",
+            &(&self.chain, &facts, selected),
+        )?;
+        self.cursor = next;
+        charge(0)
+    }
     pub(crate) fn advance(
         &mut self,
         c: &Connection,
@@ -148,67 +216,7 @@ impl Scan {
         charge: &mut impl FnMut(usize) -> Result<()>,
     ) -> Result<()> {
         if !self.cut.complete(&self.cursor)? {
-            let (next, facts) = read_page(c, key, &self.cut, &self.cursor, 1, charge)?;
-            let command = command_at(c, next.sequence(), charge)?;
-            let (receipt, _) = receipt_charged(c, key, &command, charge)?;
-            archive_exclusion::charge_private(
-                c,
-                &receipt.footprint.key,
-                &receipt.footprint.command,
-                true,
-                charge,
-            )?;
-            let footprint = footprint::read(c, &receipt)?.ok_or(Error::IntegrityFailed)?;
-            authenticate_related_original(
-                c,
-                key,
-                &self.selected,
-                &receipt.original.command_id,
-                charge,
-            )?;
-            let mut selected = vec![];
-            for write in footprint.writes {
-                if write.key == self.selected {
-                    if self.latest.as_ref().map_or(0, |v| v.revision) != write.before_revision {
-                        return Err(Error::IntegrityFailed);
-                    }
-                    self.latest = Some(Binding {
-                        primary: receipt.original.primary_key.clone(),
-                        original: receipt.original.command_id.clone(),
-                        sequence: receipt.sequence,
-                        revision: write.after_revision,
-                        digest: write.value_digest.clone(),
-                    });
-                }
-                if write.key == self.selected
-                    || write.key == self.bootstrap
-                    || related_write(&self.selected, &write.key)
-                    || self
-                        .selected
-                        .strip_prefix("artifact.check.index.v1.")
-                        .is_some_and(|project| {
-                            receipt
-                                .original
-                                .command_id
-                                .starts_with(&format!("artifact-check:{project}:"))
-                        })
-                {
-                    self.namespace_writes = self
-                        .namespace_writes
-                        .checked_add(1)
-                        .ok_or(Error::InvalidInput)?;
-                    selected.push(write);
-                }
-            }
-            // Every selected routing write is bounded by the original commit
-            // footprint. Precharge serialization before allocating its bytes.
-            charge(selected.len().checked_mul(512).ok_or(Error::InvalidInput)? + 4096)?;
-            self.chain = digest(
-                "CodeSwitchOS/native-namespace-original/v1",
-                &(&self.chain, &facts, selected),
-            )?;
-            self.cursor = next;
-            return charge(0);
+            return self.advance_original(c, key, charge);
         }
         if self.table == TABLES.len() {
             return Err(Error::InvalidInput);
@@ -251,6 +259,207 @@ impl Scan {
         charge(0)
     }
 }
+#[cfg(test)]
+thread_local! {
+    static PHYSICAL_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static COHORT_FANOUT: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static PHYSICAL_TABLES: std::cell::Cell<[usize; 8]> = const { std::cell::Cell::new([0; 8]) };
+}
+#[cfg(test)]
+pub(crate) fn cohort_counts_for_test(reset: bool) -> (usize, usize) {
+    let result = (PHYSICAL_READS.get(), COHORT_FANOUT.get());
+    if reset {
+        PHYSICAL_READS.set(0);
+        COHORT_FANOUT.set(0);
+        PHYSICAL_TABLES.set([0; 8]);
+    }
+    result
+}
+#[cfg(test)]
+pub(crate) fn cohort_tables_for_test() -> [usize; 8] {
+    PHYSICAL_TABLES.get()
+}
+/// One original native owner for a small fixed set. Each selected original pass
+/// is unchanged; only selection-independent physical authentication is shared.
+/// Callers must supply an actual transaction. No row proof escapes a page.
+pub(crate) struct Cohort {
+    members: Vec<Scan>,
+    interrupted: bool,
+}
+impl Cohort {
+    pub(crate) fn capture(
+        tx: &rusqlite::Transaction<'_>,
+        key: &[u8; 32],
+        selections: &[(String, String)],
+        charge: &mut impl FnMut(usize) -> Result<()>,
+    ) -> Result<Self> {
+        if !(2..=4).contains(&selections.len()) {
+            return Err(Error::InvalidInput);
+        }
+        for (i, (selected, bootstrap)) in selections.iter().enumerate() {
+            if selected.is_empty()
+                || selected.len() > 256
+                || bootstrap.is_empty()
+                || bootstrap.len() > 256
+                || selected == bootstrap
+                || selections[..i].iter().any(|(a, b)| {
+                    a == selected || b == bootstrap || a == bootstrap || b == selected
+                })
+            {
+                return Err(Error::InvalidInput);
+            }
+        }
+        charge(
+            selections
+                .len()
+                .checked_mul(4096)
+                .ok_or(Error::InvalidInput)?,
+        )?;
+        let mut members = Vec::with_capacity(selections.len());
+        for (selected, bootstrap) in selections {
+            let scan = Scan::capture(tx, key, selected, bootstrap, charge)?;
+            if members
+                .first()
+                .is_some_and(|first: &Scan| first.cut != scan.cut || first.maxima != scan.maxima)
+            {
+                return Err(Error::IntegrityFailed);
+            }
+            members.push(scan);
+        }
+        charge(0)?;
+        Ok(Self {
+            members,
+            interrupted: false,
+        })
+    }
+    pub(crate) fn cut(&self) -> RangeCut {
+        self.members[0].cut()
+    }
+    pub(crate) fn member(&self, index: usize) -> Result<&Scan> {
+        self.members.get(index).ok_or(Error::InvalidInput)
+    }
+    pub(crate) fn len(&self) -> usize {
+        self.members.len()
+    }
+    pub(crate) fn original_records(&self) -> u64 {
+        self.members.iter().map(Scan::originals).sum()
+    }
+    pub(crate) fn physical_rows(&self) -> u64 {
+        self.members[0].rows()
+    }
+    pub(crate) fn complete(&self) -> Result<bool> {
+        if self.interrupted {
+            return Ok(false);
+        }
+        for member in &self.members {
+            if !member.complete()? {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+    pub(crate) fn advance(
+        &mut self,
+        tx: &rusqlite::Transaction<'_>,
+        key: &[u8; 32],
+        charge: &mut impl FnMut(usize) -> Result<()>,
+    ) -> Result<()> {
+        if self.interrupted || self.complete()? {
+            return Err(Error::InvalidInput);
+        }
+        self.interrupted = true;
+        self.advance_inner(tx, key, charge)?;
+        charge(0)?;
+        self.interrupted = false;
+        Ok(())
+    }
+    fn advance_inner(
+        &mut self,
+        tx: &rusqlite::Transaction<'_>,
+        key: &[u8; 32],
+        charge: &mut impl FnMut(usize) -> Result<()>,
+    ) -> Result<()> {
+        for member in &mut self.members {
+            if !member.cut.complete(&member.cursor)? {
+                return member.advance_original(tx, key, charge);
+            }
+        }
+        let mut table = self.members[0].table;
+        let mut after = self.members[0].after;
+        while table < TABLES.len() {
+            let Some(maximum) = self.members[0].maxima[table] else {
+                table += 1;
+                after = None;
+                continue;
+            };
+            charge(512)?;
+            let sql = if after.is_some() {
+                format!(
+                    "SELECT rowid FROM {} WHERE rowid>?1 AND rowid<=?2 ORDER BY rowid LIMIT 1",
+                    TABLES[table]
+                )
+            } else {
+                format!(
+                    "SELECT rowid FROM {} WHERE rowid<=?2 ORDER BY rowid LIMIT 1",
+                    TABLES[table]
+                )
+            };
+            let row: Option<i64> = tx
+                .query_row(&sql, params![after, maximum], |r| r.get(0))
+                .optional()?;
+            let Some(row) = row else {
+                table += 1;
+                after = None;
+                continue;
+            };
+            let original = physical(tx, key, &self.members[0].cut, table, row, charge)?;
+            // Retained fanout has its own conservative allocation/work charge.
+            // No duplicate physical proof is saved or carried to another call.
+            charge(
+                self.members
+                    .len()
+                    .checked_mul(128)
+                    .ok_or(Error::InvalidInput)?,
+            )?;
+            let mut next = Vec::with_capacity(self.members.len());
+            for member in &self.members {
+                let bytes = member
+                    .chain
+                    .len()
+                    .checked_add(original.0.len())
+                    .and_then(|n| n.checked_add(original.1.len()))
+                    .and_then(|n| n.checked_mul(6))
+                    .and_then(|n| n.checked_add(256))
+                    .ok_or(Error::InvalidInput)?;
+                charge(bytes)?;
+                let chain = digest(
+                    "CodeSwitchOS/native-namespace-survivor/v1",
+                    &(&member.chain, table, row, &original),
+                )?;
+                let rows = member.rows.checked_add(1).ok_or(Error::InvalidInput)?;
+                #[cfg(test)]
+                COHORT_FANOUT.set(COHORT_FANOUT.get() + 1);
+                charge(0)?;
+                next.push((chain, rows));
+            }
+            charge(0)?;
+            for (member, (chain, rows)) in self.members.iter_mut().zip(next) {
+                member.chain = chain;
+                member.rows = rows;
+                member.table = table;
+                member.after = Some(row);
+            }
+            return Ok(());
+        }
+        charge(0)?;
+        for member in &mut self.members {
+            member.table = table;
+            member.after = None;
+        }
+        Ok(())
+    }
+}
+
 fn inventory_origin(
     c: &Connection,
     kind: InventoryRecordKind,
@@ -309,6 +518,15 @@ fn physical(
     row: i64,
     charge: &mut impl FnMut(usize) -> Result<()>,
 ) -> Result<(String, String)> {
+    #[cfg(test)]
+    {
+        PHYSICAL_READS.set(PHYSICAL_READS.get() + 1);
+        let mut counts = PHYSICAL_TABLES.get();
+        if let Some(count) = counts.get_mut(table) {
+            *count += 1;
+        }
+        PHYSICAL_TABLES.set(counts);
+    }
     charge(512)?;
     let (kind, id) = match table {
         0 | 1 => (

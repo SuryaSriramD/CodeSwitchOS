@@ -1,0 +1,41 @@
+{
+  "at": "2026-10-17T07:24:15.285611+00:00",
+  "scope": "BASE-03 full current-source qualification preparation",
+  "sourceSha256": "7cc573269367f58f9549a79ede9073b7c9466e2a0361ce445e7b2167bb2971ab",
+  "sourceIdentitySha256": "8abe41dce73ceb4035350cb413bbffa82473665d941a7008485562c311647394",
+  "sourceInputs": 2314,
+  "syntax": {
+    "command": [
+      "node",
+      "--check",
+      "target/completion172/launch.mjs"
+    ],
+    "actualExit": 0,
+    "chunk": "0a543c"
+  },
+  "preflight": {
+    "actualExit": 0,
+    "chunk": "5e38ef"
+  },
+  "priorProcessObservation": {
+    "actualExit": 0,
+    "chunk": "0235d1",
+    "matchesExcludingObserver": []
+  },
+  "files": [
+    {
+      "path": "target/completion172/launch.mjs",
+      "sha256": "ba6ec71c77dec0baa78eb2691d190172ec344e59719ad36c055a956cf5def522"
+    },
+    {
+      "path": "target/completion172/source-preflight.json",
+      "sha256": "5f4af12176cdc48d1fc63ee4ae5e7a00a9f3de86546dd370d18d7ed2d5bb4c5d"
+    },
+    {
+      "path": "scripts/qualification-run.mjs",
+      "sha256": "767116623839dae2ef20f4f1508e1ce3102e1092a302d3e23cd5eda53d26489d"
+    }
+  ],
+  "authorization": "Ordinary authorized development/tests only. No macOS administrator prompt, network interface or persistent power-setting change. Known endpoint controls remain unresolved and enabled.",
+  "qualificationAccepted": false
+}

@@ -1,0 +1,27 @@
+{
+  "name": "case-01",
+  "test": "native_activity::external_broker::joins::tests::actual_join_is_retained_before_metadata_contention_and_status_never_reschedules",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::external_broker::joins::tests::actual_join_is_retained_before_metadata_contention_and_status_never_reschedules",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T11:41:00.651Z",
+  "finishedAt": "2026-10-17T11:43:48.381Z",
+  "durationMs": 167730,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 1726,
+  "logSha256": "e5030324d81ae50693a31a4a9105b2f926f8a5c5d15ca9655a4020db4e34192b"
+}

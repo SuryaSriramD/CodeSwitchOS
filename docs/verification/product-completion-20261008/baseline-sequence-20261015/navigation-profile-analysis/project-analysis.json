@@ -1,0 +1,1270 @@
+{
+  "denominator": {
+    "other_threads_added": false,
+    "samples": 4167,
+    "thread": "Thread_936916: tool_approvals::desktop_navigation_and_conversation_rename_do_n",
+    "time_conversion": false
+  },
+  "exact_symbol_registry": {
+    "core_snapshot": {
+      "seed_line": 21059,
+      "symbol": "_RINvMs5_NtCs4kR005BuaTd_23codeswitch_orchestrator9executionNtB6_18ExecutionAuthority18snapshot_observingNCNvB2_8snapshot0EB8_"
+    },
+    "desktop_lower_advance": {
+      "seed_line": 50,
+      "symbol": "_RNvMs_NtNtNtCsgmG88kiH5fa_18codeswitch_storage24namespace_initialization7current17desktop_selectionNtBa_5Store57advance_native_desktop_selection_inspection_with_dispatch"
+    },
+    "dispatch_guard": {
+      "seed_line": 25062,
+      "symbol": "_RNvMs_CsgmG88kiH5fa_18codeswitch_storageNtB4_5Store14dispatch_guard"
+    },
+    "lifecycle_check_core": {
+      "seed_line": 21056,
+      "symbol": "_RNvMNtNtCs4kR005BuaTd_23codeswitch_orchestrator17project_lifecycle7currentNtB2_26ProjectLifecycleInspection10check_core"
+    },
+    "lifecycle_lower_advance": {
+      "seed_line": 12942,
+      "symbol": "_RNvMs0_NtNtNtCsgmG88kiH5fa_18codeswitch_storage24namespace_initialization7current9lifecycleNtBb_5Store57advance_native_project_lifecycle_inspection_with_dispatch"
+    },
+    "lifecycle_upper_advance": {
+      "seed_line": 12941,
+      "symbol": "_RNvMs_NtNtCs4kR005BuaTd_23codeswitch_orchestrator17project_lifecycle7currentNtNtB8_7service18CoordinatorService50advance_project_lifecycle_inspection_with_dispatch"
+    },
+    "postwrite_refresh": {
+      "seed_line": 40200,
+      "symbol": "_RNvNtCsu3LmCb4BJW_9admission14tool_approvals51inspect_after_independent_fixture_write_with_timing"
+    },
+    "preapproval_qualification": {
+      "seed_line": 25307,
+      "symbol": "_RNvNtCsu3LmCb4BJW_9admission14tool_approvals7qualify"
+    },
+    "project_open": {
+      "seed_line": 48,
+      "symbol": "_RNvXNtCsu3LmCb4BJW_9admission25project_selection_fixtureNtNtCs4kR005BuaTd_23codeswitch_orchestrator7service18CoordinatorServiceNtB2_23ProjectSelectionFixture20open_project_fixture"
+    },
+    "selection_advance": {
+      "seed_line": 49,
+      "symbol": "_RNvMs0_NtNtNtCs4kR005BuaTd_23codeswitch_orchestrator7service8projects9selectionNtB9_18CoordinatorService25advance_project_selection"
+    },
+    "selection_commit": {
+      "seed_line": 25208,
+      "symbol": "_RNvMs0_NtNtNtCs4kR005BuaTd_23codeswitch_orchestrator7service8projects9selectionNtB9_18CoordinatorService24commit_project_selection"
+    },
+    "selection_current_core": {
+      "seed_line": 22528,
+      "symbol": "_RNvMs_NtNtNtCs4kR005BuaTd_23codeswitch_orchestrator7service8projects9selectionNtB4_22NativeProjectSelection12current_core"
+    },
+    "selection_prepare": {
+      "seed_line": 25280,
+      "symbol": "_RNvMs0_NtNtNtCs4kR005BuaTd_23codeswitch_orchestrator7service8projects9selectionNtB9_18CoordinatorService25prepare_project_selection"
+    },
+    "validate_dispatch_guard": {
+      "seed_line": 22492,
+      "symbol": "_RNvMs_CsgmG88kiH5fa_18codeswitch_storageNtB4_5Store23validate_dispatch_guard"
+    }
+  },
+  "inputs": [
+    {
+      "bytes": 17635151,
+      "path": "docs/verification/product-completion-20261008/navigation-profile153/sample.txt",
+      "sha256": "cb1a2e99150f597033d9f987146ccadd4db31309b5e70ebd2c571232942afaa7"
+    },
+    {
+      "bytes": 4053,
+      "path": "docs/verification/product-completion-20261008/navigation-profile153/test.log",
+      "sha256": "ed54c59ef62dedbd2eb88ae22e842cdf3f1b26d71216adf21672d136b260d420"
+    },
+    {
+      "bytes": 297,
+      "path": "docs/verification/product-completion-20261008/navigation-profile153/sampler.log",
+      "sha256": "cc6e7ad0aeea99ceed66b38de4bd0953913036579ed57a483a013069c551657f"
+    },
+    {
+      "bytes": 1426,
+      "path": "docs/verification/product-completion-20261008/navigation-profile153/started.json",
+      "sha256": "90d02e3fa31056874071a2797c1f3997e811293299c8fe4c316251d40a1d1060"
+    },
+    {
+      "bytes": 1217,
+      "path": "docs/verification/product-completion-20261008/navigation-profile153/result.json",
+      "sha256": "bf46a70ca5b7099b8df3f89bd1b305c33dbec17c595d29be6ec2bfda3bb1e4a9"
+    }
+  ],
+  "kind": "offline-disjoint-sample-analysis",
+  "limitations": [
+    "One failed diagnostic invocation; sampling may perturb execution. No acceptance or stability claim.",
+    "Inclusive sample weights are neither invocation counts nor elapsed milliseconds. Do not sum the two threads.",
+    "Call graph aggregates sampled stacks and cannot identify each lifecycle/project scan, chronology, unsampled work, or a causal saving.",
+    "Phase elapsed values are separately recorded test diagnostics, not inferred by multiplying sample count by the 10ms request.",
+    "Exact symbols and line anchors bind this parser to the retained sample; reuse for another sample requires deliberate registry review.",
+    "Historical native152 byte identity is not established; started.json records the exact current artifact and helper hashes for this diagnostic."
+  ],
+  "parser": {
+    "all_child_sums_bounded_by_parent": true,
+    "all_depth_steps_equal_two": true,
+    "call_graph_lines": [
+      20,
+      58590
+    ],
+    "limits": {
+      "max_input_bytes": 33554432,
+      "max_lines": 100000
+    },
+    "parsed_nodes": 58570,
+    "path": "target/completion153/project-profile-review/analyze.py",
+    "sha256": "bb776b2730981bceeeb8f88a317f0e2b865435345315f041916a6a50ada080fa",
+    "summation": "Disjoint matching frontiers plus exclusive residual counts. Match exact observed symbols; never use recursive total/top-of-stack summary."
+  },
+  "project_open": {
+    "component_evidence": {
+      "core_snapshot": [
+        {
+          "line": 21059,
+          "samples": 26
+        },
+        {
+          "line": 21320,
+          "samples": 12
+        },
+        {
+          "line": 21482,
+          "samples": 7
+        },
+        {
+          "line": 21612,
+          "samples": 4
+        },
+        {
+          "line": 21690,
+          "samples": 1
+        },
+        {
+          "line": 21749,
+          "samples": 1
+        },
+        {
+          "line": 21824,
+          "samples": 20
+        },
+        {
+          "line": 21998,
+          "samples": 9
+        },
+        {
+          "line": 22154,
+          "samples": 6
+        },
+        {
+          "line": 22285,
+          "samples": 1
+        },
+        {
+          "line": 22346,
+          "samples": 1
+        },
+        {
+          "line": 22418,
+          "samples": 1
+        },
+        {
+          "line": 22531,
+          "samples": 56
+        },
+        {
+          "line": 23054,
+          "samples": 37
+        },
+        {
+          "line": 23361,
+          "samples": 27
+        },
+        {
+          "line": 23617,
+          "samples": 6
+        },
+        {
+          "line": 23707,
+          "samples": 5
+        },
+        {
+          "line": 23775,
+          "samples": 4
+        },
+        {
+          "line": 23864,
+          "samples": 50
+        },
+        {
+          "line": 24395,
+          "samples": 36
+        },
+        {
+          "line": 24656,
+          "samples": 22
+        },
+        {
+          "line": 24856,
+          "samples": 6
+        },
+        {
+          "line": 24933,
+          "samples": 3
+        },
+        {
+          "line": 25012,
+          "samples": 2
+        }
+      ],
+      "desktop_lower_advance": [
+        {
+          "line": 50,
+          "samples": 923
+        },
+        {
+          "line": 12735,
+          "samples": 19
+        },
+        {
+          "line": 12777,
+          "samples": 13
+        },
+        {
+          "line": 12810,
+          "samples": 8
+        },
+        {
+          "line": 12869,
+          "samples": 1
+        },
+        {
+          "line": 12885,
+          "samples": 1
+        },
+        {
+          "line": 12914,
+          "samples": 1
+        }
+      ],
+      "dispatch_guard": [
+        {
+          "line": 25062,
+          "samples": 71
+        }
+      ],
+      "lifecycle_lower_advance": [
+        {
+          "line": 12942,
+          "samples": 565
+        },
+        {
+          "line": 20932,
+          "samples": 11
+        },
+        {
+          "line": 20959,
+          "samples": 11
+        },
+        {
+          "line": 20992,
+          "samples": 2
+        },
+        {
+          "line": 21006,
+          "samples": 2
+        },
+        {
+          "line": 21042,
+          "samples": 1
+        }
+      ],
+      "other": [
+        {
+          "line": 25180,
+          "samples": 1
+        },
+        {
+          "line": 25198,
+          "samples": 1
+        },
+        {
+          "line": 25206,
+          "samples": 1
+        },
+        {
+          "line": 25231,
+          "samples": 1
+        },
+        {
+          "line": 25253,
+          "samples": 1
+        },
+        {
+          "line": 25278,
+          "samples": 1
+        },
+        {
+          "line": 25305,
+          "samples": 1
+        }
+      ],
+      "validate_dispatch_guard": [
+        {
+          "line": 22492,
+          "samples": 13
+        },
+        {
+          "line": 25148,
+          "samples": 1
+        }
+      ]
+    },
+    "component_samples": {
+      "core_snapshot": 343,
+      "desktop_lower_advance": 966,
+      "dispatch_guard": 71,
+      "lifecycle_lower_advance": 592,
+      "other": 7,
+      "validate_dispatch_guard": 14
+    },
+    "core_wrapper_crosscheck": {
+      "desktop_lower_advance": 966,
+      "lifecycle_check_core": 89,
+      "lifecycle_lower_advance": 592,
+      "other": 92,
+      "selection_current_core": 254
+    },
+    "core_wrapper_evidence": {
+      "desktop_lower_advance": [
+        {
+          "line": 50,
+          "samples": 923
+        },
+        {
+          "line": 12735,
+          "samples": 19
+        },
+        {
+          "line": 12777,
+          "samples": 13
+        },
+        {
+          "line": 12810,
+          "samples": 8
+        },
+        {
+          "line": 12869,
+          "samples": 1
+        },
+        {
+          "line": 12885,
+          "samples": 1
+        },
+        {
+          "line": 12914,
+          "samples": 1
+        }
+      ],
+      "lifecycle_check_core": [
+        {
+          "line": 21056,
+          "samples": 51
+        },
+        {
+          "line": 21821,
+          "samples": 38
+        }
+      ],
+      "lifecycle_lower_advance": [
+        {
+          "line": 12942,
+          "samples": 565
+        },
+        {
+          "line": 20932,
+          "samples": 11
+        },
+        {
+          "line": 20959,
+          "samples": 11
+        },
+        {
+          "line": 20992,
+          "samples": 2
+        },
+        {
+          "line": 21006,
+          "samples": 2
+        },
+        {
+          "line": 21042,
+          "samples": 1
+        }
+      ],
+      "other": [
+        {
+          "line": 22497,
+          "samples": 5
+        },
+        {
+          "line": 22503,
+          "samples": 2
+        },
+        {
+          "line": 22507,
+          "samples": 2
+        },
+        {
+          "line": 22514,
+          "samples": 1
+        },
+        {
+          "line": 22520,
+          "samples": 1
+        },
+        {
+          "line": 22522,
+          "samples": 1
+        },
+        {
+          "line": 22526,
+          "samples": 1
+        },
+        {
+          "line": 25071,
+          "samples": 8
+        },
+        {
+          "line": 25077,
+          "samples": 7
+        },
+        {
+          "line": 25083,
+          "samples": 7
+        },
+        {
+          "line": 25087,
+          "samples": 7
+        },
+        {
+          "line": 25091,
+          "samples": 4
+        },
+        {
+          "line": 25092,
+          "samples": 1
+        },
+        {
+          "line": 25094,
+          "samples": 1
+        },
+        {
+          "line": 25101,
+          "samples": 1
+        },
+        {
+          "line": 25110,
+          "samples": 7
+        },
+        {
+          "line": 25114,
+          "samples": 7
+        },
+        {
+          "line": 25120,
+          "samples": 4
+        },
+        {
+          "line": 25126,
+          "samples": 3
+        },
+        {
+          "line": 25130,
+          "samples": 3
+        },
+        {
+          "line": 25137,
+          "samples": 1
+        },
+        {
+          "line": 25141,
+          "samples": 9
+        },
+        {
+          "line": 25145,
+          "samples": 1
+        },
+        {
+          "line": 25155,
+          "samples": 1
+        },
+        {
+          "line": 25180,
+          "samples": 1
+        },
+        {
+          "line": 25198,
+          "samples": 1
+        },
+        {
+          "line": 25206,
+          "samples": 1
+        },
+        {
+          "line": 25231,
+          "samples": 1
+        },
+        {
+          "line": 25253,
+          "samples": 1
+        },
+        {
+          "line": 25278,
+          "samples": 1
+        },
+        {
+          "line": 25305,
+          "samples": 1
+        }
+      ],
+      "selection_current_core": [
+        {
+          "line": 22528,
+          "samples": 135
+        },
+        {
+          "line": 23861,
+          "samples": 119
+        }
+      ]
+    },
+    "phase_evidence": {
+      "advance": [
+        {
+          "line": 49,
+          "samples": 966
+        },
+        {
+          "line": 12940,
+          "samples": 694
+        },
+        {
+          "line": 22527,
+          "samples": 135
+        },
+        {
+          "line": 23860,
+          "samples": 119
+        },
+        {
+          "line": 25061,
+          "samples": 71
+        },
+        {
+          "line": 25146,
+          "samples": 1
+        },
+        {
+          "line": 25156,
+          "samples": 1
+        },
+        {
+          "line": 25181,
+          "samples": 1
+        },
+        {
+          "line": 25199,
+          "samples": 1
+        }
+      ],
+      "commit": [
+        {
+          "line": 25208,
+          "samples": 3
+        }
+      ],
+      "prepare": [
+        {
+          "line": 25280,
+          "samples": 1
+        }
+      ]
+    },
+    "phase_samples": {
+      "advance": 1989,
+      "commit": 3,
+      "other": 0,
+      "prepare": 1
+    },
+    "roots": [
+      48,
+      25207,
+      25279
+    ],
+    "samples": 1993
+  },
+  "recorded_elapsed_from_test_log_only": {
+    "first_refresh_us": 5667486,
+    "project_open_us": 24219160,
+    "second_availability_start_us_from_inspect_start": 37372962,
+    "second_refresh_us": 7319098
+  },
+  "refresh_callsite_samples": {
+    "2239": {
+      "root_lines": [
+        48396,
+        55425
+      ],
+      "samples": 468
+    },
+    "2268": {
+      "root_lines": [
+        40200,
+        48311
+      ],
+      "samples": 609
+    }
+  },
+  "schema": 1,
+  "thread_roots": [
+    {
+      "label": "Thread_936909   DispatchQueue_1: com.apple.main-thread  (serial)",
+      "line": 20,
+      "samples": 4167
+    },
+    {
+      "label": "Thread_936916: tool_approvals::desktop_navigation_and_conversation_rename_do_n",
+      "line": 37,
+      "samples": 4167
+    }
+  ],
+  "whole_test_thread": {
+    "frontier_evidence": {
+      "other": [
+        {
+          "line": 55467,
+          "samples": 1
+        },
+        {
+          "line": 55485,
+          "samples": 1
+        },
+        {
+          "line": 55502,
+          "samples": 1
+        },
+        {
+          "line": 55507,
+          "samples": 1
+        },
+        {
+          "line": 55525,
+          "samples": 1
+        },
+        {
+          "line": 55553,
+          "samples": 1
+        },
+        {
+          "line": 55614,
+          "samples": 1
+        },
+        {
+          "line": 55625,
+          "samples": 1
+        },
+        {
+          "line": 55656,
+          "samples": 1
+        },
+        {
+          "line": 55657,
+          "samples": 1
+        },
+        {
+          "line": 55669,
+          "samples": 1
+        },
+        {
+          "line": 55680,
+          "samples": 1
+        },
+        {
+          "line": 55698,
+          "samples": 1
+        },
+        {
+          "line": 55714,
+          "samples": 1
+        },
+        {
+          "line": 55727,
+          "samples": 1
+        },
+        {
+          "line": 55764,
+          "samples": 1
+        },
+        {
+          "line": 55775,
+          "samples": 1
+        },
+        {
+          "line": 55788,
+          "samples": 1
+        },
+        {
+          "line": 55804,
+          "samples": 1
+        },
+        {
+          "line": 55815,
+          "samples": 1
+        },
+        {
+          "line": 55835,
+          "samples": 1
+        },
+        {
+          "line": 55851,
+          "samples": 1
+        },
+        {
+          "line": 55871,
+          "samples": 1
+        },
+        {
+          "line": 55894,
+          "samples": 1
+        },
+        {
+          "line": 55913,
+          "samples": 1
+        },
+        {
+          "line": 55924,
+          "samples": 1
+        },
+        {
+          "line": 55975,
+          "samples": 1
+        },
+        {
+          "line": 55993,
+          "samples": 1
+        },
+        {
+          "line": 56012,
+          "samples": 1
+        },
+        {
+          "line": 56025,
+          "samples": 1
+        },
+        {
+          "line": 56039,
+          "samples": 1
+        },
+        {
+          "line": 56054,
+          "samples": 1
+        },
+        {
+          "line": 56069,
+          "samples": 1
+        },
+        {
+          "line": 56092,
+          "samples": 1
+        },
+        {
+          "line": 56103,
+          "samples": 1
+        },
+        {
+          "line": 56114,
+          "samples": 1
+        },
+        {
+          "line": 56128,
+          "samples": 1
+        },
+        {
+          "line": 56132,
+          "samples": 1
+        },
+        {
+          "line": 56154,
+          "samples": 2
+        },
+        {
+          "line": 56156,
+          "samples": 1
+        },
+        {
+          "line": 56168,
+          "samples": 1
+        },
+        {
+          "line": 56182,
+          "samples": 1
+        },
+        {
+          "line": 56184,
+          "samples": 1
+        },
+        {
+          "line": 56187,
+          "samples": 1
+        },
+        {
+          "line": 56199,
+          "samples": 1
+        },
+        {
+          "line": 56214,
+          "samples": 1
+        },
+        {
+          "line": 56216,
+          "samples": 1
+        },
+        {
+          "line": 56220,
+          "samples": 1
+        },
+        {
+          "line": 56231,
+          "samples": 1
+        },
+        {
+          "line": 56241,
+          "samples": 1
+        },
+        {
+          "line": 56263,
+          "samples": 1
+        },
+        {
+          "line": 56276,
+          "samples": 1
+        },
+        {
+          "line": 56306,
+          "samples": 1
+        },
+        {
+          "line": 56319,
+          "samples": 1
+        },
+        {
+          "line": 56338,
+          "samples": 1
+        },
+        {
+          "line": 56399,
+          "samples": 1
+        },
+        {
+          "line": 56417,
+          "samples": 1
+        },
+        {
+          "line": 56431,
+          "samples": 1
+        },
+        {
+          "line": 56444,
+          "samples": 1
+        },
+        {
+          "line": 56461,
+          "samples": 1
+        },
+        {
+          "line": 56477,
+          "samples": 1
+        },
+        {
+          "line": 56499,
+          "samples": 1
+        },
+        {
+          "line": 56514,
+          "samples": 1
+        },
+        {
+          "line": 56544,
+          "samples": 1
+        },
+        {
+          "line": 56586,
+          "samples": 1
+        },
+        {
+          "line": 56597,
+          "samples": 1
+        },
+        {
+          "line": 56612,
+          "samples": 1
+        },
+        {
+          "line": 56622,
+          "samples": 1
+        },
+        {
+          "line": 56635,
+          "samples": 1
+        },
+        {
+          "line": 56654,
+          "samples": 1
+        },
+        {
+          "line": 56663,
+          "samples": 1
+        },
+        {
+          "line": 56686,
+          "samples": 1
+        },
+        {
+          "line": 56695,
+          "samples": 1
+        },
+        {
+          "line": 56696,
+          "samples": 1
+        },
+        {
+          "line": 56720,
+          "samples": 1
+        },
+        {
+          "line": 56734,
+          "samples": 1
+        },
+        {
+          "line": 56748,
+          "samples": 1
+        },
+        {
+          "line": 56755,
+          "samples": 1
+        },
+        {
+          "line": 56808,
+          "samples": 1
+        },
+        {
+          "line": 56829,
+          "samples": 1
+        },
+        {
+          "line": 56863,
+          "samples": 1
+        },
+        {
+          "line": 56892,
+          "samples": 1
+        },
+        {
+          "line": 56923,
+          "samples": 1
+        },
+        {
+          "line": 56937,
+          "samples": 1
+        },
+        {
+          "line": 56961,
+          "samples": 1
+        },
+        {
+          "line": 56982,
+          "samples": 1
+        },
+        {
+          "line": 56995,
+          "samples": 1
+        },
+        {
+          "line": 57020,
+          "samples": 1
+        },
+        {
+          "line": 57039,
+          "samples": 1
+        },
+        {
+          "line": 57062,
+          "samples": 1
+        },
+        {
+          "line": 57083,
+          "samples": 1
+        },
+        {
+          "line": 57105,
+          "samples": 1
+        },
+        {
+          "line": 57135,
+          "samples": 1
+        },
+        {
+          "line": 57162,
+          "samples": 1
+        },
+        {
+          "line": 57188,
+          "samples": 1
+        },
+        {
+          "line": 57226,
+          "samples": 1
+        },
+        {
+          "line": 57248,
+          "samples": 1
+        },
+        {
+          "line": 57275,
+          "samples": 1
+        },
+        {
+          "line": 57315,
+          "samples": 1
+        },
+        {
+          "line": 57339,
+          "samples": 1
+        },
+        {
+          "line": 57422,
+          "samples": 1
+        },
+        {
+          "line": 57510,
+          "samples": 1
+        },
+        {
+          "line": 57564,
+          "samples": 1
+        },
+        {
+          "line": 57578,
+          "samples": 1
+        },
+        {
+          "line": 57609,
+          "samples": 1
+        },
+        {
+          "line": 57657,
+          "samples": 1
+        },
+        {
+          "line": 57692,
+          "samples": 1
+        },
+        {
+          "line": 57717,
+          "samples": 1
+        },
+        {
+          "line": 57740,
+          "samples": 1
+        },
+        {
+          "line": 57761,
+          "samples": 1
+        },
+        {
+          "line": 57779,
+          "samples": 1
+        },
+        {
+          "line": 57785,
+          "samples": 1
+        },
+        {
+          "line": 57810,
+          "samples": 1
+        },
+        {
+          "line": 57836,
+          "samples": 1
+        },
+        {
+          "line": 57855,
+          "samples": 1
+        },
+        {
+          "line": 57894,
+          "samples": 1
+        },
+        {
+          "line": 57939,
+          "samples": 1
+        },
+        {
+          "line": 57960,
+          "samples": 1
+        },
+        {
+          "line": 57986,
+          "samples": 1
+        },
+        {
+          "line": 58010,
+          "samples": 1
+        },
+        {
+          "line": 58031,
+          "samples": 1
+        },
+        {
+          "line": 58054,
+          "samples": 1
+        },
+        {
+          "line": 58080,
+          "samples": 1
+        },
+        {
+          "line": 58094,
+          "samples": 1
+        },
+        {
+          "line": 58122,
+          "samples": 1
+        },
+        {
+          "line": 58144,
+          "samples": 1
+        },
+        {
+          "line": 58162,
+          "samples": 1
+        },
+        {
+          "line": 58189,
+          "samples": 1
+        },
+        {
+          "line": 58212,
+          "samples": 1
+        },
+        {
+          "line": 58241,
+          "samples": 1
+        },
+        {
+          "line": 58281,
+          "samples": 1
+        },
+        {
+          "line": 58307,
+          "samples": 1
+        },
+        {
+          "line": 58339,
+          "samples": 1
+        },
+        {
+          "line": 58364,
+          "samples": 1
+        },
+        {
+          "line": 58389,
+          "samples": 1
+        },
+        {
+          "line": 58425,
+          "samples": 1
+        },
+        {
+          "line": 58461,
+          "samples": 1
+        },
+        {
+          "line": 58488,
+          "samples": 1
+        },
+        {
+          "line": 58507,
+          "samples": 1
+        },
+        {
+          "line": 58535,
+          "samples": 1
+        },
+        {
+          "line": 58559,
+          "samples": 1
+        },
+        {
+          "line": 58585,
+          "samples": 1
+        },
+        {
+          "line": 58589,
+          "samples": 1
+        }
+      ],
+      "postwrite_refresh": [
+        {
+          "line": 40200,
+          "samples": 607
+        },
+        {
+          "line": 48311,
+          "samples": 2
+        },
+        {
+          "line": 48396,
+          "samples": 467
+        },
+        {
+          "line": 55425,
+          "samples": 1
+        }
+      ],
+      "preapproval_qualification": [
+        {
+          "line": 25307,
+          "samples": 951
+        },
+        {
+          "line": 40117,
+          "samples": 1
+        },
+        {
+          "line": 40142,
+          "samples": 1
+        }
+      ],
+      "project_open": [
+        {
+          "line": 48,
+          "samples": 1989
+        },
+        {
+          "line": 25207,
+          "samples": 3
+        },
+        {
+          "line": 25279,
+          "samples": 1
+        }
+      ]
+    },
+    "samples": {
+      "other": 144,
+      "postwrite_refresh": 1077,
+      "preapproval_qualification": 953,
+      "project_open": 1993
+    }
+  }
+}

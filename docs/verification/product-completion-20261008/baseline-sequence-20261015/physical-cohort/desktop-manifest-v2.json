@@ -1,0 +1,95 @@
+{
+  "behavior": [
+    "Native desktop owner retains two exact CohortSources phases: active/catalogue, then closed archive/lifecycle targets. Shared physical traversal is supplied by Storage; selected original authentication remains per member.",
+    "Destination target uses deduplicated active/destination archive+lifecycle sets. Remove accepts removed ID only, derives active destination and requires exact current projects-map membership; removedProjects membership alone is refused.",
+    "Only completed lifecycle targets are atomically published as read-only currentness. Upper lifecycle prepare/finish are unchanged and create genuine ready owners from the same-Store/cut cache; no lifecycle token or owner reconstruction.",
+    "Upper source owner, Core, Stop, absolute deadline and original-first/final publisher paths are unchanged except the typed target selector call. Cache completion may legitimately survive later upper refusal; it never revives the sticky failed selection or grants a writer.",
+    "Completed selection point reads now require &Transaction. Existing callers already pass actual Deferred/Immediate transactions; no publisher body change or fabricated transaction is needed.",
+    "Legacy destination-only archive method delegates to the closed Destination target for existing callers. Progress reports summed original-member reads and actual per-phase physical rows; complete/currentness remain native evidence."
+  ],
+  "dependsOn": {
+    "consumerContract": "target/completion153/project-profile-review/cohort-consumer-design-v2.json",
+    "consumerContractSha256": "3edd6104290cffa6a16ebc3db710a118bad812de0a5861d3f45d429cd40e67e6",
+    "contract": "target/completion153/census-cohort-contract/contract-v2.json",
+    "review": "target/completion153/independent-review/cohort-design-review.json",
+    "reviewSha256": "234af7b53818730036d097fc816d72f9165c3e44a58e83c0a9f181729f291fdf",
+    "storagePackage": "target/completion154/storage-cohort (final hash pending)"
+  },
+  "exports": {
+    "files": [
+      {
+        "baseSha256": "d09f593c19bb8c2128aab437f527b2b91625165aef08d492b06de09232b12044",
+        "path": "crates/storage/src/namespace_current.rs",
+        "sourceSha256": "59dfc4cfff4c6425e578e81a4c1972dcc2f47dec22323982510fe4476344c6ca"
+      },
+      {
+        "baseSha256": "65d8f8f9e580ad00325e40d0b6ea600bc0bf4a00ca32108da1bf2bc3ced023d7",
+        "path": "crates/storage/src/lib.rs",
+        "sourceSha256": "98df6f91c73e958a2e69774e28aa86913de2cf8b04e95a5b89ad7e8f859f25bc"
+      }
+    ],
+    "integration": "Small separate shared reexports only; lead merges NativeDesktopSelectionTarget with Storage provider/admission exports/module additions. Main patch deliberately excludes these shared files.",
+    "path": "exports.patch",
+    "sha256": "fc3009220ccc9624aa98eabc48cf358e4625555fad2eb88c7e5f2ca163a69c3b"
+  },
+  "newTests": [
+    "desktop_cohorts_share_physical_coverage_and_publish_only_completed_lifecycle",
+    "invalid_removal_cannot_retarget_the_original_desktop_cohort",
+    "foreign_and_changed_store_cannot_complete_or_publish_desktop_target_members",
+    "completed_target_cohort_uses_genuine_ready_lifecycle_owner_without_new_deadline",
+    "stopped_upper_selection_cannot_use_successful_lower_cohort_as_a_writer",
+    "removal_cohort_derives_active_destination_and_rejects_removed_membership"
+  ],
+  "patch": {
+    "files": [
+      {
+        "baseSha256": "170c9f559cec6a6207a2b5936f7ad8cfd300df992b7524749416d5814addada3",
+        "path": "crates/storage/src/namespace_desktop_selection.rs",
+        "sourceSha256": "d5d6c421fea55a1f747dd76de498061b8df3c137bbdb7e890a8a5618ef4b6cbc"
+      },
+      {
+        "baseSha256": "a5fb15c329ea3ff1613ba8759a175241e44b1e5c8d56d26bba0f953c312a9cda",
+        "path": "crates/storage/src/execution_receipts_desktop_selection_tests.rs",
+        "sourceSha256": "878a1cce6aee6241330236ca3ded78b8841d49485ec11abf49446457c58410f2"
+      },
+      {
+        "baseSha256": "ae64bcd1f039d703cdf65f09bddf922350e6858a8ca1acb32c6a90b281650f9a",
+        "path": "crates/orchestrator/src/projects_selection.rs",
+        "sourceSha256": "9a060e5209af014c8883323eca16690730dcc93df578a6691b8b846f2b4cba78"
+      },
+      {
+        "baseSha256": "755952c24bb5d2d2789ff10e819cfdb5cb5afee6f6a33353293c4b9a8665d0bd",
+        "path": "crates/orchestrator/src/projects_selection_tests.rs",
+        "sourceSha256": "31a545c86b7578dc9ac3c757c86fa2e0d0f03229c08f711dd2855db69ee982eb"
+      }
+    ],
+    "path": "changes-v2.patch",
+    "sha256": "c9002674705434bd07f06b9e46132e8054e0f47cd6fb978976c942218a0f0062",
+    "sourceDirectory": "source-v2"
+  },
+  "progressEdited": false,
+  "remaining": [
+    "Integrate only after independent Git review and final Storage API/package hashes.",
+    "Merge the two exact shared reexports with Storage additions.",
+    "Run storage desktop/lifecycle and orchestration selection regressions including unchanged original deadlines, then the original navigation acceptance case. No performance pass is inferred."
+  ],
+  "rootSourceEdited": false,
+  "schema": 1,
+  "scope": "BASE-03 isolated desktop shared physical-census adopter. No feature activation.",
+  "supersedes": {
+    "delta": "Exactly one fixed4096-byte precharge plus comment before new phase2 ID/set/vector allocations. Frozen v1 source/patch/manifest preserved.",
+    "manifest": "manifest.json",
+    "manifestSha256": "b8dc13f628ad408494b4adc002c40841feaab2d131cd94f15b461fbfe5128052",
+    "patchSha256": "132fd63161ab5dc18cbf3b88183c39f2d8474e06611941e530f06e708286ac73"
+  },
+  "verification": {
+    "applyCheck": "PASS main patch and separate exports patch with whitespace=error against frozen root base",
+    "existingTestPrefixes": "PASS both modified test files preserve exact old prefixes; new tests appended",
+    "independentSourceReview": "Git source review in progress; v1 clear subject to fixed-metadata precharge now supplied.",
+    "initialPackagingDiagnostic": "Initial broad *.rs enumeration encountered an AppleDouble resource fork and stopped before patch generation. Exact manifest paths replaced glob enumeration; successful checks above followed. No source or test behavior was involved.",
+    "nativeCompilationTests": "NOT RUN; parent owns the single Cargo lane",
+    "originalDurationExpressions": "PASS ordered production Duration expressions unchanged",
+    "rustfmt": "PASS, four owned source files; no Cargo invocation",
+    "sourceBaseHashes": "PASS all four owned root files match saved bases"
+  }
+}

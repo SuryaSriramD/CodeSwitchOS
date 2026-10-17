@@ -1,0 +1,124 @@
+{
+  "kind": "BASE-03 first-ACK focused validation runner preparation only",
+  "createdAtUtc": "2026-10-16T10:45:42.110728+00:00",
+  "scope": "One next fixture increment after native159 passes and all its owners settle; root owns integration and sole Cargo lane.",
+  "artifacts": [
+    {
+      "path": "native160-v2.mjs",
+      "bytes": 16071,
+      "sha256": "5a229d35776cbc2124105672007b0485418facf8bb4bc396e3c364edf314d5c7"
+    },
+    {
+      "path": "scope.json",
+      "bytes": 6263,
+      "sha256": "e598c02515ffd17a990300a3a5649228b1910da3508fcaa9962826d04ab03da9"
+    },
+    {
+      "path": "launch-example.json",
+      "bytes": 254,
+      "sha256": "8987e4669b6959a921f8c7266150525c9b09e94f9b96a2703cfecfca8b9bd74c"
+    },
+    {
+      "path": "syntax-v2-result.json",
+      "bytes": 478,
+      "sha256": "cd2195b39a07cd603f202aa3a47b193b90d40e240da9946f46b574d754f14c4b"
+    },
+    {
+      "path": "syntax-v2.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "native159-readiness.json",
+      "bytes": 1616,
+      "sha256": "2f2bd53ee29c1afd1c19904cb57eca7c6a0ce3f287fe82cdd4d59d0a73b07634"
+    }
+  ],
+  "inputVerification": [
+    {
+      "path": "target/completion159/lead/native159.mjs",
+      "bytes": 4993,
+      "sha256": "ff57fb94ad15b73660ff76504ac5b1ca464b1966a47a58db44c1802552a9066d",
+      "matches": true
+    },
+    {
+      "path": "target/completion159/legacy-final-ack-fixture/manifest.json",
+      "bytes": 3523,
+      "sha256": "d54f522a38bfce235919bddc513fe98abe6436c2d05f59c173da9c820e53c9dc",
+      "matches": true
+    },
+    {
+      "path": "target/completion159/legacy-final-ack-fixture/independent-review.json",
+      "bytes": 3294,
+      "sha256": "9c83bca90ad8c4bd33dd785446349224e25401fb3ccabd90092ea5b994f7a1b1",
+      "matches": true
+    },
+    {
+      "path": "target/completion159/legacy-final-ack-fixture/changes.patch",
+      "bytes": 6168,
+      "sha256": "c42c5f7bd0f21f81360e6aea7b6a168410b2f0296a7abd8f1a9ba938b9ee823e",
+      "matches": true
+    },
+    {
+      "path": "scripts/release-evidence.mjs",
+      "bytes": 19798,
+      "sha256": "b5b2372b0c3069a37cf2dc02000176903f66f90557f2fe1b4b3483dcd1c3c959",
+      "matches": true
+    },
+    {
+      "path": "scripts/qualification-run.mjs",
+      "bytes": 12146,
+      "sha256": "b2af19d7630ab26d14e3b268b4aa43e0016127092291711189ae4ccb33fb8ba4",
+      "matches": true
+    },
+    {
+      "path": "scripts/native.mjs",
+      "bytes": 2347,
+      "sha256": "f05e938c6fa93f4d908987d0abfc3de79f24529ce630168ea2dd94bb9fe2cae3",
+      "matches": true
+    },
+    {
+      "path": "crates/orchestrator/tests/workspace_observation.rs",
+      "bytes": 39117,
+      "sha256": "0fa2a68267b1b6eaf20e59d45707485211c23c899b3525c8d26802a4c2ef8e98",
+      "matches": true
+    },
+    {
+      "path": "crates/orchestrator/tests/workspace_observation/inventory.rs",
+      "bytes": 27092,
+      "sha256": "5f1dc1bc1febaeddb87d5d4e42e4197787825b0793773aa8b27b0b7f3d3b3103",
+      "matches": true
+    },
+    {
+      "path": "crates/orchestrator/tests/support/project_selection.rs",
+      "bytes": 1136,
+      "sha256": "97fbb983fafbf93bd1c5c03a31700e4b9a522400c013aa10ce5a8354c95b97fa",
+      "matches": true
+    }
+  ],
+  "outputReservedButNotCreated": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt160",
+  "outputAbsent": true,
+  "actualCheck": "Node --check passed; no runner execution, Cargo, test, root source or Progress mutation.",
+  "runtimePreconditions": [
+    "Lead fills a separate launch record; provided example remains false and cannot authorize execution.",
+    "Complete/stable passing native159 and matching8 original command logs/result records.",
+    "Native159 owners settled with hashed lead evidence; sole native lane and no source or heavy frontend concurrency.",
+    "Current source differs from native159 after only in reviewed first-ACK inventory.rs base/new entry; checkout/dependencies/toolchain otherwise identical.",
+    "CARGO_NET_OFFLINE=true and exact existing internal CARGO_TARGET_DIR."
+  ],
+  "execution": [
+    "Formatting then complete workspace_observation target --offline --locked --test-threads=1 --nocapture.",
+    "All27 source-selected names once, announced count27, one full27-pass summary and no ignored/filtered cases required for acceptance.",
+    "Source-before/after and per-command log hashes retained. Failed formatting stops target, with explicit not-run record.",
+    "Attempted commands without retained complete outcomes are incomplete, never not-run. Explicit interruption is not descendant settlement.",
+    "No Clippy/MSRV/full workspace/live-provider/browser/installed pass inferred for this new source."
+  ],
+  "pending": "Independent final v2 source readback; not executed/integrated.",
+  "reviewCorrection": "Final status now explicitly requires no SIGINT/SIGTERM interruption, including interruption during final sourceSnapshot after commands completed. Completed command outcomes and explicit interrupted flag remain truthful.",
+  "priorVersionPreserved": [
+    "native160.mjs",
+    "manifest.json",
+    "syntax-result.json",
+    "syntax.log"
+  ]
+}

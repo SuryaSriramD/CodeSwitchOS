@@ -1,0 +1,51 @@
+{
+  "at": "2026-10-17T11:21:34.598875+00:00",
+  "operationId": "db9caf09-037c-49a5-bd13-68213bd3d513",
+  "kind": "One approved loopback176 test window",
+  "state": "prepared-not-submitted",
+  "userApproval": "Approve one test window and cleanup",
+  "addCommand": [
+    "/usr/bin/osascript",
+    "-l",
+    "AppleScript",
+    "-s",
+    "e",
+    "-e",
+    "do shell script \"/sbin/ifconfig lo0 inet 127.0.0.2 netmask 0xffffffff alias\" with administrator privileges with prompt \"CodeSwitchOS: temporarily add 127.0.0.2/32 for the approved local tests.\""
+  ],
+  "removeOnlyOwnedCommand": [
+    "/usr/bin/osascript",
+    "-l",
+    "AppleScript",
+    "-s",
+    "e",
+    "-e",
+    "do shell script \"/sbin/ifconfig lo0 inet 127.0.0.2 -alias\" with administrator privileges with prompt \"CodeSwitchOS: remove only the temporary 127.0.0.2 test address added by this operation.\""
+  ],
+  "sourceSha256": "7cc573269367f58f9549a79ede9073b7c9466e2a0361ce445e7b2167bb2971ab",
+  "sourceIdentitySha256": "8abe41dce73ceb4035350cb413bbffa82473665d941a7008485562c311647394",
+  "executables": [
+    {
+      "role": "test",
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/egress_canary-5da2cc83dc795436",
+      "bytes": 3359968,
+      "sha256": "b68227b7acdccc7f83f7561011bd6806fa7ff2db7c2ece004fb05fbc6af988a0"
+    },
+    {
+      "role": "helper",
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/codeswitch-runner",
+      "bytes": 3988992,
+      "sha256": "7a6e8b32a81d2cc93bb60a177dbb663c3bd2d17dee15427eb7f121eefd504030"
+    }
+  ],
+  "beforeReadbackSha256": "3bffbd1f876bda4c725fa32e26e5546a44c6c7d302e5294155f1d0d8a0cf7068",
+  "beforeResultSha256": "3d4d6cd26f645c8cc195f8810596a09471ad8d4757df62741be9b1410b207815",
+  "prepareSettlementSha256": "06d31fd78b38776694116409c31431c9408627aad350a6d37c8d73190c47cb65",
+  "rules": [
+    "Never adopt/remove a preexisting address.",
+    "At most one add attempt; unknown reply must be reconciled, never replayed.",
+    "Tests ordinary user once; exact owned cleanup after original test owners settle, independently of test failure.",
+    "Native dialog only; credentials never enter IPC arguments/logs."
+  ],
+  "qualificationAccepted": false
+}

@@ -1,0 +1,76 @@
+{
+  "recordedAt": "2026-10-15T18:56:25.997546+00:00",
+  "scope": "Immutable device-loss incident evidence while the sole project progress record is inaccessible. Not a replacement project tracker.",
+  "qualificationSession": {
+    "id": 12198,
+    "state": "terminal",
+    "exitCode": 1,
+    "error": "ENXIO during log close"
+  },
+  "readOnlyMountSession": {
+    "id": 12657,
+    "state": "terminal",
+    "diskutilExitCode": 1,
+    "volumeUUID": "CE5BFF78-EF7E-32D7-B8D1-DB78D61CD8BF"
+  },
+  "projectPathPresent": false,
+  "progressRecordAccessible": false,
+  "requiredExternalState": "Project volume accessible again; inspect source and failed evidence before any integration or qualification restart.",
+  "files": [
+    {
+      "name": "disk-arbitration-observation.json",
+      "bytes": 461,
+      "sha256": "3babedf78277aae4148328a3bde91407b4e0d039d2991fa7eb4dca4715c62b0c"
+    },
+    {
+      "name": "diskutil-external-unrestricted.plist",
+      "bytes": 1065,
+      "sha256": "1a61ff3f4e24be06f211d9f30bff2e5dc469c9981823493c5d14ba44f8551c35"
+    },
+    {
+      "name": "diskutil-external-unrestricted.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "diskutil-external.plist",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "diskutil-external.stderr",
+      "bytes": 203,
+      "sha256": "2374e28f61a1ab9e76bbc1f72178ff880d59c566fea05511ad2cf8c2d52567f6"
+    },
+    {
+      "name": "known-native-process-observation.json",
+      "bytes": 189,
+      "sha256": "1dafc86db35f0c59dc85dd8b0b31ddd933e23567e87a7e6e9c7f5257d5565ccb"
+    },
+    {
+      "name": "pending-mount-observation.json",
+      "bytes": 333,
+      "sha256": "af74aefcdcc1ba798a44c9faf0a5adeb076e132352e986eb2bcff1b066400424"
+    },
+    {
+      "name": "read-only-mount-result.json",
+      "bytes": 471,
+      "sha256": "14e1fa120179bf5489134655d89c6d43bb4a9160144b2724e67a041c187d68dc"
+    },
+    {
+      "name": "termination.json",
+      "bytes": 860,
+      "sha256": "bdcd7efdbe7d1260f2552d2749dcb8df63b76a65874bece48c56c54f825301be"
+    },
+    {
+      "name": "volume-info-before-mount.plist",
+      "bytes": 2365,
+      "sha256": "5e686e227d8328df6797fafb622805ff7fdf16e0860084fd290e3c51e32137f3"
+    }
+  ],
+  "limits": [
+    "No filesystem diagnosis of damage is proven by the generic mount failure.",
+    "Original source and logs remain unverified while the volume is absent.",
+    "No second mount, filesystem repair, source recreation or test restart performed."
+  ]
+}

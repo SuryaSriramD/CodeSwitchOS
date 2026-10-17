@@ -1,0 +1,28 @@
+{
+  "name": "clippy",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--keep-going",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "startedAt": "2026-10-16T13:38:53.077Z",
+  "finishedAt": "2026-10-16T13:39:57.291Z",
+  "durationMs": 64214,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logBytes": 1158,
+  "logSha256": "591fc6611fb7f651194eea8dcfa31208d7c5b2fdcffbbc9f4978c405d6c6e3f2",
+  "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+}

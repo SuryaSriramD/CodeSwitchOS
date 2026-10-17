@@ -1,0 +1,12 @@
+{
+  "at": "2026-10-16T14:37:02.360Z",
+  "commandCompleted": false,
+  "interrupted": false,
+  "exactDelta": false,
+  "ownedAddition": false,
+  "testsPermitted": false,
+  "aliasAbsent": true,
+  "baselinePreserved": true,
+  "status": "authorization-or-command-failed",
+  "noAutomaticRetry": true
+}

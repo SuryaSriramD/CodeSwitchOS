@@ -1,0 +1,943 @@
+{
+  "schema": 2,
+  "started": "2026-10-17T11:09:09.783Z",
+  "engine": "chromium",
+  "runtime": {
+    "node": "v25.5.0",
+    "platform": "darwin",
+    "architecture": "arm64"
+  },
+  "console": [],
+  "pageErrors": [],
+  "requests": [],
+  "cancelledWorkerRequests": [],
+  "workers": [],
+  "phases": [],
+  "qualification": "Headless browser fixture with actual pinned archives and read-only fixture IPC. This does not qualify installed Tauri/Wry, native asset admission, Keychain, or provider accounts.",
+  "bootstrap": [
+    {
+      "stage": "source_capture_started",
+      "elapsedMs": 9
+    },
+    {
+      "stage": "source_capture_completed",
+      "elapsedMs": 902
+    }
+  ],
+  "source": {
+    "before": "source-before.json",
+    "beforeRecorded": true,
+    "sha256": "7cc573269367f58f9549a79ede9073b7c9466e2a0361ce445e7b2167bb2971ab",
+    "identitySha256": "8abe41dce73ceb4035350cb413bbffa82473665d941a7008485562c311647394",
+    "git": {
+      "commit": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+      "branch": "codex/core-beta",
+      "dirty": [
+        {
+          "path": "apps/desktop/README.md",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/direct_chat.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/direct_chat_archive_service.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/direct_chat_claude.rs.orig",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/direct_chat_preparation.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/direct_chat_tests.rs.orig",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/ide_review_enqueue.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/ide_review_enqueue_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/ide_service_owner.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/ide_services.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/ide_task_evidence.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/ide_terminal_evidence.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/ide_workspace.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/ide_workspace_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/learning_hub_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/lib.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/lib.rs.orig",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/native_activity.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/native_activity_consent_join.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/native_activity_direct_chat_preparation.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/native_activity_direct_chat_preparation_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/native_activity_project_selection.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/native_activity_project_selection_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/native_activity_resources.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/native_activity_simulation_command_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/project_capture.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/projects.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/release_cohort_startup_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/skills_hub_directory_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/DirectConversation.tsx",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/LearningReviewQueue.tsx",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/ProjectNavigation.tsx",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/Projects.tsx",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/ReviewEnqueueMetadata.tsx",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src/api.ts",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/direct-chat-api.ts",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/direct-chat-owner.ts",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/direct-chat-preparation-api.test.ts",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/direct-chat-preparation.ts",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src/direct-chat-retained-preparation.test.ts",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src/learning-api.ts",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/learning-owner.ts",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/project-selection-owner.test.ts",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src/project-selection-owner.ts",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src/projects-api.test.ts",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/review-enqueue-api.ts",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src/review-enqueue-owner.ts",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src/review-enqueue-retention.test.ts",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src/review-enqueue-validation.ts",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src/review-enqueue.test.tsx",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/orchestrator/examples/mixed_project_performance.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/admission.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/artifact_check_requests_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/artifact_consumption_census_diagnostic.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/orchestrator/src/artifact_consumption_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/artifact_dependencies_inventory_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/orchestrator/src/artifact_dependencies_ledger.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/chat_evidence_query_scope_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/conversations_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/development_orchestration_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/experiment_configuration.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/experiment_configuration_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/experiment_execution_intent.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/experiment_execution_intent_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/experiment_metadata_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/experiment_positive_control.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/experiment_positive_control_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/experiment_restricted_canary.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/experiment_restricted_canary_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/experiment_restricted_owner.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/experiment_workspace_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/external_connections_grant_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/external_connections_publication_grant_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/external_connections_publication_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/file_operations_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/integration_application_review_history_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/integration_application_review_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/integration_candidate_inventory_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/integration_check_inventory_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/integration_checks.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/integration_checks_ledger.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/integration_checks_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/integration_workspace.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/integration_workspace_ledger.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/learning_evaluation_context_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/learning_review.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/learning_review_enqueue.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/orchestrator/src/learning_review_enqueue_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/orchestrator/src/learning_review_journal.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/learning_review_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/learning_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/native_dispatch_inventory_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/native_process_evidence.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/native_process_evidence_scope_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/native_process_evidence_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/native_worker.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/ordinary_history_append_blob_intent_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/project_checks_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/project_history_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/project_lifecycle_current.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/project_lifecycle_current_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/projects.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/projects_history_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/orchestrator/src/projects_selection.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/orchestrator/src/projects_selection_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/orchestrator/src/projects_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/simulation_commands_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/skills_directory_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/skills_export_history_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/skills_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/supervisor_review_selection_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/worker_artifact/inventory_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/worker_input_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/workspace_recovery_desktop_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/tests/admission.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/tests/admission/census_allowance.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/orchestrator/tests/admission/tool_approvals.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/tests/capture_archive.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/tests/capture_archive/inventory.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/tests/support/project_selection.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/orchestrator/tests/support/provider_current.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/tests/workspace_observation.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/tests/workspace_observation/inventory.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/providers/src/ordinary_endpoint_fileport_probe.c",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/providers/src/ordinary_endpoint_fileport_probe.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/providers/src/ordinary_runtime_owner.rs.orig",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/evidence_read_budget.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/evidence_read_budget_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_desktop_project.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_desktop_selection_history.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_desktop_selection_history_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_desktop_selection_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_experiment.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_configuration_recipe.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_configuration_recipe_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_configuration_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_dependency_reuse_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_intent.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_intent_pair_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_intent_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_positive.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_q_reuse_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_restricted.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_restricted_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_namespace_census.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_original_companion.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_q_read_counts.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/inventory.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/lib.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/namespace_cohort.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/namespace_cohort_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/namespace_current.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/namespace_desktop_selection.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/namespace_initialization.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/request_claim_reviewer_import_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/request_claim_reviewer_queue.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/request_claim_reviewer_queue_settings_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/request_claims.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "package.json",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "packages/shared/src/index.ts",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "packages/shared/src/projects.ts",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "scripts/editor-browser-deadline.cjs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "scripts/editor-browser-deadline.test.cjs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "scripts/editor-browser-owner.cjs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "scripts/editor-browser-smoke.cjs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "scripts/progress.mjs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "scripts/qualification-run.mjs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "scripts/qualification-run.test.mjs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "scripts/release-evidence.test.mjs",
+          "index": " ",
+          "worktree": "M"
+        }
+      ]
+    },
+    "unchanged": false
+  },
+  "harnessError": "Error: Cannot find module 'playwright'\nRequire stack:\n- /Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/editor-browser-smoke.cjs\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1447:15)\n    at defaultResolveImpl (node:internal/modules/cjs/loader:1058:19)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1063:22)\n    at Module._load (node:internal/modules/cjs/loader:1233:25)\n    at TracingChannel.traceSync (node:diagnostics_channel:328:14)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:245:24)\n    at Module.require (node:internal/modules/cjs/loader:1547:12)\n    at require (node:internal/modules/helpers:152:16)\n    at runFixture (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/editor-browser-smoke.cjs:84:36)\n    at async runOwnedFixture (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/editor-browser-owner.cjs:99:9)",
+  "pendingRequests": [],
+  "failedChecks": [
+    "harness",
+    "initial",
+    "bind_json",
+    "register_packages",
+    "yaml_activate",
+    "stop_restart",
+    "json_diagnostics",
+    "prettier_format",
+    "yaml_diagnostics",
+    "schema_refresh"
+  ],
+  "failureCheckpoint": {
+    "status": "settled"
+  },
+  "cleanup": {
+    "outcome": "settled",
+    "resources": [],
+    "pendingOperations": 0
+  },
+  "sourceAfterOmission": "Failed or unsettled attempt; outer qualification must verify source separately",
+  "finished": "2026-10-17T11:09:10.704Z",
+  "passed": false,
+  "status": "failed",
+  "phaseErrors": [],
+  "incomplete": true
+}

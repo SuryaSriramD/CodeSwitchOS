@@ -1,0 +1,3412 @@
+--- a/apps/desktop/src-tauri/src/ide_services.rs
++++ b/apps/desktop/src-tauri/src/ide_services.rs
+@@ -1,5 +1,7 @@
+ //! Packaged language/task/debug services hosted inside the existing native app.
+ use super::*;
++#[cfg(test)]
++use crate::projects::ProjectSelectionFixture as _;
+ use codeswitch_orchestrator::working_copy::WorkingCopyBinding;
+ use std::{
+     io::{BufRead, BufReader},
+@@ -1116,7 +1118,7 @@
+         fixture
+             .backend
+             .service
+-            .open_project(
++            .open_project_fixture(
+                 &fixture.backend.session,
+                 &codeswitch_orchestrator::service::projects::OpenProjectRequest {
+                     command_id: Uuid::new_v4().to_string(),
+--- a/apps/desktop/src-tauri/src/ide_workspace_tests.rs
++++ b/apps/desktop/src-tauri/src/ide_workspace_tests.rs
+@@ -1,4 +1,6 @@
+ use super::*;
++#[cfg(test)]
++use crate::projects::ProjectSelectionFixture as _;
+ use codeswitch_orchestrator::{Actor, Command, Operation};
+ use codeswitch_storage::Store;
+ use std::os::unix::fs::{symlink, PermissionsExt};
+@@ -1109,7 +1111,7 @@
+         .unwrap();
+     f.backend
+         .service
+-        .open_project(
++        .open_project_fixture(
+             &f.backend.session,
+             &codeswitch_orchestrator::service::projects::OpenProjectRequest {
+                 command_id: Uuid::new_v4().to_string(),
+--- a/apps/desktop/src-tauri/src/learning_hub_tests.rs
++++ b/apps/desktop/src-tauri/src/learning_hub_tests.rs
+@@ -1,4 +1,6 @@
+ use super::*;
++#[cfg(test)]
++use crate::projects::ProjectSelectionFixture as _;
+ use codeswitch_orchestrator::{
+     project_history::*,
+     service::projects::{OpenProjectRequest, ProjectOpenOperation},
+@@ -80,7 +82,7 @@
+         std::fs::create_dir_all(&path).unwrap();
+         let c = self.service.project_catalog(&self.session).unwrap();
+         self.service
+-            .open_project(
++            .open_project_fixture(
+                 &self.session,
+                 &OpenProjectRequest {
+                     command_id: Uuid::new_v4().to_string(),
+--- a/apps/desktop/src-tauri/src/lib.rs
++++ b/apps/desktop/src-tauri/src/lib.rs
+@@ -1499,6 +1499,11 @@
+             projects_folder::choose_local_project_folder,
+             projects::get_project_catalog,
+             projects::open_local_project,
++            projects::submit_project_selection,
++            projects::get_project_selection,
++            projects::list_project_selections,
++            projects::stop_project_selection,
++            projects::acknowledge_project_selection,
+             projects::get_project_open_receipt,
+             projects::get_project_evidence,
+             source_control::get_source_control_status,
+@@ -1643,6 +1648,7 @@
+                 app.state::<Arc<direct_chat::CodexLoginBroker>>().shutdown();
+                 learning_evaluation::stop_all_learning_checks();
+                 native_activity::direct_chat_preparation::stop_all(&app.state::<DesktopState>().native_activity);
++                native_activity::project_selection::stop_all(&app.state::<DesktopState>().native_activity);
+                 native_activity::learning_evaluation_prepare::stop_all(&app.state::<DesktopState>().native_activity);
+                 native_activity::simulation_command::stop_all(&app.state::<DesktopState>().native_activity);
+                 native_activity::provider_connections::stop_all(&app.state::<DesktopState>().native_activity);
+--- a/apps/desktop/src-tauri/src/native_activity.rs
++++ b/apps/desktop/src-tauri/src/native_activity.rs
+@@ -101,12 +101,16 @@
+ #[path = "native_activity_direct_chat_preparation.rs"]
+ pub(crate) mod direct_chat_preparation;
+ 
++#[path = "native_activity_project_selection.rs"]
++pub(crate) mod project_selection;
++
+ const LIMIT: usize = 4096;
+ const UNAVAILABLE: &str = "Original native activity is unavailable; recovery is required";
+ type Result<T> = std::result::Result<T, String>;
+ 
+ #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+ pub(crate) enum Family {
++    ProjectSelection,
+     DirectChatPreparation,
+     SimulationCommand,
+     LearningEvaluationPrepare,
+@@ -174,6 +178,8 @@
+ }
+ 
+ struct Inner {
++    project_selections: BTreeMap<Uuid, Arc<project_selection::Task>>,
++    project_selections_retired: BTreeMap<Uuid, (String, Uuid)>,
+     direct_chat_preparations: BTreeMap<Uuid, Arc<direct_chat_preparation::Task>>,
+     direct_chat_preparations_retired: BTreeMap<Uuid, (String, Uuid)>,
+     simulation_tasks: BTreeMap<Uuid, Arc<simulation_command::Task>>,
+@@ -223,6 +229,7 @@
+ /// Created once by native app setup, before startup and independent auth brokers.
+ /// This is not a global path map and has no serialized or restart constructor.
+ pub(crate) struct NativeActivity {
++    project_selection_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
+     direct_chat_preparation_session: Uuid,
+     direct_chat_preparation_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
+     simulation_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
+@@ -283,6 +290,7 @@
+ impl NativeActivity {
+     pub(crate) fn new() -> Arc<Self> {
+         Arc::new(Self {
++            project_selection_controls: Mutex::new(BTreeMap::new()),
+             direct_chat_preparation_session: Uuid::new_v4(),
+             direct_chat_preparation_controls: Mutex::new(BTreeMap::new()),
+             simulation_controls: Mutex::new(BTreeMap::new()),
+@@ -301,6 +309,8 @@
+             external_credential_controls: Mutex::new(BTreeMap::new()),
+             github_publication_credential_controls: Mutex::new(BTreeMap::new()),
+             inner: Mutex::new(Inner {
++                project_selections: BTreeMap::new(),
++                project_selections_retired: BTreeMap::new(),
+                 direct_chat_preparations: BTreeMap::new(),
+                 direct_chat_preparations_retired: BTreeMap::new(),
+                 simulation_tasks: BTreeMap::new(),
+--- a/apps/desktop/src-tauri/src/native_activity_consent_join.rs
++++ b/apps/desktop/src-tauri/src/native_activity_consent_join.rs
+@@ -90,12 +90,20 @@
+     Ok(())
+ }
+ pub(super) fn observe<T: Send + 'static>(slot: &mut Slot<T>) -> Result<()> {
++    observe_with_context(slot, &mut Context::from_waker(Waker::noop()))
++}
++/// Registers the waiting adapter with the actual async observer. The legacy
++/// finished hint only retains an observer; completion still requires real join.
++/// This never joins an OS thread on the caller.
++pub(super) fn observe_with_context<T: Send + 'static>(
++    slot: &mut Slot<T>,
++    context: &mut Context<'_>,
++) -> Result<()> {
+     if slot.join.is_none() && slot.handle.as_ref().is_some_and(JoinHandle::is_finished) {
+         retain_observer(slot)?;
+     }
+     if let Some(observer) = slot.observer.as_mut() {
+-        let mut context = Context::from_waker(Waker::noop());
+-        if let Poll::Ready(result) = Pin::new(observer).poll(&mut context) {
++        if let Poll::Ready(result) = Pin::new(observer).poll(context) {
+             slot.observer = None;
+             slot.observer_complete = true;
+             slot.observer_failed = result.is_err();
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/native_activity_project_selection.rs
+@@ -0,0 +1,520 @@
++//! One actual worker owns bounded navigation source pages and the fixed native
++//! selection commit. Its receipt grants no execution or provider authority.
++use super::{consent_join, resources::Resources, *};
++use crate::DesktopRuntime;
++use codeswitch_orchestrator::service::projects::{
++    NativeProjectSelection, OpenProjectRequest, ProjectOpenReceipt,
++};
++use serde::{Deserialize, Serialize};
++use sha2::{Digest, Sha256};
++use std::{
++    sync::{
++        atomic::{AtomicBool, Ordering},
++        mpsc, Weak,
++    },
++    task::{Context, Poll, Waker},
++    time::{Duration, Instant},
++};
++const ACTIVE: usize = 64;
++const DEADLINE: Duration = Duration::from_secs(120);
++#[derive(Clone, Debug, Deserialize)]
++#[serde(rename_all = "camelCase", deny_unknown_fields)]
++pub(crate) struct Identity {
++    pub command_id: Uuid,
++}
++#[derive(Clone, Debug, Deserialize)]
++#[serde(rename_all = "camelCase", deny_unknown_fields)]
++pub(crate) struct Acknowledge {
++    pub command_id: Uuid,
++    pub publication: Uuid,
++}
++#[derive(Clone, Debug, Serialize)]
++#[serde(rename_all = "camelCase")]
++pub(crate) struct View {
++    pub request: OpenProjectRequest,
++    pub request_digest: String,
++    pub returned: bool,
++    pub joined: bool,
++    pub stopped: bool,
++    pub recovery_required: bool,
++    pub result: Option<ProjectOpenReceipt>,
++    pub error: Option<String>,
++    pub publication: Option<Uuid>,
++}
++struct Reply {
++    join: consent_join::Slot<ProjectOpenReceipt>,
++    publication: Uuid,
++    offered: bool,
++}
++pub(crate) struct Task {
++    activity: Weak<NativeActivity>,
++    runtime: Weak<Mutex<DesktopRuntime>>,
++    resources: Arc<Resources>,
++    root: std::path::PathBuf,
++    request: OpenProjectRequest,
++    original: Uuid,
++    digest: String,
++    generation: u64,
++    deadline: Instant,
++    stopped: Arc<AtomicBool>,
++    returned: AtomicBool,
++    publishing: AtomicBool,
++    source: Mutex<Option<NativeProjectSelection>>,
++    reply: Mutex<Reply>,
++    #[cfg(test)]
++    before_commit: Mutex<Option<tests::Pause>>,
++    #[cfg(test)]
++    cleanup: Mutex<Option<tests::Cleanup>>,
++}
++fn request_digest(request: &OpenProjectRequest) -> Result<(Uuid, String)> {
++    let original = Uuid::parse_str(&request.command_id).map_err(|_| UNAVAILABLE)?;
++    let bytes = serde_json::to_vec(request).map_err(|_| UNAVAILABLE)?;
++    if original.is_nil() || original.to_string() != request.command_id || bytes.len() > 16 * 1024 {
++        return Err(UNAVAILABLE.into());
++    }
++    Ok((original, format!("{:x}", Sha256::digest(bytes))))
++}
++fn admit(
++    activity: &Arc<NativeActivity>,
++    runtime: &Arc<Mutex<DesktopRuntime>>,
++    request: OpenProjectRequest,
++) -> Result<Arc<Task>> {
++    let (original, digest) = request_digest(&request)?;
++    let current = runtime.try_lock().map_err(|_| UNAVAILABLE)?;
++    let mut inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
++    let mut controls = activity
++        .project_selection_controls
++        .try_lock()
++        .map_err(|_| UNAVAILABLE)?;
++    if let Some(task) = inner.project_selections.get(&original) {
++        if task.digest != digest || !task.runtime.ptr_eq(&Arc::downgrade(runtime)) {
++            return Err(UNAVAILABLE.into());
++        }
++        task.exact(&inner, &controls)?;
++        task.current(&current)?;
++        return Ok(Arc::clone(task));
++    }
++    let key = (Family::ProjectSelection, original);
++    if inner.project_selections_retired.contains_key(&original)
++        || inner.entries.contains_key(&key)
++        || inner.resources.contains_key(&key)
++        || controls.contains_key(&original)
++        || inner.capture.is_some()
++        || inner.entries.len() >= LIMIT
++        || inner.project_selections.len() >= ACTIVE
++        || controls.len() != inner.project_selections.len()
++        || inner
++            .entries
++            .keys()
++            .filter(|(family, _)| *family == key.0)
++            .count()
++            != controls.len()
++        || inner
++            .resources
++            .keys()
++            .filter(|(family, _)| *family == key.0)
++            .count()
++            != controls.len()
++    {
++        return Err(UNAVAILABLE.into());
++    }
++    for task in inner.project_selections.values() {
++        task.exact(&inner, &controls)?;
++    }
++    let resources = Resources::project_selection(&current, original, digest.clone())?;
++    let generation = next(&mut inner)?;
++    let task = Arc::new(Task {
++        activity: Arc::downgrade(activity),
++        runtime: Arc::downgrade(runtime),
++        resources: Arc::clone(&resources),
++        root: current.workspace_root.clone(),
++        request,
++        original,
++        digest,
++        generation,
++        deadline: Instant::now() + DEADLINE,
++        stopped: Arc::new(AtomicBool::new(false)),
++        returned: AtomicBool::new(false),
++        publishing: AtomicBool::new(false),
++        source: Mutex::new(None),
++        reply: Mutex::new(Reply {
++            join: Default::default(),
++            publication: Uuid::new_v4(),
++            offered: false,
++        }),
++        #[cfg(test)]
++        before_commit: Mutex::new(None),
++        #[cfg(test)]
++        cleanup: Mutex::new(None),
++    });
++    controls.insert(original, Arc::clone(&task.stopped));
++    inner.entries.insert(
++        key,
++        Entry {
++            family: key.0,
++            original,
++            generation,
++            state: State::Held,
++            attempted: true,
++        },
++    );
++    inner.resources.insert(key, resources);
++    inner.project_selections.insert(original, Arc::clone(&task));
++    Ok(task)
++}
++pub(crate) fn submit(
++    activity: &Arc<NativeActivity>,
++    runtime: &Arc<Mutex<DesktopRuntime>>,
++    request: OpenProjectRequest,
++) -> Result<View> {
++    let task = admit(activity, runtime, request)?;
++    task.spawn()?;
++    task.view()
++}
++/// Legacy return shape, through the same retained worker and actual join.
++pub(crate) async fn open(
++    activity: &Arc<NativeActivity>,
++    runtime: &Arc<Mutex<DesktopRuntime>>,
++    request: OpenProjectRequest,
++) -> Result<ProjectOpenReceipt> {
++    let task = admit(activity, runtime, request)?;
++    task.spawn()?;
++    std::future::poll_fn(|context| match task.view_with_context(context) {
++        Err(error) => Poll::Ready(Err(error)),
++        Ok(view) if view.joined => Poll::Ready(
++            view.result
++                .ok_or_else(|| view.error.unwrap_or_else(|| UNAVAILABLE.into())),
++        ),
++        Ok(_) => Poll::Pending,
++    })
++    .await
++}
++fn task(activity: &Arc<NativeActivity>, original: Uuid) -> Result<Arc<Task>> {
++    activity
++        .inner
++        .try_lock()
++        .map_err(|_| UNAVAILABLE)?
++        .project_selections
++        .get(&original)
++        .cloned()
++        .ok_or_else(|| UNAVAILABLE.into())
++}
++pub(crate) fn status(activity: &Arc<NativeActivity>, request: Identity) -> Result<View> {
++    task(activity, request.command_id)?.view()
++}
++pub(crate) fn list(activity: &Arc<NativeActivity>) -> Result<Vec<View>> {
++    let tasks = {
++        let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
++        let controls = activity
++            .project_selection_controls
++            .try_lock()
++            .map_err(|_| UNAVAILABLE)?;
++        let count = inner.project_selections.len();
++        if count > ACTIVE
++            || controls.len() != count
++            || inner
++                .entries
++                .keys()
++                .filter(|(family, _)| *family == Family::ProjectSelection)
++                .count()
++                != count
++            || inner
++                .resources
++                .keys()
++                .filter(|(family, _)| *family == Family::ProjectSelection)
++                .count()
++                != count
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        for task in inner.project_selections.values() {
++            task.exact(&inner, &controls)?;
++        }
++        inner
++            .project_selections
++            .values()
++            .cloned()
++            .collect::<Vec<_>>()
++    };
++    tasks.iter().map(|task| task.view()).collect()
++}
++pub(crate) fn stop(activity: &Arc<NativeActivity>, request: Identity) -> Result<View> {
++    let signal = activity
++        .project_selection_controls
++        .lock()
++        .unwrap_or_else(|p| p.into_inner())
++        .get(&request.command_id)
++        .cloned()
++        .ok_or(UNAVAILABLE)?;
++    signal.store(true, Ordering::Release);
++    status(activity, request)
++}
++pub(crate) fn stop_all(activity: &Arc<NativeActivity>) {
++    for signal in activity
++        .project_selection_controls
++        .lock()
++        .unwrap_or_else(|p| p.into_inner())
++        .values()
++    {
++        signal.store(true, Ordering::Release);
++    }
++}
++pub(crate) fn acknowledge(activity: &Arc<NativeActivity>, request: Acknowledge) -> Result<()> {
++    if request.command_id.is_nil() || request.publication.is_nil() {
++        return Err(UNAVAILABLE.into());
++    }
++    let mut inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
++    let mut controls = activity
++        .project_selection_controls
++        .try_lock()
++        .map_err(|_| UNAVAILABLE)?;
++    let key = (Family::ProjectSelection, request.command_id);
++    let Some(task) = inner.project_selections.get(&request.command_id).cloned() else {
++        if inner
++            .project_selections_retired
++            .get(&request.command_id)
++            .is_some_and(|(_, p)| *p == request.publication)
++            && !inner.entries.contains_key(&key)
++            && !inner.resources.contains_key(&key)
++            && !controls.contains_key(&key.1)
++        {
++            return Ok(());
++        }
++        return Err(UNAVAILABLE.into());
++    };
++    task.exact(&inner, &controls)?;
++    let reply = task.reply.try_lock().map_err(|_| UNAVAILABLE)?;
++    if !task.returned.load(Ordering::Acquire)
++        || !reply.join.joined
++        || reply.join.observer_failed
++        || !reply.offered
++        || reply.publication != request.publication
++        || !reply
++            .join
++            .pending
++            .as_ref()
++            .is_some_and(|outcome| outcome.is_ok() || !task.publishing.load(Ordering::Acquire))
++    {
++        return Err(UNAVAILABLE.into());
++    }
++    next(&mut inner)?;
++    inner
++        .project_selections_retired
++        .insert(key.1, (task.digest.clone(), request.publication));
++    inner.project_selections.remove(&key.1);
++    inner.entries.remove(&key);
++    inner.resources.remove(&key);
++    controls.remove(&key.1);
++    Ok(())
++}
++enum BoundaryError {
++    Contended,
++    Invalid(String),
++}
++fn boundary_lock<T>(mutex: &Mutex<T>) -> std::result::Result<MutexGuard<'_, T>, BoundaryError> {
++    mutex.try_lock().map_err(|error| match error {
++        std::sync::TryLockError::WouldBlock => BoundaryError::Contended,
++        std::sync::TryLockError::Poisoned(_) => BoundaryError::Invalid(UNAVAILABLE.into()),
++    })
++}
++impl Task {
++    fn exact(&self, inner: &Inner, controls: &BTreeMap<Uuid, Arc<AtomicBool>>) -> Result<()> {
++        let key = (Family::ProjectSelection, self.original);
++        if !inner
++            .project_selections
++            .get(&key.1)
++            .is_some_and(|held| std::ptr::eq(held.as_ref(), self))
++            || !inner.entries.get(&key).is_some_and(|entry| {
++                entry.family == key.0
++                    && entry.original == key.1
++                    && entry.generation == self.generation
++                    && entry.attempted
++            })
++            || !inner
++                .resources
++                .get(&key)
++                .is_some_and(|held| Arc::ptr_eq(held, &self.resources))
++            || !controls
++                .get(&key.1)
++                .is_some_and(|held| Arc::ptr_eq(held, &self.stopped))
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        Ok(())
++    }
++    fn current(&self, current: &DesktopRuntime) -> Result<()> {
++        if !Arc::ptr_eq(&current.service, self.resources.service())
++            || !Arc::ptr_eq(&current.execution_session, self.resources.session())
++            || !Arc::ptr_eq(&current.blobs, self.resources.blobs())
++            || current.workspace_root != self.root
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        runtime_inspection::same_leases(
++            self.resources.application_lock(),
++            &current._application_lock,
++        )
++    }
++    fn live(&self) -> Result<()> {
++        if self.stopped.load(Ordering::Acquire) || Instant::now() >= self.deadline {
++            Err("Original project selection is stopped or expired.".into())
++        } else {
++            Ok(())
++        }
++    }
++    fn try_check_current(&self) -> std::result::Result<(), BoundaryError> {
++        self.live().map_err(BoundaryError::Invalid)?;
++        let runtime = self
++            .runtime
++            .upgrade()
++            .ok_or_else(|| BoundaryError::Invalid(UNAVAILABLE.into()))?;
++        let current = boundary_lock(&runtime)?;
++        self.current(&current).map_err(BoundaryError::Invalid)?;
++        let activity = self
++            .activity
++            .upgrade()
++            .ok_or_else(|| BoundaryError::Invalid(UNAVAILABLE.into()))?;
++        let inner = boundary_lock(&activity.inner)?;
++        let controls = boundary_lock(&activity.project_selection_controls)?;
++        self.exact(&inner, &controls)
++            .map_err(BoundaryError::Invalid)?;
++        if inner.capture.is_some() {
++            return Err(BoundaryError::Invalid(UNAVAILABLE.into()));
++        }
++        self.live().map_err(BoundaryError::Invalid)
++    }
++    fn worker_check(&self) -> Result<()> {
++        loop {
++            match self.try_check_current() {
++                Ok(()) => return Ok(()),
++                Err(BoundaryError::Invalid(e)) => return Err(e),
++                Err(BoundaryError::Contended) => {
++                    self.live()?;
++                    std::thread::sleep(Duration::from_millis(1));
++                }
++            }
++        }
++    }
++    fn spawn(self: &Arc<Self>) -> Result<()> {
++        let activity = self.activity.upgrade().ok_or(UNAVAILABLE)?;
++        let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
++        let controls = activity
++            .project_selection_controls
++            .try_lock()
++            .map_err(|_| UNAVAILABLE)?;
++        self.exact(&inner, &controls)?;
++        let mut reply = self.reply.try_lock().map_err(|_| UNAVAILABLE)?;
++        if reply.join.attempted {
++            return Ok(());
++        }
++        reply.join.original = Some(self.original);
++        reply.join.attempted = true;
++        let (release, wait) = mpsc::sync_channel(1);
++        let task = Arc::clone(self);
++        reply.join.handle = Some(
++            std::thread::Builder::new()
++                .name(format!("project-selection-{}", self.original))
++                .spawn(move || {
++                    wait.recv().map_err(|_| UNAVAILABLE)?;
++                    #[cfg(test)]
++                    if let Some(cleanup) = task.cleanup.lock().map_err(|_| UNAVAILABLE)?.take() {
++                        tests::install_cleanup(cleanup);
++                    }
++                    let result = task.perform();
++                    task.returned.store(true, Ordering::Release);
++                    result
++                })
++                .map_err(|_| UNAVAILABLE)?,
++        );
++        consent_join::retain_observer(&mut reply.join)?;
++        release.try_send(()).map_err(|_| UNAVAILABLE)?;
++        Ok(())
++    }
++    fn perform(&self) -> Result<ProjectOpenReceipt> {
++        self.worker_check()?;
++        let service = self.resources.service();
++        let session = self.resources.session();
++        let owner = service
++            .prepare_project_selection(
++                session,
++                &self.request,
++                Arc::clone(&self.stopped),
++                self.deadline,
++            )
++            .map_err(|e| e.to_string())?;
++        let mut source = self.source.lock().map_err(|_| UNAVAILABLE)?;
++        if source.is_some() {
++            return Err(UNAVAILABLE.into());
++        }
++        *source = Some(owner);
++        let owner = source.as_mut().ok_or(UNAVAILABLE)?;
++        while !owner.complete() {
++            self.worker_check()?;
++            service
++                .advance_project_selection(session, owner)
++                .map_err(|e| e.to_string())?;
++        }
++        #[cfg(test)]
++        if let Some(pause) = self.before_commit.lock().map_err(|_| UNAVAILABLE)?.take() {
++            pause.wait()?;
++        }
++        self.worker_check()?;
++        self.publishing.store(true, Ordering::Release);
++        service
++            .commit_project_selection(session, owner)
++            .map_err(|e| e.to_string())
++    }
++    fn view(&self) -> Result<View> {
++        self.view_with_context(&mut Context::from_waker(Waker::noop()))
++    }
++    fn view_with_context(&self, context: &mut Context<'_>) -> Result<View> {
++        let activity = self.activity.upgrade().ok_or(UNAVAILABLE)?;
++        let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
++        let controls = activity
++            .project_selection_controls
++            .try_lock()
++            .map_err(|_| UNAVAILABLE)?;
++        self.exact(&inner, &controls)?;
++        let mut reply = self.reply.try_lock().map_err(|_| UNAVAILABLE)?;
++        consent_join::observe_with_context(&mut reply.join, context)?;
++        let normal = self.returned.load(Ordering::Acquire) && !reply.join.observer_failed;
++        let outcome = if reply.join.joined && normal {
++            reply.join.pending.as_ref()
++        } else {
++            None
++        };
++        let uncertain = reply.join.joined
++            && (!normal
++                || (self.publishing.load(Ordering::Acquire)
++                    && outcome.is_some_and(|r| r.is_err())));
++        if outcome.is_some() && !uncertain {
++            reply.offered = true;
++        }
++        let outcome = if reply.join.joined && normal {
++            reply.join.pending.as_ref()
++        } else {
++            None
++        };
++        Ok(View {
++            request: self.request.clone(),
++            request_digest: self.digest.clone(),
++            returned: self.returned.load(Ordering::Acquire) || reply.join.joined,
++            joined: reply.join.joined,
++            stopped: self.stopped.load(Ordering::Acquire),
++            recovery_required: uncertain
++                || reply.join.observer_failed
++                || (reply.join.attempted
++                    && reply.join.handle.is_none()
++                    && reply.join.join.is_none()),
++            result: outcome.and_then(|r| r.as_ref().ok()).cloned(),
++            error: outcome
++                .and_then(|r| r.as_ref().err())
++                .cloned()
++                .or_else(|| (reply.join.joined && !normal).then(|| UNAVAILABLE.into())),
++            publication: reply.offered.then_some(reply.publication),
++        })
++    }
++}
++#[cfg(test)]
++#[path = "native_activity_project_selection_tests.rs"]
++mod tests;
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/native_activity_project_selection_tests.rs
+@@ -0,0 +1,287 @@
++use super::*;
++use crate::native_activity::resources::tests::Fixture as NativeSources;
++use codeswitch_orchestrator::service::projects::ProjectOpenOperation;
++struct Fixture {
++    sources: NativeSources,
++    activity: Arc<NativeActivity>,
++    runtime: Arc<Mutex<DesktopRuntime>>,
++    request: OpenProjectRequest,
++    _project: tempfile::TempDir,
++}
++impl Fixture {
++    fn new() -> Self {
++        let sources = NativeSources::new();
++        let runtime = sources.runtime();
++        let activity = NativeActivity::new();
++        let project = tempfile::tempdir().unwrap();
++        let request = OpenProjectRequest {
++            command_id: Uuid::new_v4().to_string(),
++            expected_project_id: None,
++            expected_project_revision: 0,
++            expected_catalog_revision: 0,
++            operation: ProjectOpenOperation::Register {
++                name: "Retained selection".into(),
++                root_path: project.path().to_string_lossy().into(),
++            },
++        };
++        Self {
++            sources,
++            activity,
++            runtime,
++            request,
++            _project: project,
++        }
++    }
++    fn task(&self) -> Arc<Task> {
++        admit(&self.activity, &self.runtime, self.request.clone()).unwrap()
++    }
++    fn identity(&self) -> Identity {
++        Identity {
++            command_id: Uuid::parse_str(&self.request.command_id).unwrap(),
++        }
++    }
++    fn ack(&self, publication: Uuid) -> Result<()> {
++        acknowledge(
++            &self.activity,
++            Acknowledge {
++                command_id: self.identity().command_id,
++                publication,
++            },
++        )
++    }
++}
++fn completed(task: &Task) -> View {
++    let deadline = Instant::now() + Duration::from_secs(5);
++    loop {
++        if let Ok(view) = task.view() {
++            if view.joined {
++                return view;
++            }
++        }
++        assert!(Instant::now() < deadline, "original selection did not join");
++        std::thread::sleep(Duration::from_millis(1));
++    }
++}
++pub(super) struct Pause {
++    entered: mpsc::SyncSender<()>,
++    release: mpsc::Receiver<()>,
++    panic: bool,
++}
++impl Pause {
++    pub(super) fn wait(self) -> Result<()> {
++        self.entered.send(()).map_err(|_| UNAVAILABLE)?;
++        self.release
++            .recv_timeout(Duration::from_secs(5))
++            .map_err(|_| UNAVAILABLE)?;
++        assert!(!self.panic, "intentional selection panic");
++        Ok(())
++    }
++}
++fn pause(task: &Task, panic: bool) -> (mpsc::Receiver<()>, mpsc::SyncSender<()>) {
++    let (entered, wait) = mpsc::sync_channel(1);
++    let (release, finish) = mpsc::sync_channel(1);
++    *task.before_commit.lock().unwrap() = Some(Pause {
++        entered,
++        release: finish,
++        panic,
++    });
++    (wait, release)
++}
++pub(super) struct Cleanup(mpsc::SyncSender<()>, mpsc::Receiver<()>);
++impl Drop for Cleanup {
++    fn drop(&mut self) {
++        self.0.send(()).unwrap();
++        self.1.recv_timeout(Duration::from_secs(5)).unwrap();
++    }
++}
++thread_local! {static CLEANUP:std::cell::RefCell<Option<Cleanup>>=const{std::cell::RefCell::new(None)};}
++pub(super) fn install_cleanup(cleanup: Cleanup) {
++    CLEANUP.with(|slot| *slot.borrow_mut() = Some(cleanup));
++}
++#[test]
++fn original_selection_joins_one_worker_and_ack_preserves_durable_receipt() {
++    let f = Fixture::new();
++    let task = f.task();
++    let (wait, release) = pause(&task, false);
++    task.spawn().unwrap();
++    wait.recv_timeout(Duration::from_secs(5)).unwrap();
++    let duplicate = f.task();
++    assert!(Arc::ptr_eq(&task, &duplicate));
++    duplicate.spawn().unwrap();
++    let mut changed = f.request.clone();
++    if let ProjectOpenOperation::Register { name, .. } = &mut changed.operation {
++        *name = "Changed".into();
++    }
++    assert!(admit(&f.activity, &f.runtime, changed).is_err());
++    assert!(f.ack(Uuid::new_v4()).is_err());
++    release.send(()).unwrap();
++    let view = completed(&task);
++    assert!(view.returned);
++    assert!(!view.recovery_required);
++    let receipt = view.result.unwrap();
++    assert_eq!(receipt.command_id, f.request.command_id);
++    assert!(task.source.lock().unwrap().as_ref().unwrap().complete());
++    f.ack(view.publication.unwrap()).unwrap();
++    f.ack(view.publication.unwrap()).unwrap();
++    assert!(list(&f.activity).unwrap().is_empty());
++    assert!(admit(&f.activity, &f.runtime, f.request.clone()).is_err());
++    let saved = f
++        .sources
++        .service
++        .project_open_receipt(&f.sources.session, &f.request)
++        .unwrap()
++        .unwrap();
++    assert!(saved.duplicate);
++    assert_eq!(saved.project_id, receipt.project_id);
++}
++#[test]
++fn selection_stop_sets_negative_control_while_activity_lock_is_held() {
++    let f = Fixture::new();
++    let task = f.task();
++    let held = f.activity.inner.lock().unwrap();
++    assert!(stop(&f.activity, f.identity()).is_err());
++    assert!(task.stopped.load(Ordering::Acquire));
++    drop(held);
++    task.spawn().unwrap();
++    let view = completed(&task);
++    assert!(view.stopped);
++    assert!(view.result.is_none());
++    assert!(view.error.is_some());
++    assert!(!view.recovery_required);
++    f.ack(view.publication.unwrap()).unwrap();
++    assert!(f
++        .sources
++        .service
++        .project_open_receipt(&f.sources.session, &f.request)
++        .unwrap()
++        .is_none());
++}
++#[test]
++fn selection_publication_waits_for_actual_tls_cleanup_and_observer_join() {
++    let f = Fixture::new();
++    let task = f.task();
++    let (entered, wait) = mpsc::sync_channel(1);
++    let (release, finish) = mpsc::sync_channel(1);
++    *task.cleanup.lock().unwrap() = Some(Cleanup(entered, finish));
++    task.spawn().unwrap();
++    wait.recv_timeout(Duration::from_secs(5)).unwrap();
++    let end = Instant::now() + Duration::from_millis(500);
++    let view = task.view().unwrap();
++    assert!(view.returned);
++    assert!(!view.joined);
++    assert!(view.result.is_none());
++    assert!(view.publication.is_none());
++    assert_eq!(list(&f.activity).unwrap().len(), 1);
++    assert!(!stop(&f.activity, f.identity()).unwrap().joined);
++    assert!(f.ack(Uuid::new_v4()).is_err());
++    let mut next = f.request.clone();
++    next.command_id = Uuid::new_v4().to_string();
++    let next_task = admit(&f.activity, &f.runtime, next).unwrap();
++    next_task.spawn().unwrap();
++    assert!(
++        Instant::now() < end,
++        "foreground calls waited for OS cleanup"
++    );
++    release.send(()).unwrap();
++    let result = completed(&task);
++    assert!(result.joined);
++    assert!(result.result.is_some());
++    f.ack(result.publication.unwrap()).unwrap();
++    let next = completed(&next_task);
++    assert!(next.result.is_none());
++    assert!(next.publication.is_some());
++    acknowledge(
++        &f.activity,
++        Acknowledge {
++            command_id: next_task.original,
++            publication: next.publication.unwrap(),
++        },
++    )
++    .unwrap();
++}
++#[test]
++fn selection_panic_retains_original_without_publication_or_ack() {
++    let f = Fixture::new();
++    let task = f.task();
++    let (wait, release) = pause(&task, true);
++    task.spawn().unwrap();
++    wait.recv_timeout(Duration::from_secs(5)).unwrap();
++    release.send(()).unwrap();
++    let view = completed(&task);
++    assert!(view.recovery_required);
++    assert!(view.result.is_none());
++    assert!(view.publication.is_none());
++    assert!(f.ack(Uuid::new_v4()).is_err());
++    assert!(Arc::ptr_eq(&task, &f.task()));
++}
++#[test]
++fn selection_changed_source_before_fixed_commit_is_retained_uncertain() {
++    let f = Fixture::new();
++    let task = f.task();
++    let (wait, release) = pause(&task, false);
++    task.spawn().unwrap();
++    wait.recv_timeout(Duration::from_secs(5)).unwrap();
++    let database = f
++        .runtime
++        .lock()
++        .unwrap()
++        .application_directory
++        .join("state.db");
++    let store = codeswitch_storage::Store::open(database, &[71; 32]).unwrap();
++    store
++        .commit(
++            "test.selection.source-change",
++            0,
++            &Uuid::new_v4().to_string(),
++            &serde_json::json!({"revision":1}),
++            &[],
++        )
++        .unwrap();
++    release.send(()).unwrap();
++    let view = completed(&task);
++    assert!(view.result.is_none());
++    assert!(view.recovery_required);
++    assert!(view.publication.is_none());
++    assert!(f.ack(Uuid::new_v4()).is_err());
++    assert!(f
++        .sources
++        .service
++        .project_open_receipt(&f.sources.session, &f.request)
++        .unwrap()
++        .is_none());
++}
++#[test]
++fn selection_list_refuses_missing_registry_pair_instead_of_false_absence() {
++    let f = Fixture::new();
++    let task = f.task();
++    f.activity
++        .inner
++        .lock()
++        .unwrap()
++        .project_selections
++        .remove(&task.original);
++    assert!(list(&f.activity).is_err());
++    assert!(admit(&f.activity, &f.runtime, f.request.clone()).is_err());
++}
++#[test]
++fn selection_rejects_changed_runtime_and_noncanonical_request_identity() {
++    let f = Fixture::new();
++    let task = f.task();
++    let other = NativeSources::new();
++    assert!(admit(&f.activity, &other.runtime(), f.request.clone()).is_err());
++    assert!(!task.returned.load(Ordering::Acquire));
++    let mut changed = f.request.clone();
++    changed.command_id = changed.command_id.to_uppercase();
++    assert!(admit(&f.activity, &f.runtime, changed).is_err());
++}
++#[test]
++fn selection_legacy_adapter_awaits_actual_observer_and_retains_recovery_entry() {
++    let f = Fixture::new();
++    let receipt =
++        tauri::async_runtime::block_on(open(&f.activity, &f.runtime, f.request.clone())).unwrap();
++    let view = status(&f.activity, f.identity()).unwrap();
++    assert!(view.joined);
++    assert_eq!(view.result.unwrap().project_id, receipt.project_id);
++    assert_eq!(list(&f.activity).unwrap().len(), 1);
++    f.ack(view.publication.unwrap()).unwrap();
++}
+--- a/apps/desktop/src-tauri/src/native_activity_resources.rs
++++ b/apps/desktop/src-tauri/src/native_activity_resources.rs
+@@ -8,6 +8,10 @@
+ 
+ #[derive(Clone, Debug, PartialEq, Eq)]
+ pub(crate) enum Scope {
++    ProjectSelection {
++        original: Uuid,
++        request_digest: String,
++    },
+     DirectChatPreparation {
+         original: Uuid,
+         project: Uuid,
+@@ -187,6 +191,13 @@
+     }
+     fn matches(&self, family: Family) -> bool {
+         match (self, family) {
++            (
++                Self::ProjectSelection {
++                    original,
++                    request_digest,
++                },
++                Family::ProjectSelection,
++            ) => !original.is_nil() && request_digest.len() == 64,
+             (
+                 Self::DirectChatPreparation {
+                     original,
+@@ -439,6 +450,35 @@
+         }))
+     }
+ 
++    pub(super) fn project_selection(
++        runtime: &crate::DesktopRuntime,
++        original: Uuid,
++        request_digest: String,
++    ) -> Result<Arc<Self>> {
++        let scope = Scope::ProjectSelection {
++            original,
++            request_digest,
++        };
++        if !scope.matches(Family::ProjectSelection) {
++            return Err(UNAVAILABLE.into());
++        }
++        Ok(Arc::new(Self {
++            release_identity: std::sync::OnceLock::new(),
++            release_download: std::sync::OnceLock::new(),
++            service: Arc::clone(&runtime.service),
++            session: Arc::clone(&runtime.execution_session),
++            _blobs: Arc::clone(&runtime.blobs),
++            _application_lock: runtime
++                ._application_lock
++                .try_clone()
++                .map_err(|_| UNAVAILABLE)?,
++            _scope: scope,
++            archive_publications: std::sync::OnceLock::new(),
++            archive_source_census: std::sync::OnceLock::new(),
++            archive_publications_ready: std::sync::atomic::AtomicBool::new(false),
++        }))
++    }
++
+     pub(super) fn simulation_command(
+         runtime: &crate::DesktopRuntime,
+         original: Uuid,
+--- a/apps/desktop/src-tauri/src/project_capture.rs
++++ b/apps/desktop/src-tauri/src/project_capture.rs
+@@ -1,4 +1,6 @@
+ //! One capture at a time, without holding the desktop mutex during source/blob IO.
++#[cfg(test)]
++use crate::projects::ProjectSelectionFixture as _;
+ use crate::DesktopRuntime;
+ use codeswitch_orchestrator::{
+     capture_archive::PublishedCapture,
+@@ -593,7 +595,7 @@
+                 .unwrap();
+             guard
+                 .service
+-                .open_project(
++                .open_project_fixture(
+                     &guard.execution_session,
+                     &OpenProjectRequest {
+                         command_id: "fixture-project-rebind".into(),
+--- a/apps/desktop/src-tauri/src/projects.rs
++++ b/apps/desktop/src-tauri/src/projects.rs
+@@ -1,4 +1,5 @@
+ use super::DesktopState;
++use crate::native_activity::project_selection as selection;
+ use codeswitch_orchestrator::{
+     execution::CoreSession,
+     service::{projects::*, CoordinatorService},
+@@ -55,10 +56,8 @@
+     state: State<'_, DesktopState>,
+     request: OpenProjectRequest,
+ ) -> Result<ProjectOpenReceipt, String> {
+-    run(state, move |service, session| {
+-        service.open_project(session, &request)
+-    })
+-    .await
++    let runtime = state.startup.runtime()?;
++    selection::open(&state.native_activity, &runtime, request).await
+ }
+ #[tauri::command]
+ pub async fn get_project_open_receipt(
+@@ -117,3 +116,45 @@
+         assert_eq!(maximum.load(Ordering::SeqCst), 1);
+     }
+ }
++
++#[tauri::command]
++pub(crate) fn submit_project_selection(
++    state: State<'_, DesktopState>,
++    request: OpenProjectRequest,
++) -> Result<selection::View, String> {
++    let runtime = state.startup.runtime()?;
++    selection::submit(&state.native_activity, &runtime, request)
++}
++#[tauri::command]
++pub(crate) fn get_project_selection(
++    state: State<'_, DesktopState>,
++    request: selection::Identity,
++) -> Result<selection::View, String> {
++    selection::status(&state.native_activity, request)
++}
++#[tauri::command]
++pub(crate) fn list_project_selections(
++    state: State<'_, DesktopState>,
++) -> Result<Vec<selection::View>, String> {
++    selection::list(&state.native_activity)
++}
++#[tauri::command]
++pub(crate) fn stop_project_selection(
++    state: State<'_, DesktopState>,
++    request: selection::Identity,
++) -> Result<selection::View, String> {
++    selection::stop(&state.native_activity, request)
++}
++#[tauri::command]
++pub(crate) fn acknowledge_project_selection(
++    state: State<'_, DesktopState>,
++    request: selection::Acknowledge,
++) -> Result<(), String> {
++    selection::acknowledge(&state.native_activity, request)
++}
++
++#[cfg(test)]
++#[path = "../../../../crates/orchestrator/tests/support/project_selection.rs"]
++mod project_selection_fixture;
++#[cfg(test)]
++pub(crate) use project_selection_fixture::ProjectSelectionFixture;
+--- a/apps/desktop/src-tauri/src/skills_hub_directory_tests.rs
++++ b/apps/desktop/src-tauri/src/skills_hub_directory_tests.rs
+@@ -1,4 +1,6 @@
+ use super::*;
++#[cfg(test)]
++use crate::projects::ProjectSelectionFixture as _;
+ use codeswitch_orchestrator::{
+     service::{
+         projects::{OpenProjectRequest, ProjectOpenOperation},
+@@ -211,7 +213,7 @@
+     let catalog = f.held.service.project_catalog(&f.held.session).unwrap();
+     f.held
+         .service
+-        .open_project(
++        .open_project_fixture(
+             &f.held.session,
+             &OpenProjectRequest {
+                 command_id: Uuid::new_v4().to_string(),
+--- a/apps/desktop/src-tauri/src/worker_tool_scope_tests.rs
++++ b/apps/desktop/src-tauri/src/worker_tool_scope_tests.rs
+@@ -1,6 +1,8 @@
+ //! Real encrypted project/plan/capture/job and User policy records. No native
+ //! runtime, mount, qualification, provider, or worker launch is performed.
+ use super::*;
++#[cfg(test)]
++use crate::projects::ProjectSelectionFixture as _;
+ use codeswitch_orchestrator::{
+     capture_desktop::CaptureProjectBaselineRequest,
+     plan_desktop::{
+@@ -692,7 +694,7 @@
+     let current = f.service.project_catalog(&f.session).unwrap();
+     let navigated = f
+         .service
+-        .open_project(
++        .open_project_fixture(
+             &f.session,
+             &OpenProjectRequest {
+                 command_id: "navigate-other-project".into(),
+--- a/crates/orchestrator/examples/mixed_project_performance.rs
++++ b/crates/orchestrator/examples/mixed_project_performance.rs
+@@ -1,5 +1,7 @@
+ //! Opt-in native read benchmark over mixed, synthetic project activity persisted
+ //! by the real public coordinator APIs. No model, app data, Keychain or GUI.
++#[path = "../tests/support/project_selection.rs"]
++mod project_selection_fixture;
+ use codeswitch_orchestrator::{
+     execution::{CoreSession, ExecutionAuthority},
+     project_activity::ProjectRunInput,
+@@ -12,6 +14,7 @@
+ };
+ use codeswitch_storage::{EventRecord, Store};
+ use codeswitch_workspace::source_control::{GitEngine, HistoryPage};
++use project_selection_fixture::ProjectSelectionFixture as _;
+ use serde::Serialize;
+ use serde_json::{json, Value};
+ use sha2::{Digest, Sha256};
+@@ -536,7 +539,7 @@
+     let shadow_root = run.output.join("shadow-project");
+     fs::create_dir(&shadow_root)?;
+     let catalog = service.project_catalog(&session)?;
+-    let shadow_receipt = service.open_project(
++    let shadow_receipt = service.open_project_fixture(
+         &session,
+         &OpenProjectRequest {
+             command_id: Uuid::new_v4().to_string(),
+@@ -560,7 +563,7 @@
+             &format!("nativefixture rankprobe rarecanaryomega shadow exclusion {i:02}"),
+         )?;
+     }
+-    service.open_project(
++    service.open_project_fixture(
+         &session,
+         &OpenProjectRequest {
+             command_id: Uuid::new_v4().to_string(),
+--- a/crates/orchestrator/src/artifact_check_requests_tests.rs
++++ b/crates/orchestrator/src/artifact_check_requests_tests.rs
+@@ -827,7 +827,7 @@
+     fs::create_dir(&root).unwrap();
+     let catalog = f.service.project_catalog(&f.session).unwrap();
+     f.service
+-        .open_project(
++        .open_project_fixture(
+             &f.session,
+             &OpenProjectRequest {
+                 command_id: Uuid::new_v4().to_string(),
+--- a/crates/orchestrator/src/chat_evidence_query_scope_tests.rs
++++ b/crates/orchestrator/src/chat_evidence_query_scope_tests.rs
+@@ -22,7 +22,7 @@
+ fn navigate(f: &Fixture, operation: ProjectOpenOperation) {
+     let catalog = f.service.project_catalog(&f.session).unwrap();
+     f.service
+-        .open_project(
++        .open_project_fixture(
+             &f.session,
+             &OpenProjectRequest {
+                 command_id: Uuid::new_v4().to_string(),
+--- a/crates/orchestrator/src/conversations_tests.rs
++++ b/crates/orchestrator/src/conversations_tests.rs
+@@ -52,7 +52,7 @@
+ ) -> Uuid {
+     std::fs::create_dir_all(&path).unwrap();
+     let c = s.project_catalog(session).unwrap();
+-    s.open_project(
++    s.open_project_fixture(
+         session,
+         &OpenProjectRequest {
+             command_id: Uuid::new_v4().to_string(),
+@@ -70,7 +70,7 @@
+ }
+ fn select_project(s: &CoordinatorService, session: &CoreSession, id: Uuid) {
+     let c = s.project_catalog(session).unwrap();
+-    s.open_project(
++    s.open_project_fixture(
+         session,
+         &OpenProjectRequest {
+             command_id: Uuid::new_v4().to_string(),
+--- a/crates/orchestrator/src/development_orchestration_tests.rs
++++ b/crates/orchestrator/src/development_orchestration_tests.rs
+@@ -693,7 +693,7 @@
+     let catalog = f.service.project_catalog(&f.session).unwrap();
+     let selected = f
+         .service
+-        .open_project(
++        .open_project_fixture(
+             &f.session,
+             &OpenProjectRequest {
+                 command_id: Uuid::new_v4().to_string(),
+--- a/crates/orchestrator/src/external_connections_grant_tests.rs
++++ b/crates/orchestrator/src/external_connections_grant_tests.rs
+@@ -25,7 +25,7 @@
+         let core = Arc::new(service.begin_execution_lifecycle().unwrap());
+         let catalog = service.project_catalog(&core).unwrap();
+         let opened = service
+-            .open_project(
++            .open_project_fixture(
+                 &core,
+                 &OpenProjectRequest {
+                     command_id: Uuid::new_v4().to_string(),
+--- a/crates/orchestrator/src/external_connections_publication_grant_tests.rs
++++ b/crates/orchestrator/src/external_connections_publication_grant_tests.rs
+@@ -25,7 +25,7 @@
+         let core = Arc::new(service.begin_execution_lifecycle().unwrap());
+         let catalog = service.project_catalog(&core).unwrap();
+         let opened = service
+-            .open_project(
++            .open_project_fixture(
+                 &core,
+                 &OpenProjectRequest {
+                     command_id: Uuid::new_v4().to_string(),
+--- a/crates/orchestrator/src/external_connections_publication_tests.rs
++++ b/crates/orchestrator/src/external_connections_publication_tests.rs
+@@ -39,7 +39,7 @@
+         let core = Arc::new(service.begin_execution_lifecycle().unwrap());
+         let catalog = service.project_catalog(&core).unwrap();
+         let opened = service
+-            .open_project(
++            .open_project_fixture(
+                 &core,
+                 &OpenProjectRequest {
+                     command_id: Uuid::new_v4().to_string(),
+--- a/crates/orchestrator/src/file_operations_tests.rs
++++ b/crates/orchestrator/src/file_operations_tests.rs
+@@ -717,7 +717,7 @@
+     let catalog = f.service.project_catalog(&f.session).unwrap();
+     let second = f
+         .service
+-        .open_project(
++        .open_project_fixture(
+             &f.session,
+             &crate::service::projects::OpenProjectRequest {
+                 command_id: Uuid::new_v4().to_string(),
+--- a/crates/orchestrator/src/integration_application_review_history_tests.rs
++++ b/crates/orchestrator/src/integration_application_review_history_tests.rs
+@@ -295,7 +295,7 @@
+     git2::Repository::init(&other).unwrap();
+     let catalog = f.service.project_catalog(&f.session).unwrap();
+     f.service
+-        .open_project(
++        .open_project_fixture(
+             &f.session,
+             &crate::service::projects::OpenProjectRequest {
+                 command_id: "history-navigate-away".into(),
+--- a/crates/orchestrator/src/integration_application_review_tests.rs
++++ b/crates/orchestrator/src/integration_application_review_tests.rs
+@@ -1286,7 +1286,7 @@
+             git2::Repository::init(&other).unwrap();
+             let catalog = f.service.project_catalog(&f.session).unwrap();
+             f.service
+-                .open_project(
++                .open_project_fixture(
+                     &f.session,
+                     &crate::service::projects::OpenProjectRequest {
+                         command_id: "navigate-away".into(),
+--- a/crates/orchestrator/src/integration_candidate_inventory_tests.rs
++++ b/crates/orchestrator/src/integration_candidate_inventory_tests.rs
+@@ -827,7 +827,7 @@
+     let catalog = f.service.project_catalog(&f.session).unwrap();
+     let opened = f
+         .service
+-        .open_project(
++        .open_project_fixture(
+             &f.session,
+             &OpenProjectRequest {
+                 command_id: "candidate-inventory-second-project".into(),
+--- a/crates/orchestrator/src/integration_check_inventory_tests.rs
++++ b/crates/orchestrator/src/integration_check_inventory_tests.rs
+@@ -584,7 +584,7 @@
+         fs::create_dir(&next).unwrap();
+         let selected = f
+             .service
+-            .open_project(
++            .open_project_fixture(
+                 &f.session,
+                 &crate::service::projects::OpenProjectRequest {
+                     command_id: "check-inventory-navigation".into(),
+--- a/crates/orchestrator/src/learning_evaluation_context_tests.rs
++++ b/crates/orchestrator/src/learning_evaluation_context_tests.rs
+@@ -630,11 +630,13 @@
+             root_path: f.root.to_string_lossy().into(),
+         },
+     };
+-    f.service.open_project(&f.session, &request).unwrap();
++    f.service
++        .open_project_fixture(&f.session, &request)
++        .unwrap();
+     assert_eq!(f.service.store.load_projection(&name).unwrap(), before);
+     assert!(
+         f.service
+-            .open_project(&f.session, &request)
++            .open_project_fixture(&f.session, &request)
+             .unwrap()
+             .duplicate
+     );
+@@ -644,7 +646,7 @@
+     let catalog = f.service.project_catalog(&f.session).unwrap();
+     let receipt = f
+         .service
+-        .open_project(
++        .open_project_fixture(
+             &f.session,
+             &OpenProjectRequest {
+                 command_id: Uuid::new_v4().to_string(),
+--- a/crates/orchestrator/src/learning_tests.rs
++++ b/crates/orchestrator/src/learning_tests.rs
+@@ -38,7 +38,7 @@
+     if SWITCH.get().is_some_and(|(at, _)| at == name) {
+         let (_, project) = SWITCH.take().unwrap();
+         let c = service.project_catalog(session)?;
+-        service.open_project(
++        service.open_project_fixture(
+             session,
+             &OpenProjectRequest {
+                 command_id: Uuid::new_v4().to_string(),
+@@ -101,7 +101,7 @@
+         std::fs::create_dir_all(&path).unwrap();
+         let c = self.service.project_catalog(&self.session).unwrap();
+         self.service
+-            .open_project(
++            .open_project_fixture(
+                 &self.session,
+                 &OpenProjectRequest {
+                     command_id: Uuid::new_v4().to_string(),
+@@ -120,7 +120,7 @@
+     fn select(&self, project: Uuid) {
+         let c = self.service.project_catalog(&self.session).unwrap();
+         self.service
+-            .open_project(
++            .open_project_fixture(
+                 &self.session,
+                 &OpenProjectRequest {
+                     command_id: Uuid::new_v4().to_string(),
+--- a/crates/orchestrator/src/native_dispatch_inventory_tests.rs
++++ b/crates/orchestrator/src/native_dispatch_inventory_tests.rs
+@@ -76,7 +76,7 @@
+         let mut f = Fixture::new(ChargeExposure::SubscriptionOnly, 2);
+         let service = CoordinatorService::new(Store::open(f.path(), &[97; 32]).unwrap());
+         let opened = service
+-            .open_project(
++            .open_project_fixture(
+                 &f.session,
+                 &OpenProjectRequest {
+                     command_id: "origin-project".into(),
+@@ -278,7 +278,7 @@
+     let other = c.f.directory.path().join("other-project");
+     std::fs::create_dir(&other).unwrap();
+     let switched = service
+-        .open_project(
++        .open_project_fixture(
+             &c.f.session,
+             &OpenProjectRequest {
+                 command_id: "switch-original-project".into(),
+--- a/crates/orchestrator/src/native_process_evidence_scope_tests.rs
++++ b/crates/orchestrator/src/native_process_evidence_scope_tests.rs
+@@ -3,7 +3,7 @@
+ fn navigate(f: &Fixture, operation: ProjectOpenOperation) {
+     let c = f.service.project_catalog(&f.session).unwrap();
+     f.service
+-        .open_project(
++        .open_project_fixture(
+             &f.session,
+             &OpenProjectRequest {
+                 command_id: Uuid::new_v4().to_string(),
+--- a/crates/orchestrator/src/native_process_evidence_tests.rs
++++ b/crates/orchestrator/src/native_process_evidence_tests.rs
+@@ -770,7 +770,7 @@
+     std::fs::create_dir(&other).unwrap();
+     let catalog = f.service.project_catalog(&f.session).unwrap();
+     f.service
+-        .open_project(
++        .open_project_fixture(
+             &f.session,
+             &crate::service::projects::OpenProjectRequest {
+                 command_id: Uuid::new_v4().to_string(),
+--- a/crates/orchestrator/src/ordinary_history_append_blob_intent_tests.rs
++++ b/crates/orchestrator/src/ordinary_history_append_blob_intent_tests.rs
+@@ -373,7 +373,7 @@
+     let catalog = f.service.project_catalog(&f.session).unwrap();
+     let other = f
+         .service
+-        .open_project(
++        .open_project_fixture(
+             &f.session,
+             &OpenProjectRequest {
+                 command_id: Uuid::new_v4().to_string(),
+--- a/crates/orchestrator/src/project_checks_tests.rs
++++ b/crates/orchestrator/src/project_checks_tests.rs
+@@ -60,7 +60,7 @@
+         std::fs::create_dir_all(&root).unwrap();
+         let c = self.service.project_catalog(&self.session).unwrap();
+         self.service
+-            .open_project(
++            .open_project_fixture(
+                 &self.session,
+                 &OpenProjectRequest {
+                     command_id: Uuid::new_v4().to_string(),
+@@ -79,7 +79,7 @@
+     fn select(&self, project: Uuid) {
+         let c = self.service.project_catalog(&self.session).unwrap();
+         self.service
+-            .open_project(
++            .open_project_fixture(
+                 &self.session,
+                 &OpenProjectRequest {
+                     command_id: Uuid::new_v4().to_string(),
+--- a/crates/orchestrator/src/project_history_tests.rs
++++ b/crates/orchestrator/src/project_history_tests.rs
+@@ -65,7 +65,7 @@
+         std::fs::create_dir_all(&root).unwrap();
+         let c = self.service.project_catalog(&self.session).unwrap();
+         self.service
+-            .open_project(
++            .open_project_fixture(
+                 &self.session,
+                 &OpenProjectRequest {
+                     command_id: Uuid::new_v4().to_string(),
+@@ -84,7 +84,7 @@
+     fn select(&self, id: Uuid) {
+         let c = self.service.project_catalog(&self.session).unwrap();
+         self.service
+-            .open_project(
++            .open_project_fixture(
+                 &self.session,
+                 &OpenProjectRequest {
+                     command_id: Uuid::new_v4().to_string(),
+--- a/crates/orchestrator/src/projects.rs
++++ b/crates/orchestrator/src/projects.rs
+@@ -16,6 +16,9 @@
+ 
+ pub(crate) const KEY: &str = "desktop.project-catalog.v1";
+ const MAX_PROJECTS: usize = 64;
++#[path = "projects_selection.rs"]
++mod selection;
++pub use selection::NativeProjectSelection;
+ 
+ #[derive(Clone, Debug, Deserialize, Serialize)]
+ #[serde(
+@@ -207,302 +210,15 @@
+         }))
+     }
+ 
++    /// Compatibility recovery only. Fresh selection requires a retained native owner.
+     pub fn open_project(
+         &self,
+         session: &CoreSession,
+         request: &OpenProjectRequest,
+     ) -> Result<ProjectOpenReceipt> {
+-        validate_request(request)?;
+-        let core_revision = self.project_core(session)?;
+-        if let Some(mut receipt) = self.project_original(request)? {
+-            self.project_core(session)?;
+-            receipt.duplicate = true;
+-            return Ok(receipt);
+-        }
+-        let active = self.project_active()?;
+-        let selected_id = active
+-            .snapshot
+-            .project
+-            .as_ref()
+-            .map(|p| parse_id(&p.id))
+-            .transpose()?;
+-        if active.snapshot.revision != request.expected_project_revision
+-            || selected_id != request.expected_project_id
+-        {
+-            return Err(changed());
+-        }
+-        let old_catalog = self.project_catalog_record()?;
+-        let old_revision = old_catalog.as_ref().map_or(0, |c| c.revision);
+-        if old_revision != request.expected_catalog_revision {
+-            return Err(changed());
+-        }
+-        let (mut projects, mut removed_projects) = old_catalog
+-            .map(|c| (c.projects, c.removed_projects))
+-            .unwrap_or_default();
+-        if let Some(p) = &active.snapshot.project {
+-            if let Some(saved) = projects.get(&p.id) {
+-                if json(saved)? != json(p)? {
+-                    return Err(invalid());
+-                }
+-            }
+-            projects.insert(p.id.clone(), p.clone());
+-        }
+-        let (destination, is_new) = match &request.operation {
+-            ProjectOpenOperation::Register { name, root_path } => {
+-                if !Path::new(root_path).is_absolute() {
+-                    return Err(input("Choose an absolute project directory"));
+-                }
+-                let path = std::fs::canonicalize(root_path)
+-                    .map_err(|_| input("Choose an existing project directory"))?;
+-                if !path.is_dir() {
+-                    return Err(input("Choose an existing project directory"));
+-                }
+-                let path = path
+-                    .to_str()
+-                    .filter(|s| s.len() <= 4096)
+-                    .ok_or_else(|| input("Project path must be bounded UTF-8"))?;
+-                if let Some(existing) = projects.values().find(|p| p.root_path == path) {
+-                    (existing.clone(), false)
+-                } else if let Some(existing) = removed_projects
+-                    .values()
+-                    .find(|p| p.root_path == path)
+-                    .cloned()
+-                {
+-                    // Restoration keeps the same retained registration.
+-                    removed_projects.remove(&existing.id);
+-                    (existing, false)
+-                } else {
+-                    if projects.len() + removed_projects.len() >= MAX_PROJECTS {
+-                        return Err(input("The retained project history limit has been reached"));
+-                    }
+-                    (
+-                        Project {
+-                            id: Uuid::new_v4().to_string(),
+-                            name: redact_text(name.trim()),
+-                            root_path: path.into(),
+-                            created_at: chrono::Utc::now().to_rfc3339(),
+-                        },
+-                        true,
+-                    )
+-                }
+-            }
+-            ProjectOpenOperation::Select { project_id } => (
+-                projects
+-                    .get(&project_id.to_string())
+-                    .cloned()
+-                    .ok_or_else(|| input("That saved project is unavailable"))?,
+-                false,
+-            ),
+-            ProjectOpenOperation::Remove { project_id } => {
+-                if selected_id == Some(*project_id) {
+-                    return Err(input(
+-                        "Open another project before removing this project from the list",
+-                    ));
+-                }
+-                let target = projects
+-                    .get(&project_id.to_string())
+-                    .ok_or_else(|| input("That saved project is unavailable"))?;
+-                self.check_project_removal(target, core_revision)?;
+-                let destination = active
+-                    .snapshot
+-                    .project
+-                    .as_ref()
+-                    .ok_or_else(invalid)?
+-                    .clone();
+-                let removed = projects
+-                    .remove(&project_id.to_string())
+-                    .ok_or_else(invalid)?;
+-                removed_projects.insert(removed.id.clone(), removed);
+-                (destination, false)
+-            }
+-        };
+-        let destination_id = parse_id(&destination.id)?;
+-        let mut updates = Vec::new();
+-        let mut guards = vec![ProjectionGuard {
+-            key: execution::KEY.into(),
+-            expected_revision: core_revision,
+-        }];
+-        let mut archived_digest = None;
+-        let mut next = if selected_id == Some(destination_id) {
+-            active.clone()
+-        } else {
+-            if let Some(leaving) = &active.snapshot.project {
+-                let key = archive_key(&leaving.id);
+-                let revision = self
+-                    .store
+-                    .load_projection(&key)
+-                    .map_err(persist)?
+-                    .map_or(0, |r| r.revision);
+-                let archive = Archive {
+-                    revision: revision.checked_add(1).ok_or_else(invalid)?,
+-                    command_id: request.command_id.clone(),
+-                    state: active.clone(),
+-                };
+-                archived_digest = Some(digest(&archive)?);
+-                updates.push(ProjectionUpdate {
+-                    key,
+-                    expected_revision: revision,
+-                    value: json(&archive)?,
+-                });
+-            }
+-            if is_new {
+-                StoredState {
+-                    snapshot: AppSnapshot {
+-                        project: Some(destination.clone()),
+-                        ..AppSnapshot::default()
+-                    },
+-                    last_command_digest: String::new(),
+-                    event_watermark: 0,
+-                }
+-            } else {
+-                let key = archive_key(&destination.id);
+-                let record = self
+-                    .store
+-                    .load_projection(&key)
+-                    .map_err(persist)?
+-                    .ok_or_else(invalid)?;
+-                let archive: Archive = serde_json::from_value(record.value).map_err(persist)?;
+-                let proof = self
+-                    .store
+-                    .load_command_evidence(KEY, &archive.command_id)
+-                    .map_err(persist)?
+-                    .ok_or_else(invalid)?;
+-                let original: Catalog =
+-                    serde_json::from_value(proof.projection).map_err(persist)?;
+-                validate_catalog(&original)?;
+-                if archive.revision != record.revision
+-                    || original.command_id != archive.command_id
+-                    || proof.result.revision != original.revision
+-                    || proof.events.len() != 1
+-                    || proof.events[0].kind != "localProjectSelected"
+-                    || proof.events[0].project_id != "application:projects"
+-                    || proof.events[0].payload != json(&original.receipt)?
+-                    || original.archived_digest.as_deref() != Some(digest(&archive)?.as_str())
+-                    || archive
+-                        .state
+-                        .snapshot
+-                        .project
+-                        .as_ref()
+-                        .map(json)
+-                        .transpose()?
+-                        != Some(json(&destination)?)
+-                    || !archive.state.snapshot.events.is_empty()
+-                {
+-                    return Err(invalid());
+-                }
+-                guards.push(ProjectionGuard {
+-                    key,
+-                    expected_revision: record.revision,
+-                });
+-                archive.state
+-            }
+-        };
+-        projects.insert(destination.id.clone(), destination.clone());
+-        if projects.len() > MAX_PROJECTS {
+-            return Err(invalid());
+-        }
+-        let next_revision = active
+-            .snapshot
+-            .revision
+-            .checked_add(1)
+-            .ok_or_else(invalid)?;
+-        let catalog_revision = old_revision.checked_add(1).ok_or_else(invalid)?;
+-        next.snapshot.revision = next_revision;
+-        next.last_command_digest = digest(request)?;
+-        let receipt = ProjectOpenReceipt {
+-            command_id: request.command_id.clone(),
+-            project_id: destination_id,
+-            project_revision: next_revision,
+-            catalog_revision,
+-            duplicate: false,
+-            execution_available: false,
+-        };
+-        let catalog = Catalog {
+-            revision: catalog_revision,
+-            command_id: request.command_id.clone(),
+-            request_digest: digest(request)?,
+-            projects,
+-            removed_projects,
+-            receipt: receipt.clone(),
+-            archived_digest,
+-        };
+-        updates.push(ProjectionUpdate {
+-            key: PROJECTION_KEY.into(),
+-            expected_revision: active.snapshot.revision,
+-            value: json(&next)?,
+-        });
+-        let learning_keys: std::collections::BTreeSet<String> = if is_new {
+-            let mut learning = crate::learning_review::fresh_project_state(destination_id);
+-            learning.push(crate::learning_evaluation::fresh_project_selection(
+-                destination_id,
+-            ));
+-            let keys = learning.iter().map(|update| update.key.clone()).collect();
+-            updates.extend(learning);
+-            keys
+-        } else {
+-            Default::default()
+-        };
+-        let event = NewEvent::new(
+-            "application:projects",
+-            "localProjectSelected",
+-            json(&receipt)?,
+-        );
+-        let retained_projects = catalog
+-            .projects
+-            .iter()
+-            .chain(catalog.removed_projects.iter())
+-            .map(|(id, project)| (id.clone(), project.clone()))
+-            .collect();
+-        let mut inventory = CommitInventory {
+-            primary: catalog_inventory(&retained_projects),
+-            command: catalog_inventory(&retained_projects),
+-            companions: BTreeMap::new(),
+-            events: vec![project_inventory(&destination)],
+-        };
+-        for update in &updates {
+-            if learning_keys.contains(&update.key) {
+-                inventory.companions.insert(
+-                    update.key.clone(),
+-                    InventoryAttribution {
+-                        ownership: InventoryOwnership::project(destination_id.to_string()),
+-                        resources: vec![],
+-                    },
+-                );
+-                continue;
+-            }
+-            let project = if update.key == PROJECTION_KEY {
+-                &destination
+-            } else {
+-                active.snapshot.project.as_ref().ok_or_else(invalid)?
+-            };
+-            inventory
+-                .companions
+-                .insert(update.key.clone(), project_inventory(project));
+-        }
+-        let committed = self.store.commit_with_inventory(
+-            KEY,
+-            old_revision,
+-            &request.command_id,
+-            &json(&catalog)?,
+-            &[event],
+-            &updates,
+-            &guards,
+-            &inventory,
+-        );
+-        match committed {
+-            Ok(result) if !result.duplicate => Ok(receipt),
+-            outcome => {
+-                self.project_core(session)?;
+-                if let Some(mut original) = self.project_original(request)? {
+-                    original.duplicate = true;
+-                    return Ok(original);
+-                }
+-                match outcome {
+-                    Err(error) => Err(persist(error)),
+-                    Ok(_) => Err(invalid()),
+-                }
+-            }
+-        }
++        self.project_open_receipt(session, request)?.ok_or_else(|| {
++            input("Fresh project selection requires its retained native preparation")
++        })
+     }
+ 
+     fn check_project_removal(&self, project: &Project, expected_core_revision: u64) -> Result<()> {
+@@ -588,7 +304,7 @@
+     fn project_original(&self, request: &OpenProjectRequest) -> Result<Option<ProjectOpenReceipt>> {
+         let Some(proof) = self
+             .store
+-            .load_command_evidence(KEY, &request.command_id)
++            .read_native_desktop_selection_original(&request.command_id)
+             .map_err(persist)?
+         else {
+             return Ok(None);
+@@ -918,7 +634,7 @@
+                     .unwrap()
+             } else {
+                 service
+-                    .open_project(
++                    .open_project_fixture(
+                         &session,
+                         &OpenProjectRequest {
+                             command_id: "initial-navigation".into(),
+@@ -971,7 +687,7 @@
+         fn navigation(&self) {
+             let view = self.service.project_catalog(&self.session).unwrap();
+             self.service
+-                .open_project(
++                .open_project_fixture(
+                     &self.session,
+                     &OpenProjectRequest {
+                         command_id: "later-navigation".into(),
+--- /dev/null
++++ b/crates/orchestrator/src/projects_selection.rs
+@@ -0,0 +1,703 @@
++//! Actual retained navigation preparation. Source/currentness and lifecycle
++//! pages are explicit; a receipt or restored progress never creates a writer.
++use super::*;
++use crate::project_lifecycle::ProjectLifecycleInspection;
++use codeswitch_storage::{
++    NativeDesktopSelectionInspection, NativeDesktopSelectionRead, NativeDesktopSelectionTransition,
++    NativeProjectLifecycleRead, NativeProjectLifecycleState,
++};
++use std::{
++    sync::{
++        atomic::{AtomicBool, Ordering},
++        Arc,
++    },
++    time::{Duration, Instant},
++};
++const DEADLINE: Duration = Duration::from_secs(120);
++struct Resolved {
++    active: StoredState,
++    selected_id: Option<Uuid>,
++    old_revision: u64,
++    projects: BTreeMap<String, Project>,
++    removed_projects: BTreeMap<String, Project>,
++    destination: Project,
++    is_new: bool,
++}
++impl Resolved {
++    fn projects(&self, request: &OpenProjectRequest) -> Result<Vec<Uuid>> {
++        let mut projects = std::collections::BTreeSet::new();
++        projects.insert(parse_id(&self.destination.id)?);
++        projects.extend(self.selected_id);
++        if let ProjectOpenOperation::Remove { project_id } = &request.operation {
++            projects.insert(*project_id);
++        }
++        Ok(projects.into_iter().collect())
++    }
++}
++struct Recipe {
++    value: serde_json::Value,
++    events: Vec<NewEvent>,
++    updates: Vec<ProjectionUpdate>,
++    guards: Vec<ProjectionGuard>,
++    inventory: CommitInventory,
++    receipt: ProjectOpenReceipt,
++}
++enum Source {
++    Historical(ProjectOpenReceipt),
++    Current {
++        current: Box<NativeDesktopSelectionInspection>,
++        resolved: Option<Box<Resolved>>,
++        projects: Vec<Uuid>,
++        lifecycles: Vec<ProjectLifecycleInspection>,
++        reads: Vec<NativeProjectLifecycleRead>,
++        recipe: Option<Box<Recipe>>,
++    },
++}
++pub struct NativeProjectSelection {
++    request: OpenProjectRequest,
++    request_digest: String,
++    instance: Uuid,
++    generation: u64,
++    core_revision: u64,
++    stop: Arc<AtomicBool>,
++    deadline: Instant,
++    interrupted: bool,
++    attempted: bool,
++    #[cfg(test)]
++    fail_after_commit: bool,
++    source: Source,
++}
++impl NativeProjectSelection {
++    pub fn complete(&self) -> bool {
++        matches!(
++            &self.source,
++            Source::Historical(_)
++                | Source::Current {
++                    recipe: Some(_),
++                    ..
++                }
++        )
++    }
++    fn live(&self) -> Result<()> {
++        if self.interrupted
++            || self.attempted
++            || self.stop.load(Ordering::Acquire)
++            || Instant::now() >= self.deadline
++        {
++            return Err(input(
++                "Original project selection is unavailable, stopped or expired",
++            ));
++        }
++        Ok(())
++    }
++    fn current_core(&self, service: &CoordinatorService, session: &CoreSession) -> Result<()> {
++        if session.instance() != self.instance
++            || session.generation() != self.generation
++            || service.project_core(session)? != self.core_revision
++        {
++            return Err(changed());
++        }
++        Ok(())
++    }
++}
++impl CoordinatorService {
++    pub fn prepare_project_selection(
++        &self,
++        session: &CoreSession,
++        request: &OpenProjectRequest,
++        stop: Arc<AtomicBool>,
++        deadline: Instant,
++    ) -> Result<NativeProjectSelection> {
++        validate_request(request)?;
++        if deadline > Instant::now() + DEADLINE {
++            return Err(invalid());
++        }
++        let core_revision = self.project_core(session)?;
++        let request_digest = digest(request)?;
++        let original = self.project_original(request)?;
++        let source = match original {
++            Some(mut receipt) => {
++                receipt.duplicate = true;
++                Source::Historical(receipt)
++            }
++            None => {
++                if stop.load(Ordering::Acquire) || Instant::now() >= deadline {
++                    return Err(changed());
++                }
++                let gate = self.store.dispatch_guard().map_err(persist)?;
++                let current = self
++                    .store
++                    .prepare_native_desktop_selection_inspection_with_dispatch(&gate)
++                    .map_err(persist)?;
++                Source::Current {
++                    current: Box::new(current),
++                    resolved: None,
++                    projects: vec![],
++                    lifecycles: vec![],
++                    reads: vec![],
++                    recipe: None,
++                }
++            }
++        };
++        let owner = NativeProjectSelection {
++            request: request.clone(),
++            request_digest,
++            instance: session.instance(),
++            generation: session.generation(),
++            core_revision,
++            stop,
++            deadline,
++            interrupted: false,
++            attempted: false,
++            #[cfg(test)]
++            fail_after_commit: false,
++            source,
++        };
++        owner.current_core(self, session)?;
++        Ok(owner)
++    }
++    /// One actual source page or one fixed point-read transition per call.
++    pub fn advance_project_selection(
++        &self,
++        session: &CoreSession,
++        owner: &mut NativeProjectSelection,
++    ) -> Result<()> {
++        if matches!(&owner.source, Source::Historical(_)) {
++            return Ok(());
++        }
++        if let Err(error) = owner.live() {
++            owner.interrupted = true;
++            return Err(error);
++        }
++        owner.interrupted = true;
++        owner.current_core(self, session)?;
++        let gate = self.store.dispatch_guard().map_err(persist)?;
++        let Source::Current {
++            current,
++            resolved,
++            projects,
++            lifecycles,
++            reads,
++            recipe,
++        } = &mut owner.source
++        else {
++            return Err(invalid());
++        };
++        if recipe.is_some() {
++            return Err(invalid());
++        }
++        if !current.progress().complete {
++            self.store
++                .advance_native_desktop_selection_inspection_with_dispatch(&gate, current)
++                .map_err(persist)?;
++        } else if resolved.is_none() {
++            let heads = self
++                .store
++                .read_native_desktop_selection_inspection_with_dispatch(&gate, current)
++                .map_err(persist)?;
++            drop(gate);
++            let selected = self.resolve_project_selection(&owner.request, &heads)?;
++            let gate = self.store.dispatch_guard().map_err(persist)?;
++            *projects = selected.projects(&owner.request)?;
++            self.store
++                .prepare_native_desktop_selection_archives_with_dispatch(
++                    &gate,
++                    current,
++                    parse_id(&selected.destination.id)?,
++                )
++                .map_err(persist)?;
++            *resolved = Some(Box::new(selected));
++        } else if lifecycles.len() < projects.len() {
++            let project = projects[lifecycles.len()];
++            lifecycles.push(self.prepare_project_lifecycle_inspection_with_dispatch(
++                &gate,
++                session,
++                project,
++                Arc::clone(&owner.stop),
++            )?);
++        } else if let Some(source) = lifecycles
++            .iter_mut()
++            .skip(reads.len())
++            .find(|source| !source.progress().complete)
++        {
++            self.advance_project_lifecycle_inspection_with_dispatch(&gate, session, source)?;
++        } else if reads.len() < lifecycles.len() {
++            let index = reads.len();
++            let read = self.finish_project_lifecycle_inspection_with_dispatch(
++                &gate,
++                session,
++                &mut lifecycles[index],
++            )?;
++            if read.project() != projects[index]
++                || read.state() != NativeProjectLifecycleState::Active
++            {
++                return Err(changed());
++            }
++            reads.push(read);
++        } else {
++            let heads = self
++                .store
++                .read_native_desktop_selection_inspection_with_dispatch(&gate, current)
++                .map_err(persist)?;
++            let selected = resolved.take().ok_or_else(invalid)?;
++            *recipe = Some(Box::new(self.project_selection_recipe(
++                &owner.request,
++                owner.core_revision,
++                *selected,
++                &heads,
++            )?));
++        }
++        owner.current_core(self, session)?;
++        if owner.stop.load(Ordering::Acquire) || Instant::now() >= owner.deadline {
++            return Err(changed());
++        }
++        owner.interrupted = false;
++        Ok(())
++    }
++    pub fn commit_project_selection(
++        &self,
++        session: &CoreSession,
++        owner: &mut NativeProjectSelection,
++    ) -> Result<ProjectOpenReceipt> {
++        // Exact immutable history precedes fresh current/Stop checks.
++        if let Some(mut original) = self.project_original(&owner.request)? {
++            if digest(&owner.request)? != owner.request_digest {
++                return Err(invalid());
++            }
++            original.duplicate = true;
++            if let Source::Historical(saved) = &owner.source {
++                if json(saved)? != json(&original)? {
++                    return Err(invalid());
++                }
++            }
++            owner.attempted = true;
++            return Ok(original);
++        }
++        if matches!(&owner.source, Source::Historical(_)) {
++            return Err(invalid());
++        }
++        if let Err(error) = owner.live() {
++            owner.interrupted = true;
++            return Err(error);
++        }
++        owner.interrupted = true;
++        owner.current_core(self, session)?;
++        let gate = self.store.dispatch_guard().map_err(persist)?;
++        let Source::Current {
++            current,
++            reads,
++            recipe,
++            ..
++        } = &owner.source
++        else {
++            return Err(invalid());
++        };
++        let recipe = recipe.as_ref().ok_or_else(invalid)?;
++        owner.attempted = true;
++        let result = self.store.commit_native_desktop_selection_with_dispatch(
++            &gate,
++            NativeDesktopSelectionTransition {
++                source: current,
++                command: &owner.request.command_id,
++                value: &recipe.value,
++                events: &recipe.events,
++                updates: &recipe.updates,
++                guards: &recipe.guards,
++                inventory: &recipe.inventory,
++                lifecycles: reads,
++                stopped: &owner.stop,
++                deadline: owner.deadline,
++            },
++        );
++        #[cfg(test)]
++        let result = if owner.fail_after_commit && result.is_ok() {
++            Err(codeswitch_storage::Error::IntegrityFailed)
++        } else {
++            result
++        };
++        let result = match result {
++            Ok(result) => result,
++            Err(error) => {
++                // Lost result recovery reads only the original protected receipt.
++                // It never repeats the lower publication or builds another owner.
++                if let Some(mut original) = self.project_original(&owner.request)? {
++                    original.duplicate = true;
++                    return Ok(original);
++                }
++                return Err(persist(error));
++            }
++        };
++        if result.duplicate {
++            let mut original = self.project_original(&owner.request)?.ok_or_else(invalid)?;
++            original.duplicate = true;
++            Ok(original)
++        } else {
++            Ok(recipe.receipt.clone())
++        }
++    }
++    fn resolve_project_selection(
++        &self,
++        request: &OpenProjectRequest,
++        heads: &NativeDesktopSelectionRead,
++    ) -> Result<Resolved> {
++        let active = match &heads.active {
++            Some(record) => {
++                let state: StoredState =
++                    serde_json::from_value(record.value.clone()).map_err(persist)?;
++                if state.snapshot.revision != record.revision || !state.snapshot.events.is_empty() {
++                    return Err(invalid());
++                }
++                if let Some(project) = &state.snapshot.project {
++                    validate_project(project)?;
++                }
++                state
++            }
++            None => StoredState {
++                snapshot: AppSnapshot::default(),
++                last_command_digest: String::new(),
++                event_watermark: 0,
++            },
++        };
++        let selected_id = active
++            .snapshot
++            .project
++            .as_ref()
++            .map(|p| parse_id(&p.id))
++            .transpose()?;
++        if active.snapshot.revision != request.expected_project_revision
++            || selected_id != request.expected_project_id
++        {
++            return Err(changed());
++        }
++        let old_catalog: Option<Catalog> = heads
++            .catalog
++            .as_ref()
++            .map(|record| {
++                let catalog: Catalog =
++                    serde_json::from_value(record.value.clone()).map_err(persist)?;
++                validate_catalog(&catalog)?;
++                if catalog.revision != record.revision {
++                    return Err(invalid());
++                }
++                Ok(catalog)
++            })
++            .transpose()?;
++        let old_revision = old_catalog.as_ref().map_or(0, |c| c.revision);
++        if old_revision != request.expected_catalog_revision {
++            return Err(changed());
++        }
++        let (mut projects, mut removed_projects) = old_catalog
++            .map(|c| (c.projects, c.removed_projects))
++            .unwrap_or_default();
++        if let Some(p) = &active.snapshot.project {
++            if let Some(saved) = projects.get(&p.id) {
++                if json(saved)? != json(p)? {
++                    return Err(invalid());
++                }
++            }
++            projects.insert(p.id.clone(), p.clone());
++        }
++        let (destination, is_new) = match &request.operation {
++            ProjectOpenOperation::Register { name, root_path } => {
++                if !Path::new(root_path).is_absolute() {
++                    return Err(input("Choose an absolute project directory"));
++                }
++                let path = std::fs::canonicalize(root_path)
++                    .map_err(|_| input("Choose an existing project directory"))?;
++                if !path.is_dir() {
++                    return Err(input("Choose an existing project directory"));
++                }
++                let path = path
++                    .to_str()
++                    .filter(|s| s.len() <= 4096)
++                    .ok_or_else(|| input("Project path must be bounded UTF-8"))?;
++                if let Some(existing) = projects.values().find(|p| p.root_path == path) {
++                    (existing.clone(), false)
++                } else if let Some(existing) = removed_projects
++                    .values()
++                    .find(|p| p.root_path == path)
++                    .cloned()
++                {
++                    // Restoration keeps the same retained registration.
++                    removed_projects.remove(&existing.id);
++                    (existing, false)
++                } else {
++                    if projects.len() + removed_projects.len() >= MAX_PROJECTS {
++                        return Err(input("The retained project history limit has been reached"));
++                    }
++                    (
++                        Project {
++                            id: Uuid::new_v4().to_string(),
++                            name: redact_text(name.trim()),
++                            root_path: path.into(),
++                            created_at: chrono::Utc::now().to_rfc3339(),
++                        },
++                        true,
++                    )
++                }
++            }
++            ProjectOpenOperation::Select { project_id } => (
++                projects
++                    .get(&project_id.to_string())
++                    .cloned()
++                    .ok_or_else(|| input("That saved project is unavailable"))?,
++                false,
++            ),
++            ProjectOpenOperation::Remove { project_id } => {
++                if selected_id == Some(*project_id) {
++                    return Err(input(
++                        "Open another project before removing this project from the list",
++                    ));
++                }
++                let target = projects
++                    .get(&project_id.to_string())
++                    .ok_or_else(|| input("That saved project is unavailable"))?;
++                validate_project(target)?;
++                let destination = active
++                    .snapshot
++                    .project
++                    .as_ref()
++                    .ok_or_else(invalid)?
++                    .clone();
++                let removed = projects
++                    .remove(&project_id.to_string())
++                    .ok_or_else(invalid)?;
++                removed_projects.insert(removed.id.clone(), removed);
++                (destination, false)
++            }
++        };
++        Ok(Resolved {
++            active,
++            selected_id,
++            old_revision,
++            projects,
++            removed_projects,
++            destination,
++            is_new,
++        })
++    }
++    fn project_selection_recipe(
++        &self,
++        request: &OpenProjectRequest,
++        core_revision: u64,
++        selected: Resolved,
++        heads: &NativeDesktopSelectionRead,
++    ) -> Result<Recipe> {
++        let Resolved {
++            active,
++            selected_id,
++            old_revision,
++            mut projects,
++            removed_projects,
++            destination,
++            is_new,
++        } = selected;
++        if let ProjectOpenOperation::Remove { project_id } = &request.operation {
++            self.check_project_removal(
++                removed_projects
++                    .get(&project_id.to_string())
++                    .ok_or_else(invalid)?,
++                core_revision,
++            )?;
++        }
++        let destination_id = parse_id(&destination.id)?;
++        let mut updates = Vec::new();
++        let mut guards = vec![ProjectionGuard {
++            key: execution::KEY.into(),
++            expected_revision: core_revision,
++        }];
++        let mut archived_digest = None;
++        let mut next = if selected_id == Some(destination_id) {
++            active.clone()
++        } else {
++            if let Some(leaving) = &active.snapshot.project {
++                let key = archive_key(&leaving.id);
++                let revision = heads
++                    .archives
++                    .get(&parse_id(&leaving.id)?)
++                    .ok_or_else(invalid)?
++                    .as_ref()
++                    .map_or(0, |record| record.revision);
++                let archive = Archive {
++                    revision: revision.checked_add(1).ok_or_else(invalid)?,
++                    command_id: request.command_id.clone(),
++                    state: active.clone(),
++                };
++                archived_digest = Some(digest(&archive)?);
++                updates.push(ProjectionUpdate {
++                    key,
++                    expected_revision: revision,
++                    value: json(&archive)?,
++                });
++            }
++            if is_new {
++                StoredState {
++                    snapshot: AppSnapshot {
++                        project: Some(destination.clone()),
++                        ..AppSnapshot::default()
++                    },
++                    last_command_digest: String::new(),
++                    event_watermark: 0,
++                }
++            } else {
++                let key = archive_key(&destination.id);
++                let record = heads
++                    .archives
++                    .get(&destination_id)
++                    .ok_or_else(invalid)?
++                    .as_ref()
++                    .ok_or_else(invalid)?
++                    .clone();
++                let archive: Archive = serde_json::from_value(record.value).map_err(persist)?;
++                let proof = self
++                    .store
++                    .read_native_desktop_selection_original(&archive.command_id)
++                    .map_err(persist)?
++                    .ok_or_else(invalid)?;
++                let original: Catalog =
++                    serde_json::from_value(proof.projection).map_err(persist)?;
++                validate_catalog(&original)?;
++                if archive.revision != record.revision
++                    || original.command_id != archive.command_id
++                    || proof.result.revision != original.revision
++                    || proof.events.len() != 1
++                    || proof.events[0].kind != "localProjectSelected"
++                    || proof.events[0].project_id != "application:projects"
++                    || proof.events[0].payload != json(&original.receipt)?
++                    || original.archived_digest.as_deref() != Some(digest(&archive)?.as_str())
++                    || archive
++                        .state
++                        .snapshot
++                        .project
++                        .as_ref()
++                        .map(json)
++                        .transpose()?
++                        != Some(json(&destination)?)
++                    || !archive.state.snapshot.events.is_empty()
++                {
++                    return Err(invalid());
++                }
++                guards.push(ProjectionGuard {
++                    key,
++                    expected_revision: record.revision,
++                });
++                archive.state
++            }
++        };
++        projects.insert(destination.id.clone(), destination.clone());
++        if projects.len() > MAX_PROJECTS {
++            return Err(invalid());
++        }
++        let next_revision = active
++            .snapshot
++            .revision
++            .checked_add(1)
++            .ok_or_else(invalid)?;
++        let catalog_revision = old_revision.checked_add(1).ok_or_else(invalid)?;
++        next.snapshot.revision = next_revision;
++        next.last_command_digest = digest(request)?;
++        let receipt = ProjectOpenReceipt {
++            command_id: request.command_id.clone(),
++            project_id: destination_id,
++            project_revision: next_revision,
++            catalog_revision,
++            duplicate: false,
++            execution_available: false,
++        };
++        let catalog = Catalog {
++            revision: catalog_revision,
++            command_id: request.command_id.clone(),
++            request_digest: digest(request)?,
++            projects,
++            removed_projects,
++            receipt: receipt.clone(),
++            archived_digest,
++        };
++        updates.push(ProjectionUpdate {
++            key: PROJECTION_KEY.into(),
++            expected_revision: active.snapshot.revision,
++            value: json(&next)?,
++        });
++        let learning_keys: std::collections::BTreeSet<String> = if is_new {
++            let mut learning = crate::learning_review::fresh_project_state(destination_id);
++            learning.push(crate::learning_evaluation::fresh_project_selection(
++                destination_id,
++            ));
++            let keys = learning.iter().map(|update| update.key.clone()).collect();
++            updates.extend(learning);
++            keys
++        } else {
++            Default::default()
++        };
++        let event = NewEvent::new(
++            "application:projects",
++            "localProjectSelected",
++            json(&receipt)?,
++        );
++        let retained_projects = catalog
++            .projects
++            .iter()
++            .chain(catalog.removed_projects.iter())
++            .map(|(id, project)| (id.clone(), project.clone()))
++            .collect();
++        let mut inventory = CommitInventory {
++            primary: catalog_inventory(&retained_projects),
++            command: catalog_inventory(&retained_projects),
++            companions: BTreeMap::new(),
++            events: vec![project_inventory(&destination)],
++        };
++        for update in &updates {
++            if learning_keys.contains(&update.key) {
++                inventory.companions.insert(
++                    update.key.clone(),
++                    InventoryAttribution {
++                        ownership: InventoryOwnership::project(destination_id.to_string()),
++                        resources: vec![],
++                    },
++                );
++                continue;
++            }
++            let project = if update.key == PROJECTION_KEY {
++                &destination
++            } else {
++                active.snapshot.project.as_ref().ok_or_else(invalid)?
++            };
++            inventory
++                .companions
++                .insert(update.key.clone(), project_inventory(project));
++        }
++        Ok(Recipe {
++            value: json(&catalog)?,
++            events: vec![event],
++            updates,
++            guards,
++            inventory,
++            receipt,
++        })
++    }
++}
++
++#[cfg(test)]
++impl CoordinatorService {
++    /// Disposable fixture only: explicit pages retain one original owner.
++    pub(crate) fn open_project_fixture(
++        &self,
++        session: &CoreSession,
++        request: &OpenProjectRequest,
++    ) -> Result<ProjectOpenReceipt> {
++        let mut owner = self.prepare_project_selection(
++            session,
++            request,
++            Arc::new(AtomicBool::new(false)),
++            Instant::now() + DEADLINE,
++        )?;
++        while !owner.complete() {
++            self.advance_project_selection(session, &mut owner)?;
++        }
++        self.commit_project_selection(session, &mut owner)
++    }
++}
++
++#[cfg(test)]
++#[path = "projects_selection_tests.rs"]
++mod tests;
+--- /dev/null
++++ b/crates/orchestrator/src/projects_selection_tests.rs
+@@ -0,0 +1,204 @@
++use super::*;
++use codeswitch_storage::Store;
++struct Fixture {
++    directory: tempfile::TempDir,
++    service: CoordinatorService,
++    session: CoreSession,
++}
++impl Fixture {
++    fn new() -> Self {
++        let directory = tempfile::tempdir().unwrap();
++        let service = CoordinatorService::new(
++            Store::open(directory.path().join("state.db"), &[76; 32]).unwrap(),
++        );
++        let session = service.begin_execution_lifecycle().unwrap();
++        Self {
++            directory,
++            service,
++            session,
++        }
++    }
++    fn request(&self, name: &str) -> OpenProjectRequest {
++        let path = self.directory.path().join(name);
++        std::fs::create_dir_all(&path).unwrap();
++        let view = self.service.project_catalog(&self.session).unwrap();
++        OpenProjectRequest {
++            command_id: Uuid::new_v4().to_string(),
++            expected_project_id: view.selected_project_id,
++            expected_project_revision: view.project_revision,
++            expected_catalog_revision: view.revision,
++            operation: ProjectOpenOperation::Register {
++                name: name.into(),
++                root_path: path.to_string_lossy().into(),
++            },
++        }
++    }
++    fn owner(&self, request: &OpenProjectRequest, stop: Arc<AtomicBool>) -> NativeProjectSelection {
++        self.service
++            .prepare_project_selection(&self.session, request, stop, Instant::now() + DEADLINE)
++            .unwrap()
++    }
++    fn finish(&self, owner: &mut NativeProjectSelection) {
++        while !owner.complete() {
++            self.service
++                .advance_project_selection(&self.session, owner)
++                .unwrap();
++        }
++    }
++}
++#[test]
++fn fresh_selection_requires_actual_source_archive_lifecycle_pages() {
++    let f = Fixture::new();
++    let request = f.request("first");
++    assert!(f.service.open_project(&f.session, &request).is_err());
++    let mut owner = f.owner(&request, Arc::new(AtomicBool::new(false)));
++    assert!(!owner.complete());
++    assert!(f
++        .service
++        .project_open_receipt(&f.session, &request)
++        .unwrap()
++        .is_none());
++    f.finish(&mut owner);
++    let Source::Current { current, reads, .. } = &owner.source else {
++        panic!()
++    };
++    assert!(current.progress().complete);
++    assert_eq!(reads.len(), 1);
++    assert!(reads[0].proven_absent());
++    let receipt = f
++        .service
++        .commit_project_selection(&f.session, &mut owner)
++        .unwrap();
++    assert!(!receipt.duplicate);
++    assert!(
++        f.service
++            .open_project(&f.session, &request)
++            .unwrap()
++            .duplicate
++    );
++}
++#[test]
++fn lost_fixed_commit_result_recovers_original_without_another_write() {
++    let f = Fixture::new();
++    let request = f.request("first");
++    let mut owner = f.owner(&request, Arc::new(AtomicBool::new(false)));
++    f.finish(&mut owner);
++    owner.fail_after_commit = true;
++    let receipt = f
++        .service
++        .commit_project_selection(&f.session, &mut owner)
++        .unwrap();
++    assert!(receipt.duplicate);
++    let revision = f.service.project_catalog(&f.session).unwrap().revision;
++    assert!(
++        f.service
++            .commit_project_selection(&f.session, &mut owner)
++            .unwrap()
++            .duplicate
++    );
++    assert_eq!(
++        f.service.project_catalog(&f.session).unwrap().revision,
++        revision
++    );
++}
++#[test]
++fn original_recovery_precedes_stopped_expired_owner_checks() {
++    let f = Fixture::new();
++    let request = f.request("first");
++    let saved = f
++        .service
++        .open_project_fixture(&f.session, &request)
++        .unwrap();
++    let stop = Arc::new(AtomicBool::new(true));
++    let mut owner = f
++        .service
++        .prepare_project_selection(
++            &f.session,
++            &request,
++            stop,
++            Instant::now() - Duration::from_secs(1),
++        )
++        .unwrap();
++    assert!(owner.complete());
++    let replay = f
++        .service
++        .commit_project_selection(&f.session, &mut owner)
++        .unwrap();
++    assert!(replay.duplicate);
++    assert_eq!(saved.project_id, replay.project_id);
++}
++#[test]
++fn stopped_selection_does_not_publish_or_reopen_same_owner() {
++    let f = Fixture::new();
++    let request = f.request("first");
++    let stop = Arc::new(AtomicBool::new(false));
++    let mut owner = f.owner(&request, Arc::clone(&stop));
++    f.finish(&mut owner);
++    stop.store(true, Ordering::Release);
++    assert!(f
++        .service
++        .commit_project_selection(&f.session, &mut owner)
++        .is_err());
++    assert!(f
++        .service
++        .project_open_receipt(&f.session, &request)
++        .unwrap()
++        .is_none());
++    // Even an internal caller clearing its signal cannot resurrect the owner.
++    stop.store(false, Ordering::Release);
++    assert!(f
++        .service
++        .commit_project_selection(&f.session, &mut owner)
++        .is_err());
++}
++#[test]
++fn changed_source_rejects_original_owner_without_rebuilding_it() {
++    let f = Fixture::new();
++    let request = f.request("first");
++    let mut owner = f.owner(&request, Arc::new(AtomicBool::new(false)));
++    f.finish(&mut owner);
++    f.service
++        .store
++        .commit(
++            "test.selection.unrelated-write",
++            0,
++            &Uuid::new_v4().to_string(),
++            &serde_json::json!({"revision":1}),
++            &[],
++        )
++        .unwrap();
++    assert!(f
++        .service
++        .commit_project_selection(&f.session, &mut owner)
++        .is_err());
++    assert!(f
++        .service
++        .commit_project_selection(&f.session, &mut owner)
++        .is_err());
++    assert!(f
++        .service
++        .project_open_receipt(&f.session, &request)
++        .unwrap()
++        .is_none());
++}
++#[test]
++fn actual_lifecycle_deletion_before_selection_publisher_blocks_write() {
++    let f = Fixture::new();
++    let request = f.request("first");
++    let mut owner = f.owner(&request, Arc::new(AtomicBool::new(false)));
++    f.finish(&mut owner);
++    let Source::Current { reads, .. } = &owner.source else {
++        panic!()
++    };
++    let project = reads[0].project();
++    f.service.store.commit_with_inventory(&format!("project.lifecycle.v1.{project}"),0,&Uuid::new_v4().to_string(),&serde_json::json!({"schema_version":1,"project_id":project,"generation":1,"state":"deleting"}),&[],&[],&[],&CommitInventory::project(project.to_string(),0)).unwrap();
++    assert!(f
++        .service
++        .commit_project_selection(&f.session, &mut owner)
++        .is_err());
++    assert!(f
++        .service
++        .project_open_receipt(&f.session, &request)
++        .unwrap()
++        .is_none());
++}
+--- a/crates/orchestrator/src/projects_tests.rs
++++ b/crates/orchestrator/src/projects_tests.rs
+@@ -72,16 +72,22 @@
+ fn removal_preserves_files_history_and_restores_identity_when_folder_reopens() {
+     let f = Fixture::new();
+     let first_request = f.register("First");
+-    let first = f.service.open_project(&f.session, &first_request).unwrap();
++    let first = f
++        .service
++        .open_project_fixture(&f.session, &first_request)
++        .unwrap();
+     let before = f.simulate("Keep the original project conversation");
+     let root = f.dir.path().join("First");
+     std::fs::write(root.join("keep.txt"), "User source remains intact").unwrap();
+     let second = f
+         .service
+-        .open_project(&f.session, &f.register("Second"))
++        .open_project_fixture(&f.session, &f.register("Second"))
+         .unwrap();
+     let request = f.remove(first.project_id);
+-    let removed = f.service.open_project(&f.session, &request).unwrap();
++    let removed = f
++        .service
++        .open_project_fixture(&f.session, &request)
++        .unwrap();
+     assert_eq!(removed.project_id, second.project_id);
+     let catalog = f.service.project_catalog(&f.session).unwrap();
+     assert_eq!(catalog.projects.len(), 1);
+@@ -92,13 +98,13 @@
+     );
+     assert!(f
+         .service
+-        .open_project(&f.session, &f.select(first.project_id))
++        .open_project_fixture(&f.session, &f.select(first.project_id))
+         .is_err());
+     // A current authority check still works after the no-selection-change write.
+     assert!(authenticated_current_project(&f.service.store, second.project_id).is_ok());
+     let restored = f
+         .service
+-        .open_project(&f.session, &f.register("First"))
++        .open_project_fixture(&f.session, &f.register("First"))
+         .unwrap();
+     assert_eq!(restored.project_id, first.project_id);
+     let after = f.service.snapshot().unwrap();
+@@ -116,7 +122,7 @@
+     // remove the restored project or navigate away from it.
+     assert!(
+         f.service
+-            .open_project(&f.session, &request)
++            .open_project_fixture(&f.session, &request)
+             .unwrap()
+             .duplicate
+     );
+@@ -146,24 +152,24 @@
+     let f = Fixture::new();
+     let first = f
+         .service
+-        .open_project(&f.session, &f.register("First"))
+-        .unwrap();
+-    assert!(f
+-        .service
+-        .open_project(&f.session, &f.remove(first.project_id))
++        .open_project_fixture(&f.session, &f.register("First"))
++        .unwrap();
++    assert!(f
++        .service
++        .open_project_fixture(&f.session, &f.remove(first.project_id))
+         .is_err());
+     let second = f
+         .service
+-        .open_project(&f.session, &f.register("Second"))
++        .open_project_fixture(&f.session, &f.register("Second"))
+         .unwrap();
+     let stale = f.remove(first.project_id);
+     f.service
+-        .open_project(&f.session, &f.select(second.project_id))
+-        .unwrap();
+-    assert!(f.service.open_project(&f.session, &stale).is_err());
++        .open_project_fixture(&f.session, &f.select(second.project_id))
++        .unwrap();
++    assert!(f.service.open_project_fixture(&f.session, &stale).is_err());
+     std::fs::remove_dir(f.dir.path().join("First")).unwrap();
+     f.service
+-        .open_project(&f.session, &f.remove(first.project_id))
++        .open_project_fixture(&f.session, &f.remove(first.project_id))
+         .unwrap();
+     assert_eq!(
+         f.service
+@@ -180,7 +186,7 @@
+     let f = Fixture::new();
+     let first = f
+         .service
+-        .open_project(&f.session, &f.register("First"))
++        .open_project_fixture(&f.session, &f.register("First"))
+         .unwrap();
+     git2::Repository::init(f.dir.path().join("First")).unwrap();
+     let writer = f
+@@ -193,11 +199,11 @@
+         )
+         .unwrap();
+     f.service
+-        .open_project(&f.session, &f.register("Second"))
++        .open_project_fixture(&f.session, &f.register("Second"))
+         .unwrap();
+     let error = f
+         .service
+-        .open_project(&f.session, &f.remove(first.project_id))
++        .open_project_fixture(&f.session, &f.remove(first.project_id))
+         .unwrap_err();
+     assert!(error
+         .to_string()
+@@ -214,7 +220,7 @@
+         .finish_direct_chat_writer(&f.session, &writer, true)
+         .unwrap();
+     f.service
+-        .open_project(&f.session, &f.remove(first.project_id))
++        .open_project_fixture(&f.session, &f.remove(first.project_id))
+         .unwrap();
+     assert_eq!(
+         f.service
+@@ -236,11 +242,11 @@
+     let f = Fixture::new();
+     let first = f
+         .service
+-        .open_project(&f.session, &f.register("First"))
++        .open_project_fixture(&f.session, &f.register("First"))
+         .unwrap();
+     let second = f
+         .service
+-        .open_project(&f.session, &f.register("Second"))
++        .open_project_fixture(&f.session, &f.register("Second"))
+         .unwrap();
+     let reserve = |project, name: &str| {
+         let team = Uuid::new_v4();
+@@ -313,19 +319,19 @@
+     // A writer in another project's external working copy is not a blocker.
+     reserve(second.project_id, "external-second-worker");
+     f.service
+-        .open_project(&f.session, &f.remove(first.project_id))
+-        .unwrap();
+-    f.service
+-        .open_project(&f.session, &f.register("First"))
+-        .unwrap();
+-    f.service
+-        .open_project(&f.session, &f.select(second.project_id))
++        .open_project_fixture(&f.session, &f.remove(first.project_id))
++        .unwrap();
++    f.service
++        .open_project_fixture(&f.session, &f.register("First"))
++        .unwrap();
++    f.service
++        .open_project_fixture(&f.session, &f.select(second.project_id))
+         .unwrap();
+     // Stopping a team does not settle its already-held writer reservation.
+     reserve(first.project_id, "external-first-worker");
+     let error = f
+         .service
+-        .open_project(&f.session, &f.remove(first.project_id))
++        .open_project_fixture(&f.session, &f.remove(first.project_id))
+         .unwrap_err();
+     assert!(error
+         .to_string()
+@@ -362,14 +368,16 @@
+     assert!(f.service.store.load_projection(KEY).unwrap().is_none());
+     let b = f
+         .service
+-        .open_project(&f.session, &f.register("Second"))
++        .open_project_fixture(&f.session, &f.register("Second"))
+         .unwrap();
+     let empty = f.service.snapshot().unwrap();
+     assert!(empty.team.is_none());
+     assert!(empty.events.is_empty());
+     assert!(empty.deliveries.is_empty());
+     let b_state = f.simulate("Second separate objective");
+-    f.service.open_project(&f.session, &f.select(a)).unwrap();
++    f.service
++        .open_project_fixture(&f.session, &f.select(a))
++        .unwrap();
+     let restored = f.service.snapshot().unwrap();
+     assert_eq!(json(&restored.team).unwrap(), json(&before.team).unwrap());
+     assert_eq!(
+@@ -382,7 +390,7 @@
+     );
+     assert!(restored.revision > b_state.revision);
+     f.service
+-        .open_project(&f.session, &f.select(b.project_id))
++        .open_project_fixture(&f.session, &f.select(b.project_id))
+         .unwrap();
+     assert_eq!(
+         json(&f.service.snapshot().unwrap().events).unwrap(),
+@@ -402,10 +410,10 @@
+ fn saved_command_reconciliation_never_reselects_or_rereads_an_old_directory() {
+     let f = Fixture::new();
+     let first = f.register("First");
+-    let saved = f.service.open_project(&f.session, &first).unwrap();
++    let saved = f.service.open_project_fixture(&f.session, &first).unwrap();
+     let second = f
+         .service
+-        .open_project(&f.session, &f.register("Second"))
++        .open_project_fixture(&f.session, &f.register("Second"))
+         .unwrap();
+     if let ProjectOpenOperation::Register { root_path, .. } = &first.operation {
+         std::fs::remove_dir(root_path).unwrap();
+@@ -419,7 +427,7 @@
+     assert_eq!(recovered.project_id, saved.project_id);
+     assert!(
+         f.service
+-            .open_project(&f.session, &first)
++            .open_project_fixture(&f.session, &first)
+             .unwrap()
+             .duplicate
+     );
+@@ -442,14 +450,17 @@
+         .service
+         .project_open_receipt(&f.session, &changed)
+         .is_err());
+-    assert!(f.service.open_project(&f.session, &changed).is_err());
++    assert!(f
++        .service
++        .open_project_fixture(&f.session, &changed)
++        .is_err());
+ }
+ 
+ #[test]
+ fn canonical_duplicate_keeps_identity_and_does_not_rename_or_duplicate_project() {
+     let f = Fixture::new();
+     let first = f.register("First");
+-    let saved = f.service.open_project(&f.session, &first).unwrap();
++    let saved = f.service.open_project_fixture(&f.session, &first).unwrap();
+     let mut alias = f.register("Other");
+     if let ProjectOpenOperation::Register { root_path, name } = &mut alias.operation {
+         *root_path = f
+@@ -464,7 +475,7 @@
+     }
+     assert_eq!(
+         f.service
+-            .open_project(&f.session, &alias)
++            .open_project_fixture(&f.session, &alias)
+             .unwrap()
+             .project_id,
+         saved.project_id
+@@ -479,21 +490,27 @@
+     let f = Fixture::new();
+     let stale = f.register("First");
+     f.service
+-        .open_project(&f.session, &f.register("Second"))
+-        .unwrap();
+-    assert!(f.service.open_project(&f.session, &stale).is_err());
++        .open_project_fixture(&f.session, &f.register("Second"))
++        .unwrap();
++    assert!(f.service.open_project_fixture(&f.session, &stale).is_err());
+     let mut request = f.register("Third");
+     request.expected_catalog_revision = 0;
+-    assert!(f.service.open_project(&f.session, &request).is_err());
++    assert!(f
++        .service
++        .open_project_fixture(&f.session, &request)
++        .is_err());
+     request = f.register("Fourth");
+     request.expected_project_id = None;
+-    assert!(f.service.open_project(&f.session, &request).is_err());
++    assert!(f
++        .service
++        .open_project_fixture(&f.session, &request)
++        .is_err());
+     let execution_before = ExecutionAuthority::new(&f.service.store)
+         .snapshot()
+         .unwrap()
+         .revision;
+     f.service
+-        .open_project(&f.session, &f.register("Fifth"))
++        .open_project_fixture(&f.session, &f.register("Fifth"))
+         .unwrap();
+     assert_eq!(
+         ExecutionAuthority::new(&f.service.store)
+@@ -504,7 +521,7 @@
+     );
+     let fresh = f.service.begin_execution_lifecycle().unwrap();
+     assert!(f.service.project_catalog(&f.session).is_err());
+-    assert!(f.service.open_project(&f.session, &stale).is_err());
++    assert!(f.service.open_project_fixture(&f.session, &stale).is_err());
+     assert_eq!(f.service.project_catalog(&fresh).unwrap().projects.len(), 2);
+ }
+ 
+@@ -512,10 +529,13 @@
+ fn encrypted_reopen_preserves_catalog_and_saved_project_without_replaying_selection() {
+     let f = Fixture::new();
+     let a_request = f.register("First");
+-    let a = f.service.open_project(&f.session, &a_request).unwrap();
++    let a = f
++        .service
++        .open_project_fixture(&f.session, &a_request)
++        .unwrap();
+     let original = f.simulate("Encrypted original objective");
+     f.service
+-        .open_project(&f.session, &f.register("Second"))
++        .open_project_fixture(&f.session, &f.register("Second"))
+         .unwrap();
+     let directory = f.dir;
+     drop(f.service);
+@@ -530,7 +550,7 @@
+         .unwrap()
+         .is_some());
+     service
+-        .open_project(
++        .open_project_fixture(
+             &session,
+             &OpenProjectRequest {
+                 command_id: Uuid::new_v4().to_string(),
+@@ -554,10 +574,10 @@
+     let f = Fixture::new();
+     let a = f
+         .service
+-        .open_project(&f.session, &f.register("First"))
+-        .unwrap();
+-    f.service
+-        .open_project(&f.session, &f.register("Second"))
++        .open_project_fixture(&f.session, &f.register("First"))
++        .unwrap();
++    f.service
++        .open_project_fixture(&f.session, &f.register("Second"))
+         .unwrap();
+     let key = archive_key(&a.project_id.to_string());
+     let mut archived = f.service.store.load_projection(&key).unwrap().unwrap();
+@@ -574,7 +594,7 @@
+         .unwrap();
+     assert!(f
+         .service
+-        .open_project(&f.session, &f.select(a.project_id))
++        .open_project_fixture(&f.session, &f.select(a.project_id))
+         .is_err());
+ }
+ 
+@@ -583,21 +603,21 @@
+     let f = Fixture::new();
+     let a = f
+         .service
+-        .open_project(&f.session, &f.register("First"))
++        .open_project_fixture(&f.session, &f.register("First"))
+         .unwrap();
+     f.simulate("Original history");
+     let b = f
+         .service
+-        .open_project(&f.session, &f.register("Second"))
++        .open_project_fixture(&f.session, &f.register("Second"))
+         .unwrap();
+     let key = archive_key(&a.project_id.to_string());
+     let original = f.service.store.load_projection(&key).unwrap().unwrap();
+     f.service
+-        .open_project(&f.session, &f.select(a.project_id))
++        .open_project_fixture(&f.session, &f.select(a.project_id))
+         .unwrap();
+     f.simulate("Newer history must survive");
+     f.service
+-        .open_project(&f.session, &f.select(b.project_id))
++        .open_project_fixture(&f.session, &f.select(b.project_id))
+         .unwrap();
+     let latest = f.service.store.load_projection(&key).unwrap().unwrap();
+     assert!(latest.revision > original.revision);
+@@ -613,7 +633,7 @@
+         .unwrap();
+     assert!(f
+         .service
+-        .open_project(&f.session, &f.select(a.project_id))
++        .open_project_fixture(&f.session, &f.select(a.project_id))
+         .is_err());
+     assert_eq!(
+         f.service
+@@ -629,7 +649,7 @@
+     let f = Fixture::new();
+     let a = f
+         .service
+-        .open_project(&f.session, &f.register("First"))
++        .open_project_fixture(&f.session, &f.register("First"))
+         .unwrap();
+     let state = f.simulate("Original searchable objective");
+     let query = ProjectEvidenceRequest {
+@@ -645,7 +665,7 @@
+         .is_empty());
+     let b = f
+         .service
+-        .open_project(&f.session, &f.register("Second"))
++        .open_project_fixture(&f.session, &f.register("Second"))
+         .unwrap();
+     assert!(f.service.project_evidence(&f.session, &query).is_err());
+     let response = f
+@@ -673,16 +693,16 @@
+     };
+     assert!(f
+         .service
+-        .open_project(&f.session, &invalid_request)
++        .open_project_fixture(&f.session, &invalid_request)
+         .is_err());
+     for n in 0..MAX_PROJECTS {
+         f.service
+-            .open_project(&f.session, &f.register(&format!("Project{n}")))
++            .open_project_fixture(&f.session, &f.register(&format!("Project{n}")))
+             .unwrap();
+     }
+     assert!(f
+         .service
+-        .open_project(&f.session, &f.register("OverLimit"))
++        .open_project_fixture(&f.session, &f.register("OverLimit"))
+         .is_err());
+     assert_eq!(
+         f.service
+@@ -711,7 +731,7 @@
+             let barrier = Arc::clone(&barrier);
+             std::thread::spawn(move || {
+                 barrier.wait();
+-                service.open_project(&session, &request).is_ok()
++                service.open_project_fixture(&session, &request).is_ok()
+             })
+         })
+         .collect();
+@@ -731,11 +751,11 @@
+     let f = Fixture::new();
+     let a = f
+         .service
+-        .open_project(&f.session, &f.register("inventory-a"))
++        .open_project_fixture(&f.session, &f.register("inventory-a"))
+         .unwrap();
+     let b = f
+         .service
+-        .open_project(&f.session, &f.register("inventory-b"))
++        .open_project_fixture(&f.session, &f.register("inventory-b"))
+         .unwrap();
+     let before = f.service.project_catalog(&f.session).unwrap();
+     let preview = f
+@@ -850,7 +870,7 @@
+     .unwrap();
+     assert!(
+         f.service
+-            .open_project(&f.session, &request)
++            .open_project_fixture(&f.session, &request)
+             .unwrap()
+             .duplicate
+     );
+@@ -872,5 +892,8 @@
+     if let ProjectOpenOperation::Register { name, .. } = &mut changed.operation {
+         *name = "changed".into();
+     }
+-    assert!(f.service.open_project(&f.session, &changed).is_err());
+-}
++    assert!(f
++        .service
++        .open_project_fixture(&f.session, &changed)
++        .is_err());
++}
+--- a/crates/orchestrator/src/skills_directory_tests.rs
++++ b/crates/orchestrator/src/skills_directory_tests.rs
+@@ -77,7 +77,7 @@
+ ) -> SkillScope {
+     let catalog = service.project_catalog(session).unwrap();
+     let project = service
+-        .open_project(
++        .open_project_fixture(
+             session,
+             &OpenProjectRequest {
+                 command_id: Uuid::new_v4().to_string(),
+--- a/crates/orchestrator/src/skills_export_history_tests.rs
++++ b/crates/orchestrator/src/skills_export_history_tests.rs
+@@ -298,7 +298,7 @@
+     let navigate = |operation| {
+         let catalog = f.service.project_catalog(&f.session).unwrap();
+         f.service
+-            .open_project(
++            .open_project_fixture(
+                 &f.session,
+                 &OpenProjectRequest {
+                     command_id: Uuid::new_v4().to_string(),
+--- a/crates/orchestrator/src/skills_tests.rs
++++ b/crates/orchestrator/src/skills_tests.rs
+@@ -35,7 +35,7 @@
+ pub(super) fn after_byte_work(service: &CoordinatorService, session: &CoreSession) -> Result<()> {
+     if let Some(project_id) = AFTER_SWITCH.take() {
+         let c = service.project_catalog(session)?;
+-        service.open_project(
++        service.open_project_fixture(
+             session,
+             &OpenProjectRequest {
+                 command_id: Uuid::new_v4().to_string(),
+@@ -84,7 +84,7 @@
+         std::fs::create_dir_all(&path).unwrap();
+         let c = self.service.project_catalog(&self.session).unwrap();
+         self.service
+-            .open_project(
++            .open_project_fixture(
+                 &self.session,
+                 &OpenProjectRequest {
+                     command_id: Uuid::new_v4().to_string(),
+@@ -103,7 +103,7 @@
+     fn select(&self, id: Uuid) {
+         let c = self.service.project_catalog(&self.session).unwrap();
+         self.service
+-            .open_project(
++            .open_project_fixture(
+                 &self.session,
+                 &OpenProjectRequest {
+                     command_id: Uuid::new_v4().to_string(),
+--- a/crates/orchestrator/src/supervisor_review_selection_tests.rs
++++ b/crates/orchestrator/src/supervisor_review_selection_tests.rs
+@@ -29,7 +29,7 @@
+         let mut fixture = Fixture::new(ChargeExposure::SubscriptionOnly, 4);
+         let service = CoordinatorService::new(Store::open(fixture.path(), &[97; 32]).unwrap());
+         let project = service
+-            .open_project(
++            .open_project_fixture(
+                 &fixture.session,
+                 &OpenProjectRequest {
+                     command_id: "selected-project".into(),
+@@ -367,7 +367,7 @@
+     let other = f.fixture.directory.path().join("other");
+     std::fs::create_dir(&other).unwrap();
+     f.service
+-        .open_project(
++        .open_project_fixture(
+             &f.fixture.session,
+             &OpenProjectRequest {
+                 command_id: "navigation".into(),
+@@ -569,7 +569,7 @@
+         std::fs::create_dir(&path).unwrap();
+         let project = f
+             .service
+-            .open_project(
++            .open_project_fixture(
+                 &f.fixture.session,
+                 &OpenProjectRequest {
+                     command_id: "second-original-project".into(),
+--- a/crates/orchestrator/src/worker_artifact/inventory_tests.rs
++++ b/crates/orchestrator/src/worker_artifact/inventory_tests.rs
+@@ -718,7 +718,7 @@
+         let catalog = f.service.project_catalog(&f.session)?;
+         let next = f._temp.path().join("other-project");
+         fs::create_dir(&next).unwrap();
+-        let selected = f.service.open_project(
++        let selected = f.service.open_project_fixture(
+             &f.session,
+             &crate::service::projects::OpenProjectRequest {
+                 command_id: "inventory-navigation-other".into(),
+--- a/crates/orchestrator/src/worker_input_tests.rs
++++ b/crates/orchestrator/src/worker_input_tests.rs
+@@ -28,7 +28,7 @@
+         let mut f = Fixture::new(ChargeExposure::SubscriptionOnly, 2);
+         let service = CoordinatorService::new(Store::open(f.path(), &[97; 32]).unwrap());
+         let opened = service
+-            .open_project(
++            .open_project_fixture(
+                 &f.session,
+                 &OpenProjectRequest {
+                     command_id: "input-ledger-original-project".into(),
+--- a/crates/orchestrator/tests/admission/tool_approvals.rs
++++ b/crates/orchestrator/tests/admission/tool_approvals.rs
+@@ -2001,7 +2001,7 @@
+     git2::Repository::init(&other).unwrap();
+     let catalog = coordinator.project_catalog(&f.session).unwrap();
+     coordinator
+-        .open_project(
++        .open_project_fixture(
+             &f.session,
+             &OpenProjectRequest {
+                 command_id: id(),
+--- a/crates/orchestrator/tests/admission.rs
++++ b/crates/orchestrator/tests/admission.rs
+@@ -1,6 +1,8 @@
+ //! Synthetic integration evidence only. These tests exercise live-mode domain paths
+ //! with explicitly fabricated native qualification facts. No provider process,
+ //! account cache, Keychain item or real inference is accessed.
++#[path = "support/project_selection.rs"]
++mod project_selection_fixture;
+ use codeswitch_orchestrator::{
+     admission::*, connections::*, context::*, context_delivery::*, execution::*, plans::*,
+     service::CoordinatorService, Actor, Assignment, Error, EvidenceKind,
+@@ -10,6 +12,7 @@
+     ConnectionObservation, InferenceMode, ProviderKind,
+ };
+ use codeswitch_storage::Store;
++use project_selection_fixture::ProjectSelectionFixture as _;
+ use std::{
+     collections::BTreeSet,
+     path::PathBuf,
+--- a/crates/orchestrator/tests/capture_archive/inventory.rs
++++ b/crates/orchestrator/tests/capture_archive/inventory.rs
+@@ -398,7 +398,7 @@
+     let catalog = f.service.project_catalog(&f.session).unwrap();
+     let opened = f
+         .service
+-        .open_project(
++        .open_project_fixture(
+             &f.session,
+             &OpenProjectRequest {
+                 command_id: "catalog-other".into(),
+@@ -414,7 +414,7 @@
+         .unwrap();
+     let selected = f
+         .service
+-        .open_project(
++        .open_project_fixture(
+             &f.session,
+             &OpenProjectRequest {
+                 command_id: "catalog-return".into(),
+--- a/crates/orchestrator/tests/capture_archive.rs
++++ b/crates/orchestrator/tests/capture_archive.rs
+@@ -1,4 +1,7 @@
+ //! Actual Git/SQLCipher/encrypted-blob fixtures. No Keychain, mounts, native agents or inference.
++#[path = "support/project_selection.rs"]
++mod project_selection_fixture;
++use project_selection_fixture::ProjectSelectionFixture as _;
+ #[path = "support/simulation_command.rs"]
+ mod simulation_command;
+ use codeswitch_orchestrator::{
+--- /dev/null
++++ b/crates/orchestrator/tests/support/project_selection.rs
+@@ -0,0 +1,30 @@
++//! Explicit disposable-fixture driver; each page advances the same native owner.
++use codeswitch_orchestrator::{
++    execution::CoreSession,
++    service::{
++        projects::{OpenProjectRequest, ProjectOpenReceipt},
++        CoordinatorService,
++    },
++};
++pub trait ProjectSelectionFixture {
++    fn open_project_fixture(
++        &self,
++        session: &CoreSession,
++        request: &OpenProjectRequest,
++    ) -> codeswitch_orchestrator::Result<ProjectOpenReceipt>;
++}
++impl ProjectSelectionFixture for CoordinatorService {
++    fn open_project_fixture(
++        &self,
++        session: &CoreSession,
++        request: &OpenProjectRequest,
++    ) -> codeswitch_orchestrator::Result<ProjectOpenReceipt> {
++        let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
++        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(120);
++        let mut owner = self.prepare_project_selection(session, request, stop, deadline)?;
++        while !owner.complete() {
++            self.advance_project_selection(session, &mut owner)?;
++        }
++        self.commit_project_selection(session, &mut owner)
++    }
++}
+--- a/crates/orchestrator/tests/workspace_observation/inventory.rs
++++ b/crates/orchestrator/tests/workspace_observation/inventory.rs
+@@ -715,7 +715,7 @@
+             f.binding.project_id
+         );
+         let other = projects
+-            .open_project(
++            .open_project_fixture(
+                 &f.core,
+                 &codeswitch_orchestrator::service::projects::OpenProjectRequest {
+                     command_id: "inventory-other-project".into(),
+--- a/crates/orchestrator/tests/workspace_observation.rs
++++ b/crates/orchestrator/tests/workspace_observation.rs
+@@ -1,5 +1,7 @@
+ //! Real SQLCipher, Git and encrypted blob evidence with a synthetic held mount.
+ //! No native APFS, Keychain, provider execution or quiescence claim.
++#[path = "support/project_selection.rs"]
++mod project_selection_fixture;
+ use codeswitch_orchestrator::{
+     capture_archive::{CaptureArchiveService, CaptureRequest},
+     execution::{
+@@ -21,6 +23,7 @@
+     Snapshot, SnapshotLimits, VolumeLifecycleState, VolumeOperationOptions, VolumeReconciliation,
+     VolumeStatus,
+ };
++use project_selection_fixture::ProjectSelectionFixture as _;
+ use std::{
+     fs,
+     os::unix::fs::PermissionsExt,

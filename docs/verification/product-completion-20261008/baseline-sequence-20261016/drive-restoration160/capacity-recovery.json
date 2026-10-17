@@ -1,0 +1,16 @@
+{
+  "observedAt": "2026-10-16T07:51:46.565915+00:00",
+  "result": {
+    "path": "docs/verification/product-completion-20261008/diagnostic-native-attempt158/project-capacity.result.json",
+    "bytes": 1585,
+    "sha256": "419f2db9dbb946afceb5c268404a1ab845b962710fc97374cf29edd1366ebd2b"
+  },
+  "settlement": {
+    "path": "docs/verification/product-completion-20261008/diagnostic-native-attempt158/project-capacity.settlement.json",
+    "bytes": 1817,
+    "sha256": "7ac6ec2ae05b18ea5080553b7ac8e6fabd9276b137dca78c87c2a523e7576bf3"
+  },
+  "originalInputsUnchanged": true,
+  "emptyFenceRemoved": true,
+  "testRerun": false
+}

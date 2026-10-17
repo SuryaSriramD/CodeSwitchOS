@@ -1,0 +1,55 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease",
+    "experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof",
+    "experiment_workspace::native::restricted_canary::tests::live_source_"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.36s
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 44.72s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 5 tests
+test experiment_workspace::native::restricted_canary::tests::live_source_bundle_is_fresh_at_every_boundary ... ok
+test experiment_workspace::native::restricted_canary::tests::live_source_reuse_keeps_last_stop_check_before_transport ... ok
+test experiment_workspace::native::restricted_canary::tests::live_source_reuse_refuses_raw_write_after_last_read_before_transport ... ok
+test experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof ... 
+thread 'experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof' (688442) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:629:5:
+timings=[("dispatchGate", DiagnosticTiming { calls: 11, total: 1.456039ms, max: 145.208µs }), ("sourcePermit", DiagnosticTiming { calls: 11, total: 8.604248ms, max: 868.708µs }), ("sourceWorkspace", DiagnosticTiming { calls: 11, total: 234.359498ms, max: 22.021833ms }), ("sourceConfig", DiagnosticTiming { calls: 11, total: 1.012269416s, max: 94.718125ms }), ("sourceIntent", DiagnosticTiming { calls: 11, total: 673.331585ms, max: 62.057834ms }), ("sourcePositive", DiagnosticTiming { calls: 11, total: 715.109293ms, max: 66.1125ms }), ("sourceRestricted", DiagnosticTiming { calls: 11, total: 496.088293ms, max: 46.705542ms }), ("currentLive", DiagnosticTiming { calls: 11, total: 3.143816583s, max: 290.502625ms }), ("launch", DiagnosticTiming { calls: 1, total: 1.864917ms, max: 1.864917ms }), ("activePoll", DiagnosticTiming { calls: 6, total: 293.291µs, max: 81.583µs }), ("writeInput", DiagnosticTiming { calls: 3, total: 125.749µs, max: 59.708µs }), ("closeInput", DiagnosticTiming { calls: 1, total: 40.708µs, max: 40.708µs })], transport_gap=DiagnosticTiming { calls: 10, total: 2.859557293s, max: 290.679209ms }, errors=[], error_count=0, failure=None, spawn_attempted=true, process_started=true, finished=false, pending=false, last_sequence=5, stdout_bytes=1280, stderr_bytes=0, input_attempted=3, input_written_events=3, input_written_bytes=1694, input_closed_events=0, eof_attempted=true, eof_received=false, terminal=None
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease ... 
+thread 'worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease' (689016) panicked at crates/orchestrator/src/worker_artifact/../artifact_consumption_tests.rs:1438:25:
+Admission reinspection failed: IntegrityFailed; before=NativeNamespaceCurrentProgress { complete: false, interrupted: false, original_records: 114, physical_rows: 161 }; after=NativeNamespaceCurrentProgress { complete: false, interrupted: true, original_records: 114, physical_rows: 161 }; rawDiagnostic={"authenticated":false,"candidateNextBoundary":{"row":{"inventoryOriginPresent":false,"original":{"commandIdDigest":"71217ff460fd8ca7b859afb7215bd9340ab3065f8bbc8835d7d87dbf33c72dd1","commandPresent":true,"inventoryCommitPresent":false,"primaryClass":"artifactDependency","protectedReceiptLocatorPresent":true},"recordClass":null,"recordIdDigest":"71217ff460fd8ca7b859afb7215bd9340ab3065f8bbc8835d7d87dbf33c72dd1","recordKind":"command"},"rowid":162,"stage":"physicalSurvivor","table":"commands"},"limit":"Raw positional hypothesis; source-stamp, owner and all authentication failures remain authoritative.","rawProtectedOriginalCount":114,"rawRowCounts":[346,344,634,198,95,95,95,348],"tables":["commands","data_inventory_commits","data_inventory_records","projections","events","outbox","event_search","data_inventory_references"]}
+
+thread 'worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease' (689016) panicked at crates/orchestrator/src/worker_artifact/../artifact_consumption_tests.rs:1463:6:
+called `Result::unwrap()` on an `Err` value: InvalidState("Dependent owner was interrupted")
+FAILED
+
+failures:
+
+failures:
+    experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof
+    worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease
+
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 2456 filtered out; finished in 51.21s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`

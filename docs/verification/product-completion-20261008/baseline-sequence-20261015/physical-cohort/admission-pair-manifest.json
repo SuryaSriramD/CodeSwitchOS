@@ -1,0 +1,27 @@
+{
+  "scope": "BASE-03: use actual fixed native provider/admission pair after independent fixture writes; preserve standalone helpers, original allowance tests and all original navigation assertions/deadlines. One shared diagnostic report, finite actual-work bound.",
+  "files": [
+    {
+      "path": "crates/orchestrator/tests/admission/census_allowance.rs",
+      "beforeSha256": "44702ca2ab6a0d790639e76bae7f79f151091cde46e64a7144613b0783a05d3e",
+      "afterSha256": "7ec2cd71145b018a878a7e0e35e95e3c8960bc7b36fbcfc36b0f614efb8be5c6"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/tool_approvals.rs",
+      "beforeSha256": "901d12f912e3be7d666a960b8a37907538c21260d6750762f46315db419eb5f3",
+      "afterSha256": "d50372b0ec7a27502aab293b6ecc9fa23ad2cbc787ec5515e3a5a0e4ca48cef2"
+    }
+  ],
+  "patchSha256": "8c6e7ba6477750243f6b4f9ae0fd91f6fc63d659925471cbaa04781c657b92e6",
+  "checks": [
+    "exact root/base hashes",
+    "rustfmt isolated files",
+    "standalone helper and three tests byte-identical",
+    "original navigation test body byte-identical"
+  ],
+  "notRun": [
+    "compilation until pair API integrated",
+    "runtime tests"
+  ],
+  "dependsOn": "reviewed physical-only native ProviderAdmissionCurrent API pending Storage implementation"
+}

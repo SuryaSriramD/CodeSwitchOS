@@ -1,0 +1,57 @@
+{
+  "kind": "independent source-only review",
+  "reviewer": "/root/storage_recovery",
+  "date": "2026-10-15",
+  "scope": "Step 1 BASE-03; six-stage restricted current-source timing diagnostics only",
+  "patchSha256": "03da0c81196e06d396ac00945dda9147861dbe3dfad6aa73987f6b87550d87fd",
+  "manifestSha256": "733b21a1ce8a04cf34558c3a50183055962b13ab4805303326dfa99288dbf17e",
+  "result": "source review clear",
+  "blockingFindings": [],
+  "reviewed": [
+    "Each of the six original calls retains its exact receiver, arguments, ok_or_else and ? propagation. Permit, workspace, configuration+check, intent+check, positive+check and restricted order is unchanged.",
+    "Extra blocks return the same existing values without cloning, retaining a new cache or skipping validation. Each added DiagnosticSpan binding is cfg(test); normal builds retain only equivalent lexical blocks.",
+    "The original initial budget/Stop, evidence scope, source comparisons, after_live_read hook, check_unchanged, explicit scope drop and final original budget/Stop are byte-unchanged after the selected block.",
+    "All six labels are fixed static literals with transport=false; spans record call count, elapsed total/max only. No payload, path, identifier, source value or process output is captured.",
+    "Existing test recorder retains cap16 timings and cap8 errors, saturating arithmetic and no output in the timed path. There are14 total fixed timing labels in the candidate owner, including cancel/stopping, so no new cap is needed.",
+    "Spans release their local recorder borrow immediately; nested currentLive/stage spans do not hold RefCell borrows across source reads. Early errors still unwind the new span and preserve the original returned error."
+  ],
+  "fixedTimingLabels": [
+    "activePoll",
+    "cancel",
+    "closeInput",
+    "currentLive",
+    "dispatchGate",
+    "launch",
+    "sourceConfig",
+    "sourceIntent",
+    "sourcePermit",
+    "sourcePositive",
+    "sourceRestricted",
+    "sourceWorkspace",
+    "stoppingPoll",
+    "writeInput"
+  ],
+  "verification": {
+    "patchSourceBaseCurrentHashes": "verified",
+    "gitApplyCheckWhitespaceErrorAll": "passed",
+    "cargo": "not run",
+    "runtime": "not run",
+    "sourceEdits": "none; review artifact only"
+  },
+  "files": [
+    {
+      "path": "crates/orchestrator/src/experiment_restricted_owner.rs",
+      "baseSha256": "66bfabab78560c389e4f65bdc206f72f02750bab2fd319f992d1fc5540b31c55",
+      "sourceSha256": "77653d3a13d55e93bd4c30c6378296fa2690fdf30c4e63bb6e299424a2778290"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_restricted_canary_tests.rs",
+      "sha256": "9e1397f26ecf94293a8a1bee731a3c8e86c1029a92bc56c064a575e02a286335"
+    }
+  ],
+  "limits": [
+    "Test instrumentation adds small measurement overhead; the original3s outcome must still be measured and is not inferred from this review.",
+    "No original deadline/assertion, authority, schema, feature activation, error handling or source freshness boundary is relaxed.",
+    "Parent owns integration, runtime lane and Progress.md outcome record."
+  ]
+}

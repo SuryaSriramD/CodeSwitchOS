@@ -1,0 +1,39 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "workspace_jobs::recovery_desktop::tests::",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.27s
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 22.22s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 9 tests
+test workspace_jobs::recovery_desktop::tests::active_started_and_recovered_intents_cannot_be_cancelled ... ok
+test workspace_jobs::recovery_desktop::tests::commit_guards_reject_scope_changes_even_after_preflight ... ok
+test workspace_jobs::recovery_desktop::tests::empty_pages_missing_operations_and_cursor_scope_are_bounded ... ok
+test workspace_jobs::recovery_desktop::tests::never_started_old_core_intent_can_be_cancelled_only_from_new_current_assessment ... ok
+test workspace_jobs::recovery_desktop::tests::old_scope_cannot_use_historical_fast_path_and_fresh_core_can_inspect ... ok
+test workspace_jobs::recovery_desktop::tests::original_intent_cancel_receipt_and_reopen_are_read_only_and_exact ... ok
+test workspace_jobs::recovery_desktop::tests::original_service_binding_cannot_substitute_a_different_wrapped_operation ... ok
+test workspace_jobs::recovery_desktop::tests::saved_cancellation_must_match_current_settlement_evidence ... ok
+test workspace_jobs::recovery_desktop::tests::scope_assignment_operation_and_revision_substitution_is_denied ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 2458 filtered out; finished in 4.59s
+

@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "reviewer": "git_recovery",
+  "scope": "Read-only Step1 BASE-03 review of configuration recipe audit and PreparedCommit/fingerprint internals; no implementation acceptance",
+  "auditSha256": "5cc7ec3e9946f46e1820b4185bc369de9db2199cebfa2915191dbc85b4a72a44",
+  "sourceManifestSha256": "84de35f90d889b3022a4571aebd1efa60b1f4d9608eb186c9a9e405f0bb67b64",
+  "result": "clear_within_stated_source_scope",
+  "blockingFindings": [],
+  "verified": [
+    "All 22 frozen source/evidence hashes match current bytes. Native147 timing values match the retained log. Stage timing includes more than recipe construction; no isolated cost, expected speedup or deadline repair is inferred.",
+    "Normal fixture present-reader counts are 5/4/2/4/3 across workspace/configuration/intent/positive/restricted, totaling18; full PreparedCommit counts5/13/5/4/3 total30; primary/index chains5/4/2/5/4 total20. Counts exclude absent probes, permit/catalogue work and nested inventory internals, and depend on the stated healthy phase/revision assumptions.",
+    "Configuration source5 yields four legal guards5..8. Four configuration original reads across the configuration and intent stages perform16 full preparations. The proposed shape can retain16 candidate hashes while computing invariant components four times;12 invariant repetitions is structural work, not elapsed time saved.",
+    "Each fixed configuration read operates in its caller actual Deferred transaction. Public original and nested metadata readers supply actual transactions and aggregate callbacks. The outer EvidenceReadBudget spans multiple separate transactions and provides only a negative source-stamp check; it is not permission to reuse lower proofs across them.",
+    "Original-first bounded row/event decode, complete protected original/anchor/Q/whole-footprint/content authentication, canonical source checks, inventory presence and exact recipe/record relation checks remain outside the proposed factorization and must remain unchanged.",
+    "Exactly-one matching candidate requires the whole source_revision..=8 loop, including candidates after a matching hash. No current head or prior invocation may select/reuse the historical guard."
+  ],
+  "preparedCommitInternalAccounting": {
+    "condition": "One successful closed configuration PreparedCommit::new invocation, no updates, one event identical to projection, two guards; counts below identify direct operations, not total nested serialization/crypto operations.",
+    "directOperationsPerCandidate": [
+      "One projection serde_json::to_string; one full guarded tuple to_value plus recursive canonical_value; one base to_vec and base SHA256.",
+      "Owned only: one validate_commit CountWriter serialization and attribution validation; one raw projection binding SHA256; one inventoried tuple to_value plus canonical_value.",
+      "One final request to_vec and final SHA256. Legacy request is the same canonical base Value, but current code serializes/hashes it again.",
+      "Two recursive redact_value calls, one for projection and one for identical event payload; then full request and base contains_sensitive calls on the successful branch.",
+      "One invariant execution_receipts::budget call: footprint full projection value digest/reference, footprint private inventoried size quote and maximal-placeholder Q private inventoried size quote. No execution snapshot quote applies because the primary is configuration and updates are empty.",
+      "One dependent_count computation returns2 for this closed shape; it is metadata and does not establish authority."
+    ],
+    "references": [
+      "crates/storage/src/commit_engine.rs:98",
+      "crates/storage/src/inventory.rs:769",
+      "crates/storage/src/inventory.rs:978",
+      "crates/storage/src/lib.rs:1241",
+      "crates/storage/src/redaction.rs:40",
+      "crates/storage/src/execution_receipts.rs:586",
+      "crates/storage/src/execution_receipts_footprint.rs:87"
+    ]
+  },
+  "mustPreserveInImplementation": [
+    "Leave generic publishing/PreparedCommit preparation unchanged. A closed private configuration matcher may own immutable input-derived scratch only for one fixed read invocation, return match/refusal only and accept no caller proof or arbitrary namespace recipe.",
+    "Inventory binding uses serde_json::to_string(value) bytes and exact domain/length/revision prefix; do not replace it with canonical request bytes. Guard fields use expected_revision snake_case; event fields retain their actual Serde shape. Canonical object ordering applies recursively, array order remains fixed.",
+    "Retain complete per-candidate base/final secret screens; do not screen only isolated fragments or assume changing a small numeric token cannot affect a whole-request predicate. Any fixed JSON fragment assembly needs full-byte differential proof including escaping, Unicode and reordered input keys.",
+    "Retain base, final and owned base+wrapper size checks, checked additional-byte arithmetic and subsequent checked continuity quote addition. PreparedCommit intentionally does not impose MAX_COMMIT_BYTES on the prospective continuity-inclusive total until apply; historical read matching must not add that stricter cap.",
+    "Retain each projection_json.len()*4 charge before corresponding candidate work, existing aggregate/final checks, original deadline and Stop/source checks. Bound and charge additional simultaneous scratch before allocation; preserve Zeroizing serialized buffers and avoid retained proof/cache across calls.",
+    "Preserve rejection/error precedence where possible; any changed ordering of existing fallible predicates requires explicit comparison tests and lead review. Computing invariant errors early must not bypass first candidate charge or make acceptance broader.",
+    "Run all differential/error/boundary-size, full-candidate-count, per-call recomputation, cumulative/final budget, corruption, existing receipt/current-source/Stop and original unchanged runtime cases before qualification. This review approves a bounded design direction, not an unimplemented helper or a predicted deadline outcome."
+  ],
+  "verifiedSources": [
+    {
+      "path": "crates/storage/src/execution_receipts_experiment.rs",
+      "sha256": "5db0bee51dcafea9d52109a71da30bbc6654efe0b6e37c597c6158e53719ac02"
+    },
+    {
+      "path": "crates/storage/src/commit_engine.rs",
+      "sha256": "e4a133d6bed2b4f9ef839f1526971172a5bede6df69525f6384934fed8cf316d"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts.rs",
+      "sha256": "915c5fbca791f0561ae7f4300f6fbb4198756cc30351624921de0eeb700a2e84"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_original_companion.rs",
+      "sha256": "173fa09ef76a0688d3c2ee63aa0764379e08c6da8bb4ac5a6a9a7d639b9fe2c8"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_footprint.rs",
+      "sha256": "4b27bc3e1b90e9e4fc7d6c72286add7048718e26a68ebc04b88b6fb6cc6c5359"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_intent.rs",
+      "sha256": "961df4a0991137e7daf856da8482d4a9d4d2c744022edd4aa7d07402bfc28fda"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_positive.rs",
+      "sha256": "b11e1f31ed080eb8e2cc8f300e7f2a2fc822cef6faf8d5919b8d50e1b6766347"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_restricted.rs",
+      "sha256": "49a222aa572a1dde03ff7d6d301325116389027598e8d77a291c98b76386df4a"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_metadata.rs",
+      "sha256": "afee3f67f7a88b0f53dcd28cf155d5bf856c397741014fe7a2377840ba1b75f0"
+    },
+    {
+      "path": "crates/storage/src/inventory.rs",
+      "sha256": "5abab2feac24377dc310eb71fc99faa9b0ddba5295d45a0a3c3a75366e6dc3c1"
+    },
+    {
+      "path": "crates/storage/src/inventory_census_relations.rs",
+      "sha256": "35673b34bec8b50fc3e5ad8bcfdca0cdfe431e985b1c31d88239e6ddb91d7bdf"
+    },
+    {
+      "path": "crates/storage/src/redaction.rs",
+      "sha256": "e9c156c15cb62018d5516a3e3ad0e32451ead3e461906822f529521d0157c14c"
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "sha256": "65d8f8f9e580ad00325e40d0b6ea600bc0bf4a00ca32108da1bf2bc3ced023d7"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_restricted_owner.rs",
+      "sha256": "77653d3a13d55e93bd4c30c6378296fa2690fdf30c4e63bb6e299424a2778290"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_configuration.rs",
+      "sha256": "c51102ed91c342646012a2e3e303defdc72e2da759a78d9cebfe2cac0582b95d"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_execution_intent.rs",
+      "sha256": "0df5ca7dec8f373ad877832642ee3931dd5a40d7d140724ad14679fcd18b6114"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_positive_control.rs",
+      "sha256": "d0bf514c1b6f6452636033767b971e15f4c04f3b977c341fbf1913152adcb812"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_restricted_canary.rs",
+      "sha256": "2d8a88deea80d8f2200d367a10cae4d63ad4625f1f34c047b25ac6df73754fea"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_workspace.rs",
+      "sha256": "e863f65d3bb8a6b222d8014453b75121f78975a80f248875d231fd84ced764c3"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_workspace_native_tests.rs",
+      "sha256": "6188a41c2f05d038aef1c8b22e7f839ab3cc9a4191d5f5c7ba9feda19f000447"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_restricted_canary_tests.rs",
+      "sha256": "9e1397f26ecf94293a8a1bee731a3c8e86c1029a92bc56c064a575e02a286335"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt147/orchestrator-source-controls.log",
+      "sha256": "f8c96cdc8e74df13e76e9c18070c339a1a1d8a54a245cfdcaf6d853a908660aa"
+    }
+  ],
+  "limitations": {
+    "implementationReviewed": false,
+    "cargoRun": false,
+    "runtimeTestsRun": false,
+    "newPerformanceMeasurements": false,
+    "rootSourceEdited": false,
+    "scope": "Source/design review only; parent selects and qualifies any implementation."
+  }
+}

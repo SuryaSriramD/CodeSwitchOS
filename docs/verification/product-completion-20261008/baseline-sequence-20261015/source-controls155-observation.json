@@ -1,0 +1,46 @@
+{
+  "scope": "Completed individual observations inside the still-running full155 native suite; not completed target/suite/candidate or final source-stability acceptance",
+  "sourceLog": "docs/verification/product-completion-20261008/baseline-candidate155/native.log",
+  "filterSource": "docs/verification/product-completion-20261008/integrated-native-attempt154/summary.json",
+  "observedPassed": 9,
+  "observations": [
+    {
+      "line": 2166,
+      "text": "test experiment_workspace::native::positive_control::tests::fixed_real_runner_control_has_exact_full_native_stream_and_no_input_or_authority_changes ... ok"
+    },
+    {
+      "line": 2175,
+      "text": "test experiment_workspace::native::positive_control::tests::post_read_stop_and_file_substitution_are_rechecked_before_spawn ... ok"
+    },
+    {
+      "line": 2164,
+      "text": "test experiment_workspace::native::positive_control::tests::deadline_uses_original_sticky_token_and_cannot_be_reset_by_claim_ack_retry ... ok"
+    },
+    {
+      "line": 2198,
+      "text": "test experiment_workspace::native::restricted_canary::tests::original_owner_fixed_sequence_has_actual_pipe_receipts_eof_and_outer_terminal_only ... ok"
+    },
+    {
+      "line": 2203,
+      "text": "test experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof ... ok"
+    },
+    {
+      "line": 2193,
+      "text": "test experiment_workspace::native::restricted_canary::tests::live_source_bundle_is_fresh_at_every_boundary ... ok"
+    },
+    {
+      "line": 2194,
+      "text": "test experiment_workspace::native::restricted_canary::tests::live_source_reuse_keeps_last_stop_check_before_transport ... ok"
+    },
+    {
+      "line": 2195,
+      "text": "test experiment_workspace::native::restricted_canary::tests::live_source_reuse_refuses_raw_write_after_last_read_before_transport ... ok"
+    },
+    {
+      "line": 2190,
+      "text": "test experiment_workspace::native::restricted_canary::tests::expired_original_stage_budget_never_spawns_or_rearms ... ok"
+    }
+  ],
+  "wholeLogFinalHashClaimed": false,
+  "wholeQualificationComplete": false
+}

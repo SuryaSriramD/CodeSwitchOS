@@ -1,0 +1,35 @@
+{
+  "scope": "BASE-03 design acceptance only; isolated implementation authorized; source review and runtime acceptance pending",
+  "artifacts": [
+    {
+      "path": "contract-v1.json",
+      "source": "target/completion153/census-cohort-contract/contract.json",
+      "sha256": "a6810599566a49fe202ce7cb950cee1a196da7122fa6ab221b5f717cf0718759"
+    },
+    {
+      "path": "contract-v2.json",
+      "source": "target/completion153/census-cohort-contract/contract-v2.json",
+      "sha256": "47eec94b3adce60f00e3ce7475e82665151724aa98c5743e11e0697fa4d90bad"
+    },
+    {
+      "path": "source-manifest-v2.json",
+      "source": "target/completion153/census-cohort-contract/source-manifest-v2.json",
+      "sha256": "a363b61f385576f91d0f316b6c7d1afb8e78745e37671041c5ff76e4924ee720"
+    },
+    {
+      "path": "consumer-v1.json",
+      "source": "target/completion153/project-profile-review/cohort-consumer-design.json",
+      "sha256": "582bf14540342e21720d8493992bb63b0917845900c5019e9ad7ca029c8a2a29"
+    },
+    {
+      "path": "consumer-v2.json",
+      "source": "target/completion153/project-profile-review/cohort-consumer-design-v2.json",
+      "sha256": "3edd6104290cffa6a16ebc3db710a118bad812de0a5861d3f45d429cd40e67e6"
+    },
+    {
+      "path": "independent-review-git.json",
+      "source": "target/completion153/independent-review/cohort-design-review.json",
+      "sha256": "234af7b53818730036d097fc816d72f9165c3e44a58e83c0a9f181729f291fdf"
+    }
+  ]
+}

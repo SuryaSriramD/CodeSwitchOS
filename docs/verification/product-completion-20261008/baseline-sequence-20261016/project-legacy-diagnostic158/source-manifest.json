@@ -1,0 +1,96 @@
+{
+  "kind": "Immutable sources for diagnostic158 project legacy attribution",
+  "createdAtUtc": "2026-10-16T07:13:05.497212+00:00",
+  "files": [
+    {
+      "path": "docs/verification/product-completion-20261008/diagnostic-native-attempt158/plan.json",
+      "bytes": 4560,
+      "sha256": "9d2c40a1e18286d7dcc2b1aff9de8fce7ba4cb14e92c067ca8c9a2541c38182c"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/diagnostic-native-attempt158/project-legacy.prelaunch.json",
+      "bytes": 685,
+      "sha256": "1738a61c1c510dd90923bce265b9c9821ae9466ea216cd1378a156023111e9f1"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/diagnostic-native-attempt158/project-legacy.result.json",
+      "bytes": 1296,
+      "sha256": "2827553e906bc0f7719714286d7e1eca8a2cfc7f5db7615c193d57ba8cf948fd"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/diagnostic-native-attempt158/project-legacy.log",
+      "bytes": 3648,
+      "sha256": "199035023c257f2a34725830b48592408bde5d9bd1258e799966826f0bf54b2c"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/diagnostic-native-attempt158/project-legacy.settlement.json",
+      "bytes": 514,
+      "sha256": "efc557be7a5f12d8d84e714030fcbf778b272357ea011e570f307f08584b39a3"
+    },
+    {
+      "path": "crates/orchestrator/src/projects_tests.rs",
+      "bytes": 29293,
+      "sha256": "ded0f187b3af6bd0bbd5c849d9689758d619b1849b11e021f7bec09006c344f6"
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection.rs",
+      "bytes": 26182,
+      "sha256": "9a060e5209af014c8883323eca16690730dcc93df578a6691b8b846f2b4cba78"
+    },
+    {
+      "path": "crates/orchestrator/src/projects.rs",
+      "bytes": 29551,
+      "sha256": "9e0a13fa299daeb7db1938c2b7ff63bb5cbb3bd9d20ae08c26b78a65f2435229"
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "bytes": 49413,
+      "sha256": "17189ba4a255b5ebf0ea86f0aa393e90c6e606b8c12b694fafbb9a1aaff69de4"
+    },
+    {
+      "path": "crates/storage/src/commit_engine.rs",
+      "bytes": 19647,
+      "sha256": "e4a133d6bed2b4f9ef839f1526971172a5bede6df69525f6384934fed8cf316d"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_project.rs",
+      "bytes": 24722,
+      "sha256": "0deed00d0824f735f13616b4b00ced6109ce9df1b87c5777e8abddc9aabb7c4d"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+      "bytes": 23127,
+      "sha256": "ca46df5b0533262da69a73510baeccfa266fb1036872a9283dfa1ca2828c12f9"
+    },
+    {
+      "path": "target/completion159/project-legacy/implementation/changes.patch",
+      "bytes": 25193,
+      "sha256": "e7cda948baa84904f6034483580a8c71b393eecdab8132af42d15458ce330a76"
+    },
+    {
+      "path": "target/completion159/project-legacy/implementation/manifest.json",
+      "bytes": 4498,
+      "sha256": "b4d38d46079c51a640473f9fc1b1343a09d32502a6520022c7f304c5f9841426"
+    },
+    {
+      "path": "target/completion159/project-legacy/implementation/independent-review.json",
+      "bytes": 7388,
+      "sha256": "c5e839e6fbf52b2a24a89753f16f3a4ee55a0561eb4bbf4aff0c918cb6f99ec8"
+    },
+    {
+      "path": "target/completion159/project-legacy/implementation/focused-scope.json",
+      "bytes": 6482,
+      "sha256": "e411495f604b93009b86ea80a07c32d9a68fe22f05c5baadc4e039087559225b"
+    },
+    {
+      "path": "target/completion159/project-legacy/implementation/source/crates/storage/src/execution_receipts_desktop_selection_history.rs",
+      "bytes": 3269,
+      "sha256": "ea1ec66cef875994261a3dcf14971f9dd9c599fd2dddd1ce78f9eaadfb66649d"
+    },
+    {
+      "path": "target/completion159/project-legacy/implementation/source/crates/orchestrator/src/projects.rs",
+      "bytes": 29633,
+      "sha256": "207bc099487ea475e759864a7dc487517a049a0d5e3627ba0ac99dd55574414a"
+    }
+  ]
+}

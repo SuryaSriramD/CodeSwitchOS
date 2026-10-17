@@ -1,0 +1,9 @@
+{
+  "observedAt": "2026-10-15T19:12:52.991Z",
+  "kind": "independent-post-restoration-source-check",
+  "matchesQualification155BeforeAndNative154After": true,
+  "sourceSha256": "f4ff6b173246a0d1839bc140c369b9ac51388c1ad4aa9b312f8c1a0ed8959eee",
+  "identitySha256": "f71dab9cece0b78e216e24a5b25271c9a5c7300f1020c5c6c79afc6d0776d4c7",
+  "limitation": "This independent observation does not finish the interrupted runner, establish continuous availability or supply missing suite results.",
+  "incidentManifestSha256": "fca2a052a332f0f4a3bc15b8eaf11db1144518df8675325bff54a62ca60fefc2"
+}

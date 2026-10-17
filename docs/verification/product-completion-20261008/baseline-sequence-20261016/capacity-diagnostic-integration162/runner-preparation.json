@@ -1,0 +1,68 @@
+{
+  "kind": "native162 disabled capacity diagnostic runner package",
+  "date": "2026-10-16",
+  "scope": "Step1 BASE-03 only; preparation for the already reviewed diagnostic v5 delta after accepted161. No runtime executed.",
+  "launchEnabled": false,
+  "candidate": "native162-v2.mjs",
+  "files": [
+    {
+      "path": "target/completion162/runner-preparation/native162.mjs",
+      "bytes": 27025,
+      "sha256": "2771ea20be89f476c53fc57969e42ca5048fd93c9554ee23d1f4deb0ea5b8fe1"
+    },
+    {
+      "path": "target/completion162/runner-preparation/native162-v2.mjs",
+      "bytes": 27535,
+      "sha256": "4725c88ee15130c7d9257120c8c127f2aef04365244e52d1132cccd3ebd4415c"
+    },
+    {
+      "path": "target/completion162/runner-preparation/configuration.json",
+      "bytes": 10594,
+      "sha256": "3f5146bbd155068ac9e3c61c8201770f1428f1099a4e0dd969c2658d60f331ed"
+    },
+    {
+      "path": "target/completion162/runner-preparation/lead-launch-example.json",
+      "bytes": 401,
+      "sha256": "a158a165fa5a3b4f428653090f29d481e19ee7dba78a6f62da7cd7d921b6fd6b"
+    },
+    {
+      "path": "target/completion162/runner-preparation/runner-v1-to-v2.patch",
+      "bytes": 1509,
+      "sha256": "7799b969644f1bb3a05f39732ae264a8fd067681581d5037aebf4c53027a9d34"
+    },
+    {
+      "path": "target/completion162/runner-preparation/static-checks.json",
+      "bytes": 2769,
+      "sha256": "cc246c09453f969d3208d9ffb4285d45d4fde985c48965ff1bfd7cdecf20aa60"
+    },
+    {
+      "path": "target/completion162/runner-preparation/activation-contract.json",
+      "bytes": 3151,
+      "sha256": "95421b6a7f532d83ec0161c5862aa358dc1883b6712daade38dc3716bc117197"
+    }
+  ],
+  "predecessor": {
+    "directory": "integrated-native-attempt161",
+    "harnessSha256": "f5379d1ade99f2224b2f40baff095dd7e4b4d0c90544d22959a13a2602d2b8e7",
+    "resultSha256": "aa0e506a604da08a4c86a23d68740a699f5c4d636ba48fe002a1c00a620031b5",
+    "sourceSha256": "db2765f46a3c17b286863b6c4cf35deb20ca82400e2258716bafbb27dada21c5",
+    "sourceIdentitySha256": "b453b46137717a0ee54e5d0cc3f9108a54e0cdceb643ab3149c5f948917ac25b",
+    "commandCount": 26,
+    "exactTests": 23
+  },
+  "runtimeSelection": [
+    "format",
+    "strict workspace/all-target Clippy offline locked",
+    "actual Rust1.88.0 workspace/all-target check offline locked",
+    "original capacity lib test exactly once, --exact --nocapture and existing single-test-thread setting"
+  ],
+  "reviewCorrection": "V1 preserved. Independent source review identified its unchanged Git-object guard would reject legitimate newly modified inventory.rs. V2 adds only that exact unstaged M entry to expected Git, retains every other Git field/entry and exact seven-file byte/hash/mode checks.",
+  "preservedBlocks": "Accepted corrected161 exact-case parser, command executor loop, failure/final accounting and synchronous exclusive0600 final result write are byte-identical.",
+  "limitations": [
+    "Independent final runner review is required before activation.",
+    "Syntax and read-only preparation checks do not qualify Rust compilation, test results, present process state or current source stability.",
+    "No new feature/dependency/timeout, test matrix, retry or production source changes.",
+    "Outer terminal completion, no known interruption and separate owner settlement remain mandatory.",
+    "Parent owns Progress.md recording and final acceptance."
+  ]
+}

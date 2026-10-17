@@ -1,0 +1,39 @@
+{
+  "name": "storage-historical-authentication",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "execution_receipts::",
+    "evidence_read_budget::tests::"
+  ],
+  "startedAt": "2026-10-15T15:24:20.893Z",
+  "finishedAt": "2026-10-15T15:25:26.820Z",
+  "durationMs": 65926,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "e29138c2fbf30d585043828aa386d920cb388e07be2b827c716ab6d8932121b4",
+  "filterCoverage": [
+    {
+      "filter": "execution_receipts::",
+      "selected": 163
+    },
+    {
+      "filter": "evidence_read_budget::tests::",
+      "selected": 10
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

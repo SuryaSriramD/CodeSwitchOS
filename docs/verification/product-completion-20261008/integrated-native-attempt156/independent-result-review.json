@@ -1,0 +1,323 @@
+{
+  "schemaVersion": 1,
+  "kind": "independent-focused-result-review",
+  "workItem": "BASE-03",
+  "recordedAt": "2026-10-15T19:26:06.304751+00:00",
+  "verdict": "PASS for the five recorded native156 scopes; complete qualification and installed gates remain open.",
+  "commands": [
+    {
+      "name": "format",
+      "status": "passed",
+      "exitCode": 0,
+      "interrupted": false,
+      "sourceStable": true,
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+      "logDigestMatches": true,
+      "perCommandResultMatchesAggregate": true,
+      "startedCommandMatches": true,
+      "durationMs": 35484
+    },
+    {
+      "name": "clippy",
+      "status": "passed",
+      "exitCode": 0,
+      "interrupted": false,
+      "sourceStable": true,
+      "logSha256": "b8c525abdafebd15549c5055886d02a79421dcc06b8c39019176a2aefe1a9af1",
+      "logDigestMatches": true,
+      "perCommandResultMatchesAggregate": true,
+      "startedCommandMatches": true,
+      "durationMs": 52449
+    },
+    {
+      "name": "minimum-rust",
+      "status": "passed",
+      "exitCode": 0,
+      "interrupted": false,
+      "sourceStable": true,
+      "logSha256": "3d634d4c690e5c76d52615fb89aa6f192e3641d9cbbffae869eb592a3485a282",
+      "logDigestMatches": true,
+      "perCommandResultMatchesAggregate": true,
+      "startedCommandMatches": true,
+      "durationMs": 56952
+    },
+    {
+      "name": "desktop-worker-tool-scope",
+      "status": "passed",
+      "exitCode": 0,
+      "interrupted": false,
+      "sourceStable": true,
+      "logSha256": "b9c73bd0de14956af4fbe99129f63f9c76fb5f360b16c980b6c06e5ac7353cc9",
+      "logDigestMatches": true,
+      "perCommandResultMatchesAggregate": true,
+      "startedCommandMatches": true,
+      "durationMs": 287432,
+      "tests": {
+        "passed": 17,
+        "failed": 0,
+        "ignored": 0,
+        "measured": 0,
+        "filteredOut": 1499,
+        "duration": "30.07s",
+        "selectedNamesUnique": true
+      }
+    },
+    {
+      "name": "desktop-release-cohort",
+      "status": "passed",
+      "exitCode": 0,
+      "interrupted": false,
+      "sourceStable": true,
+      "logSha256": "71a59307ada468955e6224c2f495b42e4794adc7db6d5ad1a446716ed6398f4d",
+      "logDigestMatches": true,
+      "perCommandResultMatchesAggregate": true,
+      "startedCommandMatches": true,
+      "durationMs": 2666,
+      "tests": {
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0,
+        "measured": 0,
+        "filteredOut": 1515,
+        "duration": "0.20s",
+        "selectedNamesUnique": true
+      }
+    }
+  ],
+  "testCoverage": {
+    "workerCases": [
+      "worker_tool_scope::tests::abandoned_mutation_keeps_lock_and_permit_while_status_and_exact_lookup_remain_independent",
+      "worker_tool_scope::tests::abandoned_read_retains_lock_and_read_permit_without_excluding_recovery",
+      "worker_tool_scope::tests::absence_sampled_before_any_operation_cannot_settle_a_new_same_command_attempt",
+      "worker_tool_scope::tests::durable_ack_can_be_recovered_while_original_worker_still_retains_its_permit",
+      "worker_tool_scope::tests::encrypted_scope_journey_exports_actual_native_wire",
+      "worker_tool_scope::tests::failed_worker_redacts_errors_and_requires_exact_absence_before_another_save",
+      "worker_tool_scope::tests::malformed_scope_is_refused_before_native_mutation_retention",
+      "worker_tool_scope::tests::native_wire_bounds_count_escaped_utf8_and_reject_unsafe_integer_tokens",
+      "worker_tool_scope::tests::oversized_read_response_is_refused_and_releases_its_original_permit",
+      "worker_tool_scope::tests::panic_unwind_releases_original_lock_and_permit_without_claiming_absence",
+      "worker_tool_scope::tests::queued_shutdown_prevents_service_entry_and_keeps_exact_uncertain_status",
+      "worker_tool_scope::tests::receipt_from_different_original_request_is_refused_by_native_boundary",
+      "worker_tool_scope::tests::renderer_cannot_supply_actor_qualification_or_executable_authority",
+      "worker_tool_scope::tests::replaced_core_refuses_original_queued_mutation_without_a_scope_record",
+      "worker_tool_scope::tests::restart_conflict_is_authenticated_rejection_and_does_not_block_a_later_valid_save",
+      "worker_tool_scope::tests::same_command_changed_payload_cannot_recover_or_replace_original_scope",
+      "worker_tool_scope::tests::stale_absence_cannot_settle_a_new_completed_exact_retry"
+    ],
+    "startupCases": [
+      "startup::release_cohort::tests::actual_startup_creation_cohort_and_blob_join_prepares_without_freezing_consumers"
+    ],
+    "workerCasesExactlyMatchAll17SourceTests": true,
+    "exactStartupFilter": true,
+    "totalPassed": 18,
+    "failed": 0,
+    "ignored": 0,
+    "emptyFilters": 0,
+    "notRun": [],
+    "panicOutput": "One intentional synthetic worker panic appears in the panic-unwind test; that test completes successfully and the17-case summary reports zero failures.",
+    "warning": "Desktop linking retains the existing __eh_frame compact-unwind warning; compiler completion and strict Clippy outcome are recorded separately."
+  },
+  "snapshots": [
+    {
+      "name": "restoration",
+      "createdAt": "2026-10-15T19:12:51.919Z",
+      "sha256": "f4ff6b173246a0d1839bc140c369b9ac51388c1ad4aa9b312f8c1a0ed8959eee",
+      "identitySha256": "f71dab9cece0b78e216e24a5b25271c9a5c7300f1020c5c6c79afc6d0776d4c7",
+      "inputCount": 2308,
+      "inputAndProvenanceDigestRecomputed": true
+    },
+    {
+      "name": "before",
+      "createdAt": "2026-10-15T19:15:26.976Z",
+      "sha256": "228145bc858d799e3c3f5498be207836b43d97b99ad456191de18b5b654e24ae",
+      "identitySha256": "34052b92bf0b6f2cbaaa12c6a2264b0c952ed018043cfb28063f1667af8537a0",
+      "inputCount": 2308,
+      "inputAndProvenanceDigestRecomputed": true
+    },
+    {
+      "name": "after",
+      "createdAt": "2026-10-15T19:23:27.508Z",
+      "sha256": "228145bc858d799e3c3f5498be207836b43d97b99ad456191de18b5b654e24ae",
+      "identitySha256": "34052b92bf0b6f2cbaaa12c6a2264b0c952ed018043cfb28063f1667af8537a0",
+      "inputCount": 2308,
+      "inputAndProvenanceDigestRecomputed": true
+    }
+  ],
+  "sourceAssessment": {
+    "beforeAndAfterIdenticalExceptCreatedAt": true,
+    "sourceChangeFromRestoration": [
+      {
+        "path": "apps/desktop/src-tauri/src/release_cohort_startup_tests.rs",
+        "before": {
+          "path": "apps/desktop/src-tauri/src/release_cohort_startup_tests.rs",
+          "kind": "file",
+          "mode": 448,
+          "bytes": 10277,
+          "sha256": "270106fc398b011acfd215d79a1e74f03a9f17e75ba08de097aa0505a8236f04"
+        },
+        "after": {
+          "path": "apps/desktop/src-tauri/src/release_cohort_startup_tests.rs",
+          "kind": "file",
+          "mode": 448,
+          "bytes": 10300,
+          "sha256": "e72d3aa8a54f501d05694d4fda4bf22f277f710f4eb019d679f2f557acc97432"
+        }
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs",
+        "before": {
+          "path": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs",
+          "kind": "file",
+          "mode": 448,
+          "bytes": 35169,
+          "sha256": "85a8684d917416bda521e9e6cb6a4fb860fa342ef2302da80b0d733112c77eff"
+        },
+        "after": {
+          "path": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs",
+          "kind": "file",
+          "mode": 448,
+          "bytes": 37414,
+          "sha256": "efc0759d62b1a25af60737e91eb2267e450955b9abf1f3170ccc5e63fbe7f061"
+        }
+      }
+    ],
+    "reviewedPatchSha256": "8a5ba7bf628d6423212a6b84d214f4033c125172c6c210ad301b5608c83b3e12",
+    "exactlyReviewedTwoFilesChanged": true,
+    "dependenciesUnchanged": true,
+    "observedToolchainUnchanged": true,
+    "gitCommitAndBranchUnchanged": true,
+    "gitDirtyDelta": [
+      {
+        "path": "apps/desktop/src-tauri/src/release_cohort_startup_tests.rs",
+        "before": null,
+        "after": {
+          "path": "apps/desktop/src-tauri/src/release_cohort_startup_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        }
+      }
+    ],
+    "snapshotScope": "Comparison uses the2308 entries captured by existing schema2 snapshot rules. No new sourceSnapshot, toolchain command or whole-source read was run. Excluded docs/evidence and ignored artifacts are not represented as covered.",
+    "liveWorkerFileHashMatchesReviewedSnapshot": true
+  },
+  "integrity": {
+    "allFiveLogDigestsMatch": true,
+    "allFivePerCommandResultsMatchAggregate": true,
+    "allFiveStartedCommandsMatch": true,
+    "completeLogsEndWithNewline": true,
+    "storedSourceAndProvenanceDigestsIndependentlyRecomputed": true,
+    "aggregateStatusAndNoNotRunConsistent": true
+  },
+  "artifacts": [
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt156/result.json",
+      "bytes": 4772,
+      "sha256": "315b9d557d60e5aeca1c3660fc39dd1574379e1c4f35225ac403cf4c700b6b76"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt156/source-before.json",
+      "bytes": 545965,
+      "sha256": "14fbed630cc7afc300767eba707a61221be2f5a8be63f05ca25d29619fabad91"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt156/source-after.json",
+      "bytes": 545965,
+      "sha256": "63ffb8411d35e93e5a485096bc96c7b472c14395d5552eee8a169fdad6d72292"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt156/harness.mjs",
+      "bytes": 4881,
+      "sha256": "218c9aba016f0582b37b8d2c2f667658a04bd80912ebd41776918b39485157bd"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-restoration156/source-after-restoration.json",
+      "bytes": 545824,
+      "sha256": "7564e27cd54fccca578ff2b36a5a2628a5885fb076b7e92ed400c85d503dcc00"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-restoration156/integration.json",
+      "bytes": 1155,
+      "sha256": "81035de9471bc18318cfedd9030c8ebe56be858896684adcd9b74d541d5c8327"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt156/format.started.json",
+      "bytes": 546,
+      "sha256": "210b4a76afeb3c9ee88f94c9a72f6910d09745121e1f2f47b2de64e98cef4efc"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt156/format.result.json",
+      "bytes": 585,
+      "sha256": "a8eafdace9b89ff493527fea767b080a4eae1a8f4032767e9e11ef227a07bd5c"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt156/format.log",
+      "bytes": 175,
+      "sha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt156/clippy.started.json",
+      "bytes": 642,
+      "sha256": "b1e3d6084a0d64a593b3285541a22a7e413b666e355b4887c6b758b63fec6668"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt156/clippy.result.json",
+      "bytes": 679,
+      "sha256": "5d0e77dce93b5c11c6400bb00a8d183db10f1a82b3427a1737fc5a99eb4ac4ee"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt156/clippy.log",
+      "bytes": 664,
+      "sha256": "b8c525abdafebd15549c5055886d02a79421dcc06b8c39019176a2aefe1a9af1"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt156/minimum-rust.started.json",
+      "bytes": 599,
+      "sha256": "a3243d0a778d622b9eba5a929a09364b2944c22706058a964d0f55a21208d44c"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt156/minimum-rust.result.json",
+      "bytes": 643,
+      "sha256": "f0d15006609b38f918becf88382b3b74bf284902582cb25fc0c8cc2349a49e08"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt156/minimum-rust.log",
+      "bytes": 622,
+      "sha256": "3d634d4c690e5c76d52615fb89aa6f192e3641d9cbbffae869eb592a3485a282"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt156/desktop-worker-tool-scope.started.json",
+      "bytes": 686,
+      "sha256": "481d1f36d50f7c5a145c4ad02f1c2808184a5c4a51ad305c15198bcb0a727fb8"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt156/desktop-worker-tool-scope.result.json",
+      "bytes": 843,
+      "sha256": "2c831570090bcc81d3028c414660e9589b555581a8c29826cb0847c4a04e2b90"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt156/desktop-worker-tool-scope.log",
+      "bytes": 3550,
+      "sha256": "b9c73bd0de14956af4fbe99129f63f9c76fb5f360b16c980b6c06e5ac7353cc9"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt156/desktop-release-cohort.started.json",
+      "bytes": 784,
+      "sha256": "b327e93f28b05de72afbe2939e18e3102dbbe0a9ba4a01b72fb4f1fcd770b0fa"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt156/desktop-release-cohort.result.json",
+      "bytes": 1024,
+      "sha256": "fe9e7b16adf8376f63bafc20c0852c21e524359a57cf94d7e22d4b90f3fcc013"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt156/desktop-release-cohort.log",
+      "bytes": 1408,
+      "sha256": "71a59307ada468955e6224c2f495b42e4794adc7db6d5ad1a446716ed6398f4d"
+    }
+  ],
+  "limits": [
+    "No Cargo, build, runtime retry, dependency or sourceSnapshot invocation performed by reviewer.",
+    "No root source or Progress edits. Parent records this review and owns the next full10-suite qualification.",
+    "Native156 qualifies the reviewed fixture correction only. It does not settle the interrupted qualification155, the five enabled endpoint failures, complete workspace/frontend/browser suites or installed acceptance."
+  ]
+}

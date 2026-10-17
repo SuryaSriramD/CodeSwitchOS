@@ -1,0 +1,633 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-17T12:08:04.876861+00:00",
+  "kind": "Independent source-only review of disabled174-isolation1 focused runner",
+  "verdict": "No blocking source finding",
+  "reviewedArtifacts": [
+    {
+      "path": "target/completion174/fixture-isolation-runner/native174-isolation1-v1.mjs",
+      "sha256": "7b2f2b5f3da8e030658378d91fb988aa2eb42968c1db6289c0937954b51d089a",
+      "bytes": 23273,
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation-runner/configuration-v1.json",
+      "sha256": "8f904efe7a652a51f4a1f26b6343e80e172084a66bd1474849915416dda5388d",
+      "bytes": 1826,
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/runner/native174-v1.mjs",
+      "sha256": "1136cfea45edc9e3fb5768eeb2963bd193f6fbc4a79b2c0a3b9ddafd499a9282",
+      "bytes": 23145,
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation-runner/from-native174-v1.patch",
+      "sha256": "8f11dae6f8c9511be6d33ddf4b2e0f786ce2a1c0320396ea052abbb57fed87c5",
+      "bytes": 25693,
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation-runner/source-validation-v1.json",
+      "sha256": "d4b53feb146e70dbfd037ab6b4a45793651cebade47e5e189c874dfc1a370db8",
+      "bytes": 10197,
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/source-before.json",
+      "sha256": "efd1c057c3c0acdaca4c030961d94aa5e1c236d17866e29ff70e2492a5f8a46e",
+      "bytes": 550727,
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/source-after.json",
+      "sha256": "38ea63d9cc77d4bfe30223f5de9ca428e1dfb778a72597d2dd7019ecc7fa6d62",
+      "bytes": 550727,
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/result.json",
+      "sha256": "099b4fc4083a8522ac17d8cbb1ca53670b1033b7bba2f219117049229aceb96e",
+      "bytes": 5643,
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/settlement.json",
+      "sha256": "3343305b51437488370e9c7fdd62131ac0736e153678ae1cd251326b213b3d8f",
+      "bytes": 1628,
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/plan.json",
+      "sha256": "d2b2aca0709e722e00d8d220c70c8d57613c52e50a49a81dc53693acd84a8bfb",
+      "bytes": 3856,
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate172/desktop-case-outcomes.json",
+      "sha256": "231f8d2bb0e19da6fea987350d7feedde89b4796b53c65e6a2de50cd5a563a1b",
+      "bytes": 437288,
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/format.result.json",
+      "sha256": "a3ba69b81cb701907c89ad522d46dd15f1f627adf86acea0704ffeff1475c1ab",
+      "bytes": 402,
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/format.log",
+      "sha256": "7c51378de59dd53e1a538d2caedf1e868316e66afc9809372b517798c1377ff2",
+      "bytes": 165,
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/clippy.result.json",
+      "sha256": "b2a7a791c9eef26617d33b45cb0af07a16f1491de14bf24a896c5a69d1509fa0",
+      "bytes": 487,
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/clippy.log",
+      "sha256": "0394bf04bb41026067562762a59d843111b665970dcc0399ee97b92cba9b3d5a",
+      "bytes": 644,
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/minimum-rust.result.json",
+      "sha256": "496be23a78f51e8e8e20e10ec8740ccfb9ac7de9cfcf87f1b74aed1a21fe5d44",
+      "bytes": 471,
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/minimum-rust.log",
+      "sha256": "8fad7fdaaf5c0656bb963ded15cc6606a90cad1086c271112723c3d407117c42",
+      "bytes": 622,
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/case-01.result.json",
+      "sha256": "2290feae4ece066b4b173be836d8af8b225b2fa27007cc56f5d44519b3fa28f7",
+      "bytes": 795,
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/case-01.log",
+      "sha256": "02d4e01fad4628c7b90e450d83efb44d6b79989a6ce4c5a7e45e0a006281f9a3",
+      "bytes": 1534,
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/case-01.accounting.json",
+      "sha256": "92f35b4b0ac13c09e4316cab07ee48d329c9996cc6b5a90711d0f6a1baa1ca29",
+      "bytes": 475,
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/case-02.result.json",
+      "sha256": "e6f011256662e308f8f3e6e611ccddacb4a26559b506a2328bc8d9704190f8e2",
+      "bytes": 750,
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/case-02.log",
+      "sha256": "aa2b5218e9d6fe86a1c316b5f4f3f45913255ef04cffa75c8b0b5a29388d621f",
+      "bytes": 1385,
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/case-02.accounting.json",
+      "sha256": "22c2f52e9759287ac406146185a76039eb9394d4b18e6a6c0f88e6ce95aaa390",
+      "bytes": 453,
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/case-03.result.json",
+      "sha256": "4709f24a6e739ca2caa153ee2e719e81f6d07045dfc78eb4f2e5b6333a04b87e",
+      "bytes": 774,
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/case-03.log",
+      "sha256": "462e9e6c69f59675c17d6a92b84828abda53d3610fc699ce4e0a31ecd28be744",
+      "bytes": 2196,
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/case-03.accounting.json",
+      "sha256": "6bb48f5dd036fde3b2196cce2649aa9222b47c76c63ef20cccca5c5f431c9391",
+      "bytes": 472,
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/case-04.result.json",
+      "sha256": "1b665994165bbb97dfd23ce284cae78cd21d652497add49d326fc38296ef4294",
+      "bytes": 782,
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/case-04.log",
+      "sha256": "83beee312576e690a8a3b5f0650f9a15ebdd7a47a8f7eca5c3064b4015abda71",
+      "bytes": 1417,
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/case-04.accounting.json",
+      "sha256": "4323ca2e0aa8457376821b9b0146c3dc0cc243798ae12bcefcab4a6c68f90999",
+      "bytes": 469,
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation/manifest-v1.json",
+      "sha256": "d9e1e7a80d7b9a17036da803599cc738a3912a1f74dd13acfb50db80c20d31d0",
+      "bytes": 6100,
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation/fixture-isolation-v1.patch",
+      "sha256": "50ba3ba0a7223d9cef51fd815c6b27977fdfc1df9757a8c57cfa1cb2241559af",
+      "bytes": 1888,
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation/independent-review-v1.json",
+      "sha256": "b02a824a2a1dceee4754986809931e1e85ed16e55bb31bbd55e626e059d96d52",
+      "bytes": 8226,
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation/base/apps/desktop/src-tauri/src/native_activity_github_publication_grant.rs",
+      "sha256": "0572fb92fbe2f08dae7384edefddbe964fdf8bdaf7f9db799efabd1085321b66",
+      "bytes": 23175,
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation/source-v1/apps/desktop/src-tauri/src/native_activity_github_publication_grant.rs",
+      "sha256": "835d446eedb75c8e18dc3928bb57c74947ca588357745de642c129b84823e801",
+      "bytes": 23450,
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation/base/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+      "sha256": "f83f438e68edd4325d542600bb4b3cfe330d6972d5c10aaf567c7b23e6d62bbd",
+      "bytes": 11176,
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation/source-v1/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+      "sha256": "d5b9e0d72803a4a8e401ce18d18551dc2ac2dba99481b38a763117dc91ac8369",
+      "bytes": 11181,
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation/support/apps/desktop/src-tauri/src/native_activity_github_publication_credential.rs",
+      "sha256": "a0609ba516436362625074053f400854e4a42768841d25c31bd9cb615dab25db",
+      "bytes": 15301,
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation/support/apps/desktop/src-tauri/src/native_activity_github_publication_workflow.rs",
+      "sha256": "8a2e6e1c6dcca1527820efe6f60779d75c1db1317a7e0964d4f83c76834765fb",
+      "bytes": 27333,
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation/support/apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+      "sha256": "9830ac9ff2ad8000fe6e6c2e8fddbf1fead20ac40751d2265345c5fccb0d7bd7",
+      "bytes": 18690,
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation/support/crates/orchestrator/src/external_connections_publication_setup.rs",
+      "sha256": "813e2da04ed5866abcf5ce507cb6caf5fa42eccedfc7634b2f0d44e96ff12a1d",
+      "bytes": 18570,
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation/support/crates/orchestrator/src/external_connections_publication_grant.rs",
+      "sha256": "a333d9d008a3f5486e9b3840abe0b9e65f03d9b7594896f44a8b22b07691bb12",
+      "bytes": 33238,
+      "mode": 448
+    }
+  ],
+  "staticChecks": [
+    {
+      "check": "Digest: target/completion174/fixture-isolation-runner/native174-isolation1-v1.mjs",
+      "passed": true
+    },
+    {
+      "check": "Digest: target/completion174/fixture-isolation-runner/configuration-v1.json",
+      "passed": true
+    },
+    {
+      "check": "Digest: target/completion174/runner/native174-v1.mjs",
+      "passed": true
+    },
+    {
+      "check": "Retained diff reconstructs exact candidate from original174 runner",
+      "passed": true
+    },
+    {
+      "check": "Disabled config and all three future package/review pins null",
+      "passed": true
+    },
+    {
+      "check": "Parser account function unchanged",
+      "passed": true
+    },
+    {
+      "check": "Command builder unchanged",
+      "passed": true
+    },
+    {
+      "check": "Dispatch and finalization tail unchanged except truthful limitation text",
+      "passed": true
+    },
+    {
+      "check": "Digest: docs/verification/product-completion-20261008/integrated-native-attempt174/source-before.json",
+      "passed": true
+    },
+    {
+      "check": "Digest: docs/verification/product-completion-20261008/integrated-native-attempt174/source-after.json",
+      "passed": true
+    },
+    {
+      "check": "Digest: docs/verification/product-completion-20261008/integrated-native-attempt174/result.json",
+      "passed": true
+    },
+    {
+      "check": "Digest: docs/verification/product-completion-20261008/integrated-native-attempt174/settlement.json",
+      "passed": true
+    },
+    {
+      "check": "Digest: docs/verification/product-completion-20261008/integrated-native-attempt174/plan.json",
+      "passed": true
+    },
+    {
+      "check": "Saved174 snapshots equal in all authenticated source/provenance components",
+      "passed": true
+    },
+    {
+      "check": "Exact failed174 source and2314 membership",
+      "passed": true
+    },
+    {
+      "check": "Original complete failed174 retained",
+      "passed": true
+    },
+    {
+      "check": "Actual failed outer and independent owner settlement",
+      "passed": true
+    },
+    {
+      "check": "Settlement binds exact source and original result",
+      "passed": true
+    },
+    {
+      "check": "Digest: docs/verification/product-completion-20261008/baseline-candidate172/desktop-case-outcomes.json",
+      "passed": true
+    },
+    {
+      "check": "Exact original1516 unique membership;15 selected in retained order",
+      "passed": true
+    },
+    {
+      "check": "All11 grant including2 nested and4 workflow",
+      "passed": true
+    },
+    {
+      "check": "Original174 selection and7 commands preserved",
+      "passed": true
+    },
+    {
+      "check": "Original command identity/terminal: format",
+      "passed": true
+    },
+    {
+      "check": "Original separate result equals final entry: format",
+      "passed": true
+    },
+    {
+      "check": "Digest: docs/verification/product-completion-20261008/integrated-native-attempt174/format.log",
+      "passed": true
+    },
+    {
+      "check": "Original retained log size: format",
+      "passed": true
+    },
+    {
+      "check": "Original command identity/terminal: clippy",
+      "passed": true
+    },
+    {
+      "check": "Original separate result equals final entry: clippy",
+      "passed": true
+    },
+    {
+      "check": "Digest: docs/verification/product-completion-20261008/integrated-native-attempt174/clippy.log",
+      "passed": true
+    },
+    {
+      "check": "Original retained log size: clippy",
+      "passed": true
+    },
+    {
+      "check": "Original command identity/terminal: minimum-rust",
+      "passed": true
+    },
+    {
+      "check": "Original separate result equals final entry: minimum-rust",
+      "passed": true
+    },
+    {
+      "check": "Digest: docs/verification/product-completion-20261008/integrated-native-attempt174/minimum-rust.log",
+      "passed": true
+    },
+    {
+      "check": "Original retained log size: minimum-rust",
+      "passed": true
+    },
+    {
+      "check": "Original command identity/terminal: case-01",
+      "passed": true
+    },
+    {
+      "check": "Original separate result equals final entry: case-01",
+      "passed": true
+    },
+    {
+      "check": "Digest: docs/verification/product-completion-20261008/integrated-native-attempt174/case-01.log",
+      "passed": true
+    },
+    {
+      "check": "Original retained log size: case-01",
+      "passed": true
+    },
+    {
+      "check": "Digest: docs/verification/product-completion-20261008/integrated-native-attempt174/case-01.accounting.json",
+      "passed": true
+    },
+    {
+      "check": "Saved explicit accounting and raw referenced status: case-01",
+      "passed": true
+    },
+    {
+      "check": "Original command identity/terminal: case-02",
+      "passed": true
+    },
+    {
+      "check": "Original separate result equals final entry: case-02",
+      "passed": true
+    },
+    {
+      "check": "Digest: docs/verification/product-completion-20261008/integrated-native-attempt174/case-02.log",
+      "passed": true
+    },
+    {
+      "check": "Original retained log size: case-02",
+      "passed": true
+    },
+    {
+      "check": "Digest: docs/verification/product-completion-20261008/integrated-native-attempt174/case-02.accounting.json",
+      "passed": true
+    },
+    {
+      "check": "Saved explicit accounting and raw referenced status: case-02",
+      "passed": true
+    },
+    {
+      "check": "Original command identity/terminal: case-03",
+      "passed": true
+    },
+    {
+      "check": "Original separate result equals final entry: case-03",
+      "passed": true
+    },
+    {
+      "check": "Digest: docs/verification/product-completion-20261008/integrated-native-attempt174/case-03.log",
+      "passed": true
+    },
+    {
+      "check": "Original retained log size: case-03",
+      "passed": true
+    },
+    {
+      "check": "Digest: docs/verification/product-completion-20261008/integrated-native-attempt174/case-03.accounting.json",
+      "passed": true
+    },
+    {
+      "check": "Saved explicit accounting and raw referenced status: case-03",
+      "passed": true
+    },
+    {
+      "check": "Original command identity/terminal: case-04",
+      "passed": true
+    },
+    {
+      "check": "Original separate result equals final entry: case-04",
+      "passed": true
+    },
+    {
+      "check": "Digest: docs/verification/product-completion-20261008/integrated-native-attempt174/case-04.log",
+      "passed": true
+    },
+    {
+      "check": "Original retained log size: case-04",
+      "passed": true
+    },
+    {
+      "check": "Digest: docs/verification/product-completion-20261008/integrated-native-attempt174/case-04.accounting.json",
+      "passed": true
+    },
+    {
+      "check": "Saved explicit accounting and raw referenced status: case-04",
+      "passed": true
+    },
+    {
+      "check": "Digest: target/completion174/fixture-isolation/manifest-v1.json",
+      "passed": true
+    },
+    {
+      "check": "Digest: target/completion174/fixture-isolation/fixture-isolation-v1.patch",
+      "passed": true
+    },
+    {
+      "check": "Digest: target/completion174/fixture-isolation/independent-review-v1.json",
+      "passed": true
+    },
+    {
+      "check": "Digest: target/completion174/fixture-isolation/base/apps/desktop/src-tauri/src/native_activity_github_publication_grant.rs",
+      "passed": true
+    },
+    {
+      "check": "Digest: target/completion174/fixture-isolation/source-v1/apps/desktop/src-tauri/src/native_activity_github_publication_grant.rs",
+      "passed": true
+    },
+    {
+      "check": "Exact reviewed delta anchored to saved174: apps/desktop/src-tauri/src/native_activity_github_publication_grant.rs",
+      "passed": true
+    },
+    {
+      "check": "Digest: target/completion174/fixture-isolation/base/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+      "passed": true
+    },
+    {
+      "check": "Digest: target/completion174/fixture-isolation/source-v1/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+      "passed": true
+    },
+    {
+      "check": "Exact reviewed delta anchored to saved174: apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+      "passed": true
+    },
+    {
+      "check": "Digest: target/completion174/fixture-isolation/support/apps/desktop/src-tauri/src/native_activity_github_publication_credential.rs",
+      "passed": true
+    },
+    {
+      "check": "Support bound to saved174: apps/desktop/src-tauri/src/native_activity_github_publication_credential.rs",
+      "passed": true
+    },
+    {
+      "check": "Digest: target/completion174/fixture-isolation/support/apps/desktop/src-tauri/src/native_activity_github_publication_workflow.rs",
+      "passed": true
+    },
+    {
+      "check": "Support bound to saved174: apps/desktop/src-tauri/src/native_activity_github_publication_workflow.rs",
+      "passed": true
+    },
+    {
+      "check": "Digest: target/completion174/fixture-isolation/support/apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+      "passed": true
+    },
+    {
+      "check": "Support bound to saved174: apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+      "passed": true
+    },
+    {
+      "check": "Digest: target/completion174/fixture-isolation/support/crates/orchestrator/src/external_connections_publication_setup.rs",
+      "passed": true
+    },
+    {
+      "check": "Support bound to saved174: crates/orchestrator/src/external_connections_publication_setup.rs",
+      "passed": true
+    },
+    {
+      "check": "Digest: target/completion174/fixture-isolation/support/crates/orchestrator/src/external_connections_publication_grant.rs",
+      "passed": true
+    },
+    {
+      "check": "Support bound to saved174: crates/orchestrator/src/external_connections_publication_grant.rs",
+      "passed": true
+    },
+    {
+      "check": "Source projection clean grant/addM, existing workflowM preserved",
+      "passed": true
+    },
+    {
+      "check": "Helper pinned to saved174 input: scripts/qualification-run.mjs",
+      "passed": true
+    },
+    {
+      "check": "Helper pinned to saved174 input: scripts/release-evidence.mjs",
+      "passed": true
+    },
+    {
+      "check": "Helper pinned to saved174 input: scripts/native.mjs",
+      "passed": true
+    },
+    {
+      "check": "Three checks plus15 exact serial cases; unchanged original deadlines",
+      "passed": true
+    },
+    {
+      "check": "Offline single-job lane required",
+      "passed": true
+    },
+    {
+      "check": "All172/173/174 fences checked preflight/output/dispatch",
+      "passed": true
+    },
+    {
+      "check": "Fresh exclusive output and retained activity fence",
+      "passed": true
+    },
+    {
+      "check": "Normal failed exact tests continue only after unchanged source; unknown outcomes stop",
+      "passed": true
+    },
+    {
+      "check": "Synchronous final publication before exit assignment and finally listener removal",
+      "passed": true
+    }
+  ],
+  "diffHunksVerified": 4,
+  "scope": {
+    "commands": 18,
+    "exactTests": 15,
+    "originalDesktopTotal": 1516,
+    "filteredPerCase": 1515,
+    "grantCases": 11,
+    "nestedGrantCases": 2,
+    "workflowCases": 4,
+    "changedSourceFiles": [
+      "apps/desktop/src-tauri/src/native_activity_github_publication_grant.rs",
+      "apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs"
+    ]
+  },
+  "acceptanceNotes": [
+    "Failed174 remains failed with its original seven outcomes and case03 failure; independently settled ownership only admits this new bounded validation.",
+    "Candidate source must equal saved174 inputs plus the two exact reviewed after-images, with grant clean-to-M and workflow existingM preserved. All other Git, dependencies and toolchain identities must match.",
+    "The account function and execution/finalization tail retain the previously reviewed174 behavior. No parser or runner was executed in this review.",
+    "Normal complete test failures may continue after a stable source capture; compiler, unknown, interrupted or accounting refusals stop. All raw outcomes remain retained.",
+    "Config stays disabled with three package/review pins null; activation must be a separately reviewed config using the frozen exact package and source review above."
+  ],
+  "limits": [
+    "No current root source read, source capture, compiler, formatter, test, parser/helper execution, process observation or host mutation performed.",
+    "No syntax result claimed by this reviewer; parent owns Node --check after source review.",
+    "No runtime or candidate acceptance. Actual outer exit, descendant settlement and explicit fence release remain lead-owned.",
+    "This review trusts the exact pinned saved174 settlement for prior process absence; it performs no new process probe.",
+    "The unrelated-preview interference mechanism is source-supported; the historical generic refusal does not establish the precise original lock holder."
+  ],
+  "qualificationAccepted": false
+}

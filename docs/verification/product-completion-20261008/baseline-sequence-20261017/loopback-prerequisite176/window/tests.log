@@ -1,0 +1,42 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-runner",
+    "--test",
+    "egress_canary",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.52s
+     Running tests/egress_canary.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/egress_canary-5da2cc83dc795436)
+
+running 2 tests
+test distinct_loopback_guard_requires_successful_positive_controls_before_route_denials ... 
+thread 'distinct_loopback_guard_requires_successful_positive_controls_before_route_denials' (5175449) panicked at crates/runner/tests/egress_canary.rs:217:5:
+status=ExitStatus(unix_wait_status(16640)) stderr=sandbox-exec: host must be * or localhost in network address
+
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test genuine_local_positive_controls_repeat_every_route_after_self_exec ... ok
+
+failures:
+
+failures:
+    distinct_loopback_guard_requires_successful_positive_controls_before_route_denials
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+error: test failed, to rerun pass `-p codeswitch-runner --test egress_canary`

@@ -1,0 +1,19 @@
+{
+  "full157Closed": false,
+  "soleNativeLane": false,
+  "priorChildrenSettled": false,
+  "noSourceIntegrationSince157": false,
+  "runtimeEnvironmentReviewed": false,
+  "binarySha256": null,
+  "helperSha256": null,
+  "environment": {
+    "PATH": null,
+    "CARGO_TARGET_DIR": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f",
+    "CARGO_NET_OFFLINE": "true",
+    "CARGO_BUILD_JOBS": "1",
+    "MACOSX_DEPLOYMENT_TARGET": "14.0",
+    "CODESWITCH_RUNNER_TEST_HELPER": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/aarch64-apple-darwin/debug/codeswitch-runner",
+    "CARGO_MANIFEST_DIR": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator",
+    "CARGO_MANIFEST_PATH": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/Cargo.toml"
+  }
+}

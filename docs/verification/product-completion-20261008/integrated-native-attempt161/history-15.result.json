@@ -1,0 +1,53 @@
+{
+  "name": "history-15",
+  "exactTest": "service::projects::tests::encrypted_reopen_preserves_catalog_and_saved_project_without_replaying_selection",
+  "crate": "codeswitch-orchestrator",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "service::projects::tests::encrypted_reopen_preserves_catalog_and_saved_project_without_replaying_selection",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--exact",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-16T11:48:58.282Z",
+  "finishedAt": "2026-10-16T11:49:01.143Z",
+  "durationMs": 2860,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logBytes": 1025,
+  "logSha256": "e4959202e4e099604a02f965113bd37fe852592583586f0189c8b9bd4c18cc27",
+  "nativeResults": {
+    "expected": "service::projects::tests::encrypted_reopen_preserves_catalog_and_saved_project_without_replaying_selection",
+    "announced": [
+      1
+    ],
+    "selected": [
+      "service::projects::tests::encrypted_reopen_preserves_catalog_and_saved_project_without_replaying_selection"
+    ],
+    "summaries": [
+      {
+        "outcome": "ok",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0,
+        "measured": 0,
+        "filtered": 2466,
+        "duration": "2.39s"
+      }
+    ],
+    "passed": true
+  },
+  "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+}

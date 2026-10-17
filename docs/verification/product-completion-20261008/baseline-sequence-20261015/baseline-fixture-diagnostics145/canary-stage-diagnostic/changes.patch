@@ -1,0 +1,78 @@
+diff --git a/crates/orchestrator/src/experiment_restricted_owner.rs b/crates/orchestrator/src/experiment_restricted_owner.rs
+--- a/crates/orchestrator/src/experiment_restricted_owner.rs
++++ b/crates/orchestrator/src/experiment_restricted_owner.rs
+@@ -616,28 +616,55 @@
+         let _diagnostic = tests::diagnostic_span("currentLive", false);
+         self.budget.remaining(&owner.stop).map_err(|_| invalid())?;
+         let scope = owner.store.evidence_read_budget(gate).map_err(storage)?;
+-        let (reserved, _) = owner
+-            .permit
+-            .validate_workspace_owner(owner.store, &owner.session)?;
++        let (reserved, _) = {
++            #[cfg(test)]
++            let _diagnostic = tests::diagnostic_span("sourcePermit", false);
++            owner
++                .permit
++                .validate_workspace_owner(owner.store, &owner.session)?
++        };
+         // Each current/protected history is authenticated once in dependency
+         // order. These stack values never survive a transport boundary.
+-        let workspace = super::super::read_history(owner.store, &reserved)?.ok_or_else(invalid)?;
+-        let configuration =
+-            configuration::read_live_configuration(owner.store, &reserved, &workspace)?
+-                .ok_or_else(invalid)?;
+-        config.check_live_source(owner, &configuration, &workspace)?;
+-        let source = execution_intent::read_live_history(
+-            owner.store,
+-            &reserved,
+-            &workspace,
+-            &configuration,
+-        )?
+-        .ok_or_else(invalid)?;
+-        intent.check_live_source(&source)?;
+-        let control = positive_control::read_live_history(owner.store, &reserved, &source)?
++        let workspace = {
++            #[cfg(test)]
++            let _diagnostic = tests::diagnostic_span("sourceWorkspace", false);
++            super::super::read_history(owner.store, &reserved)?.ok_or_else(invalid)?
++        };
++        let configuration = {
++            #[cfg(test)]
++            let _diagnostic = tests::diagnostic_span("sourceConfig", false);
++            let configuration =
++                configuration::read_live_configuration(owner.store, &reserved, &workspace)?
++                    .ok_or_else(invalid)?;
++            config.check_live_source(owner, &configuration, &workspace)?;
++            configuration
++        };
++        let source = {
++            #[cfg(test)]
++            let _diagnostic = tests::diagnostic_span("sourceIntent", false);
++            let source = execution_intent::read_live_history(
++                owner.store,
++                &reserved,
++                &workspace,
++                &configuration,
++            )?
+             .ok_or_else(invalid)?;
+-        positive.check_live_source(&control, &source)?;
+-        let selected = read_history_in(owner.store, &reserved, Some((&source, &control)))?;
++            intent.check_live_source(&source)?;
++            source
++        };
++        let control = {
++            #[cfg(test)]
++            let _diagnostic = tests::diagnostic_span("sourcePositive", false);
++            let control = positive_control::read_live_history(owner.store, &reserved, &source)?
++                .ok_or_else(invalid)?;
++            positive.check_live_source(&control, &source)?;
++            control
++        };
++        let selected = {
++            #[cfg(test)]
++            let _diagnostic = tests::diagnostic_span("sourceRestricted", false);
++            read_history_in(owner.store, &reserved, Some((&source, &control)))?
++        };
+         if Some(&source) != self.source.as_ref()
+             || Some(&control) != self.positive.as_ref()
+             || selected != self.committed

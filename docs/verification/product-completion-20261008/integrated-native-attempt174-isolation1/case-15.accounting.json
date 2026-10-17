@@ -1,0 +1,21 @@
+{
+  "complete": true,
+  "outcome": {
+    "name": "native_activity::github_publication_workflow::tests::replaced_original_resource_entry_never_publishes_or_retires_another_owner",
+    "status": "ok",
+    "startLine": 34,
+    "statusLine": 34
+  },
+  "summary": {
+    "line": 36,
+    "status": "ok",
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "measured": 0,
+    "filtered": 1515,
+    "duration": "0.06s"
+  },
+  "diagnostics": [],
+  "rawLogUnmodified": true
+}

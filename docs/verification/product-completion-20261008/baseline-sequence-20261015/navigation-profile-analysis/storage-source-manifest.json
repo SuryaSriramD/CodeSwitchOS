@@ -1,0 +1,90 @@
+{
+  "format": 1,
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "5dd31c5223accebb3c1b6e6adb3346607d811d0b26b8fbc81e29f32f785688f4",
+      "bytes": 2094
+    },
+    {
+      "path": "Progress.md",
+      "sha256": "c55ae92ad6977ecbff79f8e80e48411843c2eae78ec326ea57b02fb9ce74ac23",
+      "bytes": 945604
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/navigation-profile153/sample.txt",
+      "sha256": "cb1a2e99150f597033d9f987146ccadd4db31309b5e70ebd2c571232942afaa7",
+      "bytes": 17635151
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/navigation-profile153/test.log",
+      "sha256": "ed54c59ef62dedbd2eb88ae22e842cdf3f1b26d71216adf21672d136b260d420",
+      "bytes": 4053
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/navigation-profile153/result.json",
+      "sha256": "bf46a70ca5b7099b8df3f89bd1b305c33dbec17c595d29be6ec2bfda3bb1e4a9",
+      "bytes": 1217
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_namespace_census.rs",
+      "sha256": "fec1e696788609dd4988380c82d980cd301fa35c8cff82c9a8c6d606e76cd0a4",
+      "bytes": 19351
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_census_range.rs",
+      "sha256": "3f9a3fe64df08f28ae157b6b1bd42543d2278c7c960fee01804c374eadaf9355",
+      "bytes": 18067
+    },
+    {
+      "path": "crates/storage/src/execution_receipts.rs",
+      "sha256": "915c5fbca791f0561ae7f4300f6fbb4198756cc30351624921de0eeb700a2e84",
+      "bytes": 43097
+    },
+    {
+      "path": "crates/storage/src/inventory.rs",
+      "sha256": "5abab2feac24377dc310eb71fc99faa9b0ddba5295d45a0a3c3a75366e6dc3c1",
+      "bytes": 50101
+    },
+    {
+      "path": "crates/storage/src/namespace_current.rs",
+      "sha256": "d09f593c19bb8c2128aab437f527b2b91625165aef08d492b06de09232b12044",
+      "bytes": 35734
+    },
+    {
+      "path": "crates/storage/src/namespace_desktop_selection.rs",
+      "sha256": "170c9f559cec6a6207a2b5936f7ad8cfd300df992b7524749416d5814addada3",
+      "bytes": 9697
+    },
+    {
+      "path": "crates/storage/src/namespace_project_lifecycle.rs",
+      "sha256": "a5c43227611f965f431169145f445faa217cbb2b289169f45da47bdc21a8e8b6",
+      "bytes": 13230
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection.rs",
+      "sha256": "ae64bcd1f039d703cdf65f09bddf922350e6858a8ca1acb32c6a90b281650f9a",
+      "bytes": 25707
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "target/completion153/storage-profile-review/parse_sample.py",
+      "sha256": "7ff18824361dc16fc77cbfdeb5797822f61d6108fea7090682e8189f5f509908",
+      "bytes": 8938
+    },
+    {
+      "path": "target/completion153/storage-profile-review/counts.json",
+      "sha256": "489ec57070219f879ee14f585b010aaefcb37b2cfe50fc8268a01ad26e006264",
+      "bytes": 42891
+    },
+    {
+      "path": "target/completion153/storage-profile-review/analysis.json",
+      "sha256": "44c4ba161a8eee9e6f2554f6204e4e11ee3c44b4b7c202de985b5ec653f34708",
+      "bytes": 7306
+    }
+  ],
+  "noProductionEdits": true,
+  "noCargo": true,
+  "note": "Progress.md is mutable lead-owned context; all other files are exact evidence/source snapshot for this read-only audit."
+}

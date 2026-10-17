@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "at": "2026-10-17T09:12:19.073762+00:00",
+  "workItem": "BASE-03",
+  "package": 175,
+  "reviewedManifest": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion175/review-readiness/manifest-v2.json",
+    "sha256": "3ee9ec5457742860d253bf61418646b53bc8135db6bcd31e35f80ce04eb2b091"
+  },
+  "candidate": {
+    "path": "apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs",
+    "base": {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion175/review-readiness/base/apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs",
+      "sha256": "7b0bdd618888b8c7b8c6ddce1fe63cf86c7cc8ba441285f956553b8b154abc10",
+      "bytes": 19611,
+      "mode": 448
+    },
+    "after": {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion175/review-readiness/source-v2/apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs",
+      "sha256": "f6a4f0d224665579780639cfca3a412fdb59fb3be4a9907ad1e9bcdb864af936",
+      "bytes": 20360,
+      "mode": 448
+    }
+  },
+  "patchSha256": "48cbac6aa4ac97e22bb6d6ac982ef00b069f2ad5876a3a80d57cef943862861e",
+  "deltaSha256": "13372f219941fa60a867be9e6c184f5eeaf800254024889f27080afabf92e63a",
+  "reviewer": "startup_recovery",
+  "method": "Independent preserved-source reading and in-memory byte/hash/mode/strict patch checks only. No formatter/compiler/native/helper/parser execution.",
+  "verdict": "No remaining blocking source finding in v2; focused runtime acceptance pending.",
+  "resolvedFindings": [
+    {
+      "id": "R1",
+      "version": "v1",
+      "status": "resolved-in-v2",
+      "finding": "Successful while predicates may arrive after expiry and skip in-body deadline checks. V2 checks end after observer observation before runtime release and again after original-worker readiness."
+    }
+  ],
+  "checks": [
+    "Manifest and every referenced base/after/support/checkout/patch/validation/v1/delta pin match; byte counts and modes verified where declared.",
+    "Single changed file base matches original172 captured entry exactly.",
+    "Full patch forward and reverse reconstruction match every byte.",
+    "V1-to-v2 forward and reverse reconstruction match every byte.",
+    "All original test names unique and unchanged.",
+    "All bytes outside selected test are identical.",
+    "V2 differs from v1 only by two strict post-loop checks against original end.",
+    "Single original spawn; runtime held before spawn, observer handle-transfer observed, runtime released, then unchanged original Store-readiness loop.",
+    "Both successful-readiness boundaries check the same five-second deadline; all original duration expressions and ten-second completion helper remain identical.",
+    "Original runtime-held/Stop assertions retained and complete pending-view/result/no-write/one-task suffix identical."
+  ],
+  "checkCount": 10,
+  "originalTestCount": 11,
+  "originalTestNames": [
+    "exact_original_thread_is_retained_and_receipt_requires_join_and_publication_consumption",
+    "independent_stop_remains_available_with_runtime_store_and_activity_locks_held",
+    "stop_of_actual_store_blocked_original_prevents_metadata_write_without_replacement",
+    "queued_runtime_service_core_blob_and_lease_replacements_never_adopt_new_sources",
+    "lifecycle_and_capture_fences_reject_original_queued_metadata_writes",
+    "altered_original_request_and_poisoned_reply_never_release_retained_resources",
+    "reply_observer_contention_cannot_abort_original_metadata_execution",
+    "missing_task_with_any_surviving_custody_cannot_acknowledge_as_absent",
+    "original_tls_cleanup_keeps_status_list_stop_responsive_and_blocks_retirement",
+    "panic_payload_cleanup_holds_original_without_holding_reply_or_stop_locks",
+    "joined_result_survives_activity_contention_and_exact_resources_are_required_for_ack"
+  ],
+  "sourceReasoning": [
+    "Production spawn269\u2013335 does not acquire runtime and retains original/observer handles before releasing them; the new fixture runtime guard cannot deadlock that setup.",
+    "perform352\u2013376 acquires runtime before reply slot. join_original410\u2013424 takes the native handle, sets joining and releases the slot before native join. Seeing joining && handle.is_none() while holding the slot therefore establishes observer startup completion while original is still excluded by runtime.",
+    "The observer can retake slot only after original join returns (426\u2013433). After runtime release, original slot contention plus the preserved runtime-held assertion identifies original-worker readiness; this fixture has no concurrent status reader before readiness.",
+    "The patch adds stronger deadline assertions. The selected body is changed; all original assertions remain. Manifest wording about no assertion changes should be read as no removal/weakening, not absence of newly added checks."
+  ],
+  "limitations": [
+    "Original172 exact refusal/lock-holder event is not proven; this review validates the source-supported fixture correction only.",
+    "Formatting, compilation and runtime responsiveness remain unverified.",
+    "Root source/Progress/Git unchanged by reviewer. Original172 remains frozen; integration/validation only173 then174 then175 after each required settlement and acceptance."
+  ]
+}

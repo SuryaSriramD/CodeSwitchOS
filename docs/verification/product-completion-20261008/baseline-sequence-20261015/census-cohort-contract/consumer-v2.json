@@ -1,0 +1,127 @@
+{
+  "basis": {
+    "physicalSelectionIndependence": "execution_receipts_namespace_census.rs:304\u2013408 physical(c,key,cut,table,row,charge) receives no selected/bootstrap key and returns authenticated (primary,command). Current Scan::advance then mixes that tuple into its own selected-key-bound chain. The eight physical tables and all inventory/original/companion/content checks must remain.",
+    "profile": "target/completion153/project-profile-review/interpretation.json",
+    "profileSha256": "f75cf39bf39b1a8a4cc09415d321ef123b29d9eebed2ec3d03944ea5760e3895"
+  },
+  "closedConsumerSets": [
+    {
+      "consumer": "Project selection phase1",
+      "maximumKeys": 2,
+      "rule": "Capture all candidate bindings, exact selected/bootstrap keys, protected RangeCut, physical maxima and Store stamp in the same original transaction. Complete both before filesystem/path resolution.",
+      "set": "Exactly DesktopActiveProject + DesktopProjectCatalog",
+      "source": "namespace_desktop_selection.rs:37\u201379; projects_selection.rs:181\u2013207"
+    },
+    {
+      "consumer": "Project selection phase2",
+      "maximumKeys": 4,
+      "rule": "Derive/deduplicate exact typed keys after the original phase1 read and resolver. Register/Select have <=2 archives + <=2 lifecycle keys. Remove requires removed!=active and sets destination=active, giving1 archive +2 lifecycle keys, not5. Validate this closed relationship; do not accept an arbitrary vector of caller-selected keys.",
+      "set": "DesktopProjectArchive for active/destination plus ProjectLifecycle for authenticated Resolved::projects(request)",
+      "source": "projects_selection.rs:25\u201334,338\u2013468; namespace_desktop_selection.rs:82\u2013142"
+    },
+    {
+      "consumer": "Provider/admission refresh pair",
+      "maximumKeys": 2,
+      "rule": "One original pair owner with both candidates captured on one cut. Missing provider/admission remains unavailable/None according to the existing domain contract; no default or lifecycle-style absence authority. Existing individual public inspection paths remain unchanged.",
+      "set": "Exactly ProviderConnections + Admission",
+      "source": "tests/admission/census_allowance.rs:172 onward; namespace_current.rs:335\u2013467"
+    }
+  ],
+  "completionPublicationHazards": [
+    "Do not publish any member positive/absence cache proof until every member has completed both original and physical coverage and revalidated exact candidate/absence under the same cut. A late member failure cannot leave an earlier member newly qualified by this failed cohort.",
+    "Current Cache::make_room can evict a just-inserted cohort target. Reserve/protect every to-be-published lifecycle/pair key and stage all mutations before an atomic cache publication; failure leaves all new members unpublished. Archive/active/catalogue cohort metadata need not be inserted into general current cache.",
+    "Preserve the lifecycle-specific absent bootstrap mapping and zero namespace_writes condition; do not copy it to general missing provider/admission keys. Lifecycle Active0 is a scoped complete-absence observation, not project existence or permission.",
+    "At actual Immediate publication retain require_native_desktop_selection_in, exact lifecycle-set equality, fresh candidate reads, state Active, new destination proven_absent, Core recipe guards and original Stop/deadline. execution_receipts_desktop_selection.rs:555\u2013609 already performs these checks; no hidden recensus or initializer is permitted.",
+    "Freeze member order and bound before pages; duplicate keys, selector replacement, wrong project, missing/extra member, altered bootstrap and phase changes must reject. The retained member hash chains remain distinct even when an actual physical tuple is shared.",
+    "Progress must state actual pages versus member coverage truthfully. Existing original_records/physical_rows counts currently sum independent scans; batch fanout changes that interpretation. Preserve completion/refusal meaning and update effort-bound tests without inferring completion from a row count."
+  ],
+  "integrationAndCustody": [
+    "The later phase must start a fresh cohort from the beginning at the unchanged original Store stamp/cut. Do not append lifecycle keys to a physical scan already in progress or reuse phase1 completed proof as lifecycle/absence proof. The unchanged completed phase1 owner still authenticates the active/catalogue source at final publication.",
+    "Retain native Store archive_instance and actual dispatch guard ownership at capture, every page and final read; check stamp before/after each transaction. Any same-Store or external write, owner mismatch, candidate drift or page/budget error stickily invalidates the original cohort. It cannot resume/rebudget/recapture after failure.",
+    "Upper selection retains exact original session instance/generation/Core revision, Stop Arc and absolute selection deadline around each actual cohort page and commit. After genuine completed lifecycle cache publication, retain existing lifecycle prepare/finish calls, which create and consume actual ready owners through the existing same-Store candidate/cache path. No lifecycle token fabrication or reset of the earlier selection deadline.",
+    "No Store lock, SQL transaction or evidence tuple survives a page. The retained native owner contains only bounded phase/cursor/candidate/hash state. A restart or saved progress cannot reconstruct it.",
+    "Keep exact original-first project receipt recovery separate and unchanged. New currentness owner must never turn replayed history into a dispatch/writer grant."
+  ],
+  "kind": "read-only-closed-cohort-consumer-feasibility",
+  "lifecycleAdoption": {
+    "cacheAtomicity": "Preflight/stage all cache changes while reserving/protecting every lifecycle target to be inserted, then publish together only after all cohort members and final exact reads pass. If capacity/stamp/candidate/budget/guard checks fail, publish none and retain sticky original failure. A bounded staged-cache swap or equivalently all-fallible-work-before-insertion approach must not leak partial members on Err.",
+    "deadline": "The cohort phase stays inside the original NativeProjectSelection absolute deadline and same Stop Arc. Its creation cannot start a new cohort clock or rearm the original. Existing standalone lifecycle constructor behavior stays unchanged; original earlier selection deadline remains the enclosing bound.",
+    "mechanism": "Phase2 completes exact archive+lifecycle cohort, then atomically publishes only the lifecycle target current/absence proofs on that exact Store/cut. Archive completion remains retained in actual desktop owner. Existing upper prepare_project_lifecycle_inspection_with_dispatch creates genuine ready lower owners through its existing fresh candidate+cache match, followed by unchanged finish/consume and Core/Stop checks.",
+    "notPermitted": "Do not fabricate/import/deserialize an old ProjectLifecycleInspection or lower NativeProjectLifecycleInspection. Do not export a completion token, broaden lifecycle absent rules, seed other cache keys, or bypass existing require_native_project_lifecycle_in at the Immediate publication.",
+    "pageChecks": "Existing upper selection Core and original Stop/deadline checks bracket each actual cohort page/transaction/fanout. Existing lifecycle prepare/finish Core and negative-control checks remain; ready owners have no artificial scan pages."
+  },
+  "limits": [
+    "The retained sample locates a material candidate but does not establish elapsed savings or sufficient headroom.",
+    "This variant intentionally does not share original-page proof reads; sharing those would be a separately reviewed change.",
+    "Two project physical passes instead of six and one provider/admission pass instead of two are design consequences only for these fixed cold sets, not benchmark results.",
+    "No source edits, Cargo or live probes were performed.",
+    "Low-level cohort/cache exact APIs are coordinated with Storage separately; implementation is pending Git contract review and lead authorization."
+  ],
+  "minimalMaterialVariant": [
+    "Use one new non-Clone/non-Serde retained cohort that owns all members from its original capture. Keep the existing per-member original-page reader/authentication/related routing/order chain untouched; complete each member original cursor before entering one shared physical-row phase.",
+    "Within each real Deferred transaction, authenticate exactly one physical row once, then update every frozen member chain with the exact existing native-namespace-survivor hash input. Do not carry the authenticated row tuple beyond that call. No cache of row proofs, arbitrary callback or imported proof from a separately prepared owner.",
+    "Keep all selected-write sequence/revision checks, bootstrap/related-write counters and original hash construction for each member. Candidate reauthentication and latest==candidate and zero routed writes for absence remain per member.",
+    "Use one existing aggregate byte/time/evidence budget for the whole page, including bounded per-member fanout and serialization, with final interruption check after all members. Do not reset budget per key or multiply deadlines. Keep one bounded physical row per call, not an implicit entire scan."
+  ],
+  "necessaryRegressions": [
+    "Independent scans versus closed cohort yield exact per-key cut, latest binding, namespace-write count and chain digest on complete native fixtures, including selected/bootstrap/related writes and absent lifecycle.",
+    "Instrumentation proves one physical authentication per actual row per cohort, but repeated new owners/calls reauthenticate; post-capture source writes, corrupt survivors/originals, wrong Store/Core/guard, Stop and deadline remain refusals.",
+    "Failure in later member routing/candidate/final budget leaves all new cohort completion/cache publication unavailable; aggregate per-page byte/time/evidence budget and terminal charge are exercised without deadline relaxation.",
+    "Remove, Register, Select, missing candidate, shared/deduplicated project IDs, full cache with protected cohort entries, and wrong/extra lifecycle sets preserve the existing publisher oracles.",
+    "Unchanged original20s navigation and3s source-control cases plus storage proof/census families must run after source review. A sampled workload proportion or fewer logical pages cannot close the acceptance gate."
+  ],
+  "schema": 1,
+  "sourceManifest": [
+    {
+      "path": "crates/storage/src/execution_receipts_namespace_census.rs",
+      "sha256": "fec1e696788609dd4988380c82d980cd301fa35c8cff82c9a8c6d606e76cd0a4"
+    },
+    {
+      "path": "crates/storage/src/namespace_initialization.rs",
+      "sha256": "e598c118a0ff3ed6cb8c5be6faaa6e209dde2a29fef41900996925898ac4910b"
+    },
+    {
+      "path": "crates/storage/src/namespace_current.rs",
+      "sha256": "d09f593c19bb8c2128aab437f527b2b91625165aef08d492b06de09232b12044"
+    },
+    {
+      "path": "crates/storage/src/namespace_desktop_selection.rs",
+      "sha256": "170c9f559cec6a6207a2b5936f7ad8cfd300df992b7524749416d5814addada3"
+    },
+    {
+      "path": "crates/storage/src/namespace_project_lifecycle.rs",
+      "sha256": "a5c43227611f965f431169145f445faa217cbb2b289169f45da47bdc21a8e8b6"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+      "sha256": "ca46df5b0533262da69a73510baeccfa266fb1036872a9283dfa1ca2828c12f9"
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection.rs",
+      "sha256": "ae64bcd1f039d703cdf65f09bddf922350e6858a8ca1acb32c6a90b281650f9a"
+    },
+    {
+      "path": "crates/orchestrator/src/project_lifecycle_current.rs",
+      "sha256": "d386e0b0aeb76dce827b4a7a8b5dfadf9d068d16d8b1134ae61f4d83c276a30e"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/census_allowance.rs",
+      "sha256": "44702ca2ab6a0d790639e76bae7f79f151091cde46e64a7144613b0783a05d3e"
+    }
+  ],
+  "status": "Design only. No implementation or activation. Parent lead selects scope.",
+  "supersedes": {
+    "path": "target/completion153/project-profile-review/cohort-consumer-design.json",
+    "reason": "Lead-selected minimal typed phase2 target and genuine lifecycle cache adoption; original retained unchanged.",
+    "sha256": "582bf14540342e21720d8493992bb63b0917845900c5019e9ad7ca029c8a2a29"
+  },
+  "typedPhase2Interface": {
+    "common": "Actual unchanged completed phase1 owner supplies authenticated active/catalogue heads under one Deferred transaction. Target is frozen only once; reject nil IDs, old Store/cut/stamp, incomplete or interrupted phase1 and repeated phase2 preparation. This is metadata inspection only.",
+    "destination": "Derive active ID from the exact authenticated active head. Set destination to supplied nonnil project; archives and lifecycles both use deduplicated {active if any, destination}, <=2 each. Register/new destinations remain possible; their absent lifecycle is proven by full original+physical scans and actual publication keeps its new-destination absence requirement.",
+    "membershipCaution": "execution_receipts_desktop_selection::catalog_projects at lines48\u201370 returns union(projects,removedProjects). It must NOT be used alone to authorize Remove membership. Check current projects map after the existing authenticated catalogue shape/ownership/currentness checks.",
+    "method": "prepare_native_desktop_selection_targets_with_dispatch(&self, gate: &DispatchGuard, owner: &mut NativeDesktopSelectionInspection, target: NativeDesktopSelectionTarget) -> Result<()>",
+    "proposedRust": "pub enum NativeDesktopSelectionTarget { Destination { project: Uuid }, Remove { project: Uuid } }",
+    "remove": "Supplied project means removed project only. Require authenticated active head with a valid active ID, removed nonnil and != active, and removed membership in authenticated catalog.value.projects. Derive destination=active internally, so no caller-supplied alternate destination. Archives={active}; lifecycles={active,removed}; exactly3 keys.",
+    "upperCallsite": "Match the retained request operation: Remove selects Remove{project:project_id}; Register/Select selects Destination{project:resolved.destination.id}. Keep Resolved::projects and actual publisher lifecycle-set equality checks as independent guards. Do not accept arbitrary Vec<Uuid>/Vec<NativeNamespaceSelection> on this public boundary."
+  }
+}

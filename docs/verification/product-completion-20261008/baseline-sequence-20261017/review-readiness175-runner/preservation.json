@@ -1,0 +1,64 @@
+{
+  "at": "2026-10-17T10:31:02.797826+00:00",
+  "workItem": "BASE-03",
+  "kind": "Exact disabled runner preparation preservation",
+  "files": [
+    {
+      "source": "target/completion175/runner/configuration-v1.json",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175-runner/configuration-v1.json",
+      "bytes": 1321,
+      "mode": 448,
+      "sha256": "bc33abe0f4ae03dded130b1619e672fb81cd6553e22beffcebd81587b7bdd915"
+    },
+    {
+      "source": "target/completion175/runner/independent-review-v2.json",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175-runner/independent-review-v2.json",
+      "bytes": 3528,
+      "mode": 448,
+      "sha256": "efa3ba773edb6c4895588bffcde560c4f9e2a6e33ece609ccdbaa7110d17b4f1"
+    },
+    {
+      "source": "target/completion175/runner/native175-v1.mjs",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175-runner/native175-v1.mjs",
+      "bytes": 22314,
+      "mode": 448,
+      "sha256": "7eccf1c07e1d2dc870ef3879b02f4ea98bc6f671fa740e992829efd7683c4504"
+    },
+    {
+      "source": "target/completion175/runner/native175-v2.mjs",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175-runner/native175-v2.mjs",
+      "bytes": 22314,
+      "mode": 448,
+      "sha256": "ef7efc73cd9210e6c9941a65d3c3adb69c8eb36ddded6598bc3fd4e6b4e4654d"
+    },
+    {
+      "source": "target/completion175/runner/source-validation-v1.json",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175-runner/source-validation-v1.json",
+      "bytes": 7385,
+      "mode": 448,
+      "sha256": "65bfa356f862410736102e01b92c51accd55354e7638d226e3120d1b7fbd76de"
+    },
+    {
+      "source": "target/completion175/runner/source-validation-v2.json",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175-runner/source-validation-v2.json",
+      "bytes": 8573,
+      "mode": 448,
+      "sha256": "3fba5a6dee9439e0f79bc253b21fd06e2f0452065fc99d4735b939987b6f421b"
+    },
+    {
+      "source": "target/completion175/runner/syntax-v1.json",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175-runner/syntax-v1.json",
+      "bytes": 342,
+      "mode": 448,
+      "sha256": "7652af9397adc3a41e011a4fe3efa06c8e457b6ff64c43555ac2c7abe4503544"
+    }
+  ],
+  "originalsUnchanged": true,
+  "copiesBytesAndModesVerified": true,
+  "launchEnabled": false,
+  "limitations": [
+    "Only named regular preparation payloads preserved; generated AppleDouble, timestamps and xattrs excluded.",
+    "Syntax/source review is not runner/test execution or future acceptance.",
+    "Unknown future predecessor pins remain null; parent must review actual activation evidence after preceding acceptance."
+  ]
+}

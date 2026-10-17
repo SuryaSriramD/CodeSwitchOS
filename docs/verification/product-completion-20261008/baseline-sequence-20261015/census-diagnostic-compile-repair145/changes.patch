@@ -1,0 +1,30 @@
+--- a/crates/orchestrator/src/artifact_consumption_census_diagnostic.rs
++++ b/crates/orchestrator/src/artifact_consumption_census_diagnostic.rs
+@@ -22,7 +22,7 @@
+ }
+ 
+ fn digest(text: &str) -> String {
+-    hex::encode(Sha256::digest(text.as_bytes()))
++    format!("{:x}", Sha256::digest(text.as_bytes()))
+ }
+ fn class(text: &str) -> &'static str {
+     if text.starts_with("artifact.dependency.v1.") {
+@@ -97,7 +97,17 @@
+ 
+ fn read(database: &Path, before: &NativeNamespaceCurrentProgress) -> rusqlite::Result<Value> {
+     let mut c = Connection::open_with_flags(database, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+-    c.pragma_update(None, "key", format!("x'{}'", hex::encode(super::KEY)))?;
++    c.pragma_update(
++        None,
++        "key",
++        format!(
++            "x'{}'",
++            super::KEY
++                .iter()
++                .map(|byte| format!("{byte:02x}"))
++                .collect::<String>()
++        ),
++    )?;
+     c.busy_timeout(std::time::Duration::from_millis(250))?;
+     let tx = c.transaction()?;
+     let originals: u64 = tx.query_row(

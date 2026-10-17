@@ -1,0 +1,113 @@
+{
+  "kind": "Independent final browser timeout overlay review",
+  "date": "2026-10-16",
+  "workItem": "BASE-03",
+  "status": "no remaining blocking finding in bounded v3 recovery increment",
+  "package": {
+    "manifest": {
+      "path": "target/completion162/browser-timeout/manifest-v3.json",
+      "bytes": 4957,
+      "sha256": "63dc728afccdd3bd7aac8b68acd374e00966850ceaccc9a782f315785fdfbc2b"
+    },
+    "patch": {
+      "path": "target/completion162/browser-timeout/browser-timeout-v3.patch",
+      "bytes": 67491,
+      "sha256": "e5bd9cebecf639c9d9309e4846312475893e1fac516d121c4f7bcf6aa65abb9d"
+    },
+    "design": {
+      "path": "target/completion162/browser-timeout/design-v3.json",
+      "bytes": 6580,
+      "sha256": "e9817d6ee04e34db2bf4b04231eb37c3805690d38cbcf03551b99acf451e0224"
+    },
+    "v2ToV3Delta": {
+      "path": "target/completion162/browser-timeout/v2-to-v3.diff",
+      "bytes": 1426,
+      "sha256": "101ecdcef46dbc185aec9b3a5d3039c30f910eb5f2a307c3322b2fb835969549"
+    }
+  },
+  "findingsResolved": [
+    {
+      "id": "SCENARIO-R1",
+      "resolution": "checkpointBeforeCleanup evaluates all already decidable scenario/page/request failure predicates before ordinary cleanup. The production helper is tested with a failed initial scenario and permanently pending closer; durable checkpoint precedes close. Final acceptance predicate remains exact."
+    },
+    {
+      "id": "OWNER-R1",
+      "resolution": "Owner interrupted flag is sticky before child close and included in incomplete evidence. Clean finalizing child exit cannot downgrade prior interruption to ordinary failure. Missing, noninteger and negative child exits remain uncertain."
+    },
+    {
+      "id": "OWNER-R2",
+      "resolution": "Late acquisitions remain owned and open before post-checkpoint cleanup begins. Once cleaning is true, late resources use the same memoized close; a pending-checkpoint/late-acquisition test verifies ordering."
+    },
+    {
+      "id": "FINAL-R1",
+      "resolution": "Browser qualification now fences every outcome outside known numeric0/1, plus signal, spawn error and processOutcomeUnknown. Thus late default owner termination and abnormal numeric lifecycle exits cannot admit another suite. Injected143/2/null/undefined/negative/unknown cases are retained; ordinary settled1 still fails while allowing independent suites."
+    }
+  ],
+  "reviewedInvariants": [
+    "One monotonic180000ms acceptance clock remains at the original pre-source-capture boundary. run checks expiry before operation dispatch and after successful resolution; delayed timer callbacks cannot admit late stage success. finish ends acceptance without reopening it.",
+    "Startup awaits, optimizer scan/processing, local fetch with signal/body completion, subsequent page operations and each scenario entry are guarded. Already-dispatched evaluate/route callbacks remain original work, not proven cancelled by a Promise race. Their original promise and resource ownership remains tracked.",
+    "All12 evaluate callbacks,4 waitForFunction arguments, navigation/launch/server arguments, pinned extraction and final Boolean pass predicate are byte-identical to original. Fresh per-run Vite cache and real optimizer promises are retained.",
+    "Failure checkpoint has its own exclusive fsynced file. The bounded checkpoint attempt precedes ordinary cleanup; pending/rejected writes remain explicit, and final report is a separate file. Deadline reason is sticky across the checkpoint/finalization path.",
+    "Resource acquisition entries survive timeout and are closed at most once through memoized cleanup. Pending original operations and pending/rejected closer states cannot yield successful acceptance.",
+    "The external owner retains one exact ChildProcess until close. It uses bounded IPC abort then TERM/KILL on that handle only; signal acceptance never proves settlement. It never unrefs/replaces a still-owned child.",
+    "Reserved70, any unknown browser status, direct signal and spawn/process uncertainty block subsequent qualification suites. Missing cleanup or final evidence remains incomplete.",
+    "Child close and library cleanup acknowledgment are distinguished from OS descendant census. Actual outer terminal completion is required before accepting owner/report files; a file appearing with passed:true is not terminal acceptance."
+  ],
+  "validation": {
+    "staticChecks": {
+      "path": "target/completion162/browser-timeout-review/static-checks-v3.json",
+      "bytes": 3305,
+      "sha256": "ec20d8a767bfcbe869fe14473fab0379a25529cc841427efc1ca2b6677ecd875"
+    },
+    "patchAndReadback": {
+      "path": "target/completion162/browser-timeout-review/patch-and-readback-v3.json",
+      "bytes": 5507,
+      "sha256": "3fc5d8d8a8b9076efd964cc14ef5919d1453094417c26571f4826405566dabaf"
+    },
+    "commandRecords": {
+      "path": "target/completion162/browser-timeout-review/independent-v3-results.json",
+      "bytes": 2128,
+      "sha256": "c842531464ba26da6322b8af1cde4e84bf92e2b2496d93617ee19be447e3f062"
+    },
+    "helperLog": {
+      "path": "target/completion162/browser-timeout-review/independent-v3-5.log",
+      "bytes": 3643,
+      "sha256": "7c2af745e812fd6381c01fceffc811c0e7ea4256ad6adfeb7dc87b44d9881c8e"
+    },
+    "syntaxChecks": 4,
+    "syntaxPassed": 4,
+    "isolatedTests": 36,
+    "passed": 36,
+    "failed": 0,
+    "skipped": 0,
+    "elapsedTestMs": 506.929375,
+    "actualExecutionScope": "Dependency-free fake-timer/fake-child recovery tests plus existing qualification unit tests in temporary directories. The latter launches one tiny Node stdout/stderr exit3 child and attempts one deliberately absent executable. No browser/Vite/native/compiler/source snapshot/provider/installed test launched."
+  },
+  "pnpmSource": {
+    "path": "/opt/homebrew/lib/node_modules/pnpm/dist/pnpm.mjs",
+    "sha256": "43695da62d5a62e0550977425ed39507f68d6f6c3390079ae8a33557f3dec989",
+    "verified": "Installed source32031-32042 forwards numeric child lifecycle code as errno;314963 uses numeric errno in final exit. Signal branch explicitly re-signals pnpm. Current numeric70 propagation is source-supported; no pnpm execution was required."
+  },
+  "preservedReviewHistory": [
+    {
+      "path": "target/completion162/browser-timeout-review/review-v2.json",
+      "bytes": 3668,
+      "sha256": "5d581adf16706575d49bb55864d156636a042d936f7281901cc5207e7afcfc16"
+    },
+    {
+      "path": "target/completion162/browser-timeout-review/intermediate-attempt.json",
+      "bytes": 796,
+      "sha256": "2aa2162b7d717f9eea113642172606b8083b87fe10bc54b2717157b695ec9b39"
+    }
+  ],
+  "remainingLimits": [
+    "No root source integration, browser scenario pass, cold-optimizer performance repair, full packaging qualification, native qualification or installed acceptance claimed.",
+    "Original browser160 failure remains failed/incomplete with unknown optimizer-delay cause. This change repairs timeout/recovery evidence only.",
+    "Synchronous JavaScript/native work and an unresponsive filesystem cannot be preempted by an in-process race. External stop requests can still leave unresolved owners, which remain fenced until lead settlement.",
+    "Actual independent OS descendant settlement is not provided by a library cleanup acknowledgment or direct-child exit. Forced/pending/missing cleanup requires separate lead evidence.",
+    "Final report/owner files can precede actual wrapper termination; later observed signals/interruption override preliminary passed file contents.",
+    "Copied new files show100755 while patch declares100644 in author reverse-check warnings. Content is exact; lead must preserve/record actual source modes at integration.",
+    "One intermediate reviewer reproduction ran against author-changing unpinned v2 and failed its expected-old-bug assertion after the fix landed. It is preserved, not counted as validation."
+  ],
+  "nextRequired": "After native162 actual terminal/source acceptance and separate owner settlement, lead may integrate only the exact seven-file v3 patch, record it in Progress.md and run affected packaging checks and one fresh cold browser attempt in the sole heavy lane. Keep all original failures and later phases queued."
+}

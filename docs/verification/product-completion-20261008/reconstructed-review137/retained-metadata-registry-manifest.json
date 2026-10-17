@@ -1,0 +1,62 @@
+{
+  "baseRevision": "7a675ffb",
+  "sourceFiles": [
+    {
+      "path": "apps/desktop/src-tauri/src/ide_review_enqueue.rs",
+      "beforeSha256": null,
+      "afterSha256": "e090f01912c00fcd75b48387b5a88bb816c70d48149090d961869f5c80a2cf5b"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/ide_review_enqueue_tests.rs",
+      "beforeSha256": null,
+      "afterSha256": "a87e6fcefc64486b3114788ba1f91110e368812deb530effdcbe0ea76ac78309"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/ide_service_owner.rs",
+      "beforeSha256": "6223949fba43f9134fc4d7e9272a446201275a9539b42b4323f01e367a9309b4",
+      "afterSha256": "1a249904be4c8ad3736545952bb5f1842ed6fa1502cb19b65293cab781c3a602"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/ide_services.rs",
+      "beforeSha256": "37e844d63a0d59de6606b6c25eb0d1b78c773cea5a4299e6c0671fb2df20cf8a",
+      "afterSha256": "81b2dd2dd2483cf6cc23bdeb94677647ed5844af821b1d60f658e705b54f498b"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/ide_task_evidence.rs",
+      "beforeSha256": "3aeb8f8b2b5c45c9f52c07a9e4943eb07a202ec41fb9d8279e45cea225663da1",
+      "afterSha256": "bf8f05042ae4b9660e027bb92c9c55fdaeb0422d3a746e08e1cc94a769442d8c"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/ide_terminal_evidence.rs",
+      "beforeSha256": "8394b29ccb9bf16685810eef723114110f92d77972f70911db316a2589e4d93e",
+      "afterSha256": "e42916a78a03d0b215d397502615830f1a7c50b7dd189cf2e8b45b96b71653b5"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/ide_workspace.rs",
+      "beforeSha256": "82cfd4af9886eb93ccebac30d64b32ac1b03ca6074842b21d40b51b4e0f5da5e",
+      "afterSha256": "72819d496e54c4f4776237d00a2b38333a5c8c1b330b6b324997c44a8d5a8c5f"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lib.rs",
+      "beforeSha256": "ad5b39eef895afd35d5ac2782e1ee75b7f3f3b3ffd4e90b314bd4a5812e011ff",
+      "afterSha256": "6831d94c50ccf721b03a7801a51bdb71a41064106181c30dba6c25bff599333c"
+    },
+    {
+      "path": "crates/orchestrator/src/native_process_evidence.rs",
+      "beforeSha256": "765d7a12aa3f6d9c9a324e432d132f335d2a147a83329c49826261b43dc45971",
+      "afterSha256": "54f9923a3a1d390070adac501bd10eeb46d88141db9ca39f80cb4c049a6a0266"
+    },
+    {
+      "path": "crates/orchestrator/src/native_process_evidence_tests.rs",
+      "beforeSha256": "1991685e99e6def0e82c0f1a3cc1c34ea9f0e95b35bcd16584c96ded3544ef8b",
+      "afterSha256": "e3c94c4435d712c85f2f2acefaf2434644c9d277aba6d960d74ac48ad31f5214"
+    }
+  ],
+  "patchSha256": "3f8b2ae0ff9d16657b6841c10d066f42332d9323b18ca14144ad4e2554ce6ba6",
+  "validation": {
+    "rustfmt": "passed",
+    "cargo": "not run; parent owns Cargo",
+    "tests": "written; not run"
+  },
+  "activation": "No provider/reviewer inference, migration, automatic promotion or process settlement added."
+}

@@ -1,0 +1,44 @@
+{
+  "id": "startup-stop",
+  "name": "ordinary_history::append::send_origin::startup::tests::responses_tests::original_stop_closes_retained_local_tls_and_foreign_control_cannot_substitute",
+  "externalCeilingMs": 600000,
+  "startedAt": "2026-10-16T07:59:38.485Z",
+  "finishedAt": "2026-10-16T07:59:47.746Z",
+  "exitCode": 0,
+  "signal": null,
+  "directChildClosed": true,
+  "pid": 12516,
+  "timedOut": false,
+  "parentInterrupted": false,
+  "spawnError": null,
+  "childEvidenceError": null,
+  "signalAttempts": [],
+  "durationMs": 8702,
+  "processGroup": {
+    "state": "absent"
+  },
+  "status": "passed",
+  "completeExact": true,
+  "summaries": [
+    {
+      "result": "ok",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0
+    }
+  ],
+  "primarySummary": {
+    "result": "ok",
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0
+  },
+  "zeroTestSummaries": 0,
+  "exactNamedCaseSeen": true,
+  "logSha256": "6e837415c15ce2a62721e6659e64d2c9c0f4eed5600380689542b16b8a3aedf6",
+  "logBytes": 3230,
+  "logFinal": false,
+  "logDigestMeaning": "Observed bytes at direct-child return; separately grouped child/descriptor settlement is lead-owned.",
+  "descendantsSettled": "not-established-by-this-runner",
+  "furtherCase": "No automatic continuation; root must verify prior owned-child settlement before invoking another case."
+}

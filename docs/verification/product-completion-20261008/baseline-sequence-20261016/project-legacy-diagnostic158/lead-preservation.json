@@ -1,0 +1,16 @@
+{
+  "createdAt": "2026-10-16T07:15:13.841531+00:00",
+  "files": [
+    {
+      "file": "attribution.json",
+      "sha256": "21b26e6a8ca60eb977bc572405fbd0a5cd4c153de3faa6c62ed6bcbf215a7cc6",
+      "bytes": 6870
+    },
+    {
+      "file": "source-manifest.json",
+      "sha256": "4e4edb0a2207217b5d0516665815e6df0c1b7c21317c0a8bd27a3da756f6f877",
+      "bytes": 3857
+    }
+  ],
+  "scope": "Original binary diagnostic and source attribution; no root repair integrated."
+}

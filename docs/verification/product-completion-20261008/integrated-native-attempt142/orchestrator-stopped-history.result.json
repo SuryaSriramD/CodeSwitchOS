@@ -1,0 +1,49 @@
+{
+  "name": "orchestrator-stopped-history",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "experiment_workspace::native::configuration::tests::actual_configuration_inventory_and_historical_guards_survive_workspace_stop",
+    "experiment_workspace::native::execution_intent::tests::actual_intent_original_index_inventory_and_stop_remain_metadata_only",
+    "experiment_workspace::native::metadata::tests::actual_metadata_claim_inventory_index_and_stopped_cold_history_never_restore_effects",
+    "experiment_workspace::native::positive_control::tests::actual_positive_claim_inventory_and_stopped_history_keep_original_source_and_no_release"
+  ],
+  "startedAt": "2026-10-15T13:13:36.488Z",
+  "finishedAt": "2026-10-15T13:13:50.617Z",
+  "durationMs": 14129,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "6d7bdce5a92ae67134b55082829b92144c2e90b2cb9588220b5b44114ac08661",
+  "filterCoverage": [
+    {
+      "filter": "experiment_workspace::native::configuration::tests::actual_configuration_inventory_and_historical_guards_survive_workspace_stop",
+      "selected": 1
+    },
+    {
+      "filter": "experiment_workspace::native::execution_intent::tests::actual_intent_original_index_inventory_and_stop_remain_metadata_only",
+      "selected": 1
+    },
+    {
+      "filter": "experiment_workspace::native::metadata::tests::actual_metadata_claim_inventory_index_and_stopped_cold_history_never_restore_effects",
+      "selected": 1
+    },
+    {
+      "filter": "experiment_workspace::native::positive_control::tests::actual_positive_claim_inventory_and_stopped_history_keep_original_source_and_no_release",
+      "selected": 1
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

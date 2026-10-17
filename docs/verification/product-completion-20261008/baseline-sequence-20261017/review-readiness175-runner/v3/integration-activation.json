@@ -1,0 +1,84 @@
+{
+  "at": "2026-10-17T12:27:49.284354+00:00",
+  "predecessorSettlementSha256": "efad89960448c8347b96f6f12118178536dd271336d75f1872edbe055339c1e0",
+  "sourceManifestSha256": "3ee9ec5457742860d253bf61418646b53bc8135db6bcd31e35f80ce04eb2b091",
+  "sourceReviewSha256": "cb0d1a786441c1e603426e515112a5c644c7ee214f86921e95ceefa5453456f9",
+  "runnerReviewSha256": "cab28bd7fa43bc59422c17f64095216becdea9a0e53d6f406d9c6fb30c6e7f74",
+  "runnerSha256": "b11da43470deeea93c0abf7e285ef1195647d7eaacf4d54ca9b15e73e4fe8354",
+  "activeConfigurationSha256": "8c37dda1c6d4008acc48db68ed7479bf6e1a965d98a5f54b983e8f9f23111dfa",
+  "configurationDelta": [
+    "enabled"
+  ],
+  "sourceChange": {
+    "path": "apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs",
+    "base": {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion175/review-readiness/base/apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs",
+      "sha256": "7b0bdd618888b8c7b8c6ddce1fe63cf86c7cc8ba441285f956553b8b154abc10",
+      "bytes": 19611,
+      "mode": 448
+    },
+    "after": {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion175/review-readiness/source-v2/apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs",
+      "sha256": "f6a4f0d224665579780639cfca3a412fdb59fb3be4a9907ad1e9bcdb864af936",
+      "bytes": 20360,
+      "mode": 448
+    }
+  },
+  "preservedRunnerFiles": [
+    {
+      "source": "target/completion175/runner/native175-v3.mjs",
+      "copy": "native175-v3.mjs",
+      "sha256": "b11da43470deeea93c0abf7e285ef1195647d7eaacf4d54ca9b15e73e4fe8354",
+      "bytes": 24169,
+      "mode": 448
+    },
+    {
+      "source": "target/completion175/runner/configuration-v3.json",
+      "copy": "configuration-v3.json",
+      "sha256": "03ba9f63f5af3352bc432a31e5f6ffddd94c2f54db4005458831c1e24af11927",
+      "bytes": 2949,
+      "mode": 448
+    },
+    {
+      "source": "target/completion175/runner/source-validation-v3.json",
+      "copy": "source-validation-v3.json",
+      "sha256": "a0ca9f289f1ae1e6acf068b5ec05381a599b3efb7552bef9343a905ef70fc7d7",
+      "bytes": 9683,
+      "mode": 448
+    },
+    {
+      "source": "target/completion175/runner/independent-review-v3.json",
+      "copy": "independent-review-v3.json",
+      "sha256": "cab28bd7fa43bc59422c17f64095216becdea9a0e53d6f406d9c6fb30c6e7f74",
+      "bytes": 8503,
+      "mode": 448
+    },
+    {
+      "source": "target/completion175/runner/native175-v2-to-v3.patch",
+      "copy": "native175-v2-to-v3.patch",
+      "sha256": "c122f1afa20d13c698cff57fff333349b9d44fdbe816991e49de86075390d123",
+      "bytes": 12835,
+      "mode": 448
+    },
+    {
+      "source": "target/completion175/runner/configuration-v1-to-v3.patch",
+      "copy": "configuration-v1-to-v3.patch",
+      "sha256": "0c21ad9aafbe55561ed639e27cc1d7d2c937f1fb2454d4027b151a506e653224",
+      "bytes": 2505,
+      "mode": 448
+    },
+    {
+      "source": "target/completion175/runner/configuration-active-v3.json",
+      "copy": "configuration-active-v3.json",
+      "sha256": "8c37dda1c6d4008acc48db68ed7479bf6e1a965d98a5f54b983e8f9f23111dfa",
+      "bytes": 2948,
+      "mode": 448
+    }
+  ],
+  "nodeSyntax": {
+    "exitCode": 0,
+    "chunk": "754c18"
+  },
+  "nativeValidation": "not-run",
+  "productionChanged": false
+}

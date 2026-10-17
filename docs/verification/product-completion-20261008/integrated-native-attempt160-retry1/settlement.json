@@ -1,0 +1,15 @@
+{
+  "observedAt": "2026-10-16T10:54:08.642800+00:00",
+  "parentSession": 79343,
+  "parentToolExitCode": 1,
+  "allCommandsClosedWithoutSignal": true,
+  "matchingNativeBuildOrTestProcesses": [],
+  "signalsSent": false,
+  "resultSha256": "9c6d89792d3821f2603b7b20012ee25d31834152264e589d16d58fd671d13c70",
+  "sourceStable": true,
+  "sourceSha256": "42e9ad2ddbdd5d2893cd646db38c075b8fda7ab98804bd9f20c944f2a47228ba",
+  "sourceIdentitySha256": "593119b855a33f2185683aff55e24e36f7b40e1712908729d1ec0d28b99ef17a",
+  "sourceEntries": 2308,
+  "scope": "Completed local SQLCipher/Git/blob target with synthetic mount; no provider/helper launches in test source. Named process observation is bounded and does not attest unrelated renamed processes.",
+  "verification": "All two result/log digests,27 unique selected names and complete26pass/1fail summary checked; before/after snapshots identical apart from timestamp."
+}

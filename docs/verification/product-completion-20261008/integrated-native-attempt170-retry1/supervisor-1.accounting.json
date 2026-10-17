@@ -1,0 +1,21 @@
+{
+  "complete": true,
+  "outcome": {
+    "name": "supervisor_instructions::tests::accepted_failed_review_is_explicitly_reselected_after_delivery_and_decided_once",
+    "status": "ok",
+    "startLine": 29,
+    "statusLine": 29
+  },
+  "summary": {
+    "line": 31,
+    "status": "ok",
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "measured": 0,
+    "filtered": 2468,
+    "duration": "3.07s"
+  },
+  "diagnostics": [],
+  "rawLogUnmodified": true
+}

@@ -1,0 +1,14 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "test",
+    "src/ProjectHistory.test.tsx",
+    "src/OfflineBackup.test.tsx",
+    "src/IntegrationCandidates.test.tsx",
+    "src/ContextPreview.test.tsx"
+  ],
+  "startedAt": "2026-10-15T13:27:01.441Z",
+  "scope": "BASE-03 four previously unstarted frontend files; unchanged normal maxWorkers=2 and deadlines; no concurrent Cargo"
+}

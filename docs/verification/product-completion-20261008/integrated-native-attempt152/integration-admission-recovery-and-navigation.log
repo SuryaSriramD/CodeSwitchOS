@@ -1,0 +1,78 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "admission",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "census_allowance::tests::",
+    "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+    "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+    "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+    "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+    "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.41s
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 40.41s
+     Running tests/admission.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/admission-67106bd6d81957fb)
+
+running 8 tests
+test census_allowance::tests::allowance_minus_one_is_incomplete_until_the_original_final_advance ... ok
+test census_allowance::tests::fixture_sized_census_completes_beyond_default_thousand_pages ... ok
+test census_allowance::tests::frozen_allowance_cannot_recover_an_original_interrupted_by_a_source_write ... ok
+test tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope ... 
+thread 'tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope' (899707) panicked at crates/orchestrator/tests/admission/tool_approvals.rs:2271:62:
+called `Result::unwrap()` on an `Err` value: Permission("Tool approval expired")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+navigation-approval phase=inspect-start elapsed_us=0 original_wall_remaining_ms=None
+navigation-approval phase=inspect-complete elapsed_us=33855 original_wall_remaining_ms=Some(20000)
+navigation-approval phase=observation-complete elapsed_us=83255 original_wall_remaining_ms=Some(19951)
+navigation-approval phase=coordinator-open-complete elapsed_us=92067 original_wall_remaining_ms=Some(19942)
+navigation-approval phase=first-project-catalog-complete elapsed_us=92777 original_wall_remaining_ms=Some(19941)
+navigation-approval phase=conversation-catalog-complete elapsed_us=94267 original_wall_remaining_ms=Some(19940)
+navigation-approval phase=rename-complete elapsed_us=103446 original_wall_remaining_ms=Some(19930)
+navigation-approval phase=first-refresh-start elapsed_us=103447 original_wall_remaining_ms=Some(19930)
+navigation-approval phase=first-refresh-complete elapsed_us=5821086 original_wall_remaining_ms=Some(14213)
+navigation-approval phase=first-availability-start elapsed_us=5821088 original_wall_remaining_ms=Some(14213)
+navigation-approval phase=first-availability-complete elapsed_us=5881769 original_wall_remaining_ms=Some(14152)
+navigation-approval phase=repository-init-start elapsed_us=5881771 original_wall_remaining_ms=Some(14152)
+navigation-approval phase=repository-init-complete elapsed_us=5885476 original_wall_remaining_ms=Some(14148)
+navigation-approval phase=second-project-catalog-complete elapsed_us=5886168 original_wall_remaining_ms=Some(14148)
+navigation-approval phase=project-open-start elapsed_us=5886169 original_wall_remaining_ms=Some(14148)
+navigation-approval phase=project-open-complete elapsed_us=31376140 original_wall_remaining_ms=Some(0)
+navigation-approval phase=second-refresh-start elapsed_us=31376143 original_wall_remaining_ms=Some(0)
+navigation-approval phase=second-refresh-complete elapsed_us=40056307 original_wall_remaining_ms=Some(0)
+navigation-approval phase=second-availability-start elapsed_us=40056310 original_wall_remaining_ms=Some(0)
+navigation-census refresh=1 namespace=provider stage=complete prepare_us=Some(5970) count_us=Some(1438) advance_us=Some(2835934) allowance=Some((52, 976, 1029)) attempted_advances=1029 successful_advances=1029 progress=Some(NativeNamespaceCurrentProgress { complete: true, interrupted: false, original_records: 52, physical_rows: 976 })
+navigation-census refresh=1 namespace=admission stage=complete prepare_us=Some(9661) count_us=Some(1431) advance_us=Some(2851491) allowance=Some((52, 976, 1029)) attempted_advances=1029 successful_advances=1029 progress=Some(NativeNamespaceCurrentProgress { complete: true, interrupted: false, original_records: 52, physical_rows: 976 })
+navigation-census refresh=2 namespace=provider stage=complete prepare_us=Some(7384) count_us=Some(1838) advance_us=Some(4583184) allowance=Some((53, 1009, 1063)) attempted_advances=1063 successful_advances=1063 progress=Some(NativeNamespaceCurrentProgress { complete: true, interrupted: false, original_records: 53, physical_rows: 1009 })
+navigation-census refresh=2 namespace=admission stage=complete prepare_us=Some(11171) count_us=Some(1629) advance_us=Some(4056864) allowance=Some((53, 1009, 1063)) attempted_advances=1063 successful_advances=1063 progress=Some(NativeNamespaceCurrentProgress { complete: true, interrupted: false, original_records: 53, physical_rows: 1009 })
+FAILED
+test tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority ... ok
+test tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority ... ok
+test tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims ... ok
+test tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent ... ok
+
+failures:
+
+failures:
+    tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope
+
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 97 filtered out; finished in 346.89s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --test admission`

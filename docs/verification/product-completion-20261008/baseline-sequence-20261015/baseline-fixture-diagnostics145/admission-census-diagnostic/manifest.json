@@ -1,0 +1,77 @@
+{
+  "scope": "Step 1 / BASE-03, group G Admission reinspection failure diagnostics only",
+  "patchSha256": "8bc9505fdfd753042d406875d18a1e0e001b72f6481f4fe71b0cfe8deb7f7c31",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/artifact_consumption_census_diagnostic.rs",
+      "baseSha256": null,
+      "sourceSha256": "900668e1d82a2ee969f32519e5b87f4de4caa5e2b9031c371f23146acef98aeb"
+    },
+    {
+      "path": "crates/orchestrator/src/artifact_consumption_tests.rs",
+      "baseSha256": "dbabf1670e6dbc9252e3203eb1a8328ca31530a625fead78793a7174cd99835a",
+      "sourceSha256": "cb81d8e042c36c7aabd3da20e005edbeb9723c4a5509d7ec9c6546ef19d2d5c0"
+    }
+  ],
+  "sourceHypothesis": {
+    "status": "unproved runtime failing row",
+    "facts": [
+      "The genuine DependencyVersionOperation::Invalidate calls artifact_dependencies::ledger::commit, then commit_guarded_with_dispatch without CommitInventory.",
+      "commit_engine invalidates legacy primary inventory locators rather than inheriting prior attribution.",
+      "Cold namespace physical scanning requires inventory_origin for every surviving command/projection/event. Earlier generic fixture records may fail first.",
+      "Warm native-cache advancement authenticates protected originals but does not perform a full physical survivor scan. A foreign Store commit invalidates that cache."
+    ],
+    "interpretation": "A genuine legacy write can leave protected history with no public inventory relation; the failure diagnostic must identify whether the actual failing page is that physical relation or another protected/source check."
+  },
+  "contract": [
+    "All genuine dependency mutation, real inspection, 4096-page cap, original assertions and deadlines unchanged.",
+    "The only test behavior change is failure reporting at an original advance error; the exact original error still panics and fails the test.",
+    "Failure-only helper opens the disposable encrypted fixture READ_ONLY, uses one Deferred read transaction, reads fixed eight table counts and at most one candidate row with its exact metadata relations.",
+    "No payload, raw command/project IDs or paths logged; identifiers are SHA256 digests and primary categories are fixed literals. No database writes or production API changes.",
+    "Raw counters infer candidate next phase/row from pre-error progress, explicitly labelled unauthenticated positional hypothesis; they do not prove which deeper predicate failed or replace owner/source checks.",
+    "Earlier outbound refusal, one-write/no-turn/setup Intent assertions execute before the diagnostic site. Later original empty-attempt/unreleased-owner assertions remain unchanged."
+  ],
+  "verification": {
+    "rustfmt": "passed",
+    "applyCheck": "passed: git apply --check --whitespace=error-all",
+    "independentReview": "pending",
+    "cargo": "not run",
+    "runtime": "not run",
+    "rootEdits": false,
+    "sourceAndRootBeforeHashes": "passed"
+  },
+  "inspectedSources": [
+    {
+      "path": "crates/storage/src/namespace_current.rs",
+      "sha256": "d09f593c19bb8c2128aab437f527b2b91625165aef08d492b06de09232b12044"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_namespace_census.rs",
+      "sha256": "fec1e696788609dd4988380c82d980cd301fa35c8cff82c9a8c6d606e76cd0a4"
+    },
+    {
+      "path": "crates/storage/src/commit_engine.rs",
+      "sha256": "e4a133d6bed2b4f9ef839f1526971172a5bede6df69525f6384934fed8cf316d"
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "sha256": "65d8f8f9e580ad00325e40d0b6ea600bc0bf4a00ca32108da1bf2bc3ced023d7"
+    },
+    {
+      "path": "crates/storage/src/inventory.rs",
+      "sha256": "5abab2feac24377dc310eb71fc99faa9b0ddba5295d45a0a3c3a75366e6dc3c1"
+    },
+    {
+      "path": "crates/orchestrator/src/artifact_dependencies.rs",
+      "sha256": "73459cab2fb08fc9d45ca62f1452204e21580ce6ed0ff616a27acb90a65d0ced"
+    },
+    {
+      "path": "crates/orchestrator/src/artifact_dependencies_ledger.rs",
+      "sha256": "5e8b186a83757078d73d83537dea180f82192e8b14112bd8acfb10c3d28f2b4c"
+    },
+    {
+      "path": "crates/orchestrator/src/worker_artifact/tests.rs",
+      "sha256": "517d8d4937b04c766e3b8ee7dd4698d3100f9bc24b93bf6d6612d22f11c78d92"
+    }
+  ]
+}

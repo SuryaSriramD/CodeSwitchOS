@@ -1,0 +1,37 @@
+{
+  "scope": "Suggested exact focused post-integration regression scope for one test-only fixture setup relocation; not a Cargo invocation, no cases executed here.",
+  "patchSha256": "1fbd85447f0872bec985a2956123eda417f33abd57de51f356053e3f157c9b91",
+  "tests": [
+    {
+      "name": "supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record",
+      "source": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "candidateLine": 1483,
+      "reason": "Exercises both genuine cold Store preparations followed by the unchanged two-worker decision race, equal originals and exactly one event."
+    },
+    {
+      "name": "supervisor_instructions::tests::exact_retry_preserves_original_receipt_and_successful_action_is_single_use",
+      "source": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "candidateLine": 1238,
+      "reason": "Checks original receipt recovery, no extra event, same-ID payload conflict and no second use of successful action."
+    },
+    {
+      "name": "supervisor_instructions::tests::changing_account_or_policy_after_review_fences_new_proposals",
+      "source": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "candidateLine": 1316,
+      "reason": "Checks current account disconnect and finite policy revision rejection without a saved decision."
+    },
+    {
+      "name": "supervisor_instructions::tests::encrypted_reopen_keeps_history_but_new_core_cannot_reuse_source_authority",
+      "source": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "candidateLine": 1340,
+      "reason": "Checks authenticated history after Store reopen and new Core refusal of both original and fresh decision identities."
+    },
+    {
+      "name": "supervisor_instructions::tests::overwritten_decision_instruction_and_progress_projections_fail_authentication",
+      "source": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "candidateLine": 1416,
+      "reason": "Checks tampered decision, instruction and progress projections remain rejected."
+    }
+  ],
+  "limits": "The changed inspection helper has one caller, the concurrent test. The other four cases cover unchanged receipt/currentness/authentication behavior. This focused scope does not replace full qualification; original lost worker error remains unknown."
+}

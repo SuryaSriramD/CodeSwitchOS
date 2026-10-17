@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-10-17T11:58:41.617608+00:00",
+  "workItem": "BASE-03",
+  "kind": "Independent source review of negative GitHub workflow fixture isolation",
+  "reviewer": "/root/browser_recovery",
+  "verdict": "No blocking source finding in the bounded two-file change. Formatting/compilation and15-case focused validation remain required.",
+  "checkedFiles": [
+    {
+      "path": "target/completion174/fixture-isolation/manifest-v1.json",
+      "bytes": 6100,
+      "sha256": "d9e1e7a80d7b9a17036da803599cc738a3912a1f74dd13acfb50db80c20d31d0",
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation/fixture-isolation-v1.patch",
+      "bytes": 1888,
+      "sha256": "50ba3ba0a7223d9cef51fd815c6b27977fdfc1df9757a8c57cfa1cb2241559af",
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation/selected-tests.json",
+      "bytes": 5428,
+      "sha256": "886569a72468868ef159510cc5d7c18499dcc85f3d52c4f9d9fd005bff000811",
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation/source-validation-v1.json",
+      "bytes": 2172,
+      "sha256": "b8920e8ca5025164970d0cb15f25a515a6007944874f0a5fb0f8c431e5d10f90",
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation/base/apps/desktop/src-tauri/src/native_activity_github_publication_grant.rs",
+      "bytes": 23175,
+      "sha256": "0572fb92fbe2f08dae7384edefddbe964fdf8bdaf7f9db799efabd1085321b66",
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation/source-v1/apps/desktop/src-tauri/src/native_activity_github_publication_grant.rs",
+      "bytes": 23450,
+      "sha256": "835d446eedb75c8e18dc3928bb57c74947ca588357745de642c129b84823e801",
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation/base/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+      "bytes": 11176,
+      "sha256": "f83f438e68edd4325d542600bb4b3cfe330d6972d5c10aaf567c7b23e6d62bbd",
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation/source-v1/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+      "bytes": 11181,
+      "sha256": "d5b9e0d72803a4a8e401ce18d18551dc2ac2dba99481b38a763117dc91ac8369",
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation/support/apps/desktop/src-tauri/src/native_activity_github_publication_credential.rs",
+      "bytes": 15301,
+      "sha256": "a0609ba516436362625074053f400854e4a42768841d25c31bd9cb615dab25db",
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation/support/apps/desktop/src-tauri/src/native_activity_github_publication_workflow.rs",
+      "bytes": 27333,
+      "sha256": "8a2e6e1c6dcca1527820efe6f60779d75c1db1317a7e0964d4f83c76834765fb",
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation/support/apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+      "bytes": 18690,
+      "sha256": "9830ac9ff2ad8000fe6e6c2e8fddbf1fead20ac40751d2265345c5fccb0d7bd7",
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation/support/crates/orchestrator/src/external_connections_publication_setup.rs",
+      "bytes": 18570,
+      "sha256": "813e2da04ed5866abcf5ce507cb6caf5fa42eccedfc7634b2f0d44e96ff12a1d",
+      "mode": 448
+    },
+    {
+      "path": "target/completion174/fixture-isolation/support/crates/orchestrator/src/external_connections_publication_grant.rs",
+      "bytes": 33238,
+      "sha256": "a333d9d008a3f5486e9b3840abe0b9e65f03d9b7594896f44a8b22b07691bb12",
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/settlement.json",
+      "bytes": 1628,
+      "sha256": "3343305b51437488370e9c7fdd62131ac0736e153678ae1cd251326b213b3d8f",
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt174/case-03.log",
+      "bytes": 2196,
+      "sha256": "462e9e6c69f59675c17d6a92b84828abda53d3610fc699ce4e0a31ecd28be744",
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate172/desktop-case-outcomes.json",
+      "bytes": 437288,
+      "sha256": "231f8d2bb0e19da6fea987350d7feedde89b4796b53c65e6a2de50cd5a563a1b",
+      "mode": 448
+    }
+  ],
+  "mechanicalChecks": [
+    "All package, original-failure and original-membership pins match actual bytes/length/mode.",
+    "Both bases exactly match immutable174 final source entries.",
+    "All five support files match immutable174 final source entries.",
+    "Exact unified patch reconstructed for both files.",
+    "Removing only the cfg(test) helper restores all original grant bytes, including production prepare and grant tests.",
+    "Reversing only one fixture call and comment restores the entire workflow base.",
+    "All four complete test bodies and their full remainder are byte-identical, including174v2 retry/expiry and Stop/ownership assertions.",
+    "Helper uses only existing retained custody/view; no start, submit, thread, preview, approval or transport is added.",
+    "Original membership independently yields exactly11 grant+4 workflow cases, including both nested grant regressions.",
+    "Original174 source/result/failure evidence remains unchanged; no root or checkout write by reviewer."
+  ],
+  "sourceFindings": [
+    {
+      "source": "source-v1/apps/desktop/src-tauri/src/native_activity_github_publication_grant.rs",
+      "lines": [
+        92,
+        105
+      ],
+      "finding": "Production prepare still calls original retain then Stage::Preview. New sibling-visible helper exists only under cfg(test) and returns the same retained view without starting that unrelated worker."
+    },
+    {
+      "source": "source-v1/apps/desktop/src-tauri/src/native_activity_github_publication_grant.rs",
+      "lines": [
+        105,
+        174
+      ],
+      "finding": "Existing retain creates original allocation/resources/control, Retained phase, empty preview and default Workers; it performs no stage dispatch. Existing view457\u2013479 only reads retained metadata."
+    },
+    {
+      "source": "support/apps/desktop/src-tauri/src/native_activity_github_publication_credential.rs",
+      "lines": [
+        54,
+        119
+      ],
+      "finding": "Fixture credential prepare constructs and registers custody with handleNone and submitted/attached/released/returnedfalse. Native credential thread is created only by separate start316\u2013350. Retained setup allocation/bind in supporting publication_setup creates no registration, credential or worker."
+    },
+    {
+      "source": "support/apps/desktop/src-tauri/src/native_activity_github_publication_workflow.rs",
+      "lines": [
+        468,
+        515
+      ],
+      "finding": "Original workflow start retains actual worker/observer behavior and all exact nonblocking ownership checks; this package does not alter it."
+    },
+    {
+      "source": "source-v1/apps/desktop/src-tauri/src/native_activity_github_publication_grant.rs",
+      "lines": [
+        577,
+        599
+      ],
+      "finding": "Publication validation still requires valid sources, Approved phase and observed original commit without revocation. The retained unapproved grant cannot manufacture workflow qualification or remote publication."
+    }
+  ],
+  "findings": [],
+  "historicalCauseLimit": "Original174 generic start refusal identifies neither exact try_lock branch nor holder. Removing the unrelated preview is source-supported isolation, not proof of the historical holder.",
+  "limits": [
+    "No root/clone source or Progress edits; only this immutable review is written.",
+    "No formatter, compiler, helper, test, sourceSnapshot, parser probe, browser or host action.",
+    "No focused runtime or full-candidate acceptance from source review. Failed174 evidence is retained.",
+    "All15 affected grant/workflow cases plus required native gates must be validated on the exact integrated candidate."
+  ],
+  "parentRecording": "Parent records review/limits in Progress and owns integration/acceptance."
+}

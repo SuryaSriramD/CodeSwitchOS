@@ -1,0 +1,30 @@
+--- a/crates/orchestrator/src/supervisor_instructions_tests.rs
++++ b/crates/orchestrator/src/supervisor_instructions_tests.rs
+@@ -1483,16 +1483,22 @@
+ fn concurrent_exact_decision_commands_commit_one_original_record() {
+     let f = Fixture::new(ChargeExposure::SubscriptionOnly, 3);
+     let (_, c) = f.review(true, true, Some(ObservedOutcome::Succeeded));
++    // Complete fallible cold setup before either worker can wait for its peer.
++    // Each Store keeps its own authenticated cache; only decision writes race.
++    let stores = (0..2)
++        .map(|_| Store::open(f.path(), &KEY).unwrap())
++        .collect::<Vec<_>>();
++    for store in &stores {
++        inspect_current_decision_sources(store);
++    }
+     let barrier = Arc::new(Barrier::new(2));
+-    let handles = (0..2)
+-        .map(|_| {
++    let handles = stores
++        .into_iter()
++        .map(|store| {
+             let barrier = barrier.clone();
+-            let path = f.path();
+             let c = c.clone();
+             let session = f.session.clone();
+             std::thread::spawn(move || {
+-                let store = Store::open(path, &KEY).unwrap();
+-                inspect_current_decision_sources(&store);
+                 barrier.wait();
+                 SupervisorInstructionService::new(&store)
+                     .record_decision(&session, &c)

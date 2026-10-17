@@ -1,0 +1,314 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-10-17T11:14:55.516161+00:00",
+  "workItem": "BASE-03",
+  "scope": "Read-only browser172 dependency triage; no launch, install, network, compiler, source edit, runtime query or host action.",
+  "inputs": [
+    {
+      "path": "package.json",
+      "bytes": 1610,
+      "sha256": "816e8a4b7177087824a7640f3dcb58abd56139eb266fb1ee635d461f6a7bfca4",
+      "mode": "0o700"
+    },
+    {
+      "path": "apps/desktop/package.json",
+      "bytes": 2934,
+      "sha256": "678f26c5e2650f101f42c728ce9f14104620302a1cfae1d087f9e471ab71520f",
+      "mode": "0o700"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "bytes": 95986,
+      "sha256": "d0c24217ab52c8c4f0ba48a5b56653cb581b0b7c2bbfae4c3246315e4f341ab0",
+      "mode": "0o700"
+    },
+    {
+      "path": "scripts/editor-browser-smoke.cjs",
+      "bytes": 29335,
+      "sha256": "cb3c5bed24c6694826cc8009f1bb177e44075b36b1a03a085ade6baa546fc70a",
+      "mode": "0o700"
+    },
+    {
+      "path": "scripts/editor-browser-owner.cjs",
+      "bytes": 7122,
+      "sha256": "7d357cd3152275ac37faaa1a18831d60336118503a9e30c930c84d1071933c12",
+      "mode": "0o700"
+    },
+    {
+      "path": "scripts/qualification-run.mjs",
+      "bytes": 12647,
+      "sha256": "767116623839dae2ef20f4f1508e1ce3102e1092a302d3e23cd5eda53d26489d",
+      "mode": "0o700"
+    },
+    {
+      "path": "target/completion172/launch.mjs",
+      "bytes": 4199,
+      "sha256": "ba6ec71c77dec0baa78eb2691d190172ec344e59719ad36c055a956cf5def522",
+      "mode": "0o700"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/browser-integration163/launch.json",
+      "bytes": 3990,
+      "sha256": "a1c71a6c552fb20e816a81c7b8286e4b9f6d03536573ff56ce53c262c51093a8",
+      "mode": "0o700"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-browser163/fixture/report.json",
+      "bytes": 50574,
+      "sha256": "6edeea35b2ac8acf4089e357f1779b6b5b1dd6818e601d702965011934ee204f",
+      "mode": "0o700"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate172/editor-browser.result.json",
+      "bytes": 1230,
+      "sha256": "64731a985f8c3c2c5451aeee32ec7595baa1fb1165993f222c68bcf798c9297f",
+      "mode": "0o700"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate172/editor-browser.log",
+      "bytes": 1902,
+      "sha256": "a62d3aba0308c5e15adbda9c9f4d15594c140b9a1672c7c273b265f7ab117057",
+      "mode": "0o700"
+    },
+    {
+      "path": "target/completion160/browser-recovery/review.json",
+      "bytes": 10515,
+      "sha256": "8fa0bf5502a8d2b6bad0cf2c831243980a390e13678267125272744e790a30c2",
+      "mode": "0o700"
+    }
+  ],
+  "original172": {
+    "command": [
+      "pnpm",
+      "test:editor-browser"
+    ],
+    "status": "failed",
+    "exitCode": 70,
+    "signal": null,
+    "interrupted": false,
+    "durationMs": 1746,
+    "selectedModule": "playwright",
+    "selectedEngine": "chromium",
+    "failureLocation": "scripts/editor-browser-smoke.cjs:84",
+    "failure": "Cannot find module 'playwright'",
+    "browserLaunchReached": false,
+    "viteCreationReached": false,
+    "ownerLog": {
+      "childPid": 62667,
+      "childClosed": true,
+      "childExitCode": 1,
+      "cleanupAcknowledged": false,
+      "recoveryRequired": true
+    },
+    "qualificationAcceptance": false,
+    "ownerSettlement": "Parent owns actual outer and separate descendant settlement; this read-only diagnosis does not establish it."
+  },
+  "declarations": {
+    "rootPackageManager": "pnpm@11.19.0",
+    "rootImporterEmpty": true,
+    "rootOrDesktopPlaywrightDeclaration": false,
+    "lockPlaywrightOrCoreResolution": false,
+    "lockOptionalPeerOnly": {
+      "name": "@vitest/browser-playwright",
+      "version": "4.1.11",
+      "lines": [
+        1338,
+        1354
+      ]
+    },
+    "localModulePathObservations": [
+      {
+        "path": "node_modules/playwright",
+        "exists": false
+      },
+      {
+        "path": "apps/desktop/node_modules/playwright",
+        "exists": false
+      }
+    ]
+  },
+  "successful163": {
+    "launch": "docs/verification/product-completion-20261008/baseline-sequence-20261016/browser-integration163/launch.json",
+    "argv": [
+      "caffeinate",
+      "-i",
+      "pnpm",
+      "qualify",
+      "--output",
+      "docs/verification/product-completion-20261008/baseline-browser163",
+      "--suites",
+      "editor-browser"
+    ],
+    "environment": {
+      "PLAYWRIGHT_BROWSER": "webkit",
+      "PLAYWRIGHT_MODULE_PATH": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright",
+      "PLAYWRIGHT_BROWSERS_PATH": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright"
+    },
+    "runtime": {
+      "node": "v25.5.0",
+      "platform": "darwin",
+      "architecture": "arm64",
+      "playwright": {
+        "module": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright",
+        "version": "1.62.1"
+      },
+      "browserVersion": "26.5"
+    },
+    "browserExecutable": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright/webkit-2336/pw_run.sh",
+    "fixtures": [
+      {
+        "path": "extension-fixtures/upstream/prettier-vscode-12.4.0.vsix",
+        "bytes": 3643663,
+        "sha256": "fb730ea4306d09cdc0a3aaa9e9baae28058cc97a4fbfce8b056b377a0639a9fe"
+      },
+      {
+        "path": "extension-fixtures/upstream/vscode-yaml-1.24.0-298.vsix",
+        "bytes": 1052814,
+        "sha256": "0668758312a7fa6beda259ca5a6849d90c5d519df6415edbe246c135e06d7168"
+      }
+    ],
+    "explicitExecutableOverrideRecorded": false,
+    "acceptanceScope": "Historical nine-phase source-browser pass; no inherited172 pass."
+  },
+  "currentExternalMetadataAndLauncher": [
+    {
+      "path": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/package.json",
+      "bytes": 1416,
+      "sha256": "ca170ec143a88ed3043ac953eb3b2377b2b97304104f4e1e23316684ce2c35af",
+      "mode": "0o644",
+      "matches163": true
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/cli.js",
+      "bytes": 698,
+      "sha256": "5e79302a6aad7d835d92d5ae6b4244c91cf61b28e94d7917279090e6c231f7a1",
+      "mode": "0o755",
+      "matches163": true
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/package.json",
+      "bytes": 876,
+      "sha256": "07c47543631fef9508760365dee9fbe958c562093ec8d122543949ed231f233f",
+      "mode": "0o644",
+      "matches163": true
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/browsers.json",
+      "bytes": 1780,
+      "sha256": "f306eed529599b1eaf2f8a85db9de2b23e1a3fe36c2b66434b7c9434fb627a99",
+      "mode": "0o644",
+      "matches163": true
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright/webkit-2336/pw_run.sh",
+      "bytes": 3049,
+      "sha256": "a85baad3d8c07173ac387a59b41500c382b21ed692afe0964d29aac247ccc63b",
+      "mode": "0o755",
+      "matches163": true
+    }
+  ],
+  "currentPriorKeyInstallationFiles": [
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright/ffmpeg-1011/DEPENDENCIES_VALIDATED",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": "0o644",
+      "matches160": true
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright/ffmpeg-1011/INSTALLATION_COMPLETE",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": "0o644",
+      "matches160": true
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright/ffmpeg-1011/ffmpeg-mac",
+      "bytes": 2580312,
+      "sha256": "662398c99429f5493ff0ff40cdcd97ea25132addcbdedafd0741389964147825",
+      "mode": "0o755",
+      "matches160": true
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright/webkit-2336/DEPENDENCIES_VALIDATED",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": "0o644",
+      "matches160": true
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright/webkit-2336/INSTALLATION_COMPLETE",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": "0o644",
+      "matches160": true
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright/webkit-2336/Playwright.app/Contents/MacOS/Playwright",
+      "bytes": 171232,
+      "sha256": "fbb73b3ee767f999e312bdf67095b95c81421185513e196a74f6f62a2f702845",
+      "mode": "0o755",
+      "matches160": true
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright/webkit-2336/pw_run.sh",
+      "bytes": 3049,
+      "sha256": "a85baad3d8c07173ac387a59b41500c382b21ed692afe0964d29aac247ccc63b",
+      "mode": "0o755",
+      "matches160": true
+    }
+  ],
+  "diagnosis": {
+    "confirmed": "172 requires the unresolved bare module before browser/Vite creation. Neither repository package manifest nor lock supplies it.163 supplies the external module path and chooses installed WebKit explicitly. The same small package/launcher inputs and retained key installed files remain present with matching hashes.",
+    "effectiveEnvironmentInference": "172 effective module/engine are the bare playwright and chromium values. The launch script only records Cargo environment and does not establish browser overrides; source inherits ambient environment unchanged. Retained evidence does not distinguish an absent/empty override from one explicitly set to the fallback values.",
+    "notEstablished": [
+      "No corrupted Playwright install is established.",
+      "No browser scenario or installed-app result exists for172.",
+      "Current full browser tree was not rehashed; only named prior key files and package metadata were checked.",
+      "Current Node/browser versions were not queried by process; historical163 runtime and current package/browser descriptors are kept distinct."
+    ]
+  },
+  "recommendedSmallestCorrection": {
+    "kind": "Restore the recorded external-runtime launch environment",
+    "environment": {
+      "PLAYWRIGHT_BROWSER": "webkit",
+      "PLAYWRIGHT_MODULE_PATH": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright",
+      "PLAYWRIGHT_BROWSERS_PATH": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright"
+    },
+    "actions": [
+      "After parent settles172 owners, pin these existing inputs and record all three environment fields in the next launch evidence.",
+      "Run the existing editor-browser qualification once with a fresh output directory and original180000ms/cold-cache/scenario predicates.",
+      "Ensure the same explicit environment is included in the subsequent full candidate command. Keep172 failed/recovery-required browser evidence and build not-run separate."
+    ],
+    "noInstallationNeededToRestore163Inputs": true,
+    "dependencyAlternative": "A repository-owned exact Playwright dependency plus lock/cache provisioning would be a distinct larger reproducibility change. Adding only a declaration would not preserve intended WebKit selection or install the matching browser; it is not necessary to restore the already-qualified163 setup.",
+    "commandTemplate": {
+      "argv": [
+        "pnpm",
+        "qualify",
+        "--output",
+        "<fresh evidence directory chosen by lead>",
+        "--suites",
+        "editor-browser"
+      ],
+      "environment": {
+        "PLAYWRIGHT_BROWSER": "webkit",
+        "PLAYWRIGHT_MODULE_PATH": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright",
+        "PLAYWRIGHT_BROWSERS_PATH": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright"
+      },
+      "notExecuted": true
+    },
+    "activationAuthority": "Parent chooses correction and verifies original settlement; this artifact authorizes no runtime."
+  },
+  "notPerformed": [
+    "installation",
+    "network access",
+    "browser launch",
+    "Node module execution",
+    "compiler or test execution",
+    "root source or Progress edits",
+    "process probe",
+    "admin/host mutation",
+    "user profile or Keychain read"
+  ]
+}

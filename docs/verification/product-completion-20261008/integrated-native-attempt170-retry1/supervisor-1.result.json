@@ -1,0 +1,27 @@
+{
+  "name": "supervisor-1",
+  "test": "supervisor_instructions::tests::accepted_failed_review_is_explicitly_reselected_after_delivery_and_decided_once",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "supervisor_instructions::tests::accepted_failed_review_is_explicitly_reselected_after_delivery_and_decided_once",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T06:58:51.752Z",
+  "finishedAt": "2026-10-17T06:59:38.110Z",
+  "durationMs": 46357,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 1123,
+  "logSha256": "66be844781605f50475e6922b92fc6bb189267c3353d4e1b53663a4524c7f8d0"
+}

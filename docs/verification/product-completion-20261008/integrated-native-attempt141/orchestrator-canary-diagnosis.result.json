@@ -1,0 +1,49 @@
+{
+  "name": "orchestrator-canary-diagnosis",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "experiment_workspace::native::restricted_canary::tests::live_source_bundle_is_fresh_at_every_boundary",
+    "experiment_workspace::native::restricted_canary::tests::live_source_reuse_refuses_raw_write_after_last_read_before_transport",
+    "experiment_workspace::native::restricted_canary::tests::original_owner_fixed_sequence_has_actual_pipe_receipts_eof_and_outer_terminal_only",
+    "experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof"
+  ],
+  "startedAt": "2026-10-15T12:42:38.281Z",
+  "finishedAt": "2026-10-15T12:44:21.565Z",
+  "durationMs": 103284,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "1a371e5736514f2372f8b4ed4ba92dd4fafef85d5b8f935cfe2de3a4ec96aadb",
+  "filterCoverage": [
+    {
+      "filter": "experiment_workspace::native::restricted_canary::tests::live_source_bundle_is_fresh_at_every_boundary",
+      "selected": 1
+    },
+    {
+      "filter": "experiment_workspace::native::restricted_canary::tests::live_source_reuse_refuses_raw_write_after_last_read_before_transport",
+      "selected": 1
+    },
+    {
+      "filter": "experiment_workspace::native::restricted_canary::tests::original_owner_fixed_sequence_has_actual_pipe_receipts_eof_and_outer_terminal_only",
+      "selected": 1
+    },
+    {
+      "filter": "experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof",
+      "selected": 1
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

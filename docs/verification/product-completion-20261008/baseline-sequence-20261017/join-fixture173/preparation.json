@@ -1,0 +1,46 @@
+{
+  "scope": "BASE-03, isolated two-file join fixture correction; root source remains frozen",
+  "clone": "/private/tmp/codeswitch-profile170-yz6efr8t/CodeSwitchOS",
+  "ownerCheck": "Parent-directed assignment; both other specialists completed at collaboration.list_agents before writes; root notified.",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+      "base": {
+        "sha256": "66f46a260376288cd32067ad6a3127810dfe7785375ecffc01646681dc1ccd2b",
+        "bytes": 18416,
+        "mode": "0o700"
+      },
+      "clone-before": {
+        "sha256": "66f46a260376288cd32067ad6a3127810dfe7785375ecffc01646681dc1ccd2b",
+        "bytes": 18416,
+        "mode": "0o644"
+      }
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_external_broker_join_tests.rs",
+      "base": {
+        "sha256": "f2584fd933cce5bf7c63c8fd9fb1037c3ad081c550a150d7ebbb02ad35085c8e",
+        "bytes": 8256,
+        "mode": "0o700"
+      },
+      "clone-before": {
+        "sha256": "f2584fd933cce5bf7c63c8fd9fb1037c3ad081c550a150d7ebbb02ad35085c8e",
+        "bytes": 8256,
+        "mode": "0o644"
+      }
+    }
+  ],
+  "earlierCloneFiles": [
+    {
+      "path": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "sha256": "201ffdbb03924dfca9b97d84e36d42d9044c9bbeafbdc8a6b7ec942659ab6ddf",
+      "mode": "0o700"
+    },
+    {
+      "path": "crates/orchestrator/src/native_worker.rs",
+      "sha256": "3e9c4ae72c340905198ac3d5eb03f20cd27221266427a8bd73d61bd8d826a184",
+      "mode": "0o700"
+    }
+  ],
+  "statusSha256": "d8ef2ee86e6a81bd2f18553702050313854e978aadfcb8057fb4ab9e0e2d8db6"
+}

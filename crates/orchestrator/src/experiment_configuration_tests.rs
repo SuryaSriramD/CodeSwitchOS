@@ -504,16 +504,11 @@ fn actual_configuration_inventory_and_historical_guards_survive_workspace_stop()
             .projection,
         value(&stopped.record).unwrap()
     );
-    let inventory = f
-        .service
-        .store
-        .project_deletion_inventory(&Uuid::new_v4().to_string())
-        .unwrap();
-    let resource = inventory
-        .resources
-        .iter()
-        .find(|r| r.resource.identity == super::super::super::key(f.command.experiment_id))
-        .unwrap();
+    let resources = crate::experiment_workspace::tests::application_resources(
+        &f.service.store,
+        &[super::super::super::key(f.command.experiment_id)],
+    );
+    let resource = &resources[0];
     assert_eq!(
         resource.resource.kind,
         InventoryResourceKind::ManagedResource

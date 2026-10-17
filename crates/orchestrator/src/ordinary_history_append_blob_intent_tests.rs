@@ -373,7 +373,7 @@ fn identical_expected_hash_across_projects_is_shared_before_any_body_exists() {
     let catalog = f.service.project_catalog(&f.session).unwrap();
     let other = f
         .service
-        .open_project(
+        .open_project_fixture(
             &f.session,
             &OpenProjectRequest {
                 command_id: Uuid::new_v4().to_string(),

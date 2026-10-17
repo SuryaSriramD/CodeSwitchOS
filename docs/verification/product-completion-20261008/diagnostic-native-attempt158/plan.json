@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "createdAt": "2026-10-16T07:08:44.781Z",
+  "sourceSha256": "228145bc858d799e3c3f5498be207836b43d97b99ad456191de18b5b654e24ae",
+  "sourceIdentitySha256": "34052b92bf0b6f2cbaaa12c6a2264b0c952ed018043cfb28063f1667af8537a0",
+  "harnessSha256": "d1e31250c349e00588f5446f26de8ac597734f447488b3be7b7d8b049a91bd0e",
+  "launchRecordSha256": "2a5d4ce98e0f9f1a91d2c671ecb5930bd8a7f6de47c675693717ff67854023d8",
+  "referenceResultSha256": "c3e1b175936f6aff1362e34e57fd46790232dcaba3cb6f16af4856de350ebd0c",
+  "executables": {
+    "binary": {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-215471f29cbe98bd",
+      "identity": {
+        "dev": "16777229",
+        "ino": "77878568",
+        "mode": "33261",
+        "size": "234871608",
+        "mtimeNs": "1792084403643312821",
+        "ctimeNs": "1792084403643312821"
+      },
+      "sha256": "e3c6bfeb649c7af74bfca43060636ff56e8b4a7724eb8335b46c2387dcae4033"
+    },
+    "helper": {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/aarch64-apple-darwin/debug/codeswitch-runner",
+      "identity": {
+        "dev": "16777229",
+        "ino": "78264155",
+        "mode": "33261",
+        "size": "3998352",
+        "mtimeNs": "1791886309855107100",
+        "ctimeNs": "1792092528752174728"
+      },
+      "sha256": "7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b"
+    }
+  },
+  "cases": [
+    {
+      "id": "project-legacy",
+      "name": "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+      "externalCeilingMs": 600000
+    },
+    {
+      "id": "project-capacity",
+      "name": "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+      "externalCeilingMs": 1800000
+    },
+    {
+      "id": "startup-batch",
+      "name": "ordinary_history::append::send_origin::startup::tests::output_tests::genuine_native_batch_publishes_format_two_and_lost_ack_never_releases_or_recreates_it",
+      "externalCeilingMs": 600000
+    },
+    {
+      "id": "startup-frame",
+      "name": "ordinary_history::append::send_origin::startup::tests::output_tests::native_frame_source_freezes_exact_input_and_rejects_crossed_original_receipts_without_release",
+      "externalCeilingMs": 600000
+    },
+    {
+      "id": "startup-bookkeeping",
+      "name": "ordinary_history::append::send_origin::startup::tests::output_tests::only_the_same_live_batch_can_prepare_original_bookkeeping",
+      "externalCeilingMs": 600000
+    },
+    {
+      "id": "startup-stop",
+      "name": "ordinary_history::append::send_origin::startup::tests::responses_tests::original_stop_closes_retained_local_tls_and_foreign_control_cannot_substitute",
+      "externalCeilingMs": 600000
+    },
+    {
+      "id": "startup-revocation",
+      "name": "ordinary_history::append::send_origin::startup::tests::responses_tests::responses_input_revocation_or_replaced_transmission_cannot_reuse_armed_listener",
+      "externalCeilingMs": 600000
+    },
+    {
+      "id": "startup-cleanup",
+      "name": "ordinary_history::append::send_origin::startup::tests::retained_cleanup_tests::successful_negative_cleanup_keeps_original_after_account_or_core_revocation",
+      "externalCeilingMs": 600000
+    },
+    {
+      "id": "startup-drift",
+      "name": "ordinary_history::append::send_origin::startup::tests::same_process_account_or_configuration_drift_retains_stage_and_sends_no_frame",
+      "externalCeilingMs": 600000
+    },
+    {
+      "id": "decision-concurrency",
+      "name": "supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record",
+      "externalCeilingMs": 600000
+    }
+  ],
+  "launchMode": "Direct existing test binary, crate cwd, one independently invoked exact test at a time; no Cargo or compilation.",
+  "executionBoundary": "Root invokes each case only after checking the previous result and owned-child settlement. No automatic next case, retries, background polling or approval loop.",
+  "limits": [
+    "External ceilings only recover hangs and never alter in-test deadlines.",
+    "Direct child close and empty process group do not prove separately grouped/reparented descendant settlement.",
+    "No compiled runtime or provider is qualified by these diagnostics.",
+    "Cargo runtime environment is reconstructed from reviewed wrapper/fixture requirements; full historical inherited environment was not captured."
+  ]
+}

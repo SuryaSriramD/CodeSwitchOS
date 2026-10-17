@@ -1,0 +1,24 @@
+{
+  "createdAt": "2026-10-16T07:05:37.148963+00:00",
+  "scope": "Reviewed BASE-03 package preservation only; not integrated, compiled or runtime-qualified.",
+  "files": [
+    {
+      "file": "changes.patch",
+      "source": "target/completion159/legacy-final-ack-fixture/changes.patch",
+      "sha256": "c42c5f7bd0f21f81360e6aea7b6a168410b2f0296a7abd8f1a9ba938b9ee823e",
+      "bytes": 6168
+    },
+    {
+      "file": "manifest.json",
+      "source": "target/completion159/legacy-final-ack-fixture/manifest.json",
+      "sha256": "d54f522a38bfce235919bddc513fe98abe6436c2d05f59c173da9c820e53c9dc",
+      "bytes": 3523
+    },
+    {
+      "file": "independent-review.json",
+      "source": "target/completion159/legacy-final-ack-fixture/independent-review.json",
+      "sha256": "9c83bca90ad8c4bd33dd785446349224e25401fb3ccabd90092ea5b994f7a1b1",
+      "bytes": 3294
+    }
+  ]
+}

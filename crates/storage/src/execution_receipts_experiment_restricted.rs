@@ -143,7 +143,9 @@ impl Store {
         {
             return Err(Error::IntegrityFailed);
         }
-        original_companion::authenticate_primary(
+        // Reuse the primary helper's authenticated historical Q only for this
+        // same transaction's guard recipe, never as current execution authority.
+        let receipt = original_companion::authenticate_primary_receipt(
             &tx,
             &self.key,
             &name,
@@ -152,24 +154,17 @@ impl Store {
             &mut charge,
         )?;
 
-        // The execution dependency is recovered from the protected original.
-        // Derive its revision from the authenticated original Q, never today's
-        // head and never a caller-supplied revision; use it solely as recipe data.
-        let receipt_command = receipt_command(&command);
-        archive_exclusion::charge_private(&tx, HEAD, &receipt_command, false, &mut charge)?;
-        let receipt =
-            original_receipt(&tx, &self.key, &receipt_command)?.ok_or(Error::IntegrityFailed)?;
         if receipt.original.command_id != command
             || receipt.before.revision == 0
             || receipt.before != receipt.after
         {
             return Err(Error::IntegrityFailed);
         }
-        // The later journal freezes original intent1. Reuse its fixed protected
-        // reader under this same connection and aggregate budget; never consult
-        // today's workspace/configuration to reconstruct an old guard recipe.
-        let intent = super::intent::read_original(&tx, &self.key, experiment, 1, &mut charge)?
-            .ok_or(Error::IntegrityFailed)?;
+        // Authenticate both fixed dependencies together under this actual
+        // transaction and aggregate budget. The positive reader's own intent1
+        // proof supplies this pair; no caller evidence or current head is used.
+        let (intent, positive) =
+            super::positive::read_restricted_dependencies(&tx, &self.key, experiment, &mut charge)?;
         let source = binding.get("intentSource").ok_or(Error::IntegrityFailed)?;
         let source_command = format!("experiment-execution-intent:{experiment}:1");
         let source_event = intent.events.first().ok_or(Error::IntegrityFailed)?;
@@ -196,10 +191,8 @@ impl Store {
         {
             return Err(Error::IntegrityFailed);
         }
-        // A restricted claim always depends on the exact completed positive
-        // original. Both fixed nested readers share this transaction and budget.
-        let positive = super::positive::read_original(&tx, &self.key, experiment, 2, &mut charge)?
-            .ok_or(Error::IntegrityFailed)?;
+        // A restricted claim still requires the exact completed positive
+        // original and all original links to the freshly authenticated intent.
         let positive_source = binding
             .get("positiveSource")
             .ok_or(Error::IntegrityFailed)?;

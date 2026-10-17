@@ -1,0 +1,21 @@
+{
+  "complete": true,
+  "outcome": {
+    "name": "worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation",
+    "status": "ok",
+    "startLine": 29,
+    "statusLine": 29
+  },
+  "summary": {
+    "line": 31,
+    "status": "ok",
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "measured": 0,
+    "filtered": 2468,
+    "duration": "12.14s"
+  },
+  "diagnostics": [],
+  "rawLogUnmodified": true
+}

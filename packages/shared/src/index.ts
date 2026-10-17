@@ -74,7 +74,7 @@ export * from "./supervisor-instructions";
 import type { SupervisorInstructionsRequest, SupervisorInstructionsPage } from "./supervisor-instructions";
 import type { WorkspaceRecoveryRequest, WorkspaceRecoveryPage, CancelUnstartedWorkspaceRequest, WorkspaceRecoveryReceiptView } from "./workspace-recovery";
 export * from "./workspace-recovery";
-import type { ChooseLocalProjectFolderRequest, LocalProjectFolderSelection, ProjectCatalogView, OpenProjectRequest, ProjectOpenReceipt, ProjectEvidenceRequest, ProjectEvidenceView } from "./projects";
+import type { ProjectSelectionApi, ChooseLocalProjectFolderRequest, LocalProjectFolderSelection, ProjectCatalogView, OpenProjectRequest, ProjectOpenReceipt, ProjectEvidenceRequest, ProjectEvidenceView } from "./projects";
 export * from "./projects";
 import type { ProjectDiffRequest, ProjectFileDiffRequest, ProjectDiffView, ProjectFileDiffView } from "./project-diff";
 export * from "./project-diff";
@@ -865,6 +865,7 @@ export interface CoordinatorApi extends Partial<CheckpointSearchApi>, FileEviden
   cancelUnstartedWorkspace(request: CancelUnstartedWorkspaceRequest): Promise<WorkspaceRecoveryReceiptView>;
   chooseLocalProjectFolder(request: ChooseLocalProjectFolderRequest): Promise<LocalProjectFolderSelection | null>;
   getProjectCatalog(): Promise<ProjectCatalogView>;
+  projectSelection?: ProjectSelectionApi;
   openLocalProject(request: OpenProjectRequest): Promise<ProjectOpenReceipt>;
   getProjectOpenReceipt(request: OpenProjectRequest): Promise<ProjectOpenReceipt | null>;
   getProjectEvidence(request: ProjectEvidenceRequest): Promise<ProjectEvidenceView>;

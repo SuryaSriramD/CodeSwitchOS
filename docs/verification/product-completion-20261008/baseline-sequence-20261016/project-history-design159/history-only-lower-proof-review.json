@@ -1,0 +1,81 @@
+{
+  "kind": "BASE-03 independent lower proof assessment for a distinct authority-free project selection receipt API",
+  "createdAtUtc": "2026-10-16T06:52:09.114925+00:00",
+  "reviewer": "/root/review_recovery",
+  "scope": "Source/design only; implementation and exact diagnostic158 remain separate.",
+  "verdict": "Feasible with a separate history-only API and explicit semantic distinction. Existing complete protected proof can authenticate the exact historical acknowledgement without reconstructing mutable companion values or classifying the original inventory variant.",
+  "sourceManifest": {
+    "path": "history-only-lower-source-manifest.json",
+    "sha256": "cd60de9ce3f78f68accfc0cb7623990b7c03a442b87aa85526eb6a15b3756700"
+  },
+  "upperPeerEvidence": {
+    "path": "history-only-boundary-review.json",
+    "sha256": "b5cc0821cc9a3eba86ee3e476391ec7ae5c27c2363d3b270daaadc100ca8fe03",
+    "limit": "Upper caller/renderer trace belongs to peer review; lower assessment independently inspected the shared service helper and source/commit historical branches."
+  },
+  "proofChain": [
+    {
+      "source": "execution_receipts_desktop_project.rs140\u2013192; execution_receipts_guarded_budget.rs69\u201398",
+      "check": "Reuse bounded exact original lookup. A missing public original with any retained original/private evidence errors. No evidence returns optional absence only, never a fresh request permit."
+    },
+    {
+      "source": "execution_receipts_desktop_selection.rs88\u2013138,141\u2013173",
+      "check": "Retain exact catalogue/receipt shape, primary key, nonzero result revision, requestDigest hash, selected project relation, duplicate=false and executionAvailable=false, plus exactly one application:projects/localProjectSelected event equal to the original receipt. Do not replace strict catalog_original."
+    },
+    {
+      "source": "execution_receipts_original_companion.rs171\u2013226",
+      "check": "Existing authenticate_primary reads actual P, authenticates anchor and private Q with its own immutable inventory, verifies HMAC/identity, and binds Q request fingerprint and content digest to the complete original. It authenticates the complete private footprint and validates original primary membership."
+    },
+    {
+      "source": "execution_receipts_original_companion.rs229\u2013292; execution_receipts_footprint.rs120\u2013189",
+      "check": "Selected primary revision/value digest and full footprint shape/reference are checked; required execution content or its absence is authenticated; final aggregate charge/interruption occurs before return. No proof object escapes."
+    },
+    {
+      "source": "execution_receipts.rs380\u2013465",
+      "check": "P includes its exact result, original projection, timestamp and complete bounded/schema-checked event range. Q contentDigest covers this original representation, including the receipt event. Tampered or missing event bytes cannot be silently omitted."
+    },
+    {
+      "source": "projects.rs304\u2013325,480\u2013548",
+      "check": "Upper still validates catalogue and exact caller request digest, original command identity, result revision and receipt event. Matching the authenticated stored requestDigest proves caller identity for history; it does not decode or requalify the original commit recipe."
+    }
+  ],
+  "sameTransactionAndBounds": "One actual Deferred read transaction, the existing original_bounded and Budget charges, all private authentication/footprint/content checks, final budget check, and transaction completion. No cross-call proof cache or current companion scan is needed.",
+  "inventoryDistinction": {
+    "publicOriginal": "No original public inventory is used to classify this API result. Complete or partial damage/erasure may coexist with a still-authentic historical receipt; returning that receipt does not validate those claims.",
+    "privateWitnesses": "Private Q, footprint, anchor and required content retain their existing own protected authentication and inventory obligations. This is not an inventory-free trust path.",
+    "explicitBehaviorChange": "The history-only API may succeed when only original public ownership inventory is damaged, while strict read_native_desktop_selection_original, authenticate_catalog, authenticate_archive and fixed publication must still fail on that same fixture.",
+    "noLegacyLabel": "No legacy/inventoried boolean, ownership mapping, repaired inventory or proof of unmapped coverage is inferred from absent metadata."
+  },
+  "apiBoundaryProposal": {
+    "name": "Store::read_native_desktop_selection_history(command)",
+    "result": "Option of a distinct opaque history-only envelope. Keep construction private and avoid Serialize/Deserialize or conversions to current source, lifecycle, inventory or execution proof types. If original catalogue/result/event evidence is exposed for existing upper validation, expose it only as explicitly historical data; do not return the strict-reader result type without a semantic distinction.",
+    "consumer": "Switch only CoordinatorService::project_original. Keep all its exact identity/catalogue/result/event checks and all existing Core/session checks around its public callers.",
+    "strictUnchanged": "Do not change shared catalog_original, read_native_desktop_selection_original, archive recipe direct read at projects_selection.rs562, native census/current readers, fixed publisher, ACTIVE original reader, source/lifecycle/Core/Stop/deadline behavior or request identity.",
+    "authority": "The return settles only the original receipt. It cannot select a project, construct a completed current owner, create a lifecycle read, write inventory, rebuild inference authority, permit a new UUID, publish a writer or repeat external effects."
+  },
+  "lifecycleAndRedactionLimits": [
+    "No old ACTIVE/archive body is returned or reconstructed. Only intact authenticated original receipt material is eligible; missing, changed or redacted required original/event/witness bytes must error.",
+    "Public ownership-inventory removal alone is explicitly not treated as a redaction instruction or proof of legacy status. The scoped current project readers contain no separate activated content-redaction oracle; this assessment does not qualify future deletion/retention behavior.",
+    "Fresh requests retain existing lifecycle/source/current/Stop checks. Known original acknowledgement remains historical metadata even when current lifecycle or Stop prevents fresh work, consistent with existing original-first semantics.",
+    "A truly pre-continuity original without protected Q remains unavailable through this proof; no baseline, backup, migration or legacy fallback is added."
+  ],
+  "requiredTestsIfSelected": [
+    "Original protected pre-inventory catalogue ACK after subsequent ACTIVE/archive changes and Store reopen, with identical original payload/UUID, unchanged counts and unchanged deletion inventory; changed caller payload under same UUID refuses.",
+    "Same fixture with full and partial public original inventory damage: history-only acknowledgement succeeds only with intact P/Q proof; strict original/current/archive/fresh publication still refuse, and no inventory is reclassified or repaired.",
+    "Missing public P with private witnesses, forged primary/receipt, missing or changed event, wrong command/primary, missing/corrupt Q/anchor/footprint/required content all refuse; original disappearance cannot fall through to fresh work.",
+    "Bounded original/aggregate bytes and terminal interruption still refuse without output or writes; exact history read never needs current ACTIVE/archive filesystem material.",
+    "Keep strict ACTIVE erased-inventory regression and selection missing-original regression unchanged; keep existing later-selection, removal, lifecycle, Stop/deadline, old-Core and native joined-owner/renderer incorporation assertions."
+  ],
+  "limitations": [
+    "Source feasibility only; no implementation approval implied",
+    "No runtime pass or diagnosis of the buffered157 panic",
+    "No claim every historical database has protected P/Q",
+    "No migration, cleanup, redaction activation or broader phase work"
+  ],
+  "notPerformed": [
+    "Root source/Progress edits",
+    "Cargo/build/tests/probes",
+    "User database/credential access",
+    "New authority or inventory writes"
+  ]
+}

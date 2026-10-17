@@ -1,0 +1,44 @@
+{
+  "name": "desktop-retained-owners",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "native_activity::direct_chat_preparation::tests::",
+    "ide_workspace::review_enqueue::tests::",
+    "native_activity::simulation_command::tests::"
+  ],
+  "startedAt": "2026-10-15T11:37:58.064Z",
+  "finishedAt": "2026-10-15T11:41:12.555Z",
+  "durationMs": 194491,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "0ff45d2c10e5c073dd451ef60fad1ab733813dd664187b79766b1fd78740a745",
+  "filterCoverage": [
+    {
+      "filter": "native_activity::direct_chat_preparation::tests::",
+      "selected": 11
+    },
+    {
+      "filter": "ide_workspace::review_enqueue::tests::",
+      "selected": 5
+    },
+    {
+      "filter": "native_activity::simulation_command::tests::",
+      "selected": 9
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

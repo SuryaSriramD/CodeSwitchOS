@@ -1,0 +1,52 @@
+{
+  "name": "msrv",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "+1.88.0",
+    "check",
+    "--workspace",
+    "--all-targets",
+    "--locked"
+  ],
+  "scope": "Actual declared minimum Rust 1.88.0 workspace/all-target compilation; no runtime test or installed qualification",
+  "status": "passed",
+  "startedAt": "2026-10-15T17:06:24.626Z",
+  "finishedAt": "2026-10-15T17:06:48.562Z",
+  "recordedAt": "2026-10-15T17:06:48.562Z",
+  "durationMs": 23935,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "hostBefore": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      4.109375,
+      4.140625,
+      4.31787109375
+    ],
+    "freeMemoryBytes": 293453824,
+    "totalMemoryBytes": 25769803776
+  },
+  "hostAfter": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      4.85546875,
+      4.3193359375,
+      4.376953125
+    ],
+    "freeMemoryBytes": 1500758016,
+    "totalMemoryBytes": 25769803776
+  },
+  "evidence": [
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate155/msrv.log",
+      "sha256": "2ed396937951f77bd349cfb4788a81f97d41b14be649ecbc88d45b61b41773a3"
+    }
+  ]
+}

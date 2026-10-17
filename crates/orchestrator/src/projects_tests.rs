@@ -72,16 +72,22 @@ impl Fixture {
 fn removal_preserves_files_history_and_restores_identity_when_folder_reopens() {
     let f = Fixture::new();
     let first_request = f.register("First");
-    let first = f.service.open_project(&f.session, &first_request).unwrap();
+    let first = f
+        .service
+        .open_project_fixture(&f.session, &first_request)
+        .unwrap();
     let before = f.simulate("Keep the original project conversation");
     let root = f.dir.path().join("First");
     std::fs::write(root.join("keep.txt"), "User source remains intact").unwrap();
     let second = f
         .service
-        .open_project(&f.session, &f.register("Second"))
+        .open_project_fixture(&f.session, &f.register("Second"))
         .unwrap();
     let request = f.remove(first.project_id);
-    let removed = f.service.open_project(&f.session, &request).unwrap();
+    let removed = f
+        .service
+        .open_project_fixture(&f.session, &request)
+        .unwrap();
     assert_eq!(removed.project_id, second.project_id);
     let catalog = f.service.project_catalog(&f.session).unwrap();
     assert_eq!(catalog.projects.len(), 1);
@@ -92,13 +98,13 @@ fn removal_preserves_files_history_and_restores_identity_when_folder_reopens() {
     );
     assert!(f
         .service
-        .open_project(&f.session, &f.select(first.project_id))
+        .open_project_fixture(&f.session, &f.select(first.project_id))
         .is_err());
     // A current authority check still works after the no-selection-change write.
     assert!(authenticated_current_project(&f.service.store, second.project_id).is_ok());
     let restored = f
         .service
-        .open_project(&f.session, &f.register("First"))
+        .open_project_fixture(&f.session, &f.register("First"))
         .unwrap();
     assert_eq!(restored.project_id, first.project_id);
     let after = f.service.snapshot().unwrap();
@@ -116,7 +122,7 @@ fn removal_preserves_files_history_and_restores_identity_when_folder_reopens() {
     // remove the restored project or navigate away from it.
     assert!(
         f.service
-            .open_project(&f.session, &request)
+            .open_project_fixture(&f.session, &request)
             .unwrap()
             .duplicate
     );
@@ -146,24 +152,24 @@ fn removal_of_missing_folder_is_allowed_but_current_or_stale_removal_is_rejected
     let f = Fixture::new();
     let first = f
         .service
-        .open_project(&f.session, &f.register("First"))
+        .open_project_fixture(&f.session, &f.register("First"))
         .unwrap();
     assert!(f
         .service
-        .open_project(&f.session, &f.remove(first.project_id))
+        .open_project_fixture(&f.session, &f.remove(first.project_id))
         .is_err());
     let second = f
         .service
-        .open_project(&f.session, &f.register("Second"))
+        .open_project_fixture(&f.session, &f.register("Second"))
         .unwrap();
     let stale = f.remove(first.project_id);
     f.service
-        .open_project(&f.session, &f.select(second.project_id))
+        .open_project_fixture(&f.session, &f.select(second.project_id))
         .unwrap();
-    assert!(f.service.open_project(&f.session, &stale).is_err());
+    assert!(f.service.open_project_fixture(&f.session, &stale).is_err());
     std::fs::remove_dir(f.dir.path().join("First")).unwrap();
     f.service
-        .open_project(&f.session, &f.remove(first.project_id))
+        .open_project_fixture(&f.session, &f.remove(first.project_id))
         .unwrap();
     assert_eq!(
         f.service
@@ -180,7 +186,7 @@ fn removal_requires_background_terminal_or_agent_writer_to_release_ownership() {
     let f = Fixture::new();
     let first = f
         .service
-        .open_project(&f.session, &f.register("First"))
+        .open_project_fixture(&f.session, &f.register("First"))
         .unwrap();
     git2::Repository::init(f.dir.path().join("First")).unwrap();
     let writer = f
@@ -193,11 +199,11 @@ fn removal_requires_background_terminal_or_agent_writer_to_release_ownership() {
         )
         .unwrap();
     f.service
-        .open_project(&f.session, &f.register("Second"))
+        .open_project_fixture(&f.session, &f.register("Second"))
         .unwrap();
     let error = f
         .service
-        .open_project(&f.session, &f.remove(first.project_id))
+        .open_project_fixture(&f.session, &f.remove(first.project_id))
         .unwrap_err();
     assert!(error
         .to_string()
@@ -214,7 +220,7 @@ fn removal_requires_background_terminal_or_agent_writer_to_release_ownership() {
         .finish_direct_chat_writer(&f.session, &writer, true)
         .unwrap();
     f.service
-        .open_project(&f.session, &f.remove(first.project_id))
+        .open_project_fixture(&f.session, &f.remove(first.project_id))
         .unwrap();
     assert_eq!(
         f.service
@@ -236,11 +242,11 @@ fn external_worker_ownership_is_bound_to_its_project_even_after_the_team_stops()
     let f = Fixture::new();
     let first = f
         .service
-        .open_project(&f.session, &f.register("First"))
+        .open_project_fixture(&f.session, &f.register("First"))
         .unwrap();
     let second = f
         .service
-        .open_project(&f.session, &f.register("Second"))
+        .open_project_fixture(&f.session, &f.register("Second"))
         .unwrap();
     let reserve = |project, name: &str| {
         let team = Uuid::new_v4();
@@ -313,19 +319,19 @@ fn external_worker_ownership_is_bound_to_its_project_even_after_the_team_stops()
     // A writer in another project's external working copy is not a blocker.
     reserve(second.project_id, "external-second-worker");
     f.service
-        .open_project(&f.session, &f.remove(first.project_id))
+        .open_project_fixture(&f.session, &f.remove(first.project_id))
         .unwrap();
     f.service
-        .open_project(&f.session, &f.register("First"))
+        .open_project_fixture(&f.session, &f.register("First"))
         .unwrap();
     f.service
-        .open_project(&f.session, &f.select(second.project_id))
+        .open_project_fixture(&f.session, &f.select(second.project_id))
         .unwrap();
     // Stopping a team does not settle its already-held writer reservation.
     reserve(first.project_id, "external-first-worker");
     let error = f
         .service
-        .open_project(&f.session, &f.remove(first.project_id))
+        .open_project_fixture(&f.session, &f.remove(first.project_id))
         .unwrap_err();
     assert!(error
         .to_string()
@@ -362,14 +368,16 @@ fn legacy_project_is_read_without_migration_and_roundtrip_preserves_its_history(
     assert!(f.service.store.load_projection(KEY).unwrap().is_none());
     let b = f
         .service
-        .open_project(&f.session, &f.register("Second"))
+        .open_project_fixture(&f.session, &f.register("Second"))
         .unwrap();
     let empty = f.service.snapshot().unwrap();
     assert!(empty.team.is_none());
     assert!(empty.events.is_empty());
     assert!(empty.deliveries.is_empty());
     let b_state = f.simulate("Second separate objective");
-    f.service.open_project(&f.session, &f.select(a)).unwrap();
+    f.service
+        .open_project_fixture(&f.session, &f.select(a))
+        .unwrap();
     let restored = f.service.snapshot().unwrap();
     assert_eq!(json(&restored.team).unwrap(), json(&before.team).unwrap());
     assert_eq!(
@@ -382,7 +390,7 @@ fn legacy_project_is_read_without_migration_and_roundtrip_preserves_its_history(
     );
     assert!(restored.revision > b_state.revision);
     f.service
-        .open_project(&f.session, &f.select(b.project_id))
+        .open_project_fixture(&f.session, &f.select(b.project_id))
         .unwrap();
     assert_eq!(
         json(&f.service.snapshot().unwrap().events).unwrap(),
@@ -402,10 +410,10 @@ fn legacy_project_is_read_without_migration_and_roundtrip_preserves_its_history(
 fn saved_command_reconciliation_never_reselects_or_rereads_an_old_directory() {
     let f = Fixture::new();
     let first = f.register("First");
-    let saved = f.service.open_project(&f.session, &first).unwrap();
+    let saved = f.service.open_project_fixture(&f.session, &first).unwrap();
     let second = f
         .service
-        .open_project(&f.session, &f.register("Second"))
+        .open_project_fixture(&f.session, &f.register("Second"))
         .unwrap();
     if let ProjectOpenOperation::Register { root_path, .. } = &first.operation {
         std::fs::remove_dir(root_path).unwrap();
@@ -419,7 +427,7 @@ fn saved_command_reconciliation_never_reselects_or_rereads_an_old_directory() {
     assert_eq!(recovered.project_id, saved.project_id);
     assert!(
         f.service
-            .open_project(&f.session, &first)
+            .open_project_fixture(&f.session, &first)
             .unwrap()
             .duplicate
     );
@@ -442,14 +450,17 @@ fn saved_command_reconciliation_never_reselects_or_rereads_an_old_directory() {
         .service
         .project_open_receipt(&f.session, &changed)
         .is_err());
-    assert!(f.service.open_project(&f.session, &changed).is_err());
+    assert!(f
+        .service
+        .open_project_fixture(&f.session, &changed)
+        .is_err());
 }
 
 #[test]
 fn canonical_duplicate_keeps_identity_and_does_not_rename_or_duplicate_project() {
     let f = Fixture::new();
     let first = f.register("First");
-    let saved = f.service.open_project(&f.session, &first).unwrap();
+    let saved = f.service.open_project_fixture(&f.session, &first).unwrap();
     let mut alias = f.register("Other");
     if let ProjectOpenOperation::Register { root_path, name } = &mut alias.operation {
         *root_path = f
@@ -464,7 +475,7 @@ fn canonical_duplicate_keeps_identity_and_does_not_rename_or_duplicate_project()
     }
     assert_eq!(
         f.service
-            .open_project(&f.session, &alias)
+            .open_project_fixture(&f.session, &alias)
             .unwrap()
             .project_id,
         saved.project_id
@@ -479,21 +490,27 @@ fn current_core_selection_and_catalog_revisions_fence_mutation() {
     let f = Fixture::new();
     let stale = f.register("First");
     f.service
-        .open_project(&f.session, &f.register("Second"))
+        .open_project_fixture(&f.session, &f.register("Second"))
         .unwrap();
-    assert!(f.service.open_project(&f.session, &stale).is_err());
+    assert!(f.service.open_project_fixture(&f.session, &stale).is_err());
     let mut request = f.register("Third");
     request.expected_catalog_revision = 0;
-    assert!(f.service.open_project(&f.session, &request).is_err());
+    assert!(f
+        .service
+        .open_project_fixture(&f.session, &request)
+        .is_err());
     request = f.register("Fourth");
     request.expected_project_id = None;
-    assert!(f.service.open_project(&f.session, &request).is_err());
+    assert!(f
+        .service
+        .open_project_fixture(&f.session, &request)
+        .is_err());
     let execution_before = ExecutionAuthority::new(&f.service.store)
         .snapshot()
         .unwrap()
         .revision;
     f.service
-        .open_project(&f.session, &f.register("Fifth"))
+        .open_project_fixture(&f.session, &f.register("Fifth"))
         .unwrap();
     assert_eq!(
         ExecutionAuthority::new(&f.service.store)
@@ -504,7 +521,7 @@ fn current_core_selection_and_catalog_revisions_fence_mutation() {
     );
     let fresh = f.service.begin_execution_lifecycle().unwrap();
     assert!(f.service.project_catalog(&f.session).is_err());
-    assert!(f.service.open_project(&f.session, &stale).is_err());
+    assert!(f.service.open_project_fixture(&f.session, &stale).is_err());
     assert_eq!(f.service.project_catalog(&fresh).unwrap().projects.len(), 2);
 }
 
@@ -512,10 +529,13 @@ fn current_core_selection_and_catalog_revisions_fence_mutation() {
 fn encrypted_reopen_preserves_catalog_and_saved_project_without_replaying_selection() {
     let f = Fixture::new();
     let a_request = f.register("First");
-    let a = f.service.open_project(&f.session, &a_request).unwrap();
+    let a = f
+        .service
+        .open_project_fixture(&f.session, &a_request)
+        .unwrap();
     let original = f.simulate("Encrypted original objective");
     f.service
-        .open_project(&f.session, &f.register("Second"))
+        .open_project_fixture(&f.session, &f.register("Second"))
         .unwrap();
     let directory = f.dir;
     drop(f.service);
@@ -530,7 +550,7 @@ fn encrypted_reopen_preserves_catalog_and_saved_project_without_replaying_select
         .unwrap()
         .is_some());
     service
-        .open_project(
+        .open_project_fixture(
             &session,
             &OpenProjectRequest {
                 command_id: Uuid::new_v4().to_string(),
@@ -554,10 +574,10 @@ fn changed_archived_metadata_is_not_restored_from_an_unauthenticated_projection(
     let f = Fixture::new();
     let a = f
         .service
-        .open_project(&f.session, &f.register("First"))
+        .open_project_fixture(&f.session, &f.register("First"))
         .unwrap();
     f.service
-        .open_project(&f.session, &f.register("Second"))
+        .open_project_fixture(&f.session, &f.register("Second"))
         .unwrap();
     let key = archive_key(&a.project_id.to_string());
     let mut archived = f.service.store.load_projection(&key).unwrap().unwrap();
@@ -574,7 +594,7 @@ fn changed_archived_metadata_is_not_restored_from_an_unauthenticated_projection(
         .unwrap();
     assert!(f
         .service
-        .open_project(&f.session, &f.select(a.project_id))
+        .open_project_fixture(&f.session, &f.select(a.project_id))
         .is_err());
 }
 
@@ -583,21 +603,21 @@ fn an_intact_older_archive_cannot_replace_newer_authenticated_project_history() 
     let f = Fixture::new();
     let a = f
         .service
-        .open_project(&f.session, &f.register("First"))
+        .open_project_fixture(&f.session, &f.register("First"))
         .unwrap();
     f.simulate("Original history");
     let b = f
         .service
-        .open_project(&f.session, &f.register("Second"))
+        .open_project_fixture(&f.session, &f.register("Second"))
         .unwrap();
     let key = archive_key(&a.project_id.to_string());
     let original = f.service.store.load_projection(&key).unwrap().unwrap();
     f.service
-        .open_project(&f.session, &f.select(a.project_id))
+        .open_project_fixture(&f.session, &f.select(a.project_id))
         .unwrap();
     f.simulate("Newer history must survive");
     f.service
-        .open_project(&f.session, &f.select(b.project_id))
+        .open_project_fixture(&f.session, &f.select(b.project_id))
         .unwrap();
     let latest = f.service.store.load_projection(&key).unwrap().unwrap();
     assert!(latest.revision > original.revision);
@@ -613,7 +633,7 @@ fn an_intact_older_archive_cannot_replace_newer_authenticated_project_history() 
         .unwrap();
     assert!(f
         .service
-        .open_project(&f.session, &f.select(a.project_id))
+        .open_project_fixture(&f.session, &f.select(a.project_id))
         .is_err());
     assert_eq!(
         f.service
@@ -629,7 +649,7 @@ fn scoped_search_rejects_old_project_and_old_revision_after_navigation() {
     let f = Fixture::new();
     let a = f
         .service
-        .open_project(&f.session, &f.register("First"))
+        .open_project_fixture(&f.session, &f.register("First"))
         .unwrap();
     let state = f.simulate("Original searchable objective");
     let query = ProjectEvidenceRequest {
@@ -645,7 +665,7 @@ fn scoped_search_rejects_old_project_and_old_revision_after_navigation() {
         .is_empty());
     let b = f
         .service
-        .open_project(&f.session, &f.register("Second"))
+        .open_project_fixture(&f.session, &f.register("Second"))
         .unwrap();
     assert!(f.service.project_evidence(&f.session, &query).is_err());
     let response = f
@@ -673,16 +693,22 @@ fn registration_validates_directory_and_capacity_without_creating_files() {
     };
     assert!(f
         .service
-        .open_project(&f.session, &invalid_request)
+        .open_project_fixture(&f.session, &invalid_request)
         .is_err());
     for n in 0..MAX_PROJECTS {
         f.service
-            .open_project(&f.session, &f.register(&format!("Project{n}")))
+            .open_project_fixture(&f.session, &f.register(&format!("Project{n}")))
+            .inspect_err(|_| {
+                let _ = std::io::Write::write_fmt(
+                    &mut std::io::stderr(),
+                    format_args!("project capacity fixture failed: zero_based_ordinal={n}\n"),
+                );
+            })
             .unwrap();
     }
     assert!(f
         .service
-        .open_project(&f.session, &f.register("OverLimit"))
+        .open_project_fixture(&f.session, &f.register("OverLimit"))
         .is_err());
     assert_eq!(
         f.service
@@ -711,7 +737,7 @@ fn concurrent_commands_with_one_revision_commit_only_one_selection() {
             let barrier = Arc::clone(&barrier);
             std::thread::spawn(move || {
                 barrier.wait();
-                service.open_project(&session, &request).is_ok()
+                service.open_project_fixture(&session, &request).is_ok()
             })
         })
         .collect();
@@ -731,11 +757,11 @@ fn deletion_inventory_preserves_shared_catalog_and_excluded_repository_reference
     let f = Fixture::new();
     let a = f
         .service
-        .open_project(&f.session, &f.register("inventory-a"))
+        .open_project_fixture(&f.session, &f.register("inventory-a"))
         .unwrap();
     let b = f
         .service
-        .open_project(&f.session, &f.register("inventory-b"))
+        .open_project_fixture(&f.session, &f.register("inventory-b"))
         .unwrap();
     let before = f.service.project_catalog(&f.session).unwrap();
     let preview = f
@@ -850,7 +876,7 @@ fn pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_row
     .unwrap();
     assert!(
         f.service
-            .open_project(&f.session, &request)
+            .open_project_fixture(&f.session, &request)
             .unwrap()
             .duplicate
     );
@@ -872,5 +898,11 @@ fn pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_row
     if let ProjectOpenOperation::Register { name, .. } = &mut changed.operation {
         *name = "changed".into();
     }
-    assert!(f.service.open_project(&f.session, &changed).is_err());
+    assert!(f
+        .service
+        .open_project_fixture(&f.session, &changed)
+        .is_err());
 }
+
+#[path = "projects_history_tests.rs"]
+mod history_tests;

@@ -1,0 +1,88 @@
+{
+  "files": [
+    {
+      "path": "crates/orchestrator/src/experiment_restricted_owner.rs",
+      "sha256": "77653d3a13d55e93bd4c30c6378296fa2690fdf30c4e63bb6e299424a2778290"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_workspace.rs",
+      "sha256": "e863f65d3bb8a6b222d8014453b75121f78975a80f248875d231fd84ced764c3"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_configuration.rs",
+      "sha256": "c51102ed91c342646012a2e3e303defdc72e2da759a78d9cebfe2cac0582b95d"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_execution_intent.rs",
+      "sha256": "0df5ca7dec8f373ad877832642ee3931dd5a40d7d140724ad14679fcd18b6114"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_positive_control.rs",
+      "sha256": "d0bf514c1b6f6452636033767b971e15f4c04f3b977c341fbf1913152adcb812"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_restricted_canary.rs",
+      "sha256": "2d8a88deea80d8f2200d367a10cae4d63ad4625f1f34c047b25ac6df73754fea"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_restricted_canary_tests.rs",
+      "sha256": "9e1397f26ecf94293a8a1bee731a3c8e86c1029a92bc56c064a575e02a286335"
+    },
+    {
+      "path": "crates/orchestrator/src/native_qualification_experiment.rs",
+      "sha256": "217dba1dcc3a0d99f5d4ca1a8e50b769199b084dc1b28a1506999a5547141dff"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment.rs",
+      "sha256": "a06f3c26c25c8972a498529124bbc4c7cd8b126d3ce6096efafdaba396525772"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_metadata.rs",
+      "sha256": "afee3f67f7a88b0f53dcd28cf155d5bf856c397741014fe7a2377840ba1b75f0"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_intent.rs",
+      "sha256": "961df4a0991137e7daf856da8482d4a9d4d2c744022edd4aa7d07402bfc28fda"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_positive.rs",
+      "sha256": "b11e1f31ed080eb8e2cc8f300e7f2a2fc822cef6faf8d5919b8d50e1b6766347"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_restricted.rs",
+      "sha256": "49a222aa572a1dde03ff7d6d301325116389027598e8d77a291c98b76386df4a"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_original_companion.rs",
+      "sha256": "173fa09ef76a0688d3c2ee63aa0764379e08c6da8bb4ac5a6a9a7d639b9fe2c8"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts.rs",
+      "sha256": "915c5fbca791f0561ae7f4300f6fbb4198756cc30351624921de0eeb700a2e84"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_footprint.rs",
+      "sha256": "4b27bc3e1b90e9e4fc7d6c72286add7048718e26a68ebc04b88b6fb6cc6c5359"
+    },
+    {
+      "path": "crates/storage/src/evidence_read_budget.rs",
+      "sha256": "d7d7e9afde2a8e556540f164bddd41e9d4b8c2ab7d295f87ed525040cd69c7dd"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_q_read_counts.rs",
+      "sha256": "f29b45f36c96626e74d85456e3f6eafe7116bb3dc7a2f27aa39c15f57b00613b"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt144/summary.json",
+      "sha256": "14c21d1de3392b136963e83f8d28741c85ecfc7d1d12eeb5e25da67555a9c438"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt144/orchestrator-source-controls.log",
+      "sha256": "6b34f113a706c190e370a25918e9f527109da39f8201e8ab3fc307085ae9a9e6"
+    },
+    {
+      "path": "target/completion144/canary-stage-diagnostic/changes.patch",
+      "sha256": "03da0c81196e06d396ac00945dda9147861dbe3dfad6aa73987f6b87550d87fd"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "enabled": true,
+  "accepted171": {
+    "sourceSha256": "7cc573269367f58f9549a79ede9073b7c9466e2a0361ce445e7b2167bb2971ab",
+    "sourceIdentitySha256": "8abe41dce73ceb4035350cb413bbffa82473665d941a7008485562c311647394",
+    "sourceAfterSha256": "4c01c3578821fc16d67fda9381332db6ffcb44a4e1025b935f6f574b2f2c86f7",
+    "settlementSha256": "5b8d90e9d7558e3eeaddef9dc37e4e206e47970ce7a080699e6b961a65bc0766"
+  },
+  "final173": {
+    "sourceBeforeSha256": "6c36a1055394d695213524a8379361f6993edc5c1254adb44fc8bdec53d32c75",
+    "sourceAfterSha256": "002acbbf68329888aa26737f69e94bb073545631a6a4b9de0f1498cc1161e8ff",
+    "resultSha256": "a07c840e02bae0de11c365d1c9c7b1c6ee301972099852413899fb559349348b",
+    "settlementSha256": "cc06c10d2faf66948f6ff523d96b2eceb59f4697a3f937ab95422309146674ac",
+    "sourceSha256": "696ff3a03a5b2185b5e0311d48a11e9d2c22ad6ccc8b9bcdb329d8742bc2659f",
+    "sourceIdentitySha256": "d5cb449a289e4cc388b2be377fbb11b2170094348f3aa8b7dd45bad03c62beed",
+    "actualOuterSession": 40705,
+    "accountingSha256": {
+      "case-01": "09319cdf1a06f6366d516032240a4ee84c99b68e7825511b25ffc56a4dc1492b",
+      "case-02": "f99f75f8f085b62fb1afebd7d28d4ab3ce81d889119e7e7f8b7b526a38d7f14e",
+      "case-03": "600a7abca824178b6cd9a350784c93b21dad7fcb24072ad343211bdf4710eb2f",
+      "case-04": "94dd282e7e25b31e02d5d31c997cd3c682b473ffdc059681d356d0bc73f633c4",
+      "case-05": "1c33ad3e7f4f672190218a0dbaf2c3109064f3d4747ad913e10791e42ec9640f",
+      "case-06": "964746307dce9fc63ef4b55491fffd955071d9dffc42ba6a3b883c0125fff7d8",
+      "case-07": "50fdaddeaeeecc6231165d284026d5c0ded59ab82bfb30bcf81409e721615907",
+      "case-08": "bee63d38456d6c00869a5a92e134ae3c4281a733edbd45e159e06eb25e6c19dc",
+      "case-09": "c0cda8797b8825d15a92676f1de42aaa28343ffd5bb303c8f5bb9ac433c99f6b",
+      "case-10": "be293fdc13fb2c981bf05bdb61fb559b2004931b76cd8c3158dc08937abd52e0",
+      "case-11": "1f4187807ec72437335d66fcd2317c6a9cd8bee64f4fcb86300985cc3bbe40b7"
+    }
+  },
+  "helpers": {
+    "runCommandSha256": "767116623839dae2ef20f4f1508e1ce3102e1092a302d3e23cd5eda53d26489d",
+    "releaseEvidenceSha256": "b5b2372b0c3069a37cf2dc02000176903f66f90557f2fe1b4b3483dcd1c3c959"
+  },
+  "originalOutcomesSha256": "231f8d2bb0e19da6fea987350d7feedde89b4796b53c65e6a2de50cd5a563a1b",
+  "predecessorPatch": {
+    "directory": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173",
+    "manifestSha256": "3e5909e43a0f830f7290af5fb224096774f8cba9352bfaebcc3a7572f2750f60",
+    "patchSha256": "9d252af6937fc9086c2785fe260f94089e321a8d999a85deca078060d4101fcb",
+    "reviewSha256": "1b4dea71af247ac4ff071a64d6fed3a4dd556cf79472674fb1c523757a42961d"
+  },
+  "patch": {
+    "directory": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174",
+    "manifestSha256": "4af95cf257dd834e3ff5c1d346f68d6884a48f0bdb987e8ab34244148d503ad3",
+    "patchSha256": "8a9575142b4e9ca1e2985319cbe5835181dfa7e5af0da6b8f8a58f243d570bd7",
+    "reviewSha256": "758abeb3b162ca521d6630df8e0bcaff89f1a1adaa6c6a93149ebb78f150bdc3"
+  },
+  "cargoTargetDirectory": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f"
+}

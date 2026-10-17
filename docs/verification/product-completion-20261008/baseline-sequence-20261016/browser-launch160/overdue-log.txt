@@ -1,0 +1,22 @@
+{
+  "command": [
+    "pnpm",
+    "test:editor-browser"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+$ node scripts/editor-browser-smoke.cjs
+Evidence: /var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-jquspv
+BOOTSTRAP {"stage":"source_capture_started","elapsedMs":4}
+BOOTSTRAP {"stage":"source_capture_completed","elapsedMs":89997}
+BOOTSTRAP {"stage":"fixture_extraction_started","elapsedMs":90162}
+BOOTSTRAP {"stage":"fixture_extraction_completed","elapsedMs":90252}
+BOOTSTRAP {"stage":"vite_listening","elapsedMs":100878}
+4:29:03 PM [vite] (client) [optimizer] scanning dependencies...
+BOOTSTRAP {"stage":"browser_launched","elapsedMs":104800}
+BOOTSTRAP {"stage":"module_preparation_started","elapsedMs":105835}
+4:29:27 PM [vite] (client) [optimizer] bundling dependencies...
+BOOTSTRAP {"stage":"dependency_optimization_started","elapsedMs":126680}

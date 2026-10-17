@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "status": "formatting-only intermediate; semantic cleanup review still blocked",
+  "command": [
+    "/Users/suryasriramduvvuri/.cargo/bin/rustfmt",
+    "--edition",
+    "2021",
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/source-v2/crates/providers/src/ordinary_endpoint_fileport_probe.rs"
+  ],
+  "exitCode": 0,
+  "stdout": "",
+  "stderr": "",
+  "baseSha256": "e67bf6b1a9427717552d550b37d91131a1022baef6c8b23c6d0699813c04ef6f",
+  "afterSha256": "e30fd630684aecabc01d78b031598f78f57e8cca939b5c4e37bc9d3e599b6b58",
+  "tokensUnchangedExceptAddedTrailingTupleCommas": true,
+  "patchSha256": "aeb1286458d4e51c35337b4ee1e5e17361fcc8686ad469db61aeff6419be428b",
+  "cFilesUnchanged": true
+}

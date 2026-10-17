@@ -1,0 +1,22 @@
+{
+  "at": "2026-10-16T11:51:34.098665+00:00",
+  "kind": "native161 separate owner settlement",
+  "outerSession": {
+    "id": 20894,
+    "exitCode": 0
+  },
+  "originalOwnersAbsent": [
+    52514,
+    52515
+  ],
+  "matchingNativeOwners": [],
+  "signalsSent": [],
+  "knownInterruptions": [],
+  "allCommandsClosedWithoutSignal": true,
+  "verificationSha256": "6d86c32fcdb03de388a659a54844196f0c6fad82081e5009ff12ab71ca580e7b",
+  "resultSha256": "aa0e506a604da08a4c86a23d68740a699f5c4d636ba48fe002a1c00a620031b5",
+  "sourceSha256": "db2765f46a3c17b286863b6c4cf35deb20ca82400e2258716bafbb27dada21c5",
+  "sourceIdentitySha256": "b453b46137717a0ee54e5d0cc3f9108a54e0cdceb643ab3149c5f948917ac25b",
+  "fence": "active-native",
+  "fenceRemoval": "after durable settlement record, empty directory only"
+}

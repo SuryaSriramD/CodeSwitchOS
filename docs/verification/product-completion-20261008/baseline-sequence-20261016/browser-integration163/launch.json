@@ -1,0 +1,102 @@
+{
+  "at": "2026-10-16T12:42:33.990948+00:00",
+  "workItem": "BASE-03",
+  "sourceFrozen": true,
+  "soleRuntimeLane": true,
+  "predecessors": "native162 pass and shadow163 failed prerequisite both separately settled",
+  "integrationResultSha256": "0b2807aff1b41023572e316661b4beb236e4f33cf2799290350db9d36242bc7f",
+  "focusedResultSha256": "f569e3316862819427163ff99b8f3f03b3f41e45c37873a323b2cbeea113d076",
+  "focusedTests": {
+    "syntax": 4,
+    "passed": 36,
+    "failed": 0,
+    "skipped": 0
+  },
+  "argv": [
+    "caffeinate",
+    "-i",
+    "pnpm",
+    "qualify",
+    "--output",
+    "docs/verification/product-completion-20261008/baseline-browser163",
+    "--suites",
+    "editor-browser"
+  ],
+  "environment": {
+    "PLAYWRIGHT_BROWSER": "webkit",
+    "PLAYWRIGHT_MODULE_PATH": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright",
+    "PLAYWRIGHT_BROWSERS_PATH": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright"
+  },
+  "runtimeInputHashesReverified": [
+    {
+      "bytes": 698,
+      "ctimeNs": 1792060214516573459,
+      "device": 16777229,
+      "inode": 76809473,
+      "matchesOriginalPlan": true,
+      "mode": "0o755",
+      "mtimeNs": 1791948655000000000,
+      "path": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/cli.js",
+      "sha256": "5e79302a6aad7d835d92d5ae6b4244c91cf61b28e94d7917279090e6c231f7a1"
+    },
+    {
+      "bytes": 1416,
+      "ctimeNs": 1792060214517505788,
+      "device": 16777229,
+      "inode": 76809478,
+      "matchesOriginalPlan": true,
+      "mode": "0o644",
+      "mtimeNs": 1791948655000000000,
+      "path": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/package.json",
+      "sha256": "ca170ec143a88ed3043ac953eb3b2377b2b97304104f4e1e23316684ce2c35af"
+    },
+    {
+      "bytes": 1780,
+      "ctimeNs": 1792060214386439808,
+      "device": 16777229,
+      "inode": 76809113,
+      "matchesOriginalPlan": true,
+      "mode": "0o644",
+      "mtimeNs": 1791948654000000000,
+      "path": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/browsers.json",
+      "sha256": "f306eed529599b1eaf2f8a85db9de2b23e1a3fe36c2b66434b7c9434fb627a99"
+    },
+    {
+      "bytes": 876,
+      "ctimeNs": 1792060214457960835,
+      "device": 16777229,
+      "inode": 76809266,
+      "mode": "0o644",
+      "mtimeNs": 1791948654000000000,
+      "path": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/package.json",
+      "sha256": "07c47543631fef9508760365dee9fbe958c562093ec8d122543949ed231f233f"
+    },
+    {
+      "bytes": 3425603,
+      "ctimeNs": 1792060214403236944,
+      "device": 16777229,
+      "inode": 76809117,
+      "mode": "0o644",
+      "mtimeNs": 1791948654000000000,
+      "path": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/lib/coreBundle.js",
+      "sha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+    },
+    {
+      "bytes": 121304480,
+      "ctimeNs": 1792060215459361423,
+      "device": 16777229,
+      "inode": 76810013,
+      "mode": "0o755",
+      "mtimeNs": 1791949683000000000,
+      "path": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "sha256": "3c9448363b9976bf3d9e8f4d320397975800131b42c7b1be342dadc05871dd25"
+    }
+  ],
+  "launcher": {
+    "path": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright/webkit-2336/pw_run.sh",
+    "sha256": "a85baad3d8c07173ac387a59b41500c382b21ed692afe0964d29aac247ccc63b"
+  },
+  "limitMs": 180000,
+  "retry": "none",
+  "acceptance": "actual scenario success, unchanged source, actual outer completion and independent descendant settlement; no inherited installed or full-candidate pass"
+}

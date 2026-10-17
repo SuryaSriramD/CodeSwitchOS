@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-15T14:20:14.137752+00:00",
+  "scope": "Step1 BASE-03 conditional source audit after integrated C, no implementation or timing claim",
+  "result": "Two exact immediate historical-Q rereads are candidates; wait native145 source-stage timings before selecting any change.",
+  "runtimeEvidence": {
+    "source": "integrated-native-attempt144/orchestrator-source-controls.log",
+    "currentLiveCalls": 11,
+    "currentLiveTotalSeconds": 3.130527626,
+    "currentLiveMaxMilliseconds": 287.645458,
+    "eofAttempted": true,
+    "eofReceipt": false,
+    "originalPredicate": "3 seconds, still failed",
+    "interpretation": "Aggregate measurements do not identify either source stage as dominant."
+  },
+  "callGraph": {
+    "boundary": "experiment_restricted_owner.rs:608 current_live; original Stop/deadline, actual dispatch guard, EvidenceReadBudget, permit/workspace/configuration/intent/positive/restricted, source comparisons, check_unchanged, explicit scope drop, final Stop/deadline.",
+    "transactionCaution": "EvidenceReadBudget is a bounded source-stamp scope and restores SQLite controls; it is not one read transaction. Each lower Store reader independently opens its own Deferred Transaction. Do not use this scope alone as permission to reuse protected lower proofs across separate calls.",
+    "workspace": "experiment_workspace.rs:478 read_history checks public projection, every original1..record.revision, exact transitions/events, and absent successors up to8. Each present fixed read calls the primary authenticator then rereads the same Q.",
+    "configuration": "experiment_configuration.rs:580 read_configuration_history_in checks command/event catalogue, original prepared workspace source, originals1..record.revision, exact transitions and absent successors up to4. Source preparation still independently authenticates its exact workspace original at541.",
+    "intent": "experiment_execution_intent.rs:638 current history reuses current upper workspace/configuration values but independently authenticates configuration source3 at587, then intent original history.",
+    "positiveAndRestricted": "Upper histories reuse current source values, but fixed lower readers authenticate their own closed dependencies in their actual transactions. Integrated B/C preserve this distinction."
+  },
+  "exactCandidates": [
+    {
+      "name": "workspace original Q",
+      "site": "crates/storage/src/execution_receipts_experiment.rs:109-124",
+      "existing": "authenticate_primary(&tx,...) discards returned fully authenticated Receipt; charge_private HEAD plus original_receipt(&tx,...) immediately authenticates the same Q again.",
+      "minimumChange": "Call existing authenticate_primary_receipt at the same point, retain its returned historical Receipt for the unchanged original command/before revision/before==after checks and guarded recipe. Remove only the redundant HEAD precharge/read."
+    },
+    {
+      "name": "configuration original Q",
+      "site": "crates/storage/src/execution_receipts_experiment.rs:320-327",
+      "existing": "Same authenticate_primary -> HEAD precharge -> original_receipt pattern inside read_configuration_original.",
+      "minimumChange": "Use the same existing Receipt-returning helper at the same point, preserve every subsequent source-revision/fixed-recipe/inventory check and final aggregate charge. No metadata file changes."
+    }
+  ],
+  "lowerCallerInventory": {
+    "workspace": "Public fixed reader validates experiment/revision and opens actual Deferred Transaction itself; local charge closure remains bound to16MiB/5s plus active evidence scope.",
+    "configurationPublic": "read_native_experiment_configuration_original validates experiment/revision and opens actual Deferred Transaction before read_configuration_original.",
+    "configurationNested": "Only other direct caller is existing metadata fixed reader execution_receipts_experiment_metadata.rs:198, passing its actual Deferred Transaction and aggregate charge. No metadata implementation optimization is proposed; its nested configuration authentication would naturally use the same corrected helper.",
+    "helperVisibility": "authenticate_primary_receipt is existing pub(super), takes same borrowed connection/key/fixed names/projection/aggregate callback and returns only fully authenticated historical Receipt. No public API or caller-supplied proof is introduced."
+  },
+  "structuralCounts": {
+    "unit": "direct Q lookup sites counted by existing q_read_counts instrumentation, not SQL statements/crypto operations/elapsed duration",
+    "perPresentWorkspaceOriginal": {
+      "current": 2,
+      "proposed": 1
+    },
+    "perPresentConfigurationOriginal": {
+      "current": 2,
+      "proposed": 1
+    },
+    "normalLivePathAssumption": "Prepared workspace follows Intent1, AllocationStarted2, AllocationObserved3, PreparationStarted4, PreparedEvidence5; configuration is StagedEvidence3 as required by intent source. Restricted current journal is initial claim1.",
+    "workspacePresentReadsPerBoundary": {
+      "history": 5,
+      "configurationPreparationSource": 1,
+      "sum": 6
+    },
+    "configurationPresentReadsPerBoundary": {
+      "history": 3,
+      "intentConfigurationSource": 1,
+      "sum": 4
+    },
+    "combinedQSiteCountsPerBoundary": {
+      "current": 20,
+      "proposed": 10
+    },
+    "caveats": [
+      "All missing-successor/orphan/evidence-presence probes remain; they are not counted as present original Q lookups.",
+      "Later stopped/reconciliation shapes may have different revision counts.",
+      "Permit, intent, positive, restricted and metadata authentication costs are not included in these two-family counts."
+    ]
+  },
+  "proofAndBudgetOrder": [
+    "Existing authenticate_primary is only authenticate_primary_receipt(...).map(|_|()).",
+    "authenticate_primary_receipt calls authenticate_write, which validates identifiers, authenticates original/anchor/Q/entire footprint, validates the selected primary, then content-or-proven-absence and final charge(0), before returning Receipt.",
+    "Retaining that return cannot expose a partially authenticated Q. No private OriginalProof escapes or is cloned/serialized.",
+    "Keep aggregate outer callback, per-family limits, input-length preflight, all original result/event/value checks, original command equality and before/after conditions, canonical request fields, bounded guarded fingerprint search, expected inventory and public record/resource authentication.",
+    "Configuration must still test every legal workspace guard from original source revision through8 and require exactly one fingerprint match; original Q reuse does not authorize choosing a current workspace guard.",
+    "Remove only accounting for the eliminated HEAD read. Preserve helper final charge(0), remaining serialization/read charges, final fixed-reader charge(0), outer source-stamp check, scope restoration and original Stop/deadline.",
+    "No currentness certificate, free request identity, new owner, authority or replay permission follows from historical Receipt."
+  ],
+  "alternativesAndTradeoffs": [
+    {
+      "candidate": "Positive1 and restricted1 primary/index closed pair",
+      "benefit": "Each still calls complete primary proof and complete companion proof on the same original in one actual transaction.",
+      "cost": "Requires new fixed helpers deriving each full binding index; larger retained serialization than intent small index, changed first-error ordering and fresh independent inventory/resource/final-budget coverage. Wait sourcePositive/sourceRestricted timings. It is larger than the two existing helper-return substitutions."
+    },
+    {
+      "candidate": "Duplicate public original decoding inside a single fixed read",
+      "benefit": "Outer fixed reader calls original_charged; private authenticate_original_proof rereads it.",
+      "cost": "Elimination requires a closed reader that owns the actual read and validation; passing caller-provided OriginalRow as an already-valid proof would widen trust. Retain full family size limits, field/error ordering, hashes and aggregate accounting. Defer until stage evidence establishes value."
+    },
+    {
+      "candidate": "Repeated dependencies between revision/history reads",
+      "benefit": "Intent1 is freshly authenticated by direct intent history, both positive originals, and restricted dependency.",
+      "cost": "These calls currently span separate read transactions. Upper source equality or EvidenceReadBudget cannot justify bypassing lower proofs. A hard-coded same-transaction bundled reader would be a substantially larger contract change with all original revisions, catalogue/absence and cross-source predicates preserved. No cache/proof lifetime redesign is proposed."
+    }
+  ],
+  "requiredEvidenceBeforeIntegration": [
+    "Native145 sourceWorkspace/sourceConfig measurements identify this work as relevant; other source stages remain visible.",
+    "Focused direct-Q counts show2->1 for each present workspace/configuration call and full reauthentication on repeated calls.",
+    "Corrupt anchor/Q/footprint/content or remove original after a successful call and require next-call refusal; preserve unrelated footprint and public inventory/resource checks and zero writes.",
+    "Reject on helper final charge and cumulative budget limits, keep original fixed-reader terminal charge.",
+    "Run existing original source-change/Stop/deadline and complete workspace/configuration regression families without changed assertions."
+  ],
+  "verification": {
+    "sourceInspection": true,
+    "implementation": false,
+    "rootEdits": false,
+    "cargo": false,
+    "probes": false,
+    "newRuntimeMeasurements": false,
+    "manifest": "source-manifest.json"
+  },
+  "ownership": "Parent records findings in Progress.md and chooses any implementation only after measured evidence."
+}

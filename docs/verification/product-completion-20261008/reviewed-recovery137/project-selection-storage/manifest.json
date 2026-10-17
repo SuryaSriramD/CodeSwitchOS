@@ -1,0 +1,58 @@
+{
+  "artifact": "fixed native desktop project selection source draft",
+  "baseRevision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+  "patchSha256": "c175d6dbec6d1f02ef3d05cdc03d331c936cdcf3d5f3498340ba7d84baf8630b",
+  "files": [
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_project.rs",
+      "beforeSha256": "2ab737cbfc91b2159862658857d67a95e434647cab9821ddb80e6f919121c804",
+      "afterSha256": "0deed00d0824f735f13616b4b00ced6109ce9df1b87c5777e8abddc9aabb7c4d"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+      "beforeSha256": null,
+      "afterSha256": "ca46df5b0533262da69a73510baeccfa266fb1036872a9283dfa1ca2828c12f9"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection_tests.rs",
+      "beforeSha256": null,
+      "afterSha256": "08a156ab535853a8757d06d06324a43bfb16b1722f19864a5d6b772c891e8459"
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "beforeSha256": "40287145870c6c6d2d2ea70d6453dfe21872f5663cc88f11dce31b2664a7ebb5",
+      "afterSha256": "474b18f2cdf4e1270d9dbdb3c4b1539864dd0bdfe998379874f2ddf33179404c"
+    },
+    {
+      "path": "crates/storage/src/namespace_current.rs",
+      "beforeSha256": "a377e51ed5c2f7738ff3c2b95cd63d69f9f9b8641a2c26ea0407dc23d7cbb331",
+      "afterSha256": "d09f593c19bb8c2128aab437f527b2b91625165aef08d492b06de09232b12044"
+    },
+    {
+      "path": "crates/storage/src/namespace_desktop_selection.rs",
+      "beforeSha256": null,
+      "afterSha256": "170c9f559cec6a6207a2b5936f7ad8cfd300df992b7524749416d5814addada3"
+    },
+    {
+      "path": "crates/storage/src/namespace_initialization.rs",
+      "beforeSha256": "1d92962df3d008d43949cc16b2ef1fd5816e7a776a7bedcdf0c0e904e18c40c2",
+      "afterSha256": "e598c118a0ff3ed6cb8c5be6faaa6e209dde2a29fef41900996925898ac4910b"
+    }
+  ],
+  "verification": {
+    "rustfmt": "passed",
+    "cargo": "not run",
+    "tests": "not run",
+    "sourceReview": "review_recovery found no blocking source issue in identical implementation at draft v1 SHA 7d850699ec1ac538bef36fa87aefbcf6fbbbcc816dae3a2685183b697724d447; one additional fixture only in final patch",
+    "gitApplyCheck": "passed"
+  },
+  "constraints": [
+    "Actual retained Store owner; active/catalogue presence or absence and at most two project archives scanned one page per advance.",
+    "Conservative unchanged connection stamp until publication; unrelated writes invalidate the preparation.",
+    "Original exact guarded recipe authentication precedes fresh owner/Core/lifecycle/Stop/deadline checks.",
+    "Fresh publisher restricted to catalogue, selected state, optional exact leaving archive, and four exact disabled/empty learning companions.",
+    "Typed legacy Archive digest must still be checked by upper caller; lower authenticates exact protected archive companion and original catalogue.",
+    "No schema allocation, inference, file writes, project deletion, or installed qualification."
+  ],
+  "newStorageTests": 7
+}

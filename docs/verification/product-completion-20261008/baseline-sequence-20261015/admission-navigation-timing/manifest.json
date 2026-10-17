@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "scope": "Step1 BASE-03 navigation diagnostic only; no timing repair",
+  "dependency": {
+    "path": "../admission-recovery/changes.patch",
+    "sha256": "4463f6e2ebc9f653a3bae5bf2ccc9a080d538977ba5cbfb9e16c7a28053b7057"
+  },
+  "patchSha256": "117df434535531fd1f3c4e2f41f94d02af4a402e64fc2595c0c807daf4441d3c",
+  "files": [
+    {
+      "path": "crates/orchestrator/tests/admission/tool_approvals.rs",
+      "baseSha256": "b38a87a9b467dab4be63fc3750af6de5c0eef47b7badfe3f4873452bb38c9476",
+      "sourceSha256": "901d12f912e3be7d666a960b8a37907538c21260d6750762f46315db419eb5f3"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/census_allowance.rs",
+      "baseSha256": "e7bf785228a76d8111cf23f14398341a57c9f064023dc792d8fba993dd08c45d",
+      "sourceSha256": "178306c397bb18a1881372fabbf5716c3d73e750010a823e8b0c9dd44e8c7299"
+    }
+  ],
+  "structuralVerificationSha256": "a578d80fdc16657482ee926b4c80d4981e8fb549744e894176880ad975a09c88",
+  "design": [
+    "One existing finite Store helper implementation, now with an optional fixed report array; original default and Provider/Admission service helpers unchanged.",
+    "Actual native prepare/advance calls, allowance count once, source-stamp/error/final completion requirements and all operation ordering unchanged. No extra scan or currentness read.",
+    "Only navigation selects traced fixture helper. Four namespace reports separately retain preparation/count/cumulative advance timing, frozen bound, attempted/successful advances and original progress; failed phases stay explicit.",
+    "28 static stage marks in32 slots plus4 census reports; output only in NavigationTrace Drop after live operations or unwinding. No payloads or identifiers.",
+    "Original wall-deadline remaining is labelled wall component only; no private monotonic or NativeTransport remaining time claimed. Original20s approval,120s project-selection helper and all other deadlines unchanged."
+  ],
+  "validation": {
+    "rustfmt": "passed explicit stable binary",
+    "applyCheck": "passed exact dependent base",
+    "cargo": "not run",
+    "runtime": "not run"
+  },
+  "limitations": [
+    "Instrumentation adds small clock/metadata overhead; no saving or cause attribution is claimed before runtime.",
+    "No internal project-selection subphase timings; outer actual operation is isolated.",
+    "Preparation/count panics may leave an unfinished phase without elapsed duration, rather than invented completion."
+  ]
+}

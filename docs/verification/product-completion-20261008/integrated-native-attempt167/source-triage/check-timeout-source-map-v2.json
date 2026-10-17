@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "workItem": "BASE-03",
+  "scope": "Source-only exact timeout-control triage during original native167. No live log, runtime, test, compiler, process, host, root source or Progress changes.",
+  "test": "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming",
+  "sourcePins": [
+    {
+      "path": "crates/orchestrator/src/integration_checks_tests.rs",
+      "sha256": "51a6bd17ab444978ccfcd9fdd89f8a0443d8bffe29afb1fabc2330e6562dfd0d",
+      "mode": 448,
+      "matches165": true,
+      "matches131": true
+    },
+    {
+      "path": "crates/orchestrator/src/integration_checks.rs",
+      "sha256": "fa60609bd333414af27fe28619427a297f4797bc96303155e4cec3e45b62d6d0",
+      "mode": 448,
+      "matches165": true,
+      "matches131": true
+    },
+    {
+      "path": "crates/orchestrator/src/integration_workspace_tests.rs",
+      "sha256": "bf4132c87b4145488b0092363e005ca8b48af00f4ffdce0de06aad319ea05c60",
+      "mode": 448,
+      "matches165": true,
+      "matches131": false
+    },
+    {
+      "path": "crates/orchestrator/src/worker_artifact/tests.rs",
+      "sha256": "517d8d4937b04c766e3b8ee7dd4698d3100f9bc24b93bf6d6612d22f11c78d92",
+      "mode": 448,
+      "matches165": true,
+      "matches131": false
+    },
+    {
+      "path": "crates/orchestrator/src/native_check_runtime.rs",
+      "sha256": "f2924e45edf2d8d7057a8d2774500c8ba8ac8e5b8ec893cca762038c81596bfe",
+      "mode": 448,
+      "matches165": true,
+      "matches131": true
+    },
+    {
+      "path": "crates/runner/src/client.rs",
+      "sha256": "01bdba5ca55365dd06056b0445140cdf7c9d8186a1db63f52229f615fe75941b",
+      "mode": 448,
+      "matches165": true,
+      "matches131": true
+    },
+    {
+      "path": "crates/runner/src/watchdog.rs",
+      "sha256": "514486343a5b3474f6b8b19b58deefbbb8bb899125f38a158c6f9dbdd5d462da",
+      "mode": 448,
+      "matches165": true,
+      "matches131": true
+    }
+  ],
+  "fixture": "integration_checks_tests.rs821\u2013832: new worker-artifact Fixture, immutable left/right output candidate, synthetic mounted destination, mode0700 script exec /bin/sleep 10, approved integration check with timeout_ms1000, sealed private runner/program, original preparation (maximum six advances), then begin_checks_user. Preparation and catalog/runtime setup complete before start834; any earlier unwrap/panic is distinct from the timed execution assertion.",
+  "assertionSites": [
+    {
+      "source": "integration_checks_tests.rs122\u2013129",
+      "meaning": "advance failure reports full Error plus current record phase, process_retained and persistence_pending. Preserve every preceding panic because advance344\u2013347 catches an inner unwind into invalid."
+    },
+    {
+      "source": "integration_checks_tests.rs135",
+      "meaning": "15-second loop deadline; tested after each non-Finished advance. A Finished return precedes this check and is separately tested against8seconds."
+    },
+    {
+      "source": "integration_checks_tests.rs838\u2013848",
+      "meaning": "elapsed<8seconds from immediately before drive. On failure prints elapsed_ms, first outcome/reason and bounded timing JSON. This interval includes reserve, claim, launch, polls, observation and final persistence, but excludes fixture/preparation/begin setup."
+    },
+    {
+      "source": "integration_checks_tests.rs849",
+      "meaning": "Original launch claim exists and max_runtime_ms remains1000."
+    },
+    {
+      "source": "integration_checks_tests.rs850\u2013854",
+      "meaning": "First terminal reason exactly RuntimeExpired; outcome exactly Interrupted. Missing result is an index panic."
+    },
+    {
+      "source": "integration_checks_tests.rs855\u2013856",
+      "meaning": "Stop remains set and writer lease is not Released. Successful command termination does not imply reconciled effects or release."
+    }
+  ],
+  "preservedBoundaries": {
+    "commandRuntimeMs": 1000,
+    "expectedOverallDriveLtMs": 8000,
+    "driveLoopMs": 15000,
+    "driveSleepMs": 2,
+    "runnerPolicy": "integration_checks.rs647\u2013652: heartbeat1000ms, command runtime1000ms, stop grace100ms; no timeout extension on claim/launch.",
+    "admissionAndBatch": "native_check_runtime.rs333\u2013344 fixture uses fresh30s admission and3930s qualification; integration_checks.rs265\u2013295 creates total phase budget1000+30000=31000ms and disarms only preparation timer. These are distinct from the8s acceptance predicate.",
+    "runnerTransport": "runner/client.rs21\u201323,246\u2013253: startup5s, finish2s, heartbeat interval333ms, absolute helper deadline startup+runtime+finish=8s from client launch; the test8s interval starts earlier. No conclusion follows without actual failure payload."
+  },
+  "runtimeDiscriminators": [
+    "integration_checks.rs363\u2013395 progresses Reserved\u2192LaunchClaimed\u2192one launch\u2192Observed\u2192Finished; launch_attempted656\u2013659/702 prevents rearming. A launch error retains transport uncertainty and cancels.",
+    "integration_checks.rs724\u2013783 polls private runner for10ms outside SQL gate, then performs guarded current validation before consuming the observation. Invalid current state requests Stop; non-ProcessExited terminal sets sticky Stop.",
+    "runner/watchdog.rs169\u2013179 checks heartbeat expiry before runtime expiry. Thus HeartbeatExpired, StopRequested, transport unknown and RuntimeExpired are distinct findings; no current reason is known.",
+    "integration_checks.rs824\u2013830 copies actual terminal reason/status; observed_outcome63\u201374 maps a non-ProcessExited reason to Interrupted. Observed885 and Finished922 preserve Stop; finished acceptance does not release writer lease.",
+    "Timing report integration_checks.rs1198\u20131255 includes current subphases, runner poll, gate wait, owner poll/inter-poll gap, call counts, result classifications and64 retained samples with dropped count. If8s assertion fires, preserve the complete JSON; do not infer its cause from total elapsed alone.",
+    "Drop1066\u20131071 requests cancellation; it is not independent evidence of complete native descendant settlement. Lead retains original run accounting and owner-settlement duties."
+  ],
+  "earlierEvidence": {
+    "latestExactNameReadilyFound": "native131; bounded searches of later132\u2013154 focused logs and retained157 full log found no exact-name outcome",
+    "log": "docs/verification/product-completion-20261008/integrated-native-attempt131/native-full.log",
+    "logSha256": "13c4b6b80a9bcc366716285f0dd0e66df683e25a155b4bc2502d0b30e6c932f9",
+    "outcomes": [
+      {
+        "line": 3937,
+        "text": "test worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming ... ok"
+      }
+    ],
+    "commandResult": "docs/verification/product-completion-20261008/integrated-native-attempt131/native-full.result.json",
+    "commandResultSha256": "ea136a7ba38580174a0b609904d30b60beaa2a8e5ba3864eef7231d69e99259a",
+    "commandStatus": "failed",
+    "exitCode": 101,
+    "meaning": "This exact test explicitly passed in131, whose full native command failed elsewhere. Source equality is per-file above; do not treat an earlier individual pass as current acceptance."
+  },
+  "neededBeforeRepair": [
+    "Original full ordered panic block, exact file:line:column and full unwrap Error/assertion left-right.",
+    "If elapsed assertion838: entire elapsed/outcome/reason/timing JSON. If advance panic123: phase/process_retained/pending plus any prior captured inner panic. If reason assertion850: actual reason/status values.",
+    "Completed original target/log/source identity and independent outer/owner settlement before integration or focused rerun."
+  ],
+  "verdict": "Cause unknown pending final captured panic; no repair or deadline/assertion change proposed. The observation time gap is not causal evidence."
+}

@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-15T14:05:40.407106+00:00",
+  "scope": "BASE-03 Step1 only",
+  "patchSha256": "fee3f91422def432ec27c2b491c2a77839a9ca6b5ec4f57df6f60fdc4bc7ccdd",
+  "sourceReview": "Lead accepts independently reviewed closed same-transaction intent1 primary/index join; all general content/footprint/final checks and separate current public-index proofs remain. Earlier mandatory-index check changes first-error ordering only. No source stamp, deadline, authority or schema change.",
+  "beforeAfterHashes": "all six verified",
+  "applyCheck": "passed",
+  "runtime": "pending native144; original three-second predicate unchanged",
+  "paths": [
+    "crates/storage/src/execution_receipts_experiment_intent.rs",
+    "crates/storage/src/execution_receipts_experiment_intent_pair_tests.rs",
+    "crates/storage/src/execution_receipts_experiment_intent_tests.rs",
+    "crates/storage/src/execution_receipts_experiment_positive.rs",
+    "crates/storage/src/execution_receipts_experiment_q_reuse_tests.rs",
+    "crates/storage/src/execution_receipts_original_companion.rs"
+  ]
+}

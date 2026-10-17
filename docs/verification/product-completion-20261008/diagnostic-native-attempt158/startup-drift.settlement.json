@@ -1,0 +1,13 @@
+{
+  "case": "startup-drift",
+  "observedAt": "2026-10-16T10:21:56.033440+00:00",
+  "childStarted": false,
+  "processSettlementRequired": false,
+  "basis": "Frozen harness records rejection before spawn, with no child/log/prelaunch-success record. No runtime test ran.",
+  "resultSha256": "66fd5b21f16536c7b7cce8400a9b496e82fd918f4217fb3c44c847e64a28a286",
+  "signalsSent": false,
+  "limits": [
+    "Original failed provenance snapshot was not retained; later version probes match but do not identify the original differing key."
+  ],
+  "next": "Remaining original concurrency diagnostic; startup-drift remains blocked/not executed and requires fresh later verification."
+}

@@ -1,0 +1,9 @@
+{
+  "status": "source-reviewed",
+  "reviewedOn": "2026-10-15",
+  "base": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+  "patchSha256": "cea4aa630da37e4522b6f1a4d2c3abe29014970a12f9509e2fd4a37803a11e85",
+  "findings": [],
+  "validation": "No Cargo run on reconstructed patch yet. Root remains frozen for application checks.",
+  "scope": "Fixture repair only; original negative assertions, deadlines and production behavior retained."
+}

@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "reviewer": "git_recovery",
+  "patchSha256": "faac7d3a03f3c2dc9eefe7bb4a8d4040a81bbaaad273023be6ea8f7af40cf11c",
+  "manifestSha256": "1dcfc1571a74f4468fbb114a0b988c366daa0c2ae85a529986871d5f3eab7cf6",
+  "dependencyPatchSha256": "4463f6e2ebc9f653a3bae5bf2ccc9a080d538977ba5cbfb9e16c7a28053b7057",
+  "result": "clear_within_source_scope",
+  "blockingFindings": [],
+  "verified": [
+    "Exact v2 source/base/dependency and structural hashes verified; strict git apply --check --whitespace=error-all passes against the isolated exact dependent base. V1 remains preserved.",
+    "Independent removal of diagnostic block/marks and reversal of two traced-wrapper calls reconstructs the entire original navigation test function byte-for-byte. All Duration expressions remain identical and ordered in both files.",
+    "One existing finite Store implementation serves optional reports. Actual prepare/advance/allowance call-site counts are unchanged; provider/admission service helpers and existing helper tests stay unchanged. Reports are local observations and never affect bound, owner, completion, source stamps or retry.",
+    "Every original native advance and unwrap remains in order. Failed advances retain current original.progress() local metadata after the call, without another source read/page; existing error and incomplete/interrupted refusal remain. Progress clone is supported by existing NativeNamespaceCurrentProgress Clone and actual return type.",
+    "Navigation owns exactly28 fixed stage marks in32 slots and four optional namespace reports. Fields are used in Drop-only output; no payloads/identifiers are logged. Preparation/count/advance phases remain distinguishable on failure; no fabricated completion is recorded.",
+    "Wall remaining time uses existing live.deadline_ms accessor and is explicitly only wall component, not monotonic or NativeTransport lifetime. Original20s approval and120s selection helper bounds remain unchanged. Default callers supply None and take no new clocks; traced callers add metadata timing overhead only.",
+    "Report mutable borrows remain within each namespace iteration and release before NavigationTrace Drop. No native owner/guard/Store proof is retained by a report, and no extra native scan or currentness query is introduced."
+  ],
+  "limitations": [
+    "Diagnostic only; no cause attribution or timing repair before runtime. Timing adds clock/counter overhead.",
+    "No internal project-selection subphase timing; only actual outer operation. Preparation/count panic can leave a phase without duration, intentionally.",
+    "No Cargo/compiler/runtime run by reviewer. Existing native source/approval/runtime assertions remain required."
+  ],
+  "validation": {
+    "rootEdited": false,
+    "cargoRun": false,
+    "runtimeRun": false,
+    "strictDependentApplyCheck": "pass",
+    "navigationRestoration": "byte-identical",
+    "orderedDurations": "identical",
+    "stageMarks": 28,
+    "stageCapacity": 32,
+    "censusReportSlots": 4
+  },
+  "reviewedFiles": [
+    {
+      "path": "crates/orchestrator/tests/admission/tool_approvals.rs",
+      "baseSha256": "b38a87a9b467dab4be63fc3750af6de5c0eef47b7badfe3f4873452bb38c9476",
+      "sourceSha256": "901d12f912e3be7d666a960b8a37907538c21260d6750762f46315db419eb5f3"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/census_allowance.rs",
+      "baseSha256": "e7bf785228a76d8111cf23f14398341a57c9f064023dc792d8fba993dd08c45d",
+      "sourceSha256": "44702ca2ab6a0d790639e76bae7f79f151091cde46e64a7144613b0783a05d3e"
+    }
+  ]
+}

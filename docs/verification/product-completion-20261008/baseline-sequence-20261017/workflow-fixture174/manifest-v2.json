@@ -1,0 +1,92 @@
+{
+  "kind": "BASE-03 workflow174 fixture correction; isolated preparation only",
+  "createdAt": "2026-10-17T09:10:46.329106+00:00",
+  "clone": "/private/tmp/codeswitch-workflow-fixture174-ejo_o2rs/CodeSwitchOS",
+  "checkout": {
+    "path": "target/completion174/workflow-fixture/checkout.json",
+    "sha256": "e9b8d9e7a3f2ae3b2933ab63ff5c42b85735a8bb5902b7039908a5c8d5fe1eb2"
+  },
+  "rootSource172": {
+    "sha256": "7cc573269367f58f9549a79ede9073b7c9466e2a0361ce445e7b2167bb2971ab",
+    "identitySha256": "8abe41dce73ceb4035350cb413bbffa82473665d941a7008485562c311647394"
+  },
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+      "base": {
+        "path": "target/completion174/workflow-fixture/base/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+        "sha256": "b21800d8b388330aacbdb3d2a29172d90da8bb967d8dc2a6aa8a7d111702b9cf",
+        "bytes": 10180,
+        "mode": 448
+      },
+      "after": {
+        "path": "target/completion174/workflow-fixture/source-v2/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+        "bytes": 11176,
+        "sha256": "f83f438e68edd4325d542600bb4b3cfe330d6972d5c10aaf567c7b23e6d62bbd",
+        "mode": 448
+      }
+    }
+  ],
+  "readOnlySupport": {
+    "path": "apps/desktop/src-tauri/src/native_activity_github_publication_workflow.rs",
+    "preservedPath": "target/completion174/workflow-fixture/base/apps/desktop/src-tauri/src/native_activity_github_publication_workflow.rs",
+    "sha256": "8a2e6e1c6dcca1527820efe6f60779d75c1db1317a7e0964d4f83c76834765fb",
+    "bytes": 27333,
+    "mode": 448
+  },
+  "patch": {
+    "path": "target/completion174/workflow-fixture/workflow-fixture-v2.patch",
+    "bytes": 1652,
+    "sha256": "8a9575142b4e9ca1e2985319cbe5835181dfa7e5af0da6b8f8a58f243d570bd7",
+    "mode": 448
+  },
+  "sourceValidation": {
+    "path": "target/completion174/workflow-fixture/source-validation-v2.json",
+    "bytes": 2423,
+    "sha256": "4752036d2252a67681536f9ef7d990c9a409ac39d5f3e44227977f139e08fba1",
+    "mode": 448
+  },
+  "selectedOriginalTest": "native_activity::github_publication_workflow::tests::actual_original_worker_precedes_release_and_stop_is_independent_of_native_waits",
+  "allTestNames": [
+    "original_preparation_retry_and_stop_cannot_manufacture_qualification",
+    "actual_original_worker_precedes_release_and_stop_is_independent_of_native_waits",
+    "replaced_original_resource_entry_never_publishes_or_retires_another_owner",
+    "actual_tls_join_never_blocks_status_stop_or_original_slot"
+  ],
+  "scope": [
+    "Replace only the failed test two-line start/entry sequence with pre-attempt-only bounded retry using the adjacent TLS test as reference.",
+    "Freeze one five-second entry deadline before the first start, check it at every loop head, and pass only the remaining duration to the original waiting receiver.",
+    "After entry receive succeeds, assert the same original entry deadline remains unexpired; a queued event cannot admit entry after a zero remaining timeout.",
+    "After any error, assert attempted false, original handle/observer absent and not stopped before another call; a post-attempt failure cannot cause replacement.",
+    "Keep original actual worker hook, Stop thread, independently held locks, five-second Stop wait, join helper and all existing post-entry assertions byte-identical."
+  ],
+  "historicalDiagnosis": "Original172 reports only generic unavailable at start.unwrap; transient ledger/view/worker lock refusal is source-supported but the original exact contention branch is not proven.",
+  "notPerformed": [
+    "Root source or Progress edit",
+    "Production implementation change",
+    "Formatting/compiler/Cargo/native/app/provider/helper execution",
+    "New later-phase feature work",
+    "Integration or runtime acceptance"
+  ],
+  "integrationOrder": "Only after original172 final source/owner settlement and focused173 acceptance; then174 before175.",
+  "remaining": [
+    "Independent source review",
+    "Canonical formatting verification and focused runtime validation after lead authorization",
+    "Lead exact-base integration and Progress recording"
+  ],
+  "version": 2,
+  "preservedV1": {
+    "manifest": {
+      "path": "target/completion174/workflow-fixture/manifest-v1.json",
+      "sha256": "fd5d6aba30fc8f76f8aa40b1362156c3e8facf3dc192b85019f5a28cfb2338b8"
+    },
+    "followupPatch": {
+      "path": "target/completion174/workflow-fixture/workflow-fixture-v1-to-v2.patch",
+      "bytes": 576,
+      "sha256": "58dd5eabe1efed0caebbbd2c104aaddb89248cb89a6256f8a6c8fd0d0fdd08fd",
+      "mode": 448
+    },
+    "onlyChange": "One strict post-entry comparison against the original entry_deadline; all other v1 bytes identical."
+  },
+  "resolvedSourceFinding": "V1 could accept an already queued entry after a zero remaining receive timeout. V2 requires the same original entry deadline still unexpired immediately after receive."
+}

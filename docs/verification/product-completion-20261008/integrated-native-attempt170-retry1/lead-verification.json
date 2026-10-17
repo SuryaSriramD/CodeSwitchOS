@@ -1,0 +1,165 @@
+{
+  "at": "2026-10-17T07:02:15.953Z",
+  "status": "verified-focused-profile-diagnostics-pending-owner-settlement",
+  "evidenceVerified": true,
+  "actualOuterSession": 67857,
+  "actualOuterExit": 0,
+  "outerCompletionChunk": "4f1542",
+  "sourceSha256": "a3f6cb169224dac1109220017daedea4b1203815f5cad7369b79426abedd23a6",
+  "sourceIdentitySha256": "5d5a434ce95c0aab16a245d296911838a0349b0c95e10d69d9b620d3ef7964c6",
+  "sourceInputs": 2314,
+  "sourceStable": true,
+  "commands": 8,
+  "counts": {
+    "passed": 5,
+    "failed": 0,
+    "ignored": 0
+  },
+  "outcomes": [
+    {
+      "name": "supervisor_instructions::tests::accepted_failed_review_is_explicitly_reselected_after_delivery_and_decided_once",
+      "status": "ok",
+      "duration": "3.07s",
+      "diagnostics": 0
+    },
+    {
+      "name": "supervisor_instructions::tests::exact_retry_preserves_original_receipt_and_successful_action_is_single_use",
+      "status": "ok",
+      "duration": "2.21s",
+      "diagnostics": 0
+    },
+    {
+      "name": "supervisor_instructions::tests::large_decided_backlog_advances_in_bounded_bookkeeping_without_model_decisions",
+      "status": "ok",
+      "duration": "16.99s",
+      "diagnostics": 0
+    },
+    {
+      "name": "supervisor_instructions_desktop::tests::nested_summary_string_and_evidence_bounds_are_independent",
+      "status": "ok",
+      "duration": "2.74s",
+      "diagnostics": 0
+    },
+    {
+      "name": "supervisor_instructions_desktop::tests::pagination_authenticates_fixed_bounds_target_and_current_progress",
+      "status": "ok",
+      "duration": "4.86s",
+      "diagnostics": 0
+    }
+  ],
+  "checks": [
+    {
+      "label": "Original completed passing runner and unchanged170 source",
+      "passed": true
+    },
+    {
+      "label": "Exact prior base crates/orchestrator/src/admission.rs",
+      "passed": true
+    },
+    {
+      "label": "Exact prior base crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "passed": true
+    },
+    {
+      "label": "Only two reviewed diagnostic source changes from169",
+      "passed": true
+    },
+    {
+      "label": "All eight original commands present",
+      "passed": true
+    },
+    {
+      "label": "Exact passing command/log format",
+      "passed": true
+    },
+    {
+      "label": "Exact passing command/log clippy",
+      "passed": true
+    },
+    {
+      "label": "Exact passing command/log minimum-rust",
+      "passed": true
+    },
+    {
+      "label": "Exact passing command/log supervisor-1",
+      "passed": true
+    },
+    {
+      "label": "Exact selected pass and summary supervisor-1",
+      "passed": true
+    },
+    {
+      "label": "No failure diagnostic or panic supervisor-1",
+      "passed": true
+    },
+    {
+      "label": "Original accounting agrees supervisor-1",
+      "passed": true
+    },
+    {
+      "label": "Exact passing command/log supervisor-2",
+      "passed": true
+    },
+    {
+      "label": "Exact selected pass and summary supervisor-2",
+      "passed": true
+    },
+    {
+      "label": "No failure diagnostic or panic supervisor-2",
+      "passed": true
+    },
+    {
+      "label": "Original accounting agrees supervisor-2",
+      "passed": true
+    },
+    {
+      "label": "Exact passing command/log supervisor-3",
+      "passed": true
+    },
+    {
+      "label": "Exact selected pass and summary supervisor-3",
+      "passed": true
+    },
+    {
+      "label": "No failure diagnostic or panic supervisor-3",
+      "passed": true
+    },
+    {
+      "label": "Original accounting agrees supervisor-3",
+      "passed": true
+    },
+    {
+      "label": "Exact passing command/log supervisor-4",
+      "passed": true
+    },
+    {
+      "label": "Exact selected pass and summary supervisor-4",
+      "passed": true
+    },
+    {
+      "label": "No failure diagnostic or panic supervisor-4",
+      "passed": true
+    },
+    {
+      "label": "Original accounting agrees supervisor-4",
+      "passed": true
+    },
+    {
+      "label": "Exact passing command/log supervisor-5",
+      "passed": true
+    },
+    {
+      "label": "Exact selected pass and summary supervisor-5",
+      "passed": true
+    },
+    {
+      "label": "No failure diagnostic or panic supervisor-5",
+      "passed": true
+    },
+    {
+      "label": "Original accounting agrees supervisor-5",
+      "passed": true
+    }
+  ],
+  "limits": "Five focused current passes without failure diagnostics. Original167 rejection cause remains unproven; no repair, full-baseline or installed acceptance. Separate owner settlement pending."
+}

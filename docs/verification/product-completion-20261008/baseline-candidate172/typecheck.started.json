@@ -1,0 +1,21 @@
+{
+  "name": "typecheck",
+  "command": [
+    "pnpm",
+    "typecheck"
+  ],
+  "scope": "Desktop TypeScript type checking",
+  "startedAt": "2026-10-17T11:01:48.165Z",
+  "host": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      3.20361328125,
+      3.365234375,
+      3.42919921875
+    ],
+    "freeMemoryBytes": 435994624,
+    "totalMemoryBytes": 25769803776
+  }
+}

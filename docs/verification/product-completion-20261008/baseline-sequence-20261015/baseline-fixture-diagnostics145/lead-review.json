@@ -1,0 +1,55 @@
+{
+  "at": "2026-10-15T14:19:58.592193+00:00",
+  "scope": "BASE-03 Step1 existing-failure fixture corrections and bounded diagnostics only",
+  "packages": [
+    {
+      "name": "admission-fixtures",
+      "patchSha256": "2eb08e5081899d6e09507fd2e09a3cd59e9ac19dec33fd725dd6b7215e7551f8",
+      "independentReviewSha256": "d7b26d8f423a65961eb62ffde85b40e28c18624f75a35585c0f0b82e826007b8"
+    },
+    {
+      "name": "admission-queue-diagnostic-v1",
+      "patchSha256": "637c1c5f4794ba27b541111a7da30734f26c5a7bd4016b7ba8484540a6c110a8",
+      "independentReviewSha256": "b19976388265a309c31caa0ec8e59fe9ff2faaae49a306bde44a7956f9569827"
+    },
+    {
+      "name": "current-inspection-diagnostic",
+      "patchSha256": "602d94c94c9037f404553f7eca634b635a0c0a8c7503362ffc2e5478deae69aa",
+      "independentReviewSha256": "82888290a9317e4ec4f76761f49c434e927b0fae09c4a0685cda5b22076bad05"
+    },
+    {
+      "name": "admission-census-diagnostic",
+      "patchSha256": "8bc9505fdfd753042d406875d18a1e0e001b72f6481f4fe71b0cfe8deb7f7c31",
+      "independentReviewSha256": "86463fc202676ddb23ce1cbc2f3f3278ff1d2bfd8b64fc817c4c18914846a4d3"
+    },
+    {
+      "name": "canary-stage-diagnostic",
+      "patchSha256": "03da0c81196e06d396ac00945dda9147861dbe3dfad6aa73987f6b87550d87fd",
+      "independentReviewSha256": "68f26ff495bbf7dea73b90601280a3c57e0efc600286a729d0fed79014d7ebe5"
+    }
+  ],
+  "leadReview": "Exact real inspection owners and original request/claim pins retained; positive fixture qualification moved before native launch, explicit genuine refresh follows independent writes, damaged-current is refused with original/no-write evidence. Diagnostics neither grant authority nor accept errors. All original deadlines/caps/negative predicates retained.",
+  "verification": "Reviewed exact patches, dependent before/after hash chain and strict apply checks passed. Runtime pending native145.",
+  "finalFiles": [
+    {
+      "path": "crates/orchestrator/tests/admission/tool_approvals.rs",
+      "sha256": "3aa26ba6fb7ecfc1cb63b3840d26a8d6fb20dedb38a7539a509c189d94caa76a"
+    },
+    {
+      "path": "crates/orchestrator/tests/support/provider_current.rs",
+      "sha256": "ed651ee418382381fb0720469450439612153ee05777959d106c571cba2a3167"
+    },
+    {
+      "path": "crates/orchestrator/src/artifact_consumption_census_diagnostic.rs",
+      "sha256": "900668e1d82a2ee969f32519e5b87f4de4caa5e2b9031c371f23146acef98aeb"
+    },
+    {
+      "path": "crates/orchestrator/src/artifact_consumption_tests.rs",
+      "sha256": "cb81d8e042c36c7aabd3da20e005edbeb9723c4a5509d7ec9c6546ef19d2d5c0"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_restricted_owner.rs",
+      "sha256": "77653d3a13d55e93bd4c30c6378296fa2690fdf30c4e63bb6e299424a2778290"
+    }
+  ]
+}

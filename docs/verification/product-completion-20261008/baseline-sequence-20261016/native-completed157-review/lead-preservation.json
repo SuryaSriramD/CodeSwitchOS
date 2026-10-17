@@ -1,0 +1,18 @@
+{
+  "createdAt": "2026-10-16T07:13:10.239329+00:00",
+  "scope": "Completed157 independent evidence review; no repair integration or new test execution.",
+  "files": [
+    {
+      "file": "review.json",
+      "original": "target/completion157/native-completed-review/review.json",
+      "sha256": "f4055f20dc0486dd5ecbd6f8f17df3b78ce83edc7581a0429c5e8e0e27ad8476",
+      "bytes": 54273
+    },
+    {
+      "file": "parser-evidence.json",
+      "original": "target/completion157/native-completed-review/parser-evidence.json",
+      "sha256": "1483ead509730aa1f522b601dcba7d77258aedecab16198429852d3521a9f923",
+      "bytes": 1129
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "createdAt": "2026-10-16T06:54:21.953535+00:00",
+  "kind": "Lead preservation of bounded BASE-03 evidence",
+  "files": [
+    {
+      "name": "triage.json",
+      "source": "target/completion157/legacy-final-ack-triage/triage.json",
+      "bytes": 12931,
+      "sha256": "2f43d95a1db01ecbce3189a06c36559f13915322d4c77118b39ded43cb959e15"
+    },
+    {
+      "name": "panic.log",
+      "source": "target/completion157/legacy-final-ack-triage/panic.log",
+      "bytes": 1039,
+      "sha256": "e6242081d05037896f27fb0e834c27b649586cebdd7d5800149a029bfc11e935"
+    }
+  ],
+  "sourceOrRuntimeChanged": false,
+  "limits": "Evidence/design preservation only; proposed source repairs are not integrated or runtime qualified."
+}

@@ -319,6 +319,44 @@ impl<'s, 'v, M: HeldWorkspaceMount> IntegrationWorkspaceOwner<'s, 'v, M> {
 }
 impl<M: HeldWorkspaceMount> IntegrationCheckOwner<'_, '_, '_, M> {
     #[cfg(test)]
+    pub(crate) fn current_for_test(
+        &self,
+        gate: &codeswitch_storage::DispatchGuard<'_>,
+    ) -> Result<Vec<ProjectionGuard>> {
+        self.current(gate)
+    }
+    #[cfg(test)]
+    pub(crate) fn ledger_reads_for_test(
+        &self,
+        gate: &codeswitch_storage::DispatchGuard<'_>,
+        consumer_store: &Store,
+        consumer_gate: &codeswitch_storage::DispatchGuard<'_>,
+    ) -> Result<(
+        Option<IntegrationCheckReceipt>,
+        Option<IntegrationCheckReceipt>,
+    )> {
+        let (_, pass) = self.workspace.current_binding_with_journal(gate)?;
+        let reused = ledger::read_with_prepared(
+            consumer_store,
+            self.request.command_id,
+            consumer_gate,
+            pass.ok_or_else(invalid)?,
+        )?;
+        let full = ledger::read(&self.workspace.coordinator.store, self.request.command_id)?;
+        Ok((reused, full))
+    }
+    #[cfg(test)]
+    pub(crate) fn prepared_scope_for_test(
+        &self,
+        gate: &codeswitch_storage::DispatchGuard<'_>,
+        scope: (Uuid, Uuid, Uuid),
+    ) -> Result<()> {
+        let (_, pass) = self.workspace.current_binding_with_journal(gate)?;
+        pass.ok_or_else(invalid)?
+            .into_history(scope.0, scope.1, scope.2)?;
+        Ok(())
+    }
+    #[cfg(test)]
     pub(crate) fn shorten_admission_for_test(&mut self, timeout: Duration) -> Result<()> {
         let mut options = self.admission.as_ref().ok_or_else(invalid)?.options()?;
         if timeout >= options.timeout {
@@ -432,7 +470,7 @@ impl<M: HeldWorkspaceMount> IntegrationCheckOwner<'_, '_, '_, M> {
         self.runtime.verify(&self.stop)?;
         #[cfg(test)]
         let timing_section = hooks::timing::span(hooks::timing::Phase::WorkspaceBinding);
-        let mut guards = self.workspace.current_binding(gate)?;
+        let (mut guards, prepared_pass) = self.workspace.current_binding_with_journal(gate)?;
         #[cfg(test)]
         drop(timing_section);
         let project = self.workspace.command.selection.expected_project_id;
@@ -482,7 +520,15 @@ impl<M: HeldWorkspaceMount> IntegrationCheckOwner<'_, '_, '_, M> {
         drop(timing_section);
         #[cfg(test)]
         let timing_section = hooks::timing::span(hooks::timing::Phase::BatchLedger);
-        let saved = ledger::read(&self.workspace.coordinator.store, self.request.command_id)?;
+        let saved = match prepared_pass {
+            Some(pass) => ledger::read_with_prepared(
+                &self.workspace.coordinator.store,
+                self.request.command_id,
+                gate,
+                pass,
+            )?,
+            None => ledger::read(&self.workspace.coordinator.store, self.request.command_id)?,
+        };
         match (&self.record, saved) {
             (None, None) => {}
             (Some(a), Some(b)) if value(a)? == value(&b.record)? => {}

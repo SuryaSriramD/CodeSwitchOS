@@ -1,0 +1,6 @@
+{
+  "command": "ps -axo pid=,ppid=,pgid=,comm=",
+  "exitCode": 0,
+  "matchingKnownCacheOrTestNames": [],
+  "limitation": "Name/path observation only; not complete descendant settlement."
+}

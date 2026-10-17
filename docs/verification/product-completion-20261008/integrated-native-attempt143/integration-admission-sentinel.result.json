@@ -1,0 +1,35 @@
+{
+  "name": "integration-admission-sentinel",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "admission",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "tool_approvals::user_approve_once_requires_existing_exact_ceiling_and_commits_one_decision_outbox_receipt"
+  ],
+  "startedAt": "2026-10-15T13:43:16.904Z",
+  "finishedAt": "2026-10-15T13:44:40.407Z",
+  "durationMs": 83503,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "710bfcc1185c794867c1a25503af1890d125f903c8747a6e198fb99738c0494e",
+  "filterCoverage": [
+    {
+      "filter": "tool_approvals::user_approve_once_requires_existing_exact_ceiling_and_commits_one_decision_outbox_receipt",
+      "selected": 1
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

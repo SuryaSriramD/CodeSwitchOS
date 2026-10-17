@@ -1,4 +1,7 @@
 //! Actual Git/SQLCipher/encrypted-blob fixtures. No Keychain, mounts, native agents or inference.
+#[path = "support/project_selection.rs"]
+mod project_selection_fixture;
+use project_selection_fixture::ProjectSelectionFixture as _;
 #[path = "support/simulation_command.rs"]
 mod simulation_command;
 use codeswitch_orchestrator::{

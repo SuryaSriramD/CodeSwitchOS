@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "at": "2026-10-17T09:16:13.688166+00:00",
+  "workItem": "BASE-03",
+  "package": 174,
+  "manifestSha256": "4af95cf257dd834e3ff5c1d346f68d6884a48f0bdb987e8ab34244148d503ad3",
+  "reviewSha256": "758abeb3b162ca521d6630df8e0bcaff89f1a1adaa6c6a93149ebb78f150bdc3",
+  "referencedPinsChecked": [
+    "target/completion174/workflow-fixture/base/apps/desktop/src-tauri/src/native_activity_github_publication_workflow.rs",
+    "target/completion174/workflow-fixture/base/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+    "target/completion174/workflow-fixture/checkout.json",
+    "target/completion174/workflow-fixture/manifest-v1.json",
+    "target/completion174/workflow-fixture/manifest-v2.json",
+    "target/completion174/workflow-fixture/source-v2/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+    "target/completion174/workflow-fixture/source-validation-v2.json",
+    "target/completion174/workflow-fixture/workflow-fixture-v1-to-v2.patch",
+    "target/completion174/workflow-fixture/workflow-fixture-v2.patch"
+  ],
+  "rootFileStillExactBase": {
+    "path": "apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+    "sha256": "b21800d8b388330aacbdb3d2a29172d90da8bb967d8dc2a6aa8a7d111702b9cf",
+    "bytes": 10180,
+    "mode": 448
+  },
+  "files": [
+    {
+      "source": {
+        "path": "target/completion174/workflow-fixture/base/apps/desktop/src-tauri/src/native_activity_github_publication_workflow.rs",
+        "sha256": "8a2e6e1c6dcca1527820efe6f60779d75c1db1317a7e0964d4f83c76834765fb",
+        "bytes": 27333,
+        "mode": 448
+      },
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/base/apps/desktop/src-tauri/src/native_activity_github_publication_workflow.rs"
+    },
+    {
+      "source": {
+        "path": "target/completion174/workflow-fixture/base/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+        "sha256": "b21800d8b388330aacbdb3d2a29172d90da8bb967d8dc2a6aa8a7d111702b9cf",
+        "bytes": 10180,
+        "mode": 448
+      },
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/base/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs"
+    },
+    {
+      "source": {
+        "path": "target/completion174/workflow-fixture/checkout.json",
+        "sha256": "e9b8d9e7a3f2ae3b2933ab63ff5c42b85735a8bb5902b7039908a5c8d5fe1eb2",
+        "bytes": 1977,
+        "mode": 448
+      },
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/checkout.json"
+    },
+    {
+      "source": {
+        "path": "target/completion174/workflow-fixture/independent-review-v2.json",
+        "sha256": "758abeb3b162ca521d6630df8e0bcaff89f1a1adaa6c6a93149ebb78f150bdc3",
+        "bytes": 4144,
+        "mode": 448
+      },
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/independent-review-v2.json"
+    },
+    {
+      "source": {
+        "path": "target/completion174/workflow-fixture/manifest-v1.json",
+        "sha256": "fd5d6aba30fc8f76f8aa40b1362156c3e8facf3dc192b85019f5a28cfb2338b8",
+        "bytes": 4069,
+        "mode": 448
+      },
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/manifest-v1.json"
+    },
+    {
+      "source": {
+        "path": "target/completion174/workflow-fixture/manifest-v2.json",
+        "sha256": "4af95cf257dd834e3ff5c1d346f68d6884a48f0bdb987e8ab34244148d503ad3",
+        "bytes": 5008,
+        "mode": 448
+      },
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/manifest-v2.json"
+    },
+    {
+      "source": {
+        "path": "target/completion174/workflow-fixture/source-v1/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+        "sha256": "b90fefbf40c565df067da368d394324385226533d5fd0f9a60363df6647f76e0",
+        "bytes": 11052,
+        "mode": 448
+      },
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/source-v1/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs"
+    },
+    {
+      "source": {
+        "path": "target/completion174/workflow-fixture/source-v2/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+        "sha256": "f83f438e68edd4325d542600bb4b3cfe330d6972d5c10aaf567c7b23e6d62bbd",
+        "bytes": 11176,
+        "mode": 448
+      },
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/source-v2/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs"
+    },
+    {
+      "source": {
+        "path": "target/completion174/workflow-fixture/source-validation-v1.json",
+        "sha256": "f4cc4c352d9f98b1ca40af302d777c0cd940cf0f6114f33314699ed164147466",
+        "bytes": 2648,
+        "mode": 448
+      },
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/source-validation-v1.json"
+    },
+    {
+      "source": {
+        "path": "target/completion174/workflow-fixture/source-validation-v2.json",
+        "sha256": "4752036d2252a67681536f9ef7d990c9a409ac39d5f3e44227977f139e08fba1",
+        "bytes": 2423,
+        "mode": 448
+      },
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/source-validation-v2.json"
+    },
+    {
+      "source": {
+        "path": "target/completion174/workflow-fixture/workflow-fixture-v1-to-v2.patch",
+        "sha256": "58dd5eabe1efed0caebbbd2c104aaddb89248cb89a6256f8a6c8fd0d0fdd08fd",
+        "bytes": 576,
+        "mode": 448
+      },
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/workflow-fixture-v1-to-v2.patch"
+    },
+    {
+      "source": {
+        "path": "target/completion174/workflow-fixture/workflow-fixture-v1.patch",
+        "sha256": "e03d504258d49220c3908f51c21a34f4aa7a704334171adedcda99e4c0aee3b6",
+        "bytes": 1524,
+        "mode": 448
+      },
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/workflow-fixture-v1.patch"
+    },
+    {
+      "source": {
+        "path": "target/completion174/workflow-fixture/workflow-fixture-v2.patch",
+        "sha256": "8a9575142b4e9ca1e2985319cbe5835181dfa7e5af0da6b8f8a58f243d570bd7",
+        "bytes": 1652,
+        "mode": 448
+      },
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174/workflow-fixture-v2.patch"
+    }
+  ],
+  "count": 13,
+  "sourceOnly": true,
+  "integrationPerformed": false,
+  "runtimeAccepted": false,
+  "limitations": [
+    "Canonical formatting, compilation and focused runtime validation pending.",
+    "Historical exact refusal/lock-holder branch remains unproven.",
+    "Original172 source and owners remain active; integrate only after settlement and each preceding focused acceptance:173 then174 then175.",
+    "Preserves named package payload bytes and modes; generated AppleDouble metadata, timestamps and xattrs are excluded.",
+    "175 adds two stricter deadline assertions; manifest no-assertion-change wording means no original assertion removed or weakened."
+  ]
+}

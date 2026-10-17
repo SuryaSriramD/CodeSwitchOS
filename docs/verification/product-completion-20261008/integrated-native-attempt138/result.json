@@ -1,0 +1,194 @@
+{
+  "scope": "Development compilation and focused retained-owner regressions; full workspace, minimum Rust and installed acceptance remain separate",
+  "status": "failed",
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-15T11:34:57.895Z",
+      "finishedAt": "2026-10-15T11:35:19.771Z",
+      "durationMs": 21876,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--keep-going",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "startedAt": "2026-10-15T11:35:19.774Z",
+      "finishedAt": "2026-10-15T11:36:17.562Z",
+      "durationMs": 57787,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "e63f4df34bf7b73e9a68981dbcc8915b2134c0904995151275b70fc013d80e2a",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "storage-review-queue",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture",
+        "request_claims::reviewer_queue::settings_tests::",
+        "request_claims::reviewer_namespace::import::tests::"
+      ],
+      "startedAt": "2026-10-15T11:36:17.572Z",
+      "finishedAt": "2026-10-15T11:37:58.049Z",
+      "durationMs": 100477,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "7022daee882e21ccdd4b55d4aed37c946c9d05a8f16b1f0593218419d139521b",
+      "filterCoverage": [
+        {
+          "filter": "request_claims::reviewer_queue::settings_tests::",
+          "selected": 8
+        },
+        {
+          "filter": "request_claims::reviewer_namespace::import::tests::",
+          "selected": 18
+        }
+      ],
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "desktop-retained-owners",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture",
+        "native_activity::direct_chat_preparation::tests::",
+        "ide_workspace::review_enqueue::tests::",
+        "native_activity::simulation_command::tests::"
+      ],
+      "startedAt": "2026-10-15T11:37:58.064Z",
+      "finishedAt": "2026-10-15T11:41:12.555Z",
+      "durationMs": 194491,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "0ff45d2c10e5c073dd451ef60fad1ab733813dd664187b79766b1fd78740a745",
+      "filterCoverage": [
+        {
+          "filter": "native_activity::direct_chat_preparation::tests::",
+          "selected": 11
+        },
+        {
+          "filter": "ide_workspace::review_enqueue::tests::",
+          "selected": 5
+        },
+        {
+          "filter": "native_activity::simulation_command::tests::",
+          "selected": 9
+        }
+      ],
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "orchestrator-retained-originals",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture",
+        "project_lifecycle::current::tests::",
+        "learning_review::enqueue::tests::",
+        "learning_review::tests::",
+        "native_process_evidence::tests::unavailable_current_opt_in_never_undoes_original_native_process_evidence",
+        "simulation_commands::tests::"
+      ],
+      "startedAt": "2026-10-15T11:41:12.874Z",
+      "finishedAt": "2026-10-15T11:44:03.784Z",
+      "durationMs": 170909,
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "35109bdd9f685697a79e08fde0651449082b1273ab72df16ccdf96d580131b7b",
+      "filterCoverage": [
+        {
+          "filter": "project_lifecycle::current::tests::",
+          "selected": 7
+        },
+        {
+          "filter": "learning_review::enqueue::tests::",
+          "selected": 4
+        },
+        {
+          "filter": "learning_review::tests::",
+          "selected": 10
+        },
+        {
+          "filter": "native_process_evidence::tests::unavailable_current_opt_in_never_undoes_original_native_process_evidence",
+          "selected": 0
+        },
+        {
+          "filter": "simulation_commands::tests::",
+          "selected": 3
+        }
+      ],
+      "selectionError": "At least one required filter selected zero tests; not acceptance",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    }
+  ],
+  "notRun": []
+}

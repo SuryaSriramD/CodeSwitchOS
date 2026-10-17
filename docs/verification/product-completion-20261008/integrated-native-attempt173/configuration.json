@@ -1,0 +1,29 @@
+{
+  "enabled": true,
+  "accepted171": {
+    "sourceSha256": "7cc573269367f58f9549a79ede9073b7c9466e2a0361ce445e7b2167bb2971ab",
+    "sourceIdentitySha256": "8abe41dce73ceb4035350cb413bbffa82473665d941a7008485562c311647394",
+    "sourceAfterSha256": "4c01c3578821fc16d67fda9381332db6ffcb44a4e1025b935f6f574b2f2c86f7",
+    "settlementSha256": "5b8d90e9d7558e3eeaddef9dc37e4e206e47970ce7a080699e6b961a65bc0766"
+  },
+  "final172": {
+    "sourceBeforeSha256": "7ccd4e9435d526b6b6f37d46c0214a83cf914f50e892b7f73167d3d818f0d1d0",
+    "sourceAfterSha256": "036cd152a8157af2856e7048c3a6b57ab2dfc290c18e5da9d69f516753735610",
+    "resultSha256": "c323fa81127437393347bfb8a36a5d8e8ee52ef17e502cb92284c87bfaffe932",
+    "checksSha256": "13112f467692d310387c57041d28a226731e188eeaf30d2af590f56e47095d8a",
+    "outerResultSha256": "f236cb4181d0e896e558099e3eefb96c73cf94700ab55c2f4f8dd3ab1a9dc510",
+    "settlementSha256": "f5f6b2eb8f713521aed4c13081e4fb09a236eb6b5b6116a8cc78d8c6ebb19694"
+  },
+  "helpers": {
+    "runCommandSha256": "767116623839dae2ef20f4f1508e1ce3102e1092a302d3e23cd5eda53d26489d",
+    "releaseEvidenceSha256": "b5b2372b0c3069a37cf2dc02000176903f66f90557f2fe1b4b3483dcd1c3c959"
+  },
+  "originalOutcomesSha256": "231f8d2bb0e19da6fea987350d7feedde89b4796b53c65e6a2de50cd5a563a1b",
+  "patch": {
+    "directory": "docs/verification/product-completion-20261008/baseline-sequence-20261017/join-fixture173",
+    "manifestSha256": "3e5909e43a0f830f7290af5fb224096774f8cba9352bfaebcc3a7572f2750f60",
+    "patchSha256": "9d252af6937fc9086c2785fe260f94089e321a8d999a85deca078060d4101fcb",
+    "reviewSha256": "1b4dea71af247ac4ff071a64d6fed3a4dd556cf79472674fb1c523757a42961d"
+  },
+  "cargoTargetDirectory": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f"
+}

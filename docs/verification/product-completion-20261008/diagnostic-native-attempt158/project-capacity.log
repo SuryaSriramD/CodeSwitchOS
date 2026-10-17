@@ -1,0 +1,36 @@
+{
+  "command": [
+    "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-215471f29cbe98bd",
+    "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+    "--exact",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "cwd": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator",
+  "externalCeilingMs": 1800000,
+  "environment": {
+    "PATH": "/Users/suryasriramduvvuri/.cargo/bin:/Applications/ChatGPT.app/Contents/Resources/codex-cli/codex-path:/Users/suryasriramduvvuri/Library/Application Support/DroidDock/Android/sdk/platform-tools:/Users/suryasriramduvvuri/Library/Application Support/DroidDock/Android/sdk/emulator:/Users/suryasriramduvvuri/.local/bin:/opt/homebrew/opt/libpq/bin:/Users/suryasriramduvvuri/.antigravity-ide/antigravity-ide/bin:/Users/suryasriramduvvuri/Library/Android/sdk/emulator:/Users/suryasriramduvvuri/Library/Android/sdk/platform-tools:/opt/homebrew/lib/ruby/gems/4.0.0/bin:/Users/suryasriramduvvuri/.gem/ruby/4.0.0/bin:/opt/homebrew/opt/ruby/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/pkg/env/global/bin:/Library/Apple/usr/bin:/opt/homebrew/bin:/Users/suryasriramduvvuri/.codex/tmp/arg0/codex-arg0NpTWJ4:/Applications/ChatGPT.app/Contents/Resources/codex-cli/codex-path:/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/bin/override:/opt/homebrew/opt/libpq/bin:/Users/suryasriramduvvuri/.antigravity-ide/antigravity-ide/bin:/Users/suryasriramduvvuri/Library/Android/sdk/emulator:/Users/suryasriramduvvuri/Library/Android/sdk/platform-tools:/opt/homebrew/lib/ruby/gems/4.0.0/bin:/Users/suryasriramduvvuri/.gem/ruby/4.0.0/bin:/opt/homebrew/opt/ruby/bin:/Users/suryasriramduvvuri/.docker/bin:/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/bin/fallback:/Applications/ChatGPT.app/Contents/Resources:/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS:/Users/suryasriramduvvuri/.docker/bin",
+    "CARGO_TARGET_DIR": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f",
+    "CARGO_NET_OFFLINE": "true",
+    "CARGO_BUILD_JOBS": "1",
+    "MACOSX_DEPLOYMENT_TARGET": "14.0",
+    "CODESWITCH_RUNNER_TEST_HELPER": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/aarch64-apple-darwin/debug/codeswitch-runner",
+    "CARGO_MANIFEST_DIR": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator",
+    "CARGO_MANIFEST_PATH": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/Cargo.toml"
+  }
+}
+
+running 1 test
+test service::projects::tests::registration_validates_directory_and_capacity_without_creating_files ... 
+thread 'service::projects::tests::registration_validates_directory_and_capacity_without_creating_files' (2558801) panicked at crates/orchestrator/src/projects_tests.rs:701:14:
+called `Result::unwrap()` on an `Err` value: Persistence("Local project records could not be verified")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    service::projects::tests::registration_validates_directory_and_capacity_without_creating_files
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2465 filtered out; finished in 955.43s
+

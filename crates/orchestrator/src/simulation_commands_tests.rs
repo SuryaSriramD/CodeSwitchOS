@@ -63,6 +63,17 @@ fn count(dir: &std::path::Path) -> u64 {
     c.query_row("SELECT count(*) FROM commands", [], |r| r.get(0))
         .unwrap()
 }
+fn original_count(dir: &std::path::Path, command: Uuid) -> u64 {
+    let c = rusqlite::Connection::open(dir.join("projects.db")).unwrap();
+    c.pragma_update(None, "key", format!("x'{}'", "db".repeat(32)))
+        .unwrap();
+    c.query_row(
+        "SELECT count(*) FROM commands WHERE command_id=?1",
+        [command.to_string()],
+        |r| r.get(0),
+    )
+    .unwrap()
+}
 #[test]
 fn actual_prepared_transition_recovers_exact_request_and_records_project_inventory() {
     let (dir, service, session, _lock) = fixture();
@@ -76,7 +87,9 @@ fn actual_prepared_transition_recovers_exact_request_and_records_project_invento
         .commit()
         .unwrap();
     assert_eq!(result.revision, 2);
-    assert_eq!(count(dir.path()), before + 1);
+    // One public original plus its private footprint and continuity receipt.
+    assert_eq!(count(dir.path()), before + 3);
+    assert_eq!(original_count(dir.path(), request.command_id), 1);
     assert!(service
         .simulation_command_dispatch(&session, &mut owner, &stop)
         .is_err());
@@ -90,7 +103,9 @@ fn actual_prepared_transition_recovers_exact_request_and_records_project_invento
         .commit()
         .unwrap();
     assert_eq!(saved.revision, 2);
-    assert_eq!(count(dir.path()), before + 1);
+    // One public original plus its private footprint and continuity receipt.
+    assert_eq!(count(dir.path()), before + 3);
+    assert_eq!(original_count(dir.path(), request.command_id), 1);
     let proof = service
         .store
         .authenticated_latest_projection(crate::service::PROJECTION_KEY)

@@ -1,3 +1,4 @@
+import { RetainedDirectPreparation, preparationUuid, validatePreparation, type DirectPreparationIdentity, type DirectPreparationView } from "./direct-chat-preparation";
 import { originalProfileAuthorization, profileConsentKey } from "./direct-chat-profile-consent";
 import { sameRecall, type RecallSelection } from "./recall";
 import type { DirectQuestionEvidenceGroup } from "./direct-async-question-api";
@@ -7,7 +8,7 @@ import { validateArchivedOperationView } from "./direct-chat-operation-view";
 
 type PendingMessage = { commandId: string; intentId: string; prompt: string; provider: ChatProvider; parallelEnabled: boolean; settings: ChatExecutionSettings; workingCopyId?:string; selectedSkill?:SkillVersionRef; recall?: RecallSelection };
 export type DirectHistoryObservation = { valid: boolean; generation: number };
-type State = { historyObservation: DirectHistoryObservation; value: DirectChatStatus | null; draft: string; busy: boolean; stopPending: boolean; error: string | null; uncertain: boolean; pending: PendingMessage | null; provider: ChatProvider; parallelEnabled: boolean; selectedSkill:SkillVersionRef|null; recall: RecallSelection | null; settings: ChatExecutionSettings };
+type State = { preparation: { ready: boolean; stopping: boolean } | null; historyObservation: DirectHistoryObservation; value: DirectChatStatus | null; draft: string; busy: boolean; stopPending: boolean; error: string | null; uncertain: boolean; pending: PendingMessage | null; provider: ChatProvider; parallelEnabled: boolean; selectedSkill:SkillVersionRef|null; recall: RecallSelection | null; settings: ChatExecutionSettings };
 const owners = new WeakMap<DirectChatApi, Map<string, DirectChatOwner>>();
 const key = (scope: DirectChatScope) => JSON.stringify([scope.projectId, scope.conversationId]);
 const defaultSettings = (): ChatExecutionSettings => ({ model: null, effort: null });
@@ -155,6 +156,8 @@ class DirectChatOwner {
   viewState = { scrollTop: 0, followBottom: true };
   private listeners = new Set<() => void>();
   private reading = false;
+  private nativePreparation: RetainedDirectPreparation | null = null;
+  private preparationDiscovery = false;
   private acknowledgedStop: { commandId: string; turnId: string } | null = null;
   private generation = 0;
   private connectionReadGeneration = 0;
@@ -169,7 +172,7 @@ class DirectChatOwner {
   private profileReply: { key: string; commandId: string; response: DirectRequestReply; send: NonNullable<DirectChatApi["reply"]> } | null = null;
   private replies = new Map<string, { commandId: string; response: DirectRequestReply }>();
   constructor(private readonly api: DirectChatApi, private readonly scope: DirectChatScope, private readonly registry: Map<string, DirectChatOwner>) {
-    this.state = { historyObservation: { valid: false, generation: 0 }, value: null, draft: "", busy: false, stopPending: false, error: null, uncertain: false, pending: null, provider: "codex", parallelEnabled: false, selectedSkill: null, recall: null,
+    this.state = { preparation: null, historyObservation: { valid: false, generation: 0 }, value: null, draft: "", busy: false, stopPending: false, error: null, uncertain: false, pending: null, provider: "codex", parallelEnabled: false, selectedSkill: null, recall: null,
       settings: loadSettings(scope, "codex") ?? defaultSettings() };
   }
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
@@ -342,6 +345,10 @@ class DirectChatOwner {
       }
     }
     if (observedId) {
+      if (accepted && this.nativePreparation) {
+        localStorage.setItem(`codeswitchos.chat-preparation.v1:${key({ projectId: this.scope.projectId, conversationId: observedId })}`,
+          JSON.stringify({ sessionId: this.nativePreparation.request.sessionId, requestId: this.nativePreparation.request.requestId }));
+      }
       this.registry.set(key({ projectId: this.scope.projectId, conversationId: observedId }), this);
       if (this.scope.conversationId === null && this.registry.get(key(this.scope)) === this) this.registry.delete(key(this.scope));
     }
@@ -381,6 +388,17 @@ class DirectChatOwner {
       && source.turn === view.active.request.turnId && source.command === view.active.request.commandId ? source : null;
   }
   async refresh() {
+    if (this.api.preparation && !this.state.busy && !this.state.stopPending && !this.reading) {
+      if (this.nativePreparation?.acknowledgmentAttempted) {
+        try { await this.retirePreparation(); this.update({ uncertain: false, error: null }); }
+        catch { this.update({ error: "Could not confirm preparation cleanup. Refresh retries only its exact acknowledgment." }); return; }
+      }
+      if (this.nativePreparation && !this.nativePreparation.sendAttempted) { await this.refreshPreparation(); return; }
+      if (!this.nativePreparation && !this.preparationDiscovery) {
+        try { if (await this.discoverPreparation()) { await this.refreshPreparation(); return; } }
+        catch { this.update({ uncertain: true, preparation: { ready: false, stopping: false }, error: "The original message preparation is unavailable. Check its status before preparing another message." }); return; }
+      }
+    }
     if (this.reading || (this.state.busy && !this.profileSending) || this.state.stopPending) return;
     this.reading = true;
     const generation = this.generation;
@@ -399,6 +417,10 @@ class DirectChatOwner {
           throw new Error("The connection observation belongs to another provider.");
         }
         this.accept(value, !!connectionRefresh);
+        if (this.nativePreparation?.sendAttempted && !this.state.pending) {
+          await this.nativePreparation.status();
+          if (this.nativePreparation.view?.consumed) await this.retirePreparation();
+        }
       }
     } catch {
       if (generation === this.generation && connectionGeneration === this.connectionReadGeneration) {
@@ -433,6 +455,27 @@ class DirectChatOwner {
     this.update({ busy: true, error: null });
     let submitted = false;
     try {
+      if (this.api.preparation) {
+        if (await this.discoverPreparation()) { await this.refreshPreparation(); return; }
+        const session = await this.api.preparation.session();
+        if (!preparationUuid(session.sessionId)) throw Error("The native preparation session is unavailable.");
+        const original = new RetainedDirectPreparation(this.api.preparation, { sessionId: session.sessionId, requestId: crypto.randomUUID(), request: input });
+        // Retain the original identity before native submission, including across
+        // renderer reload. No prompt or provider credential enters this marker.
+        localStorage.setItem(this.preparationKey(), JSON.stringify({ sessionId: original.request.sessionId, requestId: original.request.requestId }));
+        this.nativePreparation = original;
+        this.update({ preparation: { ready: false, stopping: false }, uncertain: true });
+        const began = performance.now();
+        await original.submit();
+        while (!original.view?.joined && !original.view?.recoveryRequired && !original.stopRequested
+          && performance.now() - began < 120_000) {
+          await new Promise(resolve => setTimeout(resolve, 150));
+          await original.status();
+        }
+        if (original.ready()) await this.sendPreparedOriginal();
+        else await this.incorporatePreparation();
+        return;
+      }
       const prepared = await this.api.prepare(input);
       const frozen = prepared?.input;
       if (!prepared || !nativeIdentity(prepared.intentId) || !frozen || !nativeIdentity(frozen.commandId)
@@ -455,12 +498,160 @@ class DirectChatOwner {
         else this.update({ uncertain: true, error: "Waiting to recover your message. Refresh will check its status without sending it again." });
       }
     } catch {
+      if (this.nativePreparation || this.state.preparation) {
+        this.update({ uncertain: true, error: "The preparation reply was interrupted. Refresh checks the original request without preparing or sending another message." });
+        return;
+      }
       this.update(submitted
         ? { uncertain: true, error: "The send reply was interrupted. Refresh to recover your message; it will not be sent twice." }
         : { pending: null, uncertain: false, error: "Message preparation failed. Your message was not submitted; you can try preparing it again." });
     } finally { this.update({ busy: false }); }
   }
+  private preparationKey() { return `codeswitchos.chat-preparation.v1:${key(this.scope)}`; }
+  private async discoverPreparation(): Promise<boolean> {
+    if (!this.api.preparation || this.nativePreparation) return this.nativePreparation !== null;
+    if (this.preparationDiscovery) return true;
+    this.preparationDiscovery = true;
+    try {
+      const saved = localStorage.getItem(this.preparationKey());
+      let views: DirectPreparationView[];
+      if (saved !== null) {
+        const id = JSON.parse(saved) as DirectPreparationIdentity & { publication?: string; originConversationId?: string | null };
+        if (!preparationUuid(id?.sessionId) || !preparationUuid(id?.requestId)) throw Error("Invalid original preparation identity");
+        if (id.publication !== undefined) {
+          if (!preparationUuid(id.publication) || !(id.originConversationId === null || preparationUuid(id.originConversationId))) throw Error("Invalid original acknowledgment");
+          await this.api.preparation.acknowledge({ sessionId: id.sessionId, requestId: id.requestId, publication: id.publication });
+          localStorage.removeItem(this.preparationKey());
+          localStorage.removeItem(`codeswitchos.chat-preparation.v1:${key({ projectId: this.scope.projectId, conversationId: id.originConversationId })}`);
+          this.update({ preparation: null, uncertain: false, error: null });
+          return false;
+        }
+        views = [await this.api.preparation.status({ sessionId: id.sessionId, requestId: id.requestId })];
+        if (views[0]?.sessionId !== id.sessionId || views[0]?.requestId !== id.requestId) throw Error("Different preparation original");
+      } else views = await this.api.preparation.list();
+      if (!Array.isArray(views) || views.length > 64) throw Error("Preparation catalogue is unavailable");
+      const selected = views.filter(view => view?.request?.projectId === this.scope.projectId
+        && ((view.request.conversationId ?? null) === this.scope.conversationId
+          || (saved !== null && view.consumed && view.result !== null)));
+      if (selected.length === 0 && saved === null && this.scope.conversationId !== null) {
+        // A first Send may create a conversation before its reply reaches the
+        // renderer. Match only through that consumed original's exact receipt.
+        for (const candidate of views) {
+          if (candidate?.request?.projectId !== this.scope.projectId || candidate.request.conversationId != null
+            || !candidate.consumed || candidate.result === null) continue;
+          const checked = await validatePreparation(candidate, candidate);
+          const input = checked.result!.input;
+          const receipt = await this.api.status({ projectId: input.projectId, conversationId: this.scope.conversationId,
+            provider: input.provider, commandId: input.commandId });
+          validateViewState(receipt);
+          if (directChatConversationId(receipt) === this.scope.conversationId
+            && (receipt.viewState?.projectId ?? receipt.conversation?.projectId) === this.scope.projectId
+            && directChatRequestedTurn(receipt, input.commandId)?.commandId === input.commandId) selected.push(checked);
+        }
+      }
+      if (selected.length > 1 || (saved !== null && selected.length !== 1)) throw Error("Original preparation needs recovery");
+      if (selected.length === 0) return false;
+      const view = selected[0];
+      const original = new RetainedDirectPreparation(this.api.preparation, view);
+      original.view = await validatePreparation(view, original.request);
+      original.submitted = true;
+      localStorage.setItem(this.preparationKey(), JSON.stringify({ sessionId: view.sessionId, requestId: view.requestId }));
+      this.nativePreparation = original;
+      this.update({ uncertain: true, preparation: { ready: !!original.ready(), stopping: view.stopped } });
+      return true;
+    } finally { this.preparationDiscovery = false; }
+  }
+  private async retirePreparation() {
+    const original = this.nativePreparation;
+    if (!original) return;
+    if (!original.view?.publication) throw Error("Original preparation acknowledgment is unavailable");
+    const marker = JSON.stringify({ sessionId: original.request.sessionId, requestId: original.request.requestId,
+      publication: original.view.publication, originConversationId: original.request.request.conversationId ?? null });
+    // Persist only after incorporation, before the exact metadata ACK. A lost
+    // ACK can retire native status; its original token still recovers the ACK.
+    localStorage.setItem(this.preparationKey(), marker);
+    for (const conversationId of [original.request.request.conversationId, directChatConversationId(this.state.value)]) {
+      if (conversationId !== undefined) localStorage.setItem(`codeswitchos.chat-preparation.v1:${key({ projectId: this.scope.projectId, conversationId })}`, marker);
+    }
+    await original.acknowledge();
+    localStorage.removeItem(this.preparationKey());
+    for (const conversationId of [original.request.request.conversationId, directChatConversationId(this.state.value)]) {
+      if (conversationId !== undefined) localStorage.removeItem(`codeswitchos.chat-preparation.v1:${key({ projectId: this.scope.projectId, conversationId })}`);
+    }
+    this.nativePreparation = null;
+    this.update({ preparation: null });
+  }
+  private async incorporatePreparation() {
+    const original = this.nativePreparation;
+    if (!original) return;
+    const view = original.view;
+    if (view?.consumed && view.result) {
+      // A consumed preparation can only recover its original Send receipt.
+      // Discovery and Refresh never re-submit it.
+      original.sendAttempted = true;
+      const input = view.result.input;
+      this.update({ pending: { ...input, intentId: view.result.intentId, provider: input.provider ?? "codex", parallelEnabled: input.parallelEnabled ?? false, settings: input.settings ?? defaultSettings() }, uncertain: true, preparation: null });
+      const result = await this.api.status({ projectId: input.projectId, conversationId: input.conversationId, provider: input.provider, commandId: input.commandId });
+      this.accept(result);
+      if (!this.state.pending) await this.retirePreparation();
+      return;
+    }
+    if (original.terminalWithoutSend()) {
+      await this.retirePreparation();
+      this.update({ uncertain: false, error: view?.error ?? null });
+      return;
+    }
+    this.update({ uncertain: true, preparation: { ready: !!original.ready(), stopping: original.stopRequested || !!view?.stopped },
+      error: original.ready() ? null : view?.recoveryRequired ? "Message preparation needs native recovery. Its original request is retained." : "Your message is being prepared. Refresh checks the same request." });
+  }
+  async refreshPreparation() {
+    if (!this.nativePreparation || this.reading) return;
+    this.reading = true;
+    try { await this.nativePreparation.status(); await this.incorporatePreparation(); }
+    catch { this.update({ uncertain: true, error: "Could not recover the original message preparation. Refresh will check it again without submitting work." }); }
+    finally { this.reading = false; }
+  }
+  async continuePreparation() {
+    if (this.state.busy || !this.nativePreparation?.ready()) return;
+    this.update({ busy: true, error: null });
+    try { await this.nativePreparation.status(); if (this.nativePreparation.ready()) await this.sendPreparedOriginal(); else await this.incorporatePreparation(); }
+    catch { this.update({ uncertain: true, error: "The original message needs recovery. Refresh checks its status without sending it again." }); }
+    finally { this.update({ busy: false }); }
+  }
+  private async sendPreparedOriginal() {
+    const original = this.nativePreparation;
+    if (!original) return;
+    const prepared = original.takeForSend();
+    const input = prepared.input;
+    const pending: PendingMessage = { ...input, intentId: prepared.intentId, provider: input.provider ?? "codex", parallelEnabled: input.parallelEnabled ?? false, settings: input.settings ?? defaultSettings() };
+    this.update({ pending, uncertain: false, preparation: { ready: false, stopping: original.stopRequested } });
+    try {
+      const result = await this.api.send({ ...input, intentId: prepared.intentId });
+      this.accept(result);
+      if (this.state.pending) {
+        const refusal = result.submissionRefusal;
+        if (refusal?.projectId === input.projectId && refusal.commandId === input.commandId && refusal.intentId === prepared.intentId && result.error) this.update({ pending: null });
+        else this.update({ uncertain: true, error: "Waiting to recover your original message. Refresh checks its status without sending again." });
+      }
+      await original.status();
+      if (original.view?.consumed) this.update({ preparation: null });
+      if (!this.state.pending && original.view?.consumed) await this.retirePreparation();
+    } catch { this.update({ uncertain: true, error: "The send reply was interrupted. Refresh to recover your original message; it will not be sent twice." }); }
+  }
+  async stopPreparation() {
+    const original = this.nativePreparation;
+    if (!original || original.acknowledged || this.state.stopPending) return;
+    this.update({ stopPending: true });
+    try {
+      await original.stop();
+      if (!original.sendAttempted) await this.incorporatePreparation();
+      else this.update({ preparation: original.view?.consumed ? null : { ready: false, stopping: true } });
+    }
+    catch { this.update({ uncertain: true, error: "Stop confirmation is unavailable. The original preparation remains held." }); }
+    finally { this.update({ stopPending: false }); }
+  }
   async stop() {
+    if (this.nativePreparation && !directChatStopTarget(this.state.value)) { await this.stopPreparation(); return; }
     const target = directChatStopTarget(this.state.value);
     const turn = directChatActiveTurn(this.state.value);
     const view = this.state.value?.viewState;

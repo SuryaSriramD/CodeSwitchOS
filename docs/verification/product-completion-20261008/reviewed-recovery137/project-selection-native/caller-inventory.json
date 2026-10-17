@@ -1,0 +1,52 @@
+{
+  "input": "target/completion137/git/open-project-callers.txt",
+  "locations": 111,
+  "files": [
+    "apps/desktop/src-tauri/src/ide_services.rs",
+    "apps/desktop/src-tauri/src/ide_workspace_tests.rs",
+    "apps/desktop/src-tauri/src/learning_hub_tests.rs",
+    "apps/desktop/src-tauri/src/project_capture.rs",
+    "apps/desktop/src-tauri/src/projects.rs",
+    "apps/desktop/src-tauri/src/skills_hub_directory_tests.rs",
+    "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs",
+    "crates/orchestrator/examples/mixed_project_performance.rs",
+    "crates/orchestrator/src/artifact_check_requests_tests.rs",
+    "crates/orchestrator/src/chat_evidence_query_scope_tests.rs",
+    "crates/orchestrator/src/conversations_tests.rs",
+    "crates/orchestrator/src/development_orchestration_tests.rs",
+    "crates/orchestrator/src/external_connections_grant_tests.rs",
+    "crates/orchestrator/src/external_connections_publication_grant_tests.rs",
+    "crates/orchestrator/src/external_connections_publication_tests.rs",
+    "crates/orchestrator/src/file_operations_tests.rs",
+    "crates/orchestrator/src/integration_application_review_history_tests.rs",
+    "crates/orchestrator/src/integration_application_review_tests.rs",
+    "crates/orchestrator/src/integration_candidate_inventory_tests.rs",
+    "crates/orchestrator/src/integration_check_inventory_tests.rs",
+    "crates/orchestrator/src/learning_evaluation_context_tests.rs",
+    "crates/orchestrator/src/learning_tests.rs",
+    "crates/orchestrator/src/native_dispatch_inventory_tests.rs",
+    "crates/orchestrator/src/native_process_evidence_scope_tests.rs",
+    "crates/orchestrator/src/native_process_evidence_tests.rs",
+    "crates/orchestrator/src/ordinary_history_append_blob_intent_tests.rs",
+    "crates/orchestrator/src/project_checks_tests.rs",
+    "crates/orchestrator/src/project_history_tests.rs",
+    "crates/orchestrator/src/projects.rs",
+    "crates/orchestrator/src/projects_tests.rs",
+    "crates/orchestrator/src/skills_directory_tests.rs",
+    "crates/orchestrator/src/skills_export_history_tests.rs",
+    "crates/orchestrator/src/skills_tests.rs",
+    "crates/orchestrator/src/supervisor_review_selection_tests.rs",
+    "crates/orchestrator/src/worker_artifact/inventory_tests.rs",
+    "crates/orchestrator/src/worker_input_tests.rs",
+    "crates/orchestrator/tests/admission/tool_approvals.rs",
+    "crates/orchestrator/tests/capture_archive/inventory.rs",
+    "crates/orchestrator/tests/workspace_observation/inventory.rs"
+  ],
+  "production": [
+    "apps/desktop/src-tauri/src/projects.rs:open_local_project"
+  ],
+  "benchmark": [
+    "crates/orchestrator/examples/mixed_project_performance.rs"
+  ],
+  "conversion": "One actual retained owner per fixture; explicit page loop; assertions unchanged."
+}

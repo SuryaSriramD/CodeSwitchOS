@@ -1,0 +1,228 @@
+{
+  "format": 1,
+  "reviewer": "git_recovery",
+  "scope": "BASE-03 static census source audit only; no implementation selection or runtime qualification",
+  "audit": {
+    "path": "target/completion150/census-read-audit/audit-v2.json",
+    "sha256": "26b8d79e6ba3489d8cc3410b2ed93f64f5a67660b2e38b0ab5ac5c74b70089fd"
+  },
+  "historicalSourceManifest": {
+    "path": "target/completion150/census-read-audit/source-manifest.json",
+    "sha256": "c8317cf45a9ea53e79dd13c42cff8471eaa5aec411f760c173c969fb517f4d61"
+  },
+  "verdict": "source-review-clear-with-stated-limits",
+  "revisionReview": {
+    "preservedV1Sha256": "2c0ada30500df1b4b7c49d3beaaf0c803e808fd38caeffdd24dc9d34eb07062b",
+    "verifiedOnlyChanges": [
+      "Interruption becomes sticky after initial guard/instance/already-complete/interrupted checks and the assignment before work.",
+      "Third fixed() inventory authentication uses the projection saved origin; same-recipe duplication is qualified to the normal same-origin case."
+    ]
+  },
+  "findings": [
+    "Retained owner captures the source cut and stamps, uses fresh Deferred transactions for one-page advances, and authenticates exact completion candidates before private cache publication. A missing candidate and an unchanged stamp are not unused/current authority.",
+    "For an ordinary original page with selected original distinct from terminal, direct calls are three receipt_charged reads, two authenticate_original chains, and three footprint reads. The post-read_page selected Q and footprint are immediate duplicate reads; selected==terminal still receives both original authentications under the proposed narrow scope.",
+    "The physical event path runs event relation authentication and ordinary-origin authentication separately; the additional census relation verifies resource references in both directions, so its work is not equivalent to public_event ownership alone.",
+    "Nonprivate projection and selected-candidate paths contain two protected original chains; original_companion also checks actual anchor, selected write role/key/revision/value digest. Removing either complete chain requires a separately reviewed closed composition, and is outside the smallest proposal.",
+    "fixed() authenticates the expected immutable command twice and performs three inventory-proof authentications on a successful present result. The third saved projection origin need not equal the expected command; all origin semantics and independent record hashes must remain.",
+    "Private control rows require their own reconstructed recipe. They cannot be exempted by namespace prefix or by a caller-held stamp.",
+    "Confirmed four production Scan.advance caller families: namespace_current, namespace_initialization, namespace_project_lifecycle, namespace_desktop_selection. Each inspected call uses an actual Deferred Transaction. Existing append_batch and general range consumers must not be silently redirected.",
+    "The closed fixed-limit-one original-page suggestion can retain a freshly authenticated selected footprint only within the same actual Transaction invocation, with existing terminal/anchor/full footprint/content, event continuity, artifact-related, routing/revision/chain and final checks. No proof, payload page or reusable token may survive in Scan.",
+    "Local inventory proof cache is private to one ReadBudget and conditionally keyed by exact origin; hits retain conservative byte charges and each selected record binding check. Existing tests cover transaction/page boundaries, changed proof bytes, per-record projection bindings and budget/deadline limits.",
+    "The namespace page budget is 32 MiB/five seconds and forwards each charge into any active EvidenceReadBudget. It does not extend the separate real 20-second approval. Extra retained scratch must be charged before allocation and original interruption/final callbacks preserved.",
+    "Native149 evidence establishes the second navigation availability check expired, not a measured phase cause or scan cost. The 52-original/948-physical diagnostic belongs to another case. Static duplication counts do not establish sufficient improvement."
+  ],
+  "manifestValidation": {
+    "entries": 21,
+    "unchangedEntries": 18,
+    "expectedDriftEntries": 3,
+    "entriesDetail": [
+      {
+        "path": "AGENTS.md",
+        "manifestSha256": "5dd31c5223accebb3c1b6e6adb3346607d811d0b26b8fbc81e29f32f785688f4",
+        "observedSha256": "5dd31c5223accebb3c1b6e6adb3346607d811d0b26b8fbc81e29f32f785688f4",
+        "manifestBytes": 2094,
+        "observedBytes": 2094,
+        "matches": true
+      },
+      {
+        "path": "Progress.md",
+        "manifestSha256": "56178bc74b7a4dd69f3e2e1f6f9a89664c53cf3ef22524487055926b2d77733c",
+        "observedSha256": "df9d27e6dc9c39219f35fa94166fe62bf6a55a2518a2e8b4f040a2cf8714ac4d",
+        "manifestBytes": 927168,
+        "observedBytes": 935951,
+        "matches": false,
+        "drift": "Parent-owned progress log advanced; historical manifest is not claimed to match current tracker."
+      },
+      {
+        "path": "crates/storage/src/namespace_current.rs",
+        "manifestSha256": "d09f593c19bb8c2128aab437f527b2b91625165aef08d492b06de09232b12044",
+        "observedSha256": "d09f593c19bb8c2128aab437f527b2b91625165aef08d492b06de09232b12044",
+        "manifestBytes": 35734,
+        "observedBytes": 35734,
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/namespace_initialization.rs",
+        "manifestSha256": "e598c118a0ff3ed6cb8c5be6faaa6e209dde2a29fef41900996925898ac4910b",
+        "observedSha256": "e598c118a0ff3ed6cb8c5be6faaa6e209dde2a29fef41900996925898ac4910b",
+        "manifestBytes": 37021,
+        "observedBytes": 37021,
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/namespace_project_lifecycle.rs",
+        "manifestSha256": "a5c43227611f965f431169145f445faa217cbb2b289169f45da47bdc21a8e8b6",
+        "observedSha256": "a5c43227611f965f431169145f445faa217cbb2b289169f45da47bdc21a8e8b6",
+        "manifestBytes": 13230,
+        "observedBytes": 13230,
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/namespace_desktop_selection.rs",
+        "manifestSha256": "170c9f559cec6a6207a2b5936f7ad8cfd300df992b7524749416d5814addada3",
+        "observedSha256": "170c9f559cec6a6207a2b5936f7ad8cfd300df992b7524749416d5814addada3",
+        "manifestBytes": 9697,
+        "observedBytes": 9697,
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/execution_receipts_namespace_census.rs",
+        "manifestSha256": "fec1e696788609dd4988380c82d980cd301fa35c8cff82c9a8c6d606e76cd0a4",
+        "observedSha256": "fec1e696788609dd4988380c82d980cd301fa35c8cff82c9a8c6d606e76cd0a4",
+        "manifestBytes": 19351,
+        "observedBytes": 19351,
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/execution_receipts_census_range.rs",
+        "manifestSha256": "3f9a3fe64df08f28ae157b6b1bd42543d2278c7c960fee01804c374eadaf9355",
+        "observedSha256": "3f9a3fe64df08f28ae157b6b1bd42543d2278c7c960fee01804c374eadaf9355",
+        "manifestBytes": 18067,
+        "observedBytes": 18067,
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/execution_receipts_census_event_relations.rs",
+        "manifestSha256": "9ccd97961fa2cb00c1f210e54117f02311fee79eecdaf3ea696b8d9f8c511a14",
+        "observedSha256": "9ccd97961fa2cb00c1f210e54117f02311fee79eecdaf3ea696b8d9f8c511a14",
+        "manifestBytes": 19993,
+        "observedBytes": 19993,
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/execution_receipts_census_controls.rs",
+        "manifestSha256": "5f0af7c5d280bedce3f4dc55c0d0a00a5ef45020099149f638b48a0ef3e5de4c",
+        "observedSha256": "5f0af7c5d280bedce3f4dc55c0d0a00a5ef45020099149f638b48a0ef3e5de4c",
+        "manifestBytes": 4185,
+        "observedBytes": 4185,
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/execution_receipts_original_companion.rs",
+        "manifestSha256": "173fa09ef76a0688d3c2ee63aa0764379e08c6da8bb4ac5a6a9a7d639b9fe2c8",
+        "observedSha256": "173fa09ef76a0688d3c2ee63aa0764379e08c6da8bb4ac5a6a9a7d639b9fe2c8",
+        "manifestBytes": 10174,
+        "observedBytes": 10174,
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/execution_receipts.rs",
+        "manifestSha256": "915c5fbca791f0561ae7f4300f6fbb4198756cc30351624921de0eeb700a2e84",
+        "observedSha256": "915c5fbca791f0561ae7f4300f6fbb4198756cc30351624921de0eeb700a2e84",
+        "manifestBytes": 43097,
+        "observedBytes": 43097,
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/execution_receipts_footprint.rs",
+        "manifestSha256": "4b27bc3e1b90e9e4fc7d6c72286add7048718e26a68ebc04b88b6fb6cc6c5359",
+        "observedSha256": "4b27bc3e1b90e9e4fc7d6c72286add7048718e26a68ebc04b88b6fb6cc6c5359",
+        "manifestBytes": 8444,
+        "observedBytes": 8444,
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/inventory.rs",
+        "manifestSha256": "5abab2feac24377dc310eb71fc99faa9b0ddba5295d45a0a3c3a75366e6dc3c1",
+        "observedSha256": "5abab2feac24377dc310eb71fc99faa9b0ddba5295d45a0a3c3a75366e6dc3c1",
+        "manifestBytes": 50101,
+        "observedBytes": 50101,
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/inventory_census_relations.rs",
+        "manifestSha256": "35673b34bec8b50fc3e5ad8bcfdca0cdfe431e985b1c31d88239e6ddb91d7bdf",
+        "observedSha256": "35673b34bec8b50fc3e5ad8bcfdca0cdfe431e985b1c31d88239e6ddb91d7bdf",
+        "manifestBytes": 6948,
+        "observedBytes": 6948,
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/inventory_tests.rs",
+        "manifestSha256": "5acfab5317b296fcd824567cca606da8b6601cb9018cc64abba4991700c73d27",
+        "observedSha256": "5acfab5317b296fcd824567cca606da8b6601cb9018cc64abba4991700c73d27",
+        "manifestBytes": 46215,
+        "observedBytes": 46215,
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/evidence_read_budget.rs",
+        "manifestSha256": "d7d7e9afde2a8e556540f164bddd41e9d4b8c2ab7d295f87ed525040cd69c7dd",
+        "observedSha256": "d7d7e9afde2a8e556540f164bddd41e9d4b8c2ab7d295f87ed525040cd69c7dd",
+        "manifestBytes": 9898,
+        "observedBytes": 9898,
+        "matches": true
+      },
+      {
+        "path": "crates/orchestrator/tests/admission/tool_approvals.rs",
+        "manifestSha256": "a38b5b1adc862e4b9061c2e52ac87d4eb61574b5d5ac70d10d4604b22e7debd2",
+        "observedSha256": "901d12f912e3be7d666a960b8a37907538c21260d6750762f46315db419eb5f3",
+        "manifestBytes": 98609,
+        "observedBytes": 108627,
+        "matches": false,
+        "drift": "Expected integration of independently reviewed admission recovery and navigation timing v2; exact prior source preserved.",
+        "retainedManifestSource": "target/completion150/admission-recovery/base/crates/orchestrator/tests/admission/tool_approvals.rs",
+        "reviewedCurrentSource": "target/completion150/admission-navigation-timing/source-v2/crates/orchestrator/tests/admission/tool_approvals.rs"
+      },
+      {
+        "path": "crates/orchestrator/tests/admission/census_allowance.rs",
+        "manifestSha256": "e7bf785228a76d8111cf23f14398341a57c9f064023dc792d8fba993dd08c45d",
+        "observedSha256": "44702ca2ab6a0d790639e76bae7f79f151091cde46e64a7144613b0783a05d3e",
+        "manifestBytes": 11894,
+        "observedBytes": 15915,
+        "matches": false,
+        "drift": "Expected integration of independently reviewed admission recovery and navigation timing v2; exact prior source preserved.",
+        "retainedManifestSource": "target/completion150/admission-navigation-timing/base/crates/orchestrator/tests/admission/census_allowance.rs",
+        "reviewedCurrentSource": "target/completion150/admission-navigation-timing/source-v2/crates/orchestrator/tests/admission/census_allowance.rs"
+      },
+      {
+        "path": "crates/orchestrator/tests/support/provider_current.rs",
+        "manifestSha256": "ed651ee418382381fb0720469450439612153ee05777959d106c571cba2a3167",
+        "observedSha256": "ed651ee418382381fb0720469450439612153ee05777959d106c571cba2a3167",
+        "manifestBytes": 4937,
+        "observedBytes": 4937,
+        "matches": true
+      },
+      {
+        "path": "docs/verification/product-completion-20261008/integrated-native-attempt149/integration-admission-census-allowance.log",
+        "manifestSha256": "b0c7be30b40f356932ab61bc4689024d0f83f39a006edd17e23f38bc2b20be5a",
+        "observedSha256": "b0c7be30b40f356932ab61bc4689024d0f83f39a006edd17e23f38bc2b20be5a",
+        "manifestBytes": 5933,
+        "observedBytes": 5933,
+        "matches": true
+      }
+    ]
+  },
+  "notPerformed": [
+    "Cargo/compiler/tests",
+    "runtime probes or new timing measurements",
+    "root source or Progress.md edits",
+    "network or host changes",
+    "implementation or proof-cache activation"
+  ],
+  "remaining": [
+    "Lead must select a bounded change only after actual navigation timing and feasibility review.",
+    "Implementation requires original/footprint/content/cut/anchor/companion corruption, resource/routing, fresh-call/page mutation, full progress/chain and budget/Stop/deadline regressions.",
+    "No clean full workspace, candidate, endpoint, installed, performance or BASE exit is inferred."
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "scope": "Explicit archived Send admission/lifecycle source inspection before startup and fresh Reserve/Claim",
+  "dependencies": [
+    "conversation-lifecycle-rebase139/changes.patch SHAd178f1bcb2a440563f42adfa0dbc7b3855569990605f9b3c5aac385305208d34 (mechanical rebase of reviewed SHA5d856fb89661c5a5d8f6751cbfc33c4f2b3aa83d8b9eb319effda2030f1f3cc3)",
+    "existing protected namespace-current and lifecycle inspection APIs",
+    "actual retained archive Send worker, original negative control and application resources"
+  ],
+  "patchSha256": "4c9fc481dc2270cd90ef4678d9aa233abbda66cf0e366341f664bf3b41bcf894",
+  "rustfmt": "pass",
+  "cargo": "not-run",
+  "tests": "not-run",
+  "sourceTestsAdded": 6,
+  "limits": [
+    "Does not activate archive cutover or produce qualified Codex/Claude profile",
+    "Does not change active legacy ordinary/helper/evaluation spending route",
+    "Does not complete central lifecycle producer conversion or deletion",
+    "Actual native source owner is required; missing admission never initializes policy",
+    "Two fixed source owners reserve 16 KiB in original Send before any optional preparation"
+  ],
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_execution.rs",
+      "baseSha256": "b61ffa717866a95a5c7ab200352d49329debbab74803636aba4fef27f7e15cc5",
+      "sourceSha256": "98e375ac22af540f4d9e8cb201d36ed5c77c26df034391e4232bfe50e7238660"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_send.rs",
+      "baseSha256": "ed450bcea8024ae400d77bc59a448f8eaf5c2764571188e9af591f513edf09af",
+      "sourceSha256": "c6c4726b44ed003383874786828f692e4a4494c5a187e5f320cba9e7c7d57e06"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_worker.rs",
+      "baseSha256": "b9fd136974cb5f51c3c9ca8ae562dbcc0c5d87c1c347dcbcc2c4577e11c0d4e3",
+      "sourceSha256": "28904a1ac1a785331c2d03364a35cf02790e2170b4457ca48c2d005486684f0f"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_send_admission_sources.rs",
+      "baseSha256": null,
+      "sourceSha256": "ce51f6560a20442e2485d7447c76d6ff9e83e7396ac0de20150dbe95c447ac56"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_send_origin.rs",
+      "baseSha256": "8755f4caa1502c7eb91054c3ab99ac0f8afdee59ea3e630293e1dfc0479331e4",
+      "sourceSha256": "16cf0b64e225466d9575ee0eacba5833e7181676faf00d455d3dcfabe7ff8b1c"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_send_startup.rs",
+      "baseSha256": "64ce6dac1c9b0efc1e91822e3f7fdc802a7cb2ac5ddf510e5b8cf8f0c7d783f1",
+      "sourceSha256": "2dcefb3707e5b94ac3f35c4e7605eaca03d49f2cbd0e70a949904d1c27ae821d"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_send_startup_tests.rs",
+      "baseSha256": "26228951ef9193def0be3013fe9d9d575b74debf980f2283c3e9c2f809e56559",
+      "sourceSha256": "bb3129e86811d7ed30e41024b3d32c68ea55fad1d8259d5cb7dd6cb16c486e95"
+    }
+  ],
+  "deadline": "120-second absolute startup deadline frozen in original NativeOrdinarySend creation; source constructor retains it unchanged; desktop worker original bound remains independently checked.",
+  "negativeControlBoundary": "Source Stop/deadline are checked in original upper owner before Reserve/Claim and at actual initial-frame write closure. Lower Immediate TX atomically joins current admission and lifecycle only; it does not borrow negative Stop/deadline. No same-TX Stop/deadline metadata-cancellation claim.",
+  "applyCheck": "pass"
+}

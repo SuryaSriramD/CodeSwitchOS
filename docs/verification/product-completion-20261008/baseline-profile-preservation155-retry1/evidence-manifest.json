@@ -1,0 +1,34 @@
+{
+  "scope": "Operational raw-copy evidence, not production backup/restore or process settlement",
+  "files": [
+    {
+      "path": "preserve-profile-retry1.py",
+      "sha256": "5bfac48ee00755f95e881a762c1594b7d284f4c7d8dfee7974ccf981a2ec74d8"
+    },
+    {
+      "path": "macos_xattrs.py",
+      "sha256": "d8c27da2bb1dbc30facf4d381a565a20eeb79c227dc03304c833112cf80bfbad"
+    },
+    {
+      "path": "xattr-runtime-evidence.json",
+      "sha256": "60156cf7a10391b25e0521effb95b3712fd077641f14f302958d95d8ecbe7b79"
+    },
+    {
+      "path": "source-before.json",
+      "sha256": "ef5669b33ecb754a1b4da0337efabea540fa5fb56e8f552882caf63c121466a3"
+    },
+    {
+      "path": "source-after.json",
+      "sha256": "ef5669b33ecb754a1b4da0337efabea540fa5fb56e8f552882caf63c121466a3"
+    },
+    {
+      "path": "preserved.json",
+      "sha256": "ef5669b33ecb754a1b4da0337efabea540fa5fb56e8f552882caf63c121466a3"
+    },
+    {
+      "path": "result.json",
+      "sha256": "9419bd27d672f8864528e702e9faf721a2bd5a1f3a87e25602d2131d7cfaa406"
+    }
+  ],
+  "comparedManifestsEqual": true
+}

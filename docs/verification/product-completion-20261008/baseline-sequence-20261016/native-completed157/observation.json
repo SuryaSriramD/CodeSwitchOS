@@ -1,0 +1,425 @@
+{
+  "kind": "Completed native command evidence; full qualification remains active",
+  "createdAt": "2026-10-16T06:59:55.397342+00:00",
+  "nativeResult": "docs/verification/product-completion-20261008/baseline-candidate157/native.result.json",
+  "nativeResultSha256": "c6fcfcf5cd66372b2c94b4a0a06e079c596233b93f81cd892ee117b6a2ec9dfb",
+  "nativeLogSha256": "9c24a7d0afe17c67c2328a59e53d90a8d28e2bfd762195a88f81841f9972e715",
+  "nativeResultStatus": "failed",
+  "exitCode": 101,
+  "completedTargetSummaries": [
+    {
+      "target": "Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-1dae2e316e83a75f)",
+      "status": "ok",
+      "passed": 1506,
+      "failed": 0,
+      "ignored": 10,
+      "duration": "1630.78s"
+    },
+    {
+      "target": "Running unittests src/main.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-08eb81979dbd4514)",
+      "status": "ok",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.00s"
+    },
+    {
+      "target": "Running tests/admission.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/admission-595478646d13977a)",
+      "status": "ok",
+      "passed": 105,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "1539.86s"
+    },
+    {
+      "target": "Running tests/backup_recovery.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/backup_recovery-ac5a3d199afa0b8d)",
+      "status": "ok",
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.96s"
+    },
+    {
+      "target": "Running tests/capture_archive.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/capture_archive-2b761d651c9073c4)",
+      "status": "ok",
+      "passed": 35,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "78.52s"
+    },
+    {
+      "target": "Running tests/capture_desktop.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/capture_desktop-cb77b6f449649c03)",
+      "status": "ok",
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.49s"
+    },
+    {
+      "target": "Running tests/connections.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/connections-d0f24ef0469da010)",
+      "status": "ok",
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "9.93s"
+    },
+    {
+      "target": "Running tests/context.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/context-b30102a59bf41b06)",
+      "status": "ok",
+      "passed": 8,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.76s"
+    },
+    {
+      "target": "Running tests/context_delivery.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/context_delivery-eac94dfe4bd271c0)",
+      "status": "ok",
+      "passed": 16,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "4.02s"
+    },
+    {
+      "target": "Running tests/coordination.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/coordination-97b67355ebe6fe4b)",
+      "status": "ok",
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.00s"
+    },
+    {
+      "target": "Running tests/execution.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/execution-4508ef213014663a)",
+      "status": "ok",
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.48s"
+    },
+    {
+      "target": "Running tests/managed_workspace.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/managed_workspace-5df6018ffb7e56a9)",
+      "status": "ok",
+      "passed": 10,
+      "failed": 0,
+      "ignored": 1,
+      "duration": "2.97s"
+    },
+    {
+      "target": "Running tests/native_transport.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/native_transport-ca743a8278b56259)",
+      "status": "ok",
+      "passed": 31,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "23.40s"
+    },
+    {
+      "target": "Running tests/persistence.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/persistence-3258a742b7d89f98)",
+      "status": "ok",
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.69s"
+    },
+    {
+      "target": "Running tests/plans.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/plans-8eddc15bf6583fff)",
+      "status": "ok",
+      "passed": 29,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "1.52s"
+    },
+    {
+      "target": "Running tests/project_diff_desktop.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/project_diff_desktop-d05a888fdcba832f)",
+      "status": "ok",
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.12s"
+    },
+    {
+      "target": "Running tests/qualification_canary_contract.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/qualification_canary_contract-b14246993fc6075a)",
+      "status": "ok",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.11s"
+    },
+    {
+      "target": "Running tests/qualification_fixture_contract.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/qualification_fixture_contract-1285835768c06c39)",
+      "status": "ok",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.00s"
+    },
+    {
+      "target": "Running tests/supervisor_context_delivery.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/supervisor_context_delivery-9c4b9388363e7020)",
+      "status": "ok",
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "1.10s"
+    },
+    {
+      "target": "Running tests/supervisor_execution.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/supervisor_execution-945eeb9f93ecd638)",
+      "status": "ok",
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.75s"
+    },
+    {
+      "target": "Running tests/workspace_observation.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/workspace_observation-25b67b491d0b43a5)",
+      "status": "FAILED",
+      "passed": 26,
+      "failed": 1,
+      "ignored": 0,
+      "duration": "17.00s"
+    },
+    {
+      "target": "Running tests/workspace_storage.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/workspace_storage-05c99298f8bc7202)",
+      "status": "ok",
+      "passed": 15,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "1.66s"
+    },
+    {
+      "target": "Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_providers-d1a3e3acf8ab8ce6)",
+      "status": "FAILED",
+      "passed": 151,
+      "failed": 2,
+      "ignored": 0,
+      "duration": "26.48s"
+    },
+    {
+      "target": "Running tests/codex_named_permissions.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codex_named_permissions-a1115cff9e37fbb6)",
+      "status": "ok",
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.01s"
+    },
+    {
+      "target": "Running tests/codex_supervisor_reads.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codex_supervisor_reads-4b0e20654b8e92f1)",
+      "status": "ok",
+      "passed": 17,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.13s"
+    },
+    {
+      "target": "Running tests/codex_worker_context_reads.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codex_worker_context_reads-6c40d0fe83644265)",
+      "status": "ok",
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.14s"
+    },
+    {
+      "target": "Running tests/session_input_answers.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/session_input_answers-6f79b96125c74db5)",
+      "status": "ok",
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.01s"
+    },
+    {
+      "target": "Running tests/session_questions.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/session_questions-ccc634a0dce69588)",
+      "status": "ok",
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.01s"
+    },
+    {
+      "target": "Running tests/sessions.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/sessions-6d1ade66056c6797)",
+      "status": "ok",
+      "passed": 28,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.19s"
+    },
+    {
+      "target": "Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_runner-2282172bbdce13db)",
+      "status": "ok",
+      "passed": 50,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.06s"
+    },
+    {
+      "target": "Running unittests src/main.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_runner-b3b8058a02d7e908)",
+      "status": "ok",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.00s"
+    },
+    {
+      "target": "Running tests/anchored.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/anchored-6e92e782ae9b61b7)",
+      "status": "ok",
+      "passed": 5,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.46s"
+    },
+    {
+      "target": "Running tests/client.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/client-723c467fc8559d17)",
+      "status": "ok",
+      "passed": 15,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "27.78s"
+    },
+    {
+      "target": "Running tests/duplex.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/duplex-83c1214525995637)",
+      "status": "ok",
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "3.68s"
+    },
+    {
+      "target": "Running tests/egress_canary.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/egress_canary-d720a425810a7e9c)",
+      "status": "FAILED",
+      "passed": 0,
+      "failed": 2,
+      "ignored": 0,
+      "duration": "0.01s"
+    },
+    {
+      "target": "Running tests/egress_canary_v2.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/egress_canary_v2-d4041798044f8074)",
+      "status": "FAILED",
+      "passed": 1,
+      "failed": 1,
+      "ignored": 0,
+      "duration": "0.12s"
+    },
+    {
+      "target": "Running tests/qualification_canary.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/qualification_canary-e4ffe0208d3c8953)",
+      "status": "ok",
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.11s"
+    },
+    {
+      "target": "Running tests/qualification_experiment_protocol.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/qualification_experiment_protocol-163e0fe5fe4b2955)",
+      "status": "ok",
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.12s"
+    },
+    {
+      "target": "Running tests/runtime_probe_protocol.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/runtime_probe_protocol-9f30177011a32996)",
+      "status": "ok",
+      "passed": 8,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.01s"
+    },
+    {
+      "target": "Running tests/startup_canary.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/startup_canary-aa62f6a3eadba6f8)",
+      "status": "ok",
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.07s"
+    },
+    {
+      "target": "Running tests/watchdog.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/watchdog-2bfb705a5b64ebd4)",
+      "status": "ok",
+      "passed": 14,
+      "failed": 0,
+      "ignored": 1,
+      "duration": "4.19s"
+    },
+    {
+      "target": "Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d890ba51e74a548d)",
+      "status": "ok",
+      "passed": 1117,
+      "failed": 0,
+      "ignored": 6,
+      "duration": "606.99s"
+    },
+    {
+      "target": "Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_workspace-7042d485f6b96ccc)",
+      "status": "ok",
+      "passed": 401,
+      "failed": 0,
+      "ignored": 2,
+      "duration": "140.12s"
+    },
+    {
+      "target": "Doc-tests codeswitch_desktop",
+      "status": "ok",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.00s"
+    },
+    {
+      "target": "Doc-tests codeswitch_orchestrator",
+      "status": "ok",
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "2.42s"
+    },
+    {
+      "target": "Doc-tests codeswitch_providers",
+      "status": "ok",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.00s"
+    },
+    {
+      "target": "Doc-tests codeswitch_runner",
+      "status": "ok",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.00s"
+    },
+    {
+      "target": "Doc-tests codeswitch_storage",
+      "status": "ok",
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.72s"
+    },
+    {
+      "target": "Doc-tests codeswitch_workspace",
+      "status": "ok",
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "duration": "0.73s"
+    }
+  ],
+  "completedTargetTotals": {
+    "summaries": 49,
+    "passed": 3724,
+    "failed": 6,
+    "ignored": 20
+  },
+  "interruptedTarget": {
+    "accountingPath": "docs/verification/product-completion-20261008/baseline-sequence-20261016/observation-gap157/orchestrator-incomplete-accounting.json",
+    "sha256": "8f9d15a8c8aa19b7831ff7e52e57dba7a55fa4b8ab32163a2bce7bfa60d60c5d",
+    "observedIndividualPasses": 1865,
+    "observedIndividualFailures": 9,
+    "observedIgnored": 3,
+    "casesWithoutOutcome": 589,
+    "stalledCases": 1,
+    "unreachedCases": 588,
+    "includedInCompletedTargetTotals": false
+  },
+  "limits": [
+    "Runner final source snapshot and complete application/browser/build outcomes remain pending.",
+    "Completed summaries do not include the interrupted orchestrator target.",
+    "No source repair, new exclusion, changed deadline or full-candidate acceptance."
+  ]
+}

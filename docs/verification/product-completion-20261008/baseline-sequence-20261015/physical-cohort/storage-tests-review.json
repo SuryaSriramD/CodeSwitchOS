@@ -1,0 +1,94 @@
+{
+  "format": 1,
+  "scope": "BASE-03 independent source review of closed-cohort regression tests and desktop API compatibility",
+  "reviewer": "review_recovery",
+  "verdict": "CLEAR \u2014 source review only; no remaining blocking test finding",
+  "inputs": {
+    "patch": {
+      "path": "changes-v2.patch",
+      "sha256": "539ac03c86dacfd43a2c82ceaad53c1386f9fe2a0d907ac5daa68c0c62cd7ef8"
+    },
+    "manifest": {
+      "path": "source-manifest-v2.json",
+      "sha256": "2ae85a6e9a42e0ae69d1f04f4df712f20573f02e9e1889bf658269fa1bc0829a"
+    },
+    "tests": {
+      "path": "source/crates/storage/src/namespace_cohort_tests.rs",
+      "sha256": "dc862df80183eb7f9cf27884bc14f0a8e6b6c8fb78303aaf98e21ccad11ccc69"
+    },
+    "productionReviewOwner": "git_recovery"
+  },
+  "checks": {
+    "manifestSourceHashes": "PASS, all five exact source files",
+    "baseAndFrozenRootHashes": "PASS, all three existing root files; both new files absent in root",
+    "gitApplyWhitespaceCheck": "PASS, git apply --check --whitespace=error-all changes-v2.patch",
+    "testFunctions": 14,
+    "Cargo": "NOT RUN",
+    "runtime": "NOT RUN",
+    "rootSourceEdits": false,
+    "progressEdits": false
+  },
+  "correctedFindings": [
+    {
+      "finding": "External Store::open/commit attempted while original advisory gate was retained.",
+      "resolution": "The fixture now drops the original gate before opening/writing the same DB, then reacquires it before advancing the original owner. Original owner identity and refusal assertions remain.",
+      "lines": [
+        643,
+        657
+      ]
+    },
+    {
+      "finding": "The maximum-four fixture did not compare member digests against standalone scans.",
+      "resolution": "For every one of the four frozen selections, a fresh standalone Scan at the same asserted cut must finish and match latest, namespace writes, original count, physical count and digest. No writes occur between scans.",
+      "lines": [
+        245,
+        277
+      ]
+    },
+    {
+      "finding": "The old aggregate cap failed on the first candidate, rather than proving cross-member accounting.",
+      "resolution": "The test measures both candidate costs in the actual same transaction, sets base+max(costs), proves each alone fits but the sum exceeds it, and verifies aggregate capture reaches beyond the complete first member before refusing.",
+      "lines": [
+        491,
+        522
+      ]
+    }
+  ],
+  "coverageAssessment": [
+    {
+      "tests": "pair and maximum-four differential",
+      "result": "Each member retains a separate old Scan oracle, exact cut/binding/counts/digest. The pair includes escaped identifiers and a fresh second cohort to reject cross-owner physical proof reuse."
+    },
+    {
+      "tests": "physical counters and all eight surfaces",
+      "result": "PHYSICAL_READS and PHYSICAL_TABLES increment at actual physical() entry (census lines 513\u2013528), not on progress updates. Pair checks all eight >0, calls==physical_rows, fanout==calls*2, and separate standalone calls==calls*2. Eight later-damage variants use exact affected-row assertions and valid SQL values; disposable foreign-key bypass is restored before native refusal."
+    },
+    {
+      "tests": "late hash and candidate failure",
+      "result": "Late fanout budget failure observes the second member and rejects the whole original owner sticky; final candidate mismatch refuses completion and cache publication. No new cache prefix is permitted."
+    },
+    {
+      "tests": "terminal, cumulative and preallocation budgets",
+      "result": "Final read charge(0) is identified by counting the exact charge schedule and is rejected. Aggregate candidate budget now genuinely spans two members. Escaped physical tuple asserts conservative JSON-size precharge and refuses before hash publication; expired original local budget retains its old duration."
+    },
+    {
+      "tests": "cache completion, atomicity and capacity",
+      "result": "Final cache budget refusal leaves cache empty. Actual completed pair is inserted atomically into a full 64-slot cache without evicting either new key. Private capacity-only slots are not treated as genuine proof. Same-stamp/no-cut cache cannot be adopted."
+    },
+    {
+      "tests": "custody, missing and corrupt sources",
+      "result": "Wrong Store, original/external writes, missing member, malformed selection sets, corrupt original and missing previously cached selected head all refuse. Cached-head deletion retains protected witnesses and expects IntegrityFailed rather than ordinary absence; no fixture rebuilds execution authority."
+    },
+    {
+      "tests": "lifecycle and desktop compatibility",
+      "result": "The four-member fixture exercises authenticated presence and absence and real ready lifecycle owners. Helpers match the desktop v2 actual-Transaction capture/advance/read contract and same-cut cache publication. Archive members are not cached. Desktop shared export merge remains lead-owned."
+    }
+  ],
+  "limitations": [
+    "No compiler, test runner, runtime or performance qualification was performed by this reviewer.",
+    "Git owns the independent production-diff review, including the added cached-head semantics.",
+    "The fixtures supplement existing proof/corruption tests; they do not qualify provider execution, archive activation, installed behavior or the original navigation deadline.",
+    "Existing deliberately capacity-only cache entries are used solely for eviction behavior and never read as authenticated current state."
+  ],
+  "preservation": "Frozen v1 source-v1, changes.patch and source-manifest.json remain retained; this review applies only to exact v2 inputs."
+}

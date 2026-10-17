@@ -1,0 +1,53 @@
+{
+  "name": "history-21",
+  "exactTest": "service::projects::selection::tests::stopped_selection_does_not_publish_or_reopen_same_owner",
+  "crate": "codeswitch-orchestrator",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "service::projects::selection::tests::stopped_selection_does_not_publish_or_reopen_same_owner",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--exact",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-16T11:49:09.558Z",
+  "finishedAt": "2026-10-16T11:49:10.251Z",
+  "durationMs": 693,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logBytes": 997,
+  "logSha256": "b5f15612d680d4b5b3df0b72b870caafb0371ea41a42f4ce7650ceb13bf54b60",
+  "nativeResults": {
+    "expected": "service::projects::selection::tests::stopped_selection_does_not_publish_or_reopen_same_owner",
+    "announced": [
+      1
+    ],
+    "selected": [
+      "service::projects::selection::tests::stopped_selection_does_not_publish_or_reopen_same_owner"
+    ],
+    "summaries": [
+      {
+        "outcome": "ok",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0,
+        "measured": 0,
+        "filtered": 2466,
+        "duration": "0.22s"
+      }
+    ],
+    "passed": true
+  },
+  "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+}

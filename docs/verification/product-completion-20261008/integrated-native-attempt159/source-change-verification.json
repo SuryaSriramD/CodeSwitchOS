@@ -1,0 +1,28 @@
+{
+  "verifiedAt": "2026-10-16T10:36:34.296Z",
+  "sourceSha256": "cf9651e5a89e7d3fb849a6403acd181166eddd8c606b6c585e546ab0ec4d6a05",
+  "identitySha256": "593119b855a33f2185683aff55e24e36f7b40e1712908729d1ec0d28b99ef17a",
+  "sourceEntries": 2308,
+  "changedInputs": [
+    {
+      "path": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "before": {
+        "path": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+        "kind": "file",
+        "mode": 448,
+        "bytes": 68004,
+        "sha256": "ec3239b3e9a14bb73d82b030fa048fecf832e27ecdbeff942c4a2f506591f153"
+      },
+      "after": {
+        "path": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+        "kind": "file",
+        "mode": 448,
+        "bytes": 68227,
+        "sha256": "f8d68d507626e218177ae92023470ee4062bc48486e8cca330c0b150041dac3c"
+      }
+    }
+  ],
+  "dependenciesUnchanged": true,
+  "toolchainUnchanged": true,
+  "testsPending": true
+}

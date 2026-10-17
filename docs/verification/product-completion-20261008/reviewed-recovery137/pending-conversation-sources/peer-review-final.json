@@ -1,0 +1,27 @@
+{
+  "reviewed_at": "2026-10-15",
+  "reviewer": "/root/review_recovery",
+  "integrator": "/root",
+  "mode": "independent source review and exact patch hash confirmation",
+  "patch_sha256": "4c9fc481dc2270cd90ef4678d9aa233abbda66cf0e366341f664bf3b41bcf894",
+  "lower_dependency_sha256": "d178f1bcb2a440563f42adfa0dbc7b3855569990605f9b3c5aac385305208d34",
+  "original_lower_implementation_sha256": "5d856fb89661c5a5d8f6751cbfc33c4f2b3aa83d8b9eb319effda2030f1f3cc3",
+  "blocking_findings": [],
+  "reviewed_invariants": [
+    "The original NativeOrdinarySend freezes the absolute startup deadline; later source preparation retains it without extension.",
+    "The original source and negative control remain retained. Failed preparation cannot be replaced and no serialized status restores it.",
+    "The actual admission inspection must complete before current native-cache successor reads; raw or external writes invalidate proof rather than refresh it.",
+    "Lifecycle remains bound to the completed original owner, exact project/candidate/revision and current generation.",
+    "One-page source advancement is explicit in the original native worker and releases pending ledger and dispatch gate between steps.",
+    "Two fixed cursor/binding sources reserve 16 KiB in original Send before optional inspection; history pages are not retained.",
+    "The actual initial-frame closure checks original Stop and frozen deadline immediately before write_first_slice and fences input on either.",
+    "Lower original-first guarded Reserve/Claim receipts preserve scope and provenance; duplicate Reserve returns no permit and duplicate Claim creates no transmission."
+  ],
+  "limits": [
+    "Lower Immediate TX atomically joins protected current admission and lifecycle only. Stop/deadline before Reserve/Claim remain upper-boundary checks, not same-TX negative metadata cancellation.",
+    "No accepting provider qualifier, archive activation, legacy direct/helper/evaluation spending activation, generic lifecycle conversion, deletion or beta acceptance is claimed."
+  ],
+  "author_checks": { "rustfmt": "pass", "git_apply_check": "pass", "cargo": "not-run", "runtime_tests": "not-run" },
+  "reviewer_checks": { "source_review": "clear", "exact_patch_hash": "confirmed", "cargo": "not-run", "runtime_tests": "not-run" },
+  "tracker": "Parent must record integration, actual validation and these limitations in Progress.md."
+}

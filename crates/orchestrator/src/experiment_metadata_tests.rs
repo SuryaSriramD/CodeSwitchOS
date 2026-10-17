@@ -335,16 +335,11 @@ fn actual_metadata_claim_inventory_index_and_stopped_cold_history_never_restore_
             .projection,
         value(&stopped.record).unwrap()
     );
-    let inventory = f
-        .service
-        .store
-        .project_deletion_inventory(&Uuid::new_v4().to_string())
-        .unwrap();
-    let resource = inventory
-        .resources
-        .iter()
-        .find(|r| r.resource.identity == configuration::configuration_key(id))
-        .unwrap();
+    let resources = crate::experiment_workspace::tests::application_resources(
+        &f.service.store,
+        &[configuration::configuration_key(id)],
+    );
+    let resource = &resources[0];
     assert_eq!(
         resource.resource.kind,
         InventoryResourceKind::ManagedResource

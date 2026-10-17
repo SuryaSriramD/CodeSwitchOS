@@ -1,0 +1,39 @@
+{
+  "workItem": "BASE-03",
+  "activeStep": 1,
+  "integratedAt": "2026-10-15T13:34:54.877317+00:00",
+  "patchSha256": "b740017dc442dd56b7a13f3af71a3cf3611ea842a10ae94c7b3d8fba69957efa",
+  "independentReviewSha256": "2d7315a31f5ba8e80d85787af875cff103ed47d287373821f61bf4a4292ece46",
+  "leadReview": "clear: exact same Transaction, fresh full positive/intent authentication; all original predicates and final charge retained; no cache or dispatch authority",
+  "orderingChange": "Positive authentication now completes before restricted-vs-intent comparisons. Missing or malformed positive evidence may fail earlier than a restricted intent-link error; all predicates remain, the same aggregate budget bounds the work, and no partial evidence is returned.",
+  "beforeAndAfterHashes": "all matched",
+  "applyCheck": "passed, whitespace=error-all",
+  "runtime": "not run for this source; native143 next",
+  "files": [
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_dependency_reuse_tests.rs",
+      "baseSha256": null,
+      "sourceSha256": "12ae6ddbd5435fe1accafbf35460b4ce176066fe0b7c78e4bf54bec25bf123bc"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_positive.rs",
+      "baseSha256": "a12a76dcfa679c92ce35423f69caa399432ed5dd15c3ae0f31637b80080856eb",
+      "sourceSha256": "542a3c595945e6521782374598df02e5a9ea777b8280bd7fcbf535c6d24c2912"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_q_reuse_tests.rs",
+      "baseSha256": "72cb2ab66947b3e1e78be2906732454d9735c317bc7f6a78986d33f1aa54cd25",
+      "sourceSha256": "ba797e1e198eca292367d6f2fe7eff9b04a9f6687197be8fd7842cea1bd82124"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_restricted.rs",
+      "baseSha256": "a6061158f3fddfe06a23318be0245c879b2a60fa2ce26f6809504756765bc266",
+      "sourceSha256": "49a222aa572a1dde03ff7d6d301325116389027598e8d77a291c98b76386df4a"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_restricted_tests.rs",
+      "baseSha256": "1acf45f04a46bdf58d6a5be4516d1282788e860497a7f5b901985c0fa5c5fc99",
+      "sourceSha256": "a3a45c1d07250899359301e38b539143054dc64818c689d74a1ac3e47911387b"
+    }
+  ]
+}

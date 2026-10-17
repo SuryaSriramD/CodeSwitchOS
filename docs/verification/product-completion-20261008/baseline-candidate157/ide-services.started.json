@@ -1,0 +1,21 @@
+{
+  "name": "ide-services",
+  "command": [
+    "pnpm",
+    "test:ide-services"
+  ],
+  "scope": "Packaged language, task and debugger service fixtures",
+  "startedAt": "2026-10-16T07:03:30.555Z",
+  "host": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      3.49560546875,
+      3.6748046875,
+      3.9111328125
+    ],
+    "freeMemoryBytes": 939507712,
+    "totalMemoryBytes": 25769803776
+  }
+}

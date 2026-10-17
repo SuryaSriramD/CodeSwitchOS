@@ -1,0 +1,41 @@
+{
+  "kind": "Independent source review of frozen browser timeout v2",
+  "scope": "Step1 BASE-03 only; copied source, no root source or Progress edits",
+  "status": "bounded follow-up requested",
+  "manifestSha256": "6bf411274ec58cd33627659c485e20c8e2279d5917d4f11a4ae516866670e0ad",
+  "patchSha256": "c159f71546c1349233479cdbc2adbc91a7e87c2ad8b3e47e9dd4d486401a5962",
+  "resolvedFindings": [
+    "Scenario-level failures now use production checkpointBeforeCleanup before normal cleanup. It mirrors already decidable original acceptance conditions, and leaves the final predicate unchanged.",
+    "Late resource acquisition is retained without immediate close until cleaning begins after the bounded checkpoint attempt. Close remains memoized for acquisitions arriving during cleanup.",
+    "Owner interruption is sticky before terminal child close, and missing/noninteger/negative exit statuses remain incomplete."
+  ],
+  "preserved": [
+    "One180000ms monotonic acceptance clock at original pre-source-capture boundary; expiry checked before dispatch and after fulfillment. Delayed timers cannot accept late success.",
+    "All12 evaluate callbacks,4 waitForFunction calls, navigation, browser launch/server arguments, pinned archive extraction and final Boolean pass predicate match base byte-for-byte.",
+    "Late original promises retain handlers and resource owners. Timeout does not mean operation or process settlement.",
+    "Exact child handle owns bounded abort/TERM/KILL requests and actual close. No broad signal or replacement child."
+  ],
+  "remainingFinding": {
+    "id": "FINAL-R1",
+    "file": "scripts/editor-browser-owner.cjs and scripts/qualification-run.mjs",
+    "description": "Owner interruption handlers are removed at direct-child close before asynchronous final evidence writes. A subsequent OS interruption bypasses sticky ownerInterrupted. Qualification currently fences only70, explicit signal or spawnError, so an abnormal signal-style numeric lifecycle exit can be treated like ordinary settled exit1 and admit a later suite. Overall success is still failed.",
+    "acceptedBoundedCorrection": "Fence every browser outcome except known normal numeric0 or1, with no explicit signal/spawn error. Retain missing/negative/unknown as unresolved; add injected qualification regressions for signal-style numeric exits. Author is preserving v2 and preparing v3."
+  },
+  "pnpmSource": {
+    "path": "/opt/homebrew/lib/node_modules/pnpm/dist/pnpm.mjs",
+    "sha256": "43695da62d5a62e0550977425ed39507f68d6f6c3390079ae8a33557f3dec989",
+    "numericExit": "32031-32042 assigns child numeric code to errno;314963 forwards numeric errno to killProcesses.",
+    "signal": "32036-32038 propagates lifecycle process signal via process.kill(process.pid, signal).",
+    "limitation": "Source-only verification; no real package-manager run, shell-signal or operating-system descendant qualification."
+  },
+  "checks": {
+    "staticPackageAndAssertionCheckExit": 0,
+    "staticEvidenceSha256": "7175d169d619f59206183b45b097e6cea9f596f34ebaaaee9dc01cfcf6c14842",
+    "intermediateReviewerAttempt": "intermediate-attempt.json retains a fake-child reproduction assertion failure while author was modifying unpinned source-v2; not a final validation or product failure."
+  },
+  "limitations": [
+    "No actual browser/Vite/native/compiler/source snapshot/installed acceptance.",
+    "Final owner/report files must be reconciled with actual outer terminal outcome; default late termination is never a successful completion.",
+    "Library cleanup acknowledgment is not OS descendant census; forced, missing or pending cleanup keeps ownership unresolved."
+  ]
+}

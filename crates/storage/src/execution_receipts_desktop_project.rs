@@ -2,6 +2,8 @@
 //! only a completed native current inspection can support a fresh transition.
 //! Neither path issues Core, provider, repository-write or inference authority.
 use super::*;
+#[path = "execution_receipts_desktop_selection.rs"]
+pub(crate) mod selection;
 const ACTIVE: &str = "desktop.active-project.v1";
 const CATALOG: &str = "desktop.project-catalog.v1";
 const MAX_PROJECTS: usize = 64;
@@ -31,6 +33,13 @@ impl Budget {
     fn charge(&mut self, bytes: usize) -> Result<()> {
         self.bytes = self.bytes.checked_add(bytes).ok_or(Error::InvalidInput)?;
         if self.bytes > 64 * 1024 * 1024 || self.started.elapsed() > Duration::from_secs(5) {
+            #[cfg(any(test, feature = "fault-injection"))]
+            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!(
+                "project selection receipt budget refused: bytes={} byte_limit_exceeded={} elapsed_micros={}\n",
+                self.bytes,
+                self.bytes > 64 * 1024 * 1024,
+                self.started.elapsed().as_micros()
+            ));
             return Err(Error::InvalidInput);
         }
         evidence_read_budget::charge(bytes).map_err(Into::into)

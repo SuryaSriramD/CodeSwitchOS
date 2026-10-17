@@ -1,0 +1,8 @@
+src/chat-archive-validation.test.ts(3,21): error TS2307: Cannot find module '../../../docs/fixtures/chat-evidence-wire-v1.json' or its corresponding type declarations.
+src/chat-export-validation.test.ts(3,21): error TS2307: Cannot find module '../../../docs/fixtures/chat-export-wire-v1.json' or its corresponding type declarations.
+src/ChatArchive.test.tsx(4,21): error TS2307: Cannot find module '../../../docs/fixtures/chat-evidence-wire-v1.json' or its corresponding type declarations.
+src/ChatArchiveExport.test.tsx(4,21): error TS2307: Cannot find module '../../../docs/fixtures/chat-export-wire-v1.json' or its corresponding type declarations.
+src/CheckpointArchiveExport.test.tsx(4,21): error TS2307: Cannot find module '../../../docs/fixtures/chat-export-wire-v1.json' or its corresponding type declarations.
+src/CheckpointSearchExport.test.tsx(4,21): error TS2307: Cannot find module '../../../docs/fixtures/chat-export-wire-v1.json' or its corresponding type declarations.
+src/ConversationRecall.test.tsx(5,21): error TS2307: Cannot find module '../../../docs/fixtures/chat-evidence-wire-v1.json' or its corresponding type declarations.
+src/MemoryArchiveExport.test.tsx(4,21): error TS2307: Cannot find module '../../../docs/fixtures/chat-export-wire-v1.json' or its corresponding type declarations.

@@ -16,7 +16,7 @@ fn retained(
     )
     .unwrap();
     let project = Uuid::new_v4();
-    let grant = github_publication_grant::prepare(
+    let grant = github_publication_grant::retain_for_workflow_test(
         activity,
         GrantSelection {
             setup_original: setup.original,
@@ -44,9 +44,9 @@ fn retained(
             source_digest: "a".repeat(64),
         },
     };
-    // The retained grant preview can briefly own the ledger. A refusal before
-    // insertion has no workflow task or effect; observe that exact absence
-    // before retrying this same source selection, under one finite bound.
+    // Grant custody is retained without starting an unrelated preview worker.
+    // Keep the existing exact-absence checks before retrying this same negative
+    // source selection, under its original finite bound.
     let deadline = Instant::now() + Duration::from_secs(5);
     let task = loop {
         match retain(activity, selection.clone()) {
@@ -130,8 +130,34 @@ fn actual_original_worker_precedes_release_and_stop_is_independent_of_native_wai
         entered.send(()).unwrap();
         continued.recv().unwrap();
     }));
-    task.start(Stage::Prepare, None).unwrap();
-    waiting.recv_timeout(Duration::from_secs(5)).unwrap();
+    // Retained grant preview work can briefly own the activity ledger. Retry
+    // only an unattempted original, sharing the worker's five-second entry bound.
+    let entry_deadline = Instant::now() + Duration::from_secs(5);
+    loop {
+        assert!(
+            Instant::now() < entry_deadline,
+            "original start stayed unavailable"
+        );
+        match task.start(Stage::Prepare, None) {
+            Ok(()) => break,
+            Err(_) => {
+                let workers = task.workers.lock().unwrap();
+                assert!(!workers.prepare.attempted);
+                assert!(workers.prepare.handle.is_none());
+                assert!(workers.prepare.observer.is_none());
+                assert!(!task.control.stopped());
+                drop(workers);
+                std::thread::sleep(Duration::from_millis(2));
+            }
+        }
+    }
+    waiting
+        .recv_timeout(entry_deadline.saturating_duration_since(Instant::now()))
+        .unwrap();
+    assert!(
+        Instant::now() < entry_deadline,
+        "original worker entry exceeded its five-second bound"
+    );
     {
         let workers = task.workers.lock().unwrap();
         assert!(workers.prepare.handle.is_some() || workers.prepare.joining);

@@ -1,0 +1,111 @@
+{
+  "kind": "Minimal browser timeout v3 validation instructions",
+  "workItem": "BASE-03",
+  "executionNow": "Not allowed by this preparation: capacity/native162 remains the current integrated increment. No command below has been run for this preparation.",
+  "reviewedPackage": [
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/browser-timeout-reviewed162/package/manifest-v3.json",
+      "sha256": "63dc728afccdd3bd7aac8b68acd374e00966850ceaccc9a782f315785fdfbc2b"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/browser-timeout-reviewed162/package/browser-timeout-v3.patch",
+      "sha256": "e5bd9cebecf639c9d9309e4846312475893e1fac516d121c4f7bcf6aa65abb9d"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/browser-timeout-reviewed162/review/review-v3.json",
+      "sha256": "cf80dcb402aeec19521a65e0f0e99c1f603a884964effc4111ce1d3b203ab045"
+    }
+  ],
+  "preconditions": [
+    "Lead finishes the active capacity increment, records actual final source/result and separate owner settlement, and explicitly selects browser as the next bounded increment. A live/start-only162 snapshot is not sufficient.",
+    "Before integration, verify the preserved v3 patch/manifest/review hashes and every seven-file base hash/mode or absence from preflight.json. Preserve all previous browser failures and bundles.",
+    "Integrate only the exact seven-file patch. Verify all seven after-images and actual modes; retain an integration record and freeze source. No concurrent Cargo, Vite or heavy frontend work.",
+    "Use the existing qualification runner and accepted exact-child browser owner. Do not create another wrapper, warm the cache, change180000, add retries or launch the installed app."
+  ],
+  "workingDirectory": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS",
+  "focusedCommands": [
+    {
+      "name": "syntax-1",
+      "argv": [
+        "node",
+        "--check",
+        "scripts/editor-browser-deadline.cjs"
+      ],
+      "required": "Normal exit0; retain command/log/outcome."
+    },
+    {
+      "name": "syntax-2",
+      "argv": [
+        "node",
+        "--check",
+        "scripts/editor-browser-owner.cjs"
+      ],
+      "required": "Normal exit0; retain command/log/outcome."
+    },
+    {
+      "name": "syntax-3",
+      "argv": [
+        "node",
+        "--check",
+        "scripts/editor-browser-smoke.cjs"
+      ],
+      "required": "Normal exit0; retain command/log/outcome."
+    },
+    {
+      "name": "syntax-4",
+      "argv": [
+        "node",
+        "--check",
+        "scripts/qualification-run.mjs"
+      ],
+      "required": "Normal exit0; retain command/log/outcome."
+    },
+    {
+      "name": "isolated-browser-recovery-and-qualification",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/editor-browser-deadline.test.cjs",
+        "scripts/qualification-run.test.mjs"
+      ],
+      "required": "All36 tests pass, zero failures/cancellations/skips, normal exit0. Retain full output and exact source package identity. These are helper tests, not browser acceptance."
+    }
+  ],
+  "browserOnlyQualification": {
+    "argv": [
+      "caffeinate",
+      "-i",
+      "pnpm",
+      "qualify",
+      "--output",
+      "docs/verification/product-completion-20261008/baseline-browser163",
+      "--suites",
+      "editor-browser"
+    ],
+    "environment": {
+      "PLAYWRIGHT_BROWSER": "webkit",
+      "PLAYWRIGHT_MODULE_PATH": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright",
+      "PLAYWRIGHT_BROWSERS_PATH": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright"
+    },
+    "outputRule": "Use baseline-browser163 only if it remains absent. Existing evidence must never be overwritten; if allocated by another attempt, choose and record a fresh identifier before dispatch.",
+    "environmentRule": "Reuse the recorded WebKit/Playwright locations from browser160. Record actual module/browser version and executable identity from the new fixture. Reconcile changed or missing runtime inputs before launch; this preparation does not launch or reinstall a browser.",
+    "scope": "One fresh cold source browser fixture. Existing180000ms acceptance starts before inner source capture and covers original extraction, Vite preparation and unchanged scenarios. Owner startup, failed cleanup and final-evidence bounds do not extend scenario acceptance. Outer qualification source snapshots remain separate.",
+    "noAutomaticRetry": true
+  },
+  "evidenceAndAcceptance": [
+    "Save the actual launch record with settled capacity predecessor, seven-file integration identity, selected runtime environment and sole-lane/source-freeze prerequisites.",
+    "Retain standard outer plan, source-before/source-after, editor-browser log/result, checks.json and final result.json; compare exact source/provenance and declared seven-file delta to the chosen predecessor.",
+    "Retain the printed temporary fixture evidence directory, owner-start/failure/unsettled/result files as present, failure checkpoint, report and available inner source snapshots. Do not erase omitted/partial evidence or replace original failed records.",
+    "Require actual normal outer terminal completion, unchanged source and completed original scenario predicate before any browser pass. Files alone, helper tests and child exit alone are insufficient.",
+    "Owner exit70, unexpected numeric status, signal, process uncertainty, missing cleanup or missing final evidence remains failed/incomplete and prevents another suite. Preserve any reserved recovery flag. No automatic rerun.",
+    "After every outcome, the lead separately settles exact owned processes/descendants as applicable. Library cleanup/direct-child close is not an independent OS census. No later lane or source mutation before settlement.",
+    "Record actual outcome and limitations in Progress.md. This browser-only increment does not close full workspace, installed baseline, endpoint or later-phase gates."
+  ],
+  "notPerformed": [
+    "Root source/Progress edit",
+    "New source snapshot",
+    "Command or helper-test execution",
+    "Browser/Vite/Cargo/compiler/process/network probe",
+    "Integration or activation"
+  ]
+}

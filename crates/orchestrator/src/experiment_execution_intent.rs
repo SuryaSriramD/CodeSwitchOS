@@ -156,6 +156,22 @@ impl ExecutionIntentState {
         }
         Ok(source.clone())
     }
+    /// Requires the fresh original read from this one live dispatch boundary.
+    pub(super) fn check_live_source(
+        &self,
+        source: &ExperimentExecutionIntentHistory,
+    ) -> Result<()> {
+        if self.pending.is_some()
+            || self.anchor.is_none()
+            || self.committed.as_ref() != Some(source)
+            || self.prepared.as_ref() != Some(&source.record.binding)
+            || source.record.phase != ExperimentExecutionIntentPhase::Intent
+            || source.record.stop_requested
+        {
+            return Err(invalid_intent());
+        }
+        Ok(())
+    }
     pub(super) fn advance<P: Platform>(
         &mut self,
         owner: &mut ExperimentWorkspaceOwner<'_, NativeBackend<P>>,
@@ -531,6 +547,14 @@ fn authenticate_sources(
     reserved: &ExperimentReservationHistory,
     record: &ExperimentExecutionIntentRecord,
 ) -> Result<(ExperimentWorkspaceHistory, ExperimentConfigurationHistory)> {
+    authenticate_sources_in(store, reserved, record, None)
+}
+fn authenticate_sources_in(
+    store: &Store,
+    reserved: &ExperimentReservationHistory,
+    record: &ExperimentExecutionIntentRecord,
+    sources: Option<(&ExperimentWorkspaceHistory, &ExperimentConfigurationHistory)>,
+) -> Result<(ExperimentWorkspaceHistory, ExperimentConfigurationHistory)> {
     let context = &record.binding.context;
     let id = reserved.record.identity.experiment_id;
     if context.reservation_source
@@ -544,9 +568,14 @@ fn authenticate_sources(
     {
         return Err(invalid_intent());
     }
-    let workspace = super::super::read_history(store, reserved)?.ok_or_else(invalid_intent)?;
-    let configuration =
-        configuration::read_configuration_history(store, reserved)?.ok_or_else(invalid_intent)?;
+    let (workspace, configuration) = match sources {
+        Some((workspace, configuration)) => (workspace.clone(), configuration.clone()),
+        None => (
+            super::super::read_history(store, reserved)?.ok_or_else(invalid_intent)?,
+            configuration::read_configuration_history(store, reserved)?
+                .ok_or_else(invalid_intent)?,
+        ),
+    };
     let source = &context.configuration_source;
     if source.revision != 3
         || source.revision != context.request.expected_configuration_revision
@@ -596,6 +625,21 @@ pub(super) fn read_history(
     store: &Store,
     reserved: &ExperimentReservationHistory,
 ) -> Result<Option<ExperimentExecutionIntentHistory>> {
+    read_history_in(store, reserved, None)
+}
+pub(super) fn read_live_history(
+    store: &Store,
+    reserved: &ExperimentReservationHistory,
+    workspace: &ExperimentWorkspaceHistory,
+    configuration: &ExperimentConfigurationHistory,
+) -> Result<Option<ExperimentExecutionIntentHistory>> {
+    read_history_in(store, reserved, Some((workspace, configuration)))
+}
+fn read_history_in(
+    store: &Store,
+    reserved: &ExperimentReservationHistory,
+    sources: Option<(&ExperimentWorkspaceHistory, &ExperimentConfigurationHistory)>,
+) -> Result<Option<ExperimentExecutionIntentHistory>> {
     let id = reserved.record.identity.experiment_id;
     let commands = store
         .command_ids_with_prefix(&format!("experiment-execution-intent:{id}:"), 3)
@@ -635,7 +679,7 @@ pub(super) fn read_history(
     {
         return Err(invalid_intent());
     }
-    authenticate_sources(store, reserved, &record)?;
+    authenticate_sources_in(store, reserved, &record, sources)?;
     let mut previous: Option<ExperimentExecutionIntentRecord> = None;
     let mut history = None;
     let mut sequence = record.binding.context.configuration_source.event_sequence;

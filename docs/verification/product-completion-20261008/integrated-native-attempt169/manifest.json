@@ -1,0 +1,32 @@
+[
+  {
+    "path": "crates/orchestrator/src/integration_checks.rs",
+    "beforeSha256": "fa60609bd333414af27fe28619427a297f4797bc96303155e4cec3e45b62d6d0",
+    "afterSha256": "1ce618f4d221f1395ade5a9b0e2ba4fcd42f97936046485bf590a8a4cc93ea07",
+    "mode": 448
+  },
+  {
+    "path": "crates/orchestrator/src/integration_checks_ledger.rs",
+    "beforeSha256": "8c97aa78e54a8a233be4f52b48d4c054a1dd4f05f50b0de59f21d9cc9e92f8a1",
+    "afterSha256": "beffed835e2395494935e124d83dc6e8dced34a345b68c093f49957fcf45ae16",
+    "mode": 448
+  },
+  {
+    "path": "crates/orchestrator/src/integration_checks_tests.rs",
+    "beforeSha256": "51a6bd17ab444978ccfcd9fdd89f8a0443d8bffe29afb1fabc2330e6562dfd0d",
+    "afterSha256": "503741224f2209a2d9e6fad959071feb4654f8629531aa07b730792e278c9390",
+    "mode": 448
+  },
+  {
+    "path": "crates/orchestrator/src/integration_workspace.rs",
+    "beforeSha256": "534e78e7c5d7f503a4e30ddd76ce178b7348a6c4f35cb7391fb12503709abe51",
+    "afterSha256": "5a781745f36c947333c197b42ab9c4b107b530cc643e741950a62950f7e16d16",
+    "mode": 448
+  },
+  {
+    "path": "crates/orchestrator/src/integration_workspace_ledger.rs",
+    "beforeSha256": "1c3b2b85a15a407844b5aef6b8864cfc6f75e680e38d60a50fd746db0babc725",
+    "afterSha256": "9bd9e7e288ad81f0941a5c2308a75259053ed00478c8e6f0f02ba3f9d8a7129f",
+    "mode": 448
+  }
+]

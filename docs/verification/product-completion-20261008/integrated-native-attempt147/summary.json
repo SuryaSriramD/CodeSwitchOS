@@ -1,0 +1,95 @@
+{
+  "status": "failed",
+  "scope": "Active step1 BASE-03: workspace/configuration immediate Q reuse, general/nested execution receipt proofs and unchanged original source controls. Existing admission/census/endpoint/full candidate gates remain open.",
+  "sourceStable": true,
+  "suites": [
+    {
+      "name": "format",
+      "status": "passed",
+      "durationMs": 33406,
+      "sourceStable": true,
+      "filterCoverage": []
+    },
+    {
+      "name": "clippy",
+      "status": "passed",
+      "durationMs": 88425,
+      "sourceStable": true,
+      "filterCoverage": []
+    },
+    {
+      "name": "minimum-rust",
+      "status": "passed",
+      "durationMs": 58249,
+      "sourceStable": true,
+      "filterCoverage": []
+    },
+    {
+      "name": "storage-historical-authentication",
+      "status": "passed",
+      "durationMs": 59042,
+      "sourceStable": true,
+      "filterCoverage": [
+        {
+          "filter": "execution_receipts::",
+          "selected": 155
+        },
+        {
+          "filter": "evidence_read_budget::tests::",
+          "selected": 10
+        }
+      ],
+      "tests": {
+        "passed": 165,
+        "failed": 0,
+        "ignored": 0
+      }
+    },
+    {
+      "name": "orchestrator-source-controls",
+      "status": "failed",
+      "durationMs": 119856,
+      "sourceStable": true,
+      "filterCoverage": [
+        {
+          "filter": "experiment_workspace::native::positive_control::tests::fixed_real_runner_control_has_exact_full_native_stream_and_no_input_or_authority_changes",
+          "selected": 1
+        },
+        {
+          "filter": "experiment_workspace::native::positive_control::tests::post_read_stop_and_file_substitution_are_rechecked_before_spawn",
+          "selected": 1
+        },
+        {
+          "filter": "experiment_workspace::native::positive_control::tests::deadline_uses_original_sticky_token_and_cannot_be_reset_by_claim_ack_retry",
+          "selected": 1
+        },
+        {
+          "filter": "experiment_workspace::native::restricted_canary::tests::original_owner_fixed_sequence_has_actual_pipe_receipts_eof_and_outer_terminal_only",
+          "selected": 1
+        },
+        {
+          "filter": "experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof",
+          "selected": 1
+        },
+        {
+          "filter": "experiment_workspace::native::restricted_canary::tests::live_source_",
+          "selected": 3
+        },
+        {
+          "filter": "experiment_workspace::native::restricted_canary::tests::expired_original_stage_budget_never_spawns_or_rearms",
+          "selected": 1
+        }
+      ],
+      "tests": {
+        "passed": 8,
+        "failed": 1,
+        "ignored": 0
+      }
+    }
+  ],
+  "totals": {
+    "passed": 173,
+    "failed": 1,
+    "ignored": 0
+  }
+}

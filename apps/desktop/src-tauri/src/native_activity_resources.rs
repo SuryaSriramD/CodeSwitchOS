@@ -8,6 +8,15 @@ use sha2::{Digest, Sha256};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Scope {
+    ProjectSelection {
+        original: Uuid,
+        request_digest: String,
+    },
+    DirectChatPreparation {
+        original: Uuid,
+        project: Uuid,
+        request_digest: String,
+    },
     SimulationCommand {
         original: Uuid,
         request_digest: String,
@@ -182,6 +191,22 @@ impl Scope {
     }
     fn matches(&self, family: Family) -> bool {
         match (self, family) {
+            (
+                Self::ProjectSelection {
+                    original,
+                    request_digest,
+                },
+                Family::ProjectSelection,
+            ) => !original.is_nil() && request_digest.len() == 64,
+            (
+                Self::DirectChatPreparation {
+                    original,
+                    project,
+                    request_digest,
+                },
+                Family::DirectChatPreparation,
+            ) => !original.is_nil() && !project.is_nil() && request_digest.len() == 64,
+
             (
                 Self::SimulationCommand {
                     original,
@@ -394,6 +419,66 @@ pub(crate) struct Resources {
         std::sync::OnceLock<Arc<Mutex<crate::direct_chat::ArchivePendingPublications>>>,
 }
 impl Resources {
+    pub(super) fn direct_chat_preparation(
+        runtime: &crate::DesktopRuntime,
+        original: Uuid,
+        project: Uuid,
+        request_digest: String,
+    ) -> Result<Arc<Self>> {
+        let scope = Scope::DirectChatPreparation {
+            project,
+            original,
+            request_digest,
+        };
+        if !scope.matches(Family::DirectChatPreparation) {
+            return Err(UNAVAILABLE.into());
+        }
+        Ok(Arc::new(Self {
+            release_identity: std::sync::OnceLock::new(),
+            release_download: std::sync::OnceLock::new(),
+            service: Arc::clone(&runtime.service),
+            session: Arc::clone(&runtime.execution_session),
+            _blobs: Arc::clone(&runtime.blobs),
+            _application_lock: runtime
+                ._application_lock
+                .try_clone()
+                .map_err(|_| UNAVAILABLE)?,
+            _scope: scope,
+            archive_publications: std::sync::OnceLock::new(),
+            archive_source_census: std::sync::OnceLock::new(),
+            archive_publications_ready: std::sync::atomic::AtomicBool::new(false),
+        }))
+    }
+
+    pub(super) fn project_selection(
+        runtime: &crate::DesktopRuntime,
+        original: Uuid,
+        request_digest: String,
+    ) -> Result<Arc<Self>> {
+        let scope = Scope::ProjectSelection {
+            original,
+            request_digest,
+        };
+        if !scope.matches(Family::ProjectSelection) {
+            return Err(UNAVAILABLE.into());
+        }
+        Ok(Arc::new(Self {
+            release_identity: std::sync::OnceLock::new(),
+            release_download: std::sync::OnceLock::new(),
+            service: Arc::clone(&runtime.service),
+            session: Arc::clone(&runtime.execution_session),
+            _blobs: Arc::clone(&runtime.blobs),
+            _application_lock: runtime
+                ._application_lock
+                .try_clone()
+                .map_err(|_| UNAVAILABLE)?,
+            _scope: scope,
+            archive_publications: std::sync::OnceLock::new(),
+            archive_source_census: std::sync::OnceLock::new(),
+            archive_publications_ready: std::sync::atomic::AtomicBool::new(false),
+        }))
+    }
+
     pub(super) fn simulation_command(
         runtime: &crate::DesktopRuntime,
         original: Uuid,

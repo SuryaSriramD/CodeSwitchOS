@@ -1,0 +1,9 @@
+{
+  "finishedAt": "2026-10-16T10:34:07.690289+00:00",
+  "status": "integrated-awaiting-tests",
+  "file": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+  "sourceSha256": "f8d68d507626e218177ae92023470ee4062bc48486e8cca330c0b150041dac3c",
+  "productionChanges": false,
+  "testsRun": false,
+  "next": "integrated-native-attempt159"
+}

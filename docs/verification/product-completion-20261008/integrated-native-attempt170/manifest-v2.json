@@ -1,0 +1,36 @@
+{
+  "schema": "codeswitch.profile-diagnostics.v2",
+  "scope": "BASE-03 isolated preparation; failure-only diagnostics, not an expiry repair",
+  "checkout": "/private/tmp/codeswitch-profile170-yz6efr8t/CodeSwitchOS",
+  "checkoutManifestSha256": "b58f708b1815363e87c87fa06ff4ed8e7408152e6263607ae4aece923cc43411",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/admission.rs",
+      "beforeSha256": "16c2ef02572d0c5678618e966d7a7b9fc7f59dfee7ce3627eb98b34ec713d09c",
+      "afterSha256": "cdb570e011c2e1222ba577abced76c776e8b0797335ca167d68bd18e43e8c674",
+      "mode": 448,
+      "basePath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion170/profile-diagnostics/admission.rs",
+      "afterPath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion170/profile-diagnostics/source-v2/admission.rs"
+    },
+    {
+      "path": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "beforeSha256": "f8d68d507626e218177ae92023470ee4062bc48486e8cca330c0b150041dac3c",
+      "afterSha256": "201ffdbb03924dfca9b97d84e36d42d9044c9bbeafbdc8a6b7ec942659ab6ddf",
+      "mode": 448,
+      "basePath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion170/profile-diagnostics/supervisor_instructions_tests.rs",
+      "afterPath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion170/profile-diagnostics/source-v2/supervisor_instructions_tests.rs"
+    }
+  ],
+  "patch": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion170/profile-diagnostics/profile-diagnostics-v2.patch",
+    "sha256": "dbef6d687339b9eb2058708e07ebcc4e815720c0c9d631adff730801aff68c9e"
+  },
+  "v1ToV2": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion170/profile-diagnostics/v1-to-v2.patch",
+    "sha256": "3be5edb0f995b2e00c998ec5d2c57d8f573869bac9560b431fceccca2976ed7e",
+    "scope": "Only two conditional-compilation clock expression shapes; original sample point and decisions unchanged"
+  },
+  "formatting": "not-run;169 owns native lane",
+  "nativeValidation": "not-run",
+  "integrationAuthorized": false
+}

@@ -634,6 +634,12 @@ impl<M: HeldWorkspaceMount> IntegrationWorkspaceOwner<'_, '_, M> {
         &self,
         gate: &codeswitch_storage::DispatchGuard<'_>,
     ) -> Result<Vec<ProjectionGuard>> {
+        Ok(self.current_binding_with_journal(gate)?.0)
+    }
+    fn current_binding_with_journal<'gate, 'store>(
+        &self,
+        gate: &'gate codeswitch_storage::DispatchGuard<'store>,
+    ) -> Result<(Vec<ProjectionGuard>, Option<BindingReadPass<'gate, 'store>>)> {
         self.control_check()?;
         // Recheck this operation's own durable head and companion before any
         // fresh transition/effect. Retained memory cannot hide projection loss
@@ -648,9 +654,9 @@ impl<M: HeldWorkspaceMount> IntegrationWorkspaceOwner<'_, '_, M> {
         match (&self.journal, binding.as_ref()) {
             (None, None) => {}
             (Some(expected), Some(binding)) => {
-                let (current, _) = &binding.history;
-                if binding.binding.workspace_id != self.workspace_id
-                    || binding.binding.command_id != self.command.command_id
+                let (current, _) = binding.history();
+                if binding.binding().workspace_id != self.workspace_id
+                    || binding.binding().command_id != self.command.command_id
                     || value(current)? != value(expected)?
                 {
                     return Err(integrity());
@@ -689,7 +695,7 @@ impl<M: HeldWorkspaceMount> IntegrationWorkspaceOwner<'_, '_, M> {
                 expected_revision: 1,
             });
         }
-        Ok(guards)
+        Ok((guards, binding))
     }
     fn check_destination(&self, created: bool) -> Result<()> {
         self.control_check()?;

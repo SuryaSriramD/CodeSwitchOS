@@ -1,0 +1,12 @@
+{
+  "patchSha256": "1c1ffd983c172a823fcfe630800b86342c15bcba361aeed4ddf639a311858dc7",
+  "rootMatchesBase": {
+    "crates/orchestrator/tests/admission.rs": true,
+    "crates/orchestrator/tests/admission/tool_approvals.rs": true,
+    "crates/orchestrator/tests/admission/census_allowance.rs": true
+  },
+  "defaultHelperSourceUnchanged": true,
+  "existingDurationExpressionOrderUnchanged": true,
+  "actualPipeBodyReconstructedExactlyByRemovingOnlyPostAssertionApproveOnceRefresh": true,
+  "noRuntimeQualification": "Source-only; no Cargo/tests/probes run."
+}

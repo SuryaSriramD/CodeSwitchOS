@@ -1,3 +1,4 @@
+import { ReviewEnqueueMetadata } from "./ReviewEnqueueMetadata";
 import { useSyncExternalStore } from "react";
 import type { LearningApiOwner, LearningProject } from "./learning-owner";
 import { reviewOwner } from "./learning-review-owner";
@@ -43,5 +44,6 @@ export function LearningReviewQueue({ api, project }: { api: LearningApiOwner; p
       </li>)}</ol>}
       <button disabled={!project || !owner.canStart || !page.hasMore} onClick={() => project && owner.history(project, page.after, page.upperBound)}>Next review page</button>
     </>}
+    <ReviewEnqueueMetadata api={api} project={project}/>
   </section>;
 }

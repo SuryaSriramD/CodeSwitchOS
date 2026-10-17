@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "kind": "independent-source-review",
+  "scope": "Step 1 BASE-03 test-only concurrency setup correction",
+  "verdict": "clear",
+  "blockers": [],
+  "patchSha256": "1fbd85447f0872bec985a2956123eda417f33abd57de51f356053e3f157c9b91",
+  "manifestSha256": "bbc0a77d9abd0ad18647a1078c669d93d3cc453cadd8c6a10b553b39280401df",
+  "independentChecks": {
+    "rootMatchesFrozenBase": true,
+    "baseAndSourceHashesMatchManifest": true,
+    "strictGitApplyCheckExit": 0,
+    "inverseSingleSetupRelocationReconstructsEntireOriginalFile": true,
+    "orderedDurationExpressionsIdentical": true
+  },
+  "findings": [
+    "Both independent Store opens finish before either inspection, avoiding setup-open writes after the first currentness capture. The unchanged helper performs real guarded scans on each exact Store; it does not grant execution authority or create synthetic evidence.",
+    "Each exact Store, including its own archive_instance and namespace_current cache, moves into its original worker. Local thread-bound guards and inspection owners end when the unchanged helper returns. No cloned cache, shared Store substitute or borrowed guard crosses the thread boundary.",
+    "The original two-worker Barrier(2), both record_decision calls, joins, exact result equality and single supervisorDecisionRecorded event assertion remain byte-identical. Only cold setup is serialized; the actual decision write race remains concurrent.",
+    "All other tests and helper bytes remain identical, including the 1000-advance effort cap and all deadline expressions. Production freshness/identity checks are untouched.",
+    "A setup panic now occurs before workers exist and cannot orphan this barrier. The observed vanished-worker cause is still unknown; this patch is not evidence that its particular setup failure is repaired."
+  ],
+  "limitations": [
+    "No Cargo, compilation or runtime tests were run by this reviewer. Author-reported rustfmt is not independently rerun.",
+    "Diagnostic158 must first run against frozen157 source/exact binary after qualification157 settles and before this patch is integrated, as directed by the lead.",
+    "This correction does not eliminate unrelated panics inside decision execution or make a general thread-spawn failure guarantee."
+  ],
+  "sourceEvidence": [
+    {
+      "path": "crates/storage/src/lib.rs",
+      "sha256": "17189ba4a255b5ebf0ea86f0aa393e90c6e606b8c12b694fafbb9a1aaff69de4"
+    },
+    {
+      "path": "crates/storage/src/dispatch_gate.rs",
+      "sha256": "45fe8063a7f38262ec1f46cb6ebabc4759138bfab3eedc212614eaf8f350b153"
+    },
+    {
+      "path": "crates/storage/src/evidence_read_budget.rs",
+      "sha256": "d7d7e9afde2a8e556540f164bddd41e9d4b8c2ab7d295f87ed525040cd69c7dd"
+    },
+    {
+      "path": "crates/storage/src/namespace_current.rs",
+      "sha256": "a706a1ffbeb9b41efbb5a9a84dc8af6e9d5bc3f5fc3c89af79e57448ef86fd1b"
+    }
+  ],
+  "actions": "Only source/artifact reads, deterministic byte comparison, strict apply-check and this technical review artifact; no root source/Progress edits or signals."
+}

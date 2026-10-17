@@ -1,0 +1,32 @@
+{
+  "id": "decision-concurrency",
+  "name": "supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record",
+  "externalCeilingMs": 600000,
+  "startedAt": "2026-10-16T10:22:29.461Z",
+  "finishedAt": "2026-10-16T10:27:30.537Z",
+  "exitCode": null,
+  "signal": "SIGTERM",
+  "directChildClosed": true,
+  "pid": 20836,
+  "timedOut": false,
+  "parentInterrupted": false,
+  "spawnError": null,
+  "childEvidenceError": null,
+  "signalAttempts": [],
+  "durationMs": 218074,
+  "processGroup": {
+    "state": "absent"
+  },
+  "status": "incomplete",
+  "completeExact": false,
+  "summaries": [],
+  "primarySummary": null,
+  "zeroTestSummaries": 0,
+  "exactNamedCaseSeen": true,
+  "logSha256": "d36d9512ec676a5590af43a27779d16bb40220476b82d8ef62ec5fb8a05016bc",
+  "logBytes": 3260,
+  "logFinal": false,
+  "logDigestMeaning": "Observed bytes at direct-child return; separately grouped child/descriptor settlement is lead-owned.",
+  "descendantsSettled": "not-established-by-this-runner",
+  "furtherCase": "No automatic continuation; root must verify prior owned-child settlement before invoking another case."
+}

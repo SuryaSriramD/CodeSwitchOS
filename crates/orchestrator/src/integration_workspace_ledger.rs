@@ -275,9 +275,42 @@ pub(super) fn read_journal(store: &Store, id: Uuid) -> Result<Option<(Journal, C
 // carries only the history already authenticated while checking the companion;
 // no current authority or physical observation is retained across calls.
 pub(super) struct BindingReadPass<'gate, 'store> {
-    _gate: &'gate codeswitch_storage::DispatchGuard<'store>,
-    pub(super) binding: CandidateBinding,
-    pub(super) history: (Journal, CheckSource),
+    gate: &'gate codeswitch_storage::DispatchGuard<'store>,
+    binding: CandidateBinding,
+    history: (Journal, CheckSource),
+}
+impl BindingReadPass<'_, '_> {
+    pub(super) fn binding(&self) -> &CandidateBinding {
+        &self.binding
+    }
+    pub(super) fn history(&self) -> &(Journal, CheckSource) {
+        &self.history
+    }
+    pub(super) fn validate_guard(
+        &self,
+        store: &Store,
+        gate: &codeswitch_storage::DispatchGuard<'_>,
+    ) -> Result<()> {
+        store.validate_dispatch_guard(gate).map_err(persistence)?;
+        if !std::ptr::eq(self.gate, gate) {
+            return Err(integrity());
+        }
+        Ok(())
+    }
+    pub(super) fn into_history(
+        self,
+        project: Uuid,
+        candidate: Uuid,
+        workspace: Uuid,
+    ) -> Result<(Journal, CheckSource)> {
+        if self.binding.project_id != project
+            || self.binding.candidate_id != candidate
+            || self.binding.workspace_id != workspace
+        {
+            return Err(integrity());
+        }
+        Ok(self.history)
+    }
 }
 pub(super) fn read_binding_with_journal<'gate, 'store>(
     store: &Store,
@@ -285,10 +318,11 @@ pub(super) fn read_binding_with_journal<'gate, 'store>(
     project: Uuid,
     candidate: Uuid,
 ) -> Result<Option<BindingReadPass<'gate, 'store>>> {
+    store.validate_dispatch_guard(gate).map_err(persistence)?;
     Ok(
         read_binding_history(store, project, candidate)?.map(|(binding, history)| {
             BindingReadPass {
-                _gate: gate,
+                gate,
                 binding,
                 history,
             }

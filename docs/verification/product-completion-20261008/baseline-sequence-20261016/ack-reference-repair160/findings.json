@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-10-16T11:05:28.832835+00:00",
+  "scope": "Source diagnosis and copied one-test repair only; active Step 1 BASE-03.",
+  "failureEvidence": {
+    "status": "failed",
+    "format": "passed",
+    "target": {
+      "passed": 26,
+      "failed": 1,
+      "ignored": 0,
+      "filtered": 0,
+      "uniqueSelected": 27,
+      "exitCode": 101,
+      "durationSeconds": 19.38
+    },
+    "knownFailure": "inventory.rs:490 resource summary expects unchanged count22; actual managed-repository count24, other printed resource fields unchanged.",
+    "sourceStable": true,
+    "sourceSha256": "42e9ad2ddbdd5d2893cd646db38c075b8fda7ab98804bd9f20c944f2a47228ba",
+    "identitySha256": "593119b855a33f2185683aff55e24e36f7b40e1712908729d1ec0d28b99ef17a",
+    "sourceAndIdentityDigestsRecomputed": true,
+    "resultAndLogDigestsMatch": true,
+    "leadSettlementVerifiedAsRetainedEvidenceOnly": true,
+    "independentProcessProbe": false,
+    "initial160": "Preserved separately as preflight refusal with both commands not run; not merged into this failed runtime outcome.",
+    "artifacts": [
+      {
+        "path": "docs/verification/product-completion-20261008/integrated-native-attempt160-retry1/result.json",
+        "bytes": 6518,
+        "sha256": "9c6d89792d3821f2603b7b20012ee25d31834152264e589d16d58fd671d13c70"
+      },
+      {
+        "path": "docs/verification/product-completion-20261008/integrated-native-attempt160-retry1/format.result.json",
+        "bytes": 612,
+        "sha256": "9d0ba1da71036085c5fbd965f6a9efcf618cd411a8c338b5910050d8d78f2d1d"
+      },
+      {
+        "path": "docs/verification/product-completion-20261008/integrated-native-attempt160-retry1/format.log",
+        "bytes": 175,
+        "sha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662"
+      },
+      {
+        "path": "docs/verification/product-completion-20261008/integrated-native-attempt160-retry1/workspace-observation.result.json",
+        "bytes": 4697,
+        "sha256": "5fff74963e71403344390840dde2fbc282c0ace939bc64b5b2890a901c765710"
+      },
+      {
+        "path": "docs/verification/product-completion-20261008/integrated-native-attempt160-retry1/workspace-observation.log",
+        "bytes": 7871,
+        "sha256": "01aa65884ff65df7ca21205899c0432fed1f0f47e73146036fbd90a37e976b09"
+      },
+      {
+        "path": "docs/verification/product-completion-20261008/integrated-native-attempt160-retry1/source-before.json",
+        "bytes": 546104,
+        "sha256": "2e4a92b8fe78f72169ab7107af419ead4ee70eb2e6da8b5d0eddb32ec08d06a3"
+      },
+      {
+        "path": "docs/verification/product-completion-20261008/integrated-native-attempt160-retry1/source-after.json",
+        "bytes": 546104,
+        "sha256": "846ed1c53ac15994661371fb0492027ca9d34f064acb18e0be34d803583901cd"
+      },
+      {
+        "path": "docs/verification/product-completion-20261008/integrated-native-attempt160-retry1/settlement.json",
+        "bytes": 911,
+        "sha256": "2039f416591f4bf204c50e408a37e945c0cae38d60713b2413be7268843412b6"
+      }
+    ]
+  },
+  "diagnosis": [
+    {
+      "source": "crates/orchestrator/src/workspace_observation.rs:516",
+      "finding": "Duplicate original observation receipt invokes finish_observation then returns; it does not repeat native source authentication or commit observation contents."
+    },
+    {
+      "source": "crates/orchestrator/src/workspace_lifecycle.rs:751",
+      "finding": "First ACK with Started operation reaches persist_phase(Settled). Exact settled same-claim/evidence second ACK returns without a commit."
+    },
+    {
+      "source": "crates/orchestrator/src/workspace_lifecycle.rs:874",
+      "finding": "Only revision, phase and evidence_digest change in operation. Active operation is removed and aggregate revision increments; allocations remain identical."
+    },
+    {
+      "source": "crates/orchestrator/src/workspace_lifecycle.rs:899",
+      "finding": "One original inventoried command lifecycle-{operation}-{claim}-Settled and one lifecycleObserved event reuse authenticated original attribution. Operation and aggregate projections replace their existing references. Application-owned observation attribution has exactly its ManagedResource repository target, so original command/event add exactly2 edges."
+    },
+    {
+      "source": "crates/storage/src/commit_engine.rs:484",
+      "finding": "Original inventory publishes once; continuity publication occurs within the same transaction."
+    },
+    {
+      "source": "crates/storage/src/execution_receipts.rs:1011",
+      "finding": "Always publishes footprint then continuity head receipt via internal inventoried writes with continuity=false. No content snapshot for lifecycle-only operation/aggregate writes because execution.authority.v1 is unchanged."
+    },
+    {
+      "source": "crates/storage/src/execution_receipts_footprint.rs:222",
+      "finding": "Footprint is its own inventoried command/primary projection, no event, application attribution and no resources."
+    },
+    {
+      "source": "crates/storage/src/inventory.rs:1031",
+      "finding": "Each inventory publish inserts exactly one data_inventory_commits row; exact total increase is3. New record identities are settlement command/event, footprint projection/command and continuity receipt command."
+    }
+  ],
+  "preservedAssertions": {
+    "outsideSelectedTestByteIdentical": true,
+    "originalPreexistingRows": "All existing rows still compared in full, except the already reviewed exact operation/aggregate/continuity projection mutations; no new exemption.",
+    "resourceSummaries": "Clone entire before list; require exactly one exact ManagedResource target, increment only its reference_count by2, compare full list.",
+    "resourceEdges": "Clone every exact before edge; append only authenticated original settlement command/event identities with exact resource/ownership. Full sorted vector equality catches missing, extra or changed edges.",
+    "authenticatedOriginals": "Lifecycle command/result and full expected operation bytes, exact native event schema/payload/sequence/owner, both exact private command/projection identities and application ownership are required.",
+    "newRecords": "Exactly five new records and three inventoried commits; private content snapshot absent and execution state unchanged.",
+    "downstream": "Existing stale/orphan equality, exact full expected operation/aggregate clones, retained original claim and observation flags, inactive settlement, full second-ACK inventory equality and changed-request rejection all retained. Exact second-ACK resource-reference equality added.",
+    "noDeadlinesOrExclusionsChanged": true
+  },
+  "validation": {
+    "copiedFormatting": "passed with absolute rustfmt; initial bare PATH lookup127 retained",
+    "copiedPatchForwardAndReverse": "passed",
+    "compilerCargoNativeBrowser": "not run",
+    "rootSourceEdited": false,
+    "independentReview": "requested from startup_recovery; not yet received",
+    "remaining": "Lead integration after browser settlement, then formatting and unchanged all27 workspace_observation cases. This package does not establish runtime acceptance."
+  }
+}

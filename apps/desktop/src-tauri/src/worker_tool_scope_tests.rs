@@ -1,6 +1,8 @@
 //! Real encrypted project/plan/capture/job and User policy records. No native
 //! runtime, mount, qualification, provider, or worker launch is performed.
 use super::*;
+#[cfg(test)]
+use crate::projects::ProjectSelectionFixture as _;
 use codeswitch_orchestrator::{
     capture_desktop::CaptureProjectBaselineRequest,
     plan_desktop::{
@@ -12,7 +14,7 @@ use codeswitch_orchestrator::{
     Actor, Command, Operation,
 };
 use codeswitch_providers::ProviderKind;
-use codeswitch_storage::{BlobStore, Store};
+use codeswitch_storage::{BlobStore, RetainedApplicationLock, Store};
 use fs2::FileExt;
 use serde_json::{json, Value};
 use std::{fs, os::unix::fs::PermissionsExt, path::PathBuf, sync::mpsc, time::Duration};
@@ -28,6 +30,8 @@ struct Fixture {
     root: PathBuf,
     requests: Vec<PrepareAssignmentWorkspaceRequest>,
     application_lock: Option<File>,
+    // Genuine metadata custody is separate from the legacy File lock under test.
+    metadata_lock: crate::application_lock::ApplicationLockLease,
 }
 impl Fixture {
     fn new() -> Self {
@@ -36,16 +40,37 @@ impl Fixture {
     fn with_worker_count(worker_count: usize) -> Self {
         let temp = tempfile::tempdir().unwrap();
         fs::set_permissions(temp.path(), fs::Permissions::from_mode(0o700)).unwrap();
+        // Match real unpublished startup before any project/plan/job writes.
+        // This initializes empty metadata only: no account, policy or runtime grant.
+        let application = temp.path().join("application");
+        fs::create_dir(&application).unwrap();
+        fs::set_permissions(&application, fs::Permissions::from_mode(0o700)).unwrap();
+        let application = application.canonicalize().unwrap();
+        let owner = RetainedApplicationLock::acquire(&application).unwrap();
+        let metadata_lock = crate::application_lock::ApplicationLockLease::Retained {
+            selected: None,
+            base: owner.lease().unwrap(),
+        };
+        let database = application.join("projects.db");
+        let store = Store::open(&database, &KEY).unwrap();
+        let blobs = Arc::new(BlobStore::open(application.join("blobs"), &KEY).unwrap());
+        let startup = crate::startup::provider_fixture_control();
+        let creation = startup
+            .retain_release_cohort_and_prepare_provider(&store, &metadata_lock, &blobs)
+            .unwrap();
+        let service = Arc::new(CoordinatorService::new(store));
+        let session = Arc::new(service.begin_execution_lifecycle().unwrap());
+        startup.initialize_provider_connections(&service, &session, &metadata_lock, Some(creation));
+        assert!(service
+            .inspect_current_provider_connections(&session)
+            .unwrap()
+            .connections
+            .is_empty());
+        crate::startup::initialize_admission_fixture(&service, &session);
         let source = temp.path().join("source");
         fs::create_dir(&source).unwrap();
         git2::Repository::init(&source).unwrap();
         fs::write(source.join("app.txt"), "original captured bytes\n").unwrap();
-        let database = temp.path().join("store.db");
-        let service = Arc::new(CoordinatorService::new(
-            Store::open(&database, &KEY).unwrap(),
-        ));
-        let session = Arc::new(service.begin_execution_lifecycle().unwrap());
-        let blobs = Arc::new(BlobStore::open(temp.path().join("blobs"), &KEY).unwrap());
         let snapshot = service
             .execute(Command {
                 command_id: "project".into(),
@@ -153,6 +178,7 @@ impl Fixture {
         application_lock.lock_exclusive().unwrap();
         Self {
             application_lock: Some(application_lock),
+            metadata_lock,
             root: temp.path().join("volumes"),
             _temp: temp,
             service,
@@ -161,6 +187,23 @@ impl Fixture {
             database,
             requests,
         }
+    }
+    fn warm_current_after_restart(&self) {
+        // Existing originals only. No new enrollment or fresh creation is supplied.
+        let startup = crate::startup::provider_fixture_control();
+        startup.initialize_provider_connections(
+            &self.service,
+            &self.session,
+            &self.metadata_lock,
+            None,
+        );
+        assert!(self
+            .service
+            .inspect_current_provider_connections(&self.session)
+            .unwrap()
+            .connections
+            .is_empty());
+        crate::startup::initialize_admission_fixture(&self.service, &self.session);
     }
     fn create(&self, i: usize) -> WorkspacePreparationView {
         self.service
@@ -692,7 +735,7 @@ fn encrypted_scope_journey_exports_actual_native_wire() {
     let current = f.service.project_catalog(&f.session).unwrap();
     let navigated = f
         .service
-        .open_project(
+        .open_project_fixture(
             &f.session,
             &OpenProjectRequest {
                 command_id: "navigate-other-project".into(),
@@ -886,6 +929,9 @@ fn restart_conflict_is_authenticated_rejection_and_does_not_block_a_later_valid_
     // second approved assignment on the new core; no duplicate preparation of
     // the original assignment is permitted or needed to unblock this save.
     assert!(!f.context(&job).save_available);
+    // Historical conflict recovery and old-job refusal above need no current proof.
+    // Recollect actual current metadata only for the distinct new-Core assignment.
+    f.warm_current_after_restart();
     let fresh_job = f.create(1);
     assert_ne!(fresh_job.request.assignment_id, job.request.assignment_id);
     assert_eq!(fresh_job.originating_core, f.session.instance());

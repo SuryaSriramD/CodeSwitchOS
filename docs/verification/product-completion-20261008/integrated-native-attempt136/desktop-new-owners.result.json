@@ -1,0 +1,48 @@
+{
+  "name": "desktop-new-owners",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "native_activity::simulation_command::tests::",
+    "native_activity::learning_evaluation_prepare::tests::",
+    "support_bundle::tests::",
+    "support_bundle::save::tests::"
+  ],
+  "startedAt": "2026-10-13T16:46:23.815Z",
+  "finishedAt": "2026-10-13T16:50:14.903Z",
+  "durationMs": 231088,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": null,
+  "status": "failed",
+  "logSha256": "063a2d56fafb6d3a2b2c953f375bea9e36d70b42bd35474e8d01b095faf749a9",
+  "filterCoverage": [
+    {
+      "filter": "native_activity::simulation_command::tests::",
+      "selected": 9
+    },
+    {
+      "filter": "native_activity::learning_evaluation_prepare::tests::",
+      "selected": 8
+    },
+    {
+      "filter": "support_bundle::tests::",
+      "selected": 8
+    },
+    {
+      "filter": "support_bundle::save::tests::",
+      "selected": 3
+    }
+  ]
+}

@@ -16,6 +16,7 @@ pub(in crate::direct_chat) enum StorageSource {
 impl DirectChatBroker {
     /// Actual normal Prepare entry selects the source before opening a service.
     /// A missing/damaged/frozen mode never invokes the legacy constructor.
+    #[cfg(test)]
     pub(in crate::direct_chat) fn prepare_from_source(
         &self,
         runtime: &Arc<Mutex<DesktopRuntime>>,

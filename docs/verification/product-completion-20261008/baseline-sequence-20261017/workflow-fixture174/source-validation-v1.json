@@ -1,0 +1,107 @@
+{
+  "kind": "static-source-validation",
+  "createdAt": "2026-10-17T09:08:13.807650+00:00",
+  "checks": [
+    {
+      "check": "Recorded fixture base bytes/hash/mode",
+      "passed": true
+    },
+    {
+      "check": "Frozen172 root fixture untouched",
+      "passed": true
+    },
+    {
+      "check": "Isolated edited fixture mode preserved",
+      "passed": true
+    },
+    {
+      "check": "Read-only runtime support unchanged root",
+      "passed": true
+    },
+    {
+      "check": "Read-only runtime support unchanged clone",
+      "passed": true
+    },
+    {
+      "check": "Read-only runtime support unchanged preserved",
+      "passed": true
+    },
+    {
+      "check": "All bytes outside selected test unchanged",
+      "passed": true
+    },
+    {
+      "check": "One replacement reconstructs entire original file",
+      "passed": true
+    },
+    {
+      "check": "Original worker hook and setup byte-identical",
+      "passed": true
+    },
+    {
+      "check": "All original Stop/ownership assertions and cleanup byte-identical",
+      "passed": true
+    },
+    {
+      "check": "One original start call retained",
+      "passed": true
+    },
+    {
+      "check": "No new thread/worker allocation",
+      "passed": true
+    },
+    {
+      "check": "One shared five-second entry deadline",
+      "passed": true
+    },
+    {
+      "check": "Deadline checked at loop head before every start",
+      "passed": true
+    },
+    {
+      "check": "Exact adjacent-test pre-attempt/no-handle/no-observer/no-stopped checks retained",
+      "passed": true
+    },
+    {
+      "check": "Known adjacent two-millisecond wait reused",
+      "passed": true
+    },
+    {
+      "check": "Error after an attempted original cannot retry",
+      "passed": true
+    },
+    {
+      "check": "Original five-second Stop reply deadline retained",
+      "passed": true
+    },
+    {
+      "check": "Full exact test membership unchanged",
+      "passed": true
+    },
+    {
+      "check": "Original finish/join helper unchanged",
+      "passed": true
+    },
+    {
+      "check": "Single-file one-hunk patch",
+      "passed": true
+    },
+    {
+      "check": "Emitted patch exactly reconstructs after-image",
+      "passed": true
+    }
+  ],
+  "count": 22,
+  "allPassed": true,
+  "notRun": [
+    "rustfmt",
+    "Cargo/compiler/Clippy/MSRV",
+    "native/helper/provider/app tests",
+    "sourceSnapshot",
+    "root integration"
+  ],
+  "limits": [
+    "Static string/hash/context checks do not qualify runtime responsiveness or establish which original172 try_lock branch refused.",
+    "Adjacent TLS retry is preserved untouched; only this failed fixture is changed."
+  ]
+}

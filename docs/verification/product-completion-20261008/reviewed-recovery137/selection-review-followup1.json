@@ -1,0 +1,53 @@
+{
+  "scope": "Focused integrated renderer qualification and codec/API follow-ups",
+  "typecheck": {
+    "status": "passed",
+    "exitCode": 0,
+    "limit": "Before final retention and codec/API test follow-ups; not a complete candidate check"
+  },
+  "focusedTests": {
+    "status": "passed",
+    "exitCode": 0,
+    "files": 8,
+    "passed": 116,
+    "failed": 0,
+    "durationSeconds": 111.19
+  },
+  "logs": [
+    {
+      "path": "selection-review-typecheck1.log",
+      "sha256": "2e1fbae654bd62f38548dbd4f820753ddc00578b9be39f4fc0c86c8ba5117a53"
+    },
+    {
+      "path": "selection-review-focused1.log",
+      "sha256": "5027610436aa269b3d95256c8a7714f48e278f3eb6edef1f620ab4c146b3cfb3"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "apps/desktop/src/project-selection-owner.test.ts",
+      "sha256": "d152be4ed1c77130c903caa5876f665a90a1f3da32476d2f5527d6dfecd953b5"
+    },
+    {
+      "path": "apps/desktop/src/projects-api.test.ts",
+      "sha256": "4c0237eb07b78a1cd98601f0bf919c179335255a0cd7cd420e759177a3bf0f5a"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_project_selection_tests.rs",
+      "sha256": "160113bf90f517df2ac7f1199d2c60a5d60fbdad0f8e543c0cbe80f04e1464a8"
+    },
+    {
+      "path": "apps/desktop/src/review-enqueue-owner.ts",
+      "sha256": "a882019643b553a5f985d8ced93fb9b0b211c57c453f703ab884270c38c4c2cb"
+    },
+    {
+      "path": "apps/desktop/src/review-enqueue-retention.test.ts",
+      "sha256": "8bf620f6f7d291792857eb44524c69efcb2e86dfa19a3f39006ac074bf4177fc"
+    }
+  ],
+  "limits": [
+    "No before/after source snapshot for these focused commands; not frozen-candidate qualification.",
+    "Native follow-ups not yet executed.",
+    "Full application/workspace, installed and live-provider qualification remain separate."
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "literal source citation correction",
+  "report": "source-limitation-review-v2.json",
+  "reportSha256": "ee253977676f72dcea68d65dccb000273ab3c69c122844b4b22ffc4c11f0835b",
+  "correction": {
+    "field": "originalInputMap[1].source",
+    "from": "execution_receipts_footprint.rs:192-209",
+    "to": "execution_receipts_footprint.rs:175-189"
+  },
+  "effect": "Citation only; validate_original is the same inspected implementation. No semantic claim changes."
+}

@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "at": "2026-10-17T09:08:33.584957+00:00",
+  "workItem": "BASE-03",
+  "scope": "Single existing learning-review test readiness scheduling; test-file only. No production behavior, assertions, deadlines, retry or authority changes.",
+  "clone": "/private/tmp/codeswitch-review-readiness175-g5mebcue/CodeSwitchOS",
+  "integrationOrder": [
+    "173",
+    "174",
+    "175"
+  ],
+  "launchEnabled": false,
+  "checkout": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion175/review-readiness/checkout.json",
+    "sha256": "d77c2d5f469040b12db2b636b075abaf3b64e8e3badd75f720781aebbcc48110"
+  },
+  "rootSource172": {
+    "sha256": "7cc573269367f58f9549a79ede9073b7c9466e2a0361ce445e7b2167bb2971ab",
+    "identitySha256": "8abe41dce73ceb4035350cb413bbffa82473665d941a7008485562c311647394"
+  },
+  "changes": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs",
+      "base": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion175/review-readiness/base/apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs",
+        "sha256": "7b0bdd618888b8c7b8c6ddce1fe63cf86c7cc8ba441285f956553b8b154abc10",
+        "bytes": 19611,
+        "mode": 448
+      },
+      "after": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion175/review-readiness/source-v1/apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs",
+        "sha256": "6404fe7e0c39141fd11333f088ab436845492d27484d164348b95dd51435cd4c",
+        "bytes": 20155,
+        "mode": 448
+      }
+    }
+  ],
+  "readOnlySupport": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion175/review-readiness/base/apps/desktop/src-tauri/src/native_activity_learning_review.rs",
+    "sha256": "569ec96ba0b292e82cd91d61a2308a08c889e67b0ba91fcdebfc259165f27d84",
+    "bytes": 17619,
+    "mode": 448
+  },
+  "artifacts": [
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion175/review-readiness/source-v1/apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs",
+      "sha256": "6404fe7e0c39141fd11333f088ab436845492d27484d164348b95dd51435cd4c",
+      "bytes": 20155,
+      "mode": 448
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion175/review-readiness/review-readiness-v1.patch",
+      "sha256": "56aad0624c9970cc350950c32592ca4785b9c14245a1e606f91c3149dc8f332a",
+      "bytes": 1983,
+      "mode": 448
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion175/review-readiness/static-validation-v1.json",
+      "sha256": "f2cec911e5937b24022f6c6ef25d691cbad01e056a27c79012a205b4b12d6306",
+      "bytes": 4442,
+      "mode": 448
+    }
+  ],
+  "staticValidation": "static-validation-v1.json",
+  "execution": "No Cargo, formatter, compiler, helper/native/UI/provider command or test run. No root source or Progress edit."
+}

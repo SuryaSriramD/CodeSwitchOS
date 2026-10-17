@@ -15,6 +15,7 @@ pub(super) mod reviewer_queue;
 #[path = "request_claim_reviewer_reservation.rs"]
 mod reviewer_reservation;
 pub use reviewer::{ReviewerRequestDomain, ReviewerRequestIdentity, ReviewerRequestInspection};
+pub use reviewer_queue::{ReviewerEnqueueControl, ReviewerJobWrite};
 pub use reviewer_reservation::{
     FreshReviewerClaim, ReviewerAttemptReservation, ReviewerReservationSpec,
 };

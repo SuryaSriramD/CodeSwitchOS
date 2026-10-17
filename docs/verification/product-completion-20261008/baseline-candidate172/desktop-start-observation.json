@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-17T07:32:43.093763+00:00",
+  "status": "running-partial",
+  "outerSession": 71041,
+  "liveObservationChunk": "42781c",
+  "observedLogBytes": 11065,
+  "observedLogSha256": "d9fd830821ec2eebd26b8d6c5fb16837085ade7983869b1ce972bd2a6df69f4c",
+  "headers": [
+    "    Finished `test` profile [unoptimized + debuginfo] target(s) in 4m 16s",
+    "     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-1dae2e316e83a75f)",
+    "running 1516 tests"
+  ],
+  "explicitFailureLines": [],
+  "lastObservedLine": "test direct_chat::archive_codec::controls::tests::body_failure_during_attachment_keeps_stop_registered_before_any_cache_read ... ",
+  "qualificationAccepted": false,
+  "limits": "Only a log prefix; no target completion inferred. Original full runner remains live."
+}

@@ -1,0 +1,10 @@
+{
+  "command": [
+    "node",
+    "target/completion172/final-accounting/final-native-accounting-v2.mjs"
+  ],
+  "exitCode": 0,
+  "stderr": "",
+  "stdoutPath": "docs/verification/product-completion-20261008/baseline-candidate172/final-native-accounting.json",
+  "stdoutSha256": "d21d831be58882f788bc67f4e175615a2b823207cbc274b40c468ee032c77b76"
+}

@@ -1,0 +1,10 @@
+$ vitest run src/project-selection-owner.test.ts src/projects-api.test.ts src/Projects.test.tsx src/ProjectNavigation.test.tsx src/AppProjects.test.tsx src/review-enqueue.test.tsx src/review-enqueue-retention.test.ts src/learning-review.test.tsx
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+
+ Test Files  8 passed (8)
+      Tests  116 passed (116)
+   Start at  17:24:35
+   Duration  111.19s (transform 10.57s, setup 39.89s, import 25.16s, tests 13.08s, environment 126.44s)
+

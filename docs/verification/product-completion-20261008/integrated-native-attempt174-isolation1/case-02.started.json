@@ -1,0 +1,20 @@
+{
+  "name": "case-02",
+  "test": "native_activity::github_publication_grant::tests::delayed_original_inspection_failure_keeps_observed_revocation_visible",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::github_publication_grant::tests::delayed_original_inspection_failure_keeps_observed_revocation_visible",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T12:19:49.097Z"
+}

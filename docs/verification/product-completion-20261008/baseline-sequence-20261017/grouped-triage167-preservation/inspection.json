@@ -1,0 +1,293 @@
+{
+  "kind": "bounded-grouped-triage-preservation-inspection",
+  "schema": 1,
+  "workItem": "BASE-01",
+  "recordedAt": "2026-10-17T09:51:11.327302+00:00",
+  "reviewer": "browser_recovery",
+  "inputs": [
+    {
+      "path": "Progress.md",
+      "bytes": 1172410,
+      "sha256": "89f6b8fb39b36370413ff352de8d0043971672bff66b670bbad6389b42e755ed",
+      "readSections": [
+        "overview",
+        "agent workflow",
+        "latest work log",
+        "current completion baseline",
+        "BASE-01"
+      ]
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint-preservation172/inspection-v1.json",
+      "bytes": 107787,
+      "sha256": "7df4fe3c506cee32f4d47c8ed37c92a77871b8dcd37da1aa4aea404f16cec942"
+    }
+  ],
+  "scope": {
+    "directories": [
+      "target/completion167/supervisor-triage",
+      "target/completion167/consumption-triage",
+      "target/completion167/check-timeout-triage"
+    ],
+    "maximumEntries": 200,
+    "maximumAggregateBytes": 10485760,
+    "metadataPreflightBeforePayloadReads": true,
+    "followSymlinks": false,
+    "widenedDirectoryTraversal": false,
+    "copiedFiles": false,
+    "rootSourceOrProgressEdits": false,
+    "runtimeCompilerFormatterTestProcessHostActions": false
+  },
+  "inventory": {
+    "entries": 16,
+    "regularFiles": 16,
+    "aggregateBytes": 130057,
+    "payloadFiles": 8,
+    "payloadBytes": 97289,
+    "appleDoubleFiles": 8,
+    "appleDoubleBytes": 32768,
+    "symlinksOrOther": []
+  },
+  "payloads": [
+    {
+      "path": "target/completion167/supervisor-triage/profile-failure-analysis-v1.json",
+      "bytes": 8134,
+      "mode": "0700",
+      "sha256": "5fb6ff9ad83930b4e5144adadd8dfd127b19057e4148cd4eda48ec077bd0b79b",
+      "kind": "diagnostic-or-source-map-JSON"
+    },
+    {
+      "path": "target/completion167/supervisor-triage/source-map-v1.json",
+      "bytes": 13133,
+      "mode": "0700",
+      "sha256": "8884eddfb38543d6ab48ea9ca6fccf9ba299e82e424c8c436db28c4a07890748",
+      "kind": "diagnostic-or-source-map-JSON"
+    },
+    {
+      "path": "target/completion167/consumption-triage/source-map-v1.json",
+      "bytes": 19991,
+      "mode": "0700",
+      "sha256": "6e499c5e3e67578e5f4ce81b41549deb493cea97b83b314164d23e740931893d",
+      "kind": "diagnostic-or-source-map-JSON"
+    },
+    {
+      "path": "target/completion167/consumption-triage/source-map-v2.json",
+      "bytes": 20105,
+      "mode": "0700",
+      "sha256": "b76012b575a155a1b155a02b2fe9f7f86f8ce30d1532c74a3121efee6eda3e71",
+      "kind": "diagnostic-or-source-map-JSON"
+    },
+    {
+      "path": "target/completion167/consumption-triage/timeout-diagnosis-v1.json",
+      "bytes": 10551,
+      "mode": "0700",
+      "sha256": "83f103b12827fa8e412a22e4d572c65e9aad52cf95dfc114a943517cbc719048",
+      "kind": "diagnostic-or-source-map-JSON"
+    },
+    {
+      "path": "target/completion167/check-timeout-triage/diagnosis-design-v1.json",
+      "bytes": 9430,
+      "mode": "0700",
+      "sha256": "ffbf2fd1647f49e8982ed50545320b4df02debcf711fc5df74412b919e26fb4d",
+      "kind": "diagnostic-or-source-map-JSON"
+    },
+    {
+      "path": "target/completion167/check-timeout-triage/source-map-v1.json",
+      "bytes": 7972,
+      "mode": "0700",
+      "sha256": "16f4d7cbb6174255b85f9dc20a348acd2ba69c6fe9deaa95baad7a2fed1de99a",
+      "kind": "diagnostic-or-source-map-JSON"
+    },
+    {
+      "path": "target/completion167/check-timeout-triage/source-map-v2.json",
+      "bytes": 7973,
+      "mode": "0700",
+      "sha256": "b5b0f9a6ea4da7cd27da851c26fd4ad3e1dbdb7970ea8d8f91b7a2bfabdaa386",
+      "kind": "diagnostic-or-source-map-JSON"
+    }
+  ],
+  "appleDoubleSidecars": [
+    {
+      "path": "target/completion167/supervisor-triage/._profile-failure-analysis-v1.json",
+      "bytes": 4096,
+      "mode": "0700",
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "kind": "generated-AppleDouble-sidecar",
+      "magic": "0x00051607",
+      "version": "0x00020000",
+      "recommendation": "Separate filesystem metadata; not part of JSON payload preservation set. Not modified or removed."
+    },
+    {
+      "path": "target/completion167/supervisor-triage/._source-map-v1.json",
+      "bytes": 4096,
+      "mode": "0700",
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "kind": "generated-AppleDouble-sidecar",
+      "magic": "0x00051607",
+      "version": "0x00020000",
+      "recommendation": "Separate filesystem metadata; not part of JSON payload preservation set. Not modified or removed."
+    },
+    {
+      "path": "target/completion167/consumption-triage/._source-map-v1.json",
+      "bytes": 4096,
+      "mode": "0700",
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "kind": "generated-AppleDouble-sidecar",
+      "magic": "0x00051607",
+      "version": "0x00020000",
+      "recommendation": "Separate filesystem metadata; not part of JSON payload preservation set. Not modified or removed."
+    },
+    {
+      "path": "target/completion167/consumption-triage/._source-map-v2.json",
+      "bytes": 4096,
+      "mode": "0700",
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "kind": "generated-AppleDouble-sidecar",
+      "magic": "0x00051607",
+      "version": "0x00020000",
+      "recommendation": "Separate filesystem metadata; not part of JSON payload preservation set. Not modified or removed."
+    },
+    {
+      "path": "target/completion167/consumption-triage/._timeout-diagnosis-v1.json",
+      "bytes": 4096,
+      "mode": "0700",
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "kind": "generated-AppleDouble-sidecar",
+      "magic": "0x00051607",
+      "version": "0x00020000",
+      "recommendation": "Separate filesystem metadata; not part of JSON payload preservation set. Not modified or removed."
+    },
+    {
+      "path": "target/completion167/check-timeout-triage/._diagnosis-design-v1.json",
+      "bytes": 4096,
+      "mode": "0700",
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "kind": "generated-AppleDouble-sidecar",
+      "magic": "0x00051607",
+      "version": "0x00020000",
+      "recommendation": "Separate filesystem metadata; not part of JSON payload preservation set. Not modified or removed."
+    },
+    {
+      "path": "target/completion167/check-timeout-triage/._source-map-v1.json",
+      "bytes": 4096,
+      "mode": "0700",
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "kind": "generated-AppleDouble-sidecar",
+      "magic": "0x00051607",
+      "version": "0x00020000",
+      "recommendation": "Separate filesystem metadata; not part of JSON payload preservation set. Not modified or removed."
+    },
+    {
+      "path": "target/completion167/check-timeout-triage/._source-map-v2.json",
+      "bytes": 4096,
+      "mode": "0700",
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "kind": "generated-AppleDouble-sidecar",
+      "magic": "0x00051607",
+      "version": "0x00020000",
+      "recommendation": "Separate filesystem metadata; not part of JSON payload preservation set. Not modified or removed."
+    }
+  ],
+  "verifiedDatedCopies": [
+    {
+      "source": "target/completion167/supervisor-triage/source-map-v1.json",
+      "destination": "docs/verification/product-completion-20261008/integrated-native-attempt167/source-triage/supervisor-source-map-v1.json",
+      "bytes": 13133,
+      "sha256": "8884eddfb38543d6ab48ea9ca6fccf9ba299e82e424c8c436db28c4a07890748",
+      "mode": "0700",
+      "contentMatch": true,
+      "modeMatch": true,
+      "evidence": {
+        "path": "Progress.md",
+        "sha256": "89f6b8fb39b36370413ff352de8d0043971672bff66b670bbad6389b42e755ed",
+        "line": 310,
+        "kind": "direct preservation link plus current exact byte/mode comparison"
+      }
+    },
+    {
+      "source": "target/completion167/consumption-triage/source-map-v2.json",
+      "destination": "docs/verification/product-completion-20261008/integrated-native-attempt167/source-triage/consumption-source-map-v2.json",
+      "bytes": 20105,
+      "sha256": "b76012b575a155a1b155a02b2fe9f7f86f8ce30d1532c74a3121efee6eda3e71",
+      "mode": "0700",
+      "contentMatch": true,
+      "modeMatch": true,
+      "evidence": {
+        "path": "Progress.md",
+        "sha256": "89f6b8fb39b36370413ff352de8d0043971672bff66b670bbad6389b42e755ed",
+        "line": 306,
+        "kind": "direct preservation link plus current exact byte/mode comparison"
+      }
+    },
+    {
+      "source": "target/completion167/check-timeout-triage/source-map-v2.json",
+      "destination": "docs/verification/product-completion-20261008/integrated-native-attempt167/source-triage/check-timeout-source-map-v2.json",
+      "bytes": 7973,
+      "sha256": "b5b0f9a6ea4da7cd27da851c26fd4ad3e1dbdb7970ea8d8f91b7a2bfabdaa386",
+      "mode": "0700",
+      "contentMatch": true,
+      "modeMatch": true,
+      "evidence": {
+        "path": "Progress.md",
+        "sha256": "89f6b8fb39b36370413ff352de8d0043971672bff66b670bbad6389b42e755ed",
+        "line": 292,
+        "kind": "direct preservation link plus current exact byte/mode comparison"
+      }
+    }
+  ],
+  "recommendedExactPreservationSet": [
+    {
+      "path": "target/completion167/supervisor-triage/profile-failure-analysis-v1.json",
+      "bytes": 8134,
+      "mode": "0700",
+      "sha256": "5fb6ff9ad83930b4e5144adadd8dfd127b19057e4148cd4eda48ec077bd0b79b",
+      "kind": "diagnostic-or-source-map-JSON",
+      "disposition": "Exact dated copy not established within permitted named references; preserve these bytes or supply a directly named existing copy record before treating preservation as closed."
+    },
+    {
+      "path": "target/completion167/consumption-triage/source-map-v1.json",
+      "bytes": 19991,
+      "mode": "0700",
+      "sha256": "6e499c5e3e67578e5f4ce81b41549deb493cea97b83b314164d23e740931893d",
+      "kind": "diagnostic-or-source-map-JSON",
+      "disposition": "Exact dated copy not established within permitted named references; preserve these bytes or supply a directly named existing copy record before treating preservation as closed."
+    },
+    {
+      "path": "target/completion167/consumption-triage/timeout-diagnosis-v1.json",
+      "bytes": 10551,
+      "mode": "0700",
+      "sha256": "83f103b12827fa8e412a22e4d572c65e9aad52cf95dfc114a943517cbc719048",
+      "kind": "diagnostic-or-source-map-JSON",
+      "disposition": "Exact dated copy not established within permitted named references; preserve these bytes or supply a directly named existing copy record before treating preservation as closed."
+    },
+    {
+      "path": "target/completion167/check-timeout-triage/diagnosis-design-v1.json",
+      "bytes": 9430,
+      "mode": "0700",
+      "sha256": "ffbf2fd1647f49e8982ed50545320b4df02debcf711fc5df74412b919e26fb4d",
+      "kind": "diagnostic-or-source-map-JSON",
+      "disposition": "Exact dated copy not established within permitted named references; preserve these bytes or supply a directly named existing copy record before treating preservation as closed."
+    },
+    {
+      "path": "target/completion167/check-timeout-triage/source-map-v1.json",
+      "bytes": 7972,
+      "mode": "0700",
+      "sha256": "16f4d7cbb6174255b85f9dc20a348acd2ba69c6fe9deaa95baad7a2fed1de99a",
+      "kind": "diagnostic-or-source-map-JSON",
+      "disposition": "Exact dated copy not established within permitted named references; preserve these bytes or supply a directly named existing copy record before treating preservation as closed."
+    }
+  ],
+  "findings": [
+    "All eight ordinary files are JSON source maps/diagnostic analyses; these three directories contain no standalone source after-images or patch files.",
+    "Three exact source-map payload copies are directly linked by Progress.md and match current bytes and modes.",
+    "Five remaining payloads need an exact dated-copy mapping or preservation. The historical Progress entry says the final profile, initialization and duplicate-journal diagnoses were copied into source-triage, but supplies no exact destination filenames; that statement alone does not close those three mappings.",
+    "The two superseded source-map-v1 payloads remain original evidence; no semantic replacement or deletion was performed.",
+    "Eight files have the AppleDouble magic/version and are classified separately as generated filesystem metadata, without deletion."
+  ],
+  "limitations": [
+    "This is a bounded preservation inventory, not feature/source-behavior review, test acceptance or full ignored-target recovery.",
+    "Unlisted copies may already exist; unmapped means not proven from the permitted exact references, not globally absent.",
+    "No directories outside the three named groups were enumerated. Only the prior inspection, Progress and the three explicitly linked dated payloads were read for mapping.",
+    "Original172 remains the parent-owned live runtime; no live log, source snapshot, process ownership or host state was inspected."
+  ]
+}

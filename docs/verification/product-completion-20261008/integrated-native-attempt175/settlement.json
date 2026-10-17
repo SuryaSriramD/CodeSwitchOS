@@ -1,0 +1,80 @@
+{
+  "at": "2026-10-17T12:34:17.374270+00:00",
+  "status": "accepted-focused-learning-readiness-fixture",
+  "actualOuterSession": 18131,
+  "actualOuterExit": 0,
+  "outerCompletionChunk": "d3e476",
+  "sourceStable": true,
+  "sourceSha256": "ad419300ae03dfb109651c0dc883710c540b8fbcbaaeb86f6ffddd10f902b321",
+  "sourceIdentitySha256": "ce45e1a2180365f312e9f3d6585a5188ea2fef1a14abf1bb31823f7c51493d42",
+  "sourceInputs": 2314,
+  "formatPassed": true,
+  "strictClippyPassed": true,
+  "actualRust188Passed": true,
+  "commandsPassed": 14,
+  "counts": {
+    "passed": 11,
+    "failed": 0,
+    "ignored": 0
+  },
+  "processObservation": {
+    "at": "2026-10-17T12:32:14.271450+00:00",
+    "psExit": 0,
+    "ownerPid": 95827,
+    "ownerGroup": 95827,
+    "scopeTokens": [
+      "native175-v3.mjs",
+      "codeswitch_desktop-",
+      "/cargo-targets/bb476ba44205babd5604df5f/"
+    ],
+    "excludedInspectionPids": [
+      98217
+    ],
+    "matches": []
+  },
+  "evidence": [
+    {
+      "path": "result.json",
+      "sha256": "f2e13c6d597ae458cdaa20dc47d27a352c2c3ec6b0ec977a4c3c2222ec7dcd14"
+    },
+    {
+      "path": "source-before.json",
+      "sha256": "42a7f6da661b395a85634d7226966d7f84d8d5da1dde8f44c1a9fb1f759b9616"
+    },
+    {
+      "path": "source-after.json",
+      "sha256": "e1ddf31cdae43c44eb86d81cd1367154b4b102795257d83d0bb1afc652f49ab8"
+    },
+    {
+      "path": "plan.json",
+      "sha256": "4ffcb7955082b1fc76a91e5a1417ee082b8cbe93fd4bac760363a5fe8debfa07"
+    },
+    {
+      "path": "owner.json",
+      "sha256": "3a59ca7e8e8d0b64bc70a79408d9edd15d5b86903c572a046bcbe43b6237669e"
+    },
+    {
+      "path": "harness.mjs",
+      "sha256": "b11da43470deeea93c0abf7e285ef1195647d7eaacf4d54ca9b15e73e4fe8354"
+    },
+    {
+      "path": "configuration.json",
+      "sha256": "8c37dda1c6d4008acc48db68ed7479bf6e1a965d98a5f54b983e8f9f23111dfa"
+    },
+    {
+      "path": "process-settlement-observation.json",
+      "sha256": "1dd1d01926dc551db5531e9d3b4cfb3f2a57afb332b14dcce85f7ef8dda41135"
+    },
+    {
+      "path": "lead-verification.json",
+      "sha256": "a203f787ed61cd2246fec54721b51c9e8616df69ee80b7af8f8605b2bc825dd2"
+    },
+    {
+      "path": "launch.json",
+      "sha256": "d08f4a94fd26a9183b6c9fdbd4dcadbff9fc8c1bb03046e85e86c3c7f8e714fe"
+    }
+  ],
+  "activityFenceReleaseAuthorized": true,
+  "qualificationAccepted": false,
+  "limitation": "Focused final desktop fixture repair only; full172 failed evidence, endpoint enforcement, fresh complete candidate and installed gates remain open."
+}

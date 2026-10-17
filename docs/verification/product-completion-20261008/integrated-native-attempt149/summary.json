@@ -1,0 +1,95 @@
+{
+  "scope": "Active step1 BASE-03: reviewed admission-only fixture-derived census allowance and post-revocation current read. Actual owner and original predicates/deadlines unchanged; remaining deadline/endpoint/full-candidate gates remain open.",
+  "status": "failed",
+  "sourceStable": true,
+  "suites": [
+    {
+      "name": "format",
+      "status": "passed",
+      "durationMs": 3528,
+      "sourceStable": true,
+      "filterCoverage": []
+    },
+    {
+      "name": "clippy",
+      "status": "passed",
+      "durationMs": 16811,
+      "sourceStable": true,
+      "filterCoverage": []
+    },
+    {
+      "name": "minimum-rust",
+      "status": "passed",
+      "durationMs": 13736,
+      "sourceStable": true,
+      "filterCoverage": []
+    },
+    {
+      "name": "integration-admission-census-allowance",
+      "status": "failed",
+      "durationMs": 401164,
+      "sourceStable": true,
+      "filterCoverage": [
+        {
+          "filter": "census_allowance::tests::",
+          "selected": 3
+        },
+        {
+          "filter": "tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply",
+          "selected": 1
+        }
+      ],
+      "tests": {
+        "passed": 10,
+        "failed": 3,
+        "ignored": 0
+      },
+      "failedCases": [
+        "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+        "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+        "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent"
+      ]
+    }
+  ],
+  "totals": {
+    "passed": 10,
+    "failed": 3,
+    "ignored": 0
+  }
+}

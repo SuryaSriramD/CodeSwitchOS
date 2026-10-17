@@ -1,0 +1,85 @@
+{
+  "kind": "lead verified immutable preservation of offline accounting helper",
+  "source": "target/completion167",
+  "files": [
+    {
+      "path": "accounting-review/review-v1.json",
+      "bytes": 5320,
+      "sha256": "15e7da9df18dae2780204e0544fc9ff39346be32e3435202025a52fe532f4379"
+    },
+    {
+      "path": "accounting-review/review-v2.json",
+      "bytes": 3694,
+      "sha256": "7fba6725ef2966787b3e8db6571018be36094fad0d116dc672e422f993114e53"
+    },
+    {
+      "path": "accounting-validation-v2/module-syntax.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "accounting-validation-v2/module-syntax.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "accounting-validation-v2/result.json",
+      "bytes": 3455,
+      "sha256": "08f878417870d9e4a69ce17baa94d1f7acdde492c9273180957eced006abe9cd"
+    },
+    {
+      "path": "accounting-validation-v2/string-tests.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "accounting-validation-v2/string-tests.stdout",
+      "bytes": 5580,
+      "sha256": "e049ea7018459ca819059475cc6d9bc7ff13027df277f268f2465d85d3500799"
+    },
+    {
+      "path": "accounting-validation-v2/tests-syntax.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "accounting-validation-v2/tests-syntax.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "interleaved-accounting-manifest-v2.json",
+      "bytes": 1501,
+      "sha256": "b307984a5bfcc69db01b59e86ed3f5cfe859fe6840f2af4de6ee475143b57a16"
+    },
+    {
+      "path": "interleaved-accounting-manifest.json",
+      "bytes": 6064,
+      "sha256": "8ef7db59c510dc5f347415a27718f9909971b92165efcc22216499c13d6a0c4a"
+    },
+    {
+      "path": "interleaved-accounting-tests.mjs",
+      "bytes": 9891,
+      "sha256": "ef335d54827936133033e33dc889ecc4952a1848e55c8f7207cdfe7052c7744f"
+    },
+    {
+      "path": "interleaved-accounting-v1-to-v2.diff",
+      "bytes": 833,
+      "sha256": "a38cc7f316d46a1fec6fd36e8c20a562f798dc65d5e6919bc3f03805fab89a1e"
+    },
+    {
+      "path": "interleaved-accounting-v2.mjs",
+      "bytes": 10606,
+      "sha256": "12ef768dfcf901bb8ab002e1187e935a203567e31bf86c48e5a99bd9bdda82e0"
+    },
+    {
+      "path": "interleaved-accounting.mjs",
+      "bytes": 10459,
+      "sha256": "1ed27b486f0f201babeabfdddec69ee906dda9d5af271bc1e1450decd4a54f7f"
+    }
+  ],
+  "syntaxChecksPassed": 2,
+  "syntheticChecksPassed": 53,
+  "nativeAcceptance": false,
+  "limitation": "Prepared and checked offline only; original native run is still live. Final native command, actual outer exit, immutable source and owner settlement remain required."
+}

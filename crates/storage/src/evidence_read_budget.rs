@@ -73,6 +73,7 @@ pub struct EvidenceReadBudget<'store, 'guard> {
     store: &'store Store,
     dispatch: &'guard DispatchGuard<'store>,
     budget: Arc<Budget>,
+    source_stamp: (u64, u64),
     prior_length: i32,
     prior_busy_timeout: Duration,
     _thread: PhantomData<Rc<()>>,
@@ -92,6 +93,7 @@ impl Store {
             interrupted: AtomicBool::new(false),
         });
         let connection = lock_with_budget(self, &budget)?;
+        let source_stamp = crate::namespace_initialization::stamp(&connection)?;
         let prior_length = connection.limit(Limit::SQLITE_LIMIT_LENGTH)?;
         let prior_busy_ms: u64 =
             connection.pragma_query_value(None, "busy_timeout", |row| row.get(0))?;
@@ -113,6 +115,7 @@ impl Store {
             store: self,
             dispatch,
             budget: Arc::clone(&budget),
+            source_stamp,
             prior_length,
             prior_busy_timeout,
             _thread: PhantomData,
@@ -134,6 +137,23 @@ impl EvidenceReadBudget<'_, '_> {
     pub fn check(&self) -> Result<()> {
         self.store.dispatch_gate.validate(self.dispatch)?;
         check_store(self.store)
+    }
+    /// Negative consistency check for local reuse during this read scope.
+    /// This does not authenticate records, establish a snapshot or grant an
+    /// effect. Each source still needs its normal protected/current read.
+    pub fn check_unchanged(&self) -> Result<()> {
+        let result = (|| {
+            self.check()?;
+            let connection = self.store.lock()?;
+            if crate::namespace_initialization::stamp(&connection)? != self.source_stamp {
+                return Err(Error::IntegrityFailed);
+            }
+            self.check()
+        })();
+        if result.is_err() {
+            self.budget.interrupted.store(true, Ordering::Relaxed);
+        }
+        result
     }
 }
 impl Drop for EvidenceReadBudget<'_, '_> {

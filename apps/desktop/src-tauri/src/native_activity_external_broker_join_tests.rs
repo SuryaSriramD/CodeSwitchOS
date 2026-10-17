@@ -16,7 +16,7 @@ fn negative(activity: &Arc<NativeActivity>, runtime: &Arc<Mutex<DesktopRuntime>>
     )
     .unwrap();
     let project = Uuid::new_v4();
-    let grant_view = external_grant::prepare(
+    let grant_view = external_grant::retain_for_broker_join_test(
         activity,
         GrantSelection {
             setup_original: setup.original,

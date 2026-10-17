@@ -1,0 +1,207 @@
+--- a/crates/orchestrator/tests/admission/tool_approvals.rs
++++ b/crates/orchestrator/tests/admission/tool_approvals.rs
+@@ -1164,6 +1164,11 @@
+         let workspace = h.prepare(&volume);
+         let (command, policy, _) = synthetic_command(&f, workspace.root(), "approval_transport");
+         let p = h.run_with_launch(&workspace, &command, &policy);
++        // Establish the exact user scope and ceiling before the native runtime
++        // and its original approval deadline start.
++        if choice == ToolDecision::ApproveOnce {
++            qualify(&f, &p, "echo synthetic approval", 0);
++        }
+         let managed = h.wrapper(&workspace);
+         let request = f.request(&p);
+         let (mut transport, frame) = native_session(&f, &p, &managed, &request, command, policy);
+@@ -1204,9 +1209,6 @@
+         service
+             .observe(&id(), codex(&mut transport), &live)
+             .unwrap();
+-        if choice == ToolDecision::ApproveOnce {
+-            qualify(&f, &p, "echo synthetic approval", 0);
+-        }
+         service
+             .decide(
+                 &id(),
+@@ -1670,26 +1672,11 @@
+     provider_fixture::warm_store(&f.store);
+     (job, captured)
+ }
+-pub(super) fn save_scope(
+-    f: &Fixture,
+-    files: bool,
+-) -> codeswitch_orchestrator::worker_tool_scope::WorkerToolScopeReceipt {
+-    use codeswitch_orchestrator::worker_tool_scope::*;
+-    let service = CoordinatorService::new(Store::open(f.path(), &KEY).unwrap());
+-    let jobs = service.assignment_workspaces().list(&f.session).unwrap();
+-    let job = jobs.iter().find(|j| j.project_id == f.project).unwrap();
+-    if let Some(old) = service
+-        .worker_tool_scope()
+-        .current(&f.session, job.job_id)
+-        .unwrap()
+-    {
+-        return old;
+-    }
+-    // This newly opened service has no current Provider/Admission proof. Read
+-    // genuine bounded originals before the first positive scope context only;
+-    // historical receipt recovery and later revocation/drift stay unchanged.
++// A newly opened fixture service must establish its own current proofs before
++// a positive scope context/write. No old owner or historical receipt supplies it.
++fn inspect_positive_scope_context(f: &Fixture, service: &CoordinatorService) {
+     assert!(service.connections().is_err());
+-    provider_fixture::warm_provider(&service, &f.session);
++    provider_fixture::warm_provider(service, &f.session);
+     let mut admission = service
+         .prepare_admission_current_inspection(&f.session)
+         .unwrap()
+@@ -1708,6 +1695,42 @@
+         complete,
+         "original scope admission inspection did not complete"
+     );
++}
++
++// Independent fixture mutations invalidate this Store's private current proof.
++// Recover through the genuine bounded inspection, preserving the live approval.
++fn inspect_after_independent_fixture_write(f: &Fixture) {
++    for selection in [
++        codeswitch_storage::NativeNamespaceSelection::ProviderConnections,
++        codeswitch_storage::NativeNamespaceSelection::Admission,
++    ] {
++        assert!(matches!(
++            f.store.read_native_namespace_current(selection),
++            Err(codeswitch_storage::Error::RequestClaimArchiveUnavailable)
++        ));
++    }
++    provider_fixture::warm_store(&f.store);
++}
++
++pub(super) fn save_scope(
++    f: &Fixture,
++    files: bool,
++) -> codeswitch_orchestrator::worker_tool_scope::WorkerToolScopeReceipt {
++    use codeswitch_orchestrator::worker_tool_scope::*;
++    let service = CoordinatorService::new(Store::open(f.path(), &KEY).unwrap());
++    let jobs = service.assignment_workspaces().list(&f.session).unwrap();
++    let job = jobs.iter().find(|j| j.project_id == f.project).unwrap();
++    if let Some(old) = service
++        .worker_tool_scope()
++        .current(&f.session, job.job_id)
++        .unwrap()
++    {
++        return old;
++    }
++    // This newly opened service has no current Provider/Admission proof. Read
++    // genuine bounded originals before the first positive scope context only;
++    // historical receipt recovery and later revocation/drift stay unchanged.
++    inspect_positive_scope_context(f, &service);
+     let context = service
+         .worker_tool_scope()
+         .context(
+@@ -1776,6 +1799,9 @@
+     let binding = if revoke {
+         old.record.request.binding.clone()
+     } else {
++        // Positive replacement requires this new Store's real current proof.
++        // Revocation still uses only the saved original binding above.
++        inspect_positive_scope_context(f, &service);
+         service
+             .worker_tool_scope()
+             .context(
+@@ -1996,6 +2022,7 @@
+             },
+         )
+         .unwrap();
++    inspect_after_independent_fixture_write(&f);
+     assert!(service.approve_once_available(&protocol, &live).unwrap());
+     let other = f.directory.path().join("another-project");
+     git2::Repository::init(&other).unwrap();
+@@ -2015,6 +2042,7 @@
+             },
+         )
+         .unwrap();
++    inspect_after_independent_fixture_write(&f);
+     assert!(service.approve_once_available(&protocol, &live).unwrap());
+     service
+         .decide(
+@@ -2260,10 +2288,14 @@
+             file_changes: None,
+         },
+     };
++    inspect_positive_scope_context(&f, &coordinator);
+     coordinator
+         .worker_tool_scope()
+         .set_user(&f.session, &narrow)
+         .unwrap();
++    // Test the actual narrowed rule after authenticating the changed source,
++    // rather than accepting refusal merely because the proof became stale.
++    inspect_after_independent_fixture_write(&f);
+     assert!(!service.approve_once_available(&protocol, &live).unwrap());
+     assert!(service
+         .decide(
+@@ -2361,10 +2393,37 @@
+         f.store
+             .commit(&key, approved.revision, &id(), &changed, &[])
+             .unwrap();
++        // This deliberately malformed current row is a refusal fixture, not
++        // an authenticated snapshot. Preserve exact bytes and all write counts
++        // across both refusal and original-decision recovery.
++        let damaged = f.store.load_projection(&key).unwrap().unwrap();
++        assert_eq!(damaged.value, changed);
++        let database = rusqlite::Connection::open(f.path()).unwrap();
++        database
++            .pragma_update(None, "key", format!("x'{}'", "61".repeat(32)))
++            .unwrap();
++        let counts = || {
++            database
++                .query_row(
++                    "SELECT (SELECT COUNT(*) FROM commands), \
++                     (SELECT COUNT(*) FROM events), (SELECT COUNT(*) FROM outbox)",
++                    [],
++                    |r| {
++                        Ok((
++                            r.get::<_, u64>(0)?,
++                            r.get::<_, u64>(1)?,
++                            r.get::<_, u64>(2)?,
++                        ))
++                    },
++                )
++                .unwrap()
++        };
++        let before = counts();
++        let refused_claim = id();
+         if let Some(frame) = frame {
+             assert!(
+                 service
+-                    .claim_response(&id(), &protocol, &live, &frame)
++                    .claim_response(&refused_claim, &protocol, &live, &frame)
+                     .is_err(),
+                 "{corruption}"
+             );
+@@ -2394,9 +2453,25 @@
+             serde_json::to_value(ack).unwrap(),
+             serde_json::to_value(approved).unwrap()
+         );
+-        let current = service.snapshot().unwrap().unwrap();
+-        assert_eq!(current.requests[&live.id()].response, ResponseState::Intent);
+-        assert!(current.requests[&live.id()].claim_id.is_none());
++        assert!(matches!(
++            service.snapshot(),
++            Err(Error::Persistence(message)) if message == "storage integrity check failed"
++        ));
++        assert_eq!(counts(), before);
++        assert_eq!(f.store.load_projection(&key).unwrap().unwrap(), damaged);
++        assert!(f
++            .store
++            .load_command_evidence(&key, &refused_claim)
++            .unwrap()
++            .is_none());
++        // These are the deliberately injected bytes only. Their equality above
++        // proves refusal did not add a claim; they grant no execution authority.
++        let unchanged: ToolApprovalSnapshot = serde_json::from_value(damaged.value).unwrap();
++        assert_eq!(
++            unchanged.requests[&live.id()].response,
++            ResponseState::Intent
++        );
++        assert!(unchanged.requests[&live.id()].claim_id.is_none());
+     }
+ }
+ #[test]

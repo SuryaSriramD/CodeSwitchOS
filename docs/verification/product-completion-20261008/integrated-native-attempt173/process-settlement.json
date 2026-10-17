@@ -1,0 +1,12 @@
+{
+  "at": "2026-10-17T11:46:02.875849+00:00",
+  "psExit": 0,
+  "matches": [],
+  "originalGroup": 75003,
+  "scopes": [
+    "target/completion173/runner/native173-v1.mjs",
+    "/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-",
+    "/cargo-targets/bb476ba44205babd5604df5f/debug/codeswitch-runner"
+  ],
+  "noSignalsSent": true
+}

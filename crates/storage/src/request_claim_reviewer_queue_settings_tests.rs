@@ -40,6 +40,19 @@ impl Fixture {
     }
     fn warm(&self) -> Result<()> {
         let gate = self.store.dispatch_guard()?;
+        let mut lifecycle = self
+            .store
+            .prepare_native_project_lifecycle_inspection_with_dispatch(&gate, self.project)?;
+        for _ in 0..1000 {
+            if lifecycle.progress().complete {
+                break;
+            }
+            self.store
+                .advance_native_project_lifecycle_inspection_with_dispatch(&gate, &mut lifecycle)?;
+        }
+        if !lifecycle.progress().complete {
+            return Err(Error::InvalidInput);
+        }
         let mut current = self
             .store
             .prepare_native_namespace_current_with_dispatch(
@@ -73,23 +86,49 @@ impl Fixture {
             "phase":"queued","attempts":0,"deadlineSeconds":120,"executionAvailable":false})
     }
     fn publish(&self, body: &Value) -> Result<CommitResult> {
-        let job = uuid(body["original"].as_str().unwrap()).unwrap();
-        let gate = self.store.dispatch_guard()?;
-        self.store.commit_reviewer_job_with_dispatch(
-            &gate,
-            self.project,
-            &format!("learning.review.job.v1.{job}"),
-            0,
-            job,
+        let stop = AtomicBool::new(false);
+        self.publish_controlled(
             body,
-            &[],
-            &[ProjectionGuard {
-                key: self.setting.clone(),
-                expected_revision: body["settingsRevision"].as_u64().unwrap(),
-            }],
-            &CommitInventory::project(&self.project.to_string(), 0),
+            0,
+            &ReviewerEnqueueControl::new(
+                &stop,
+                Instant::now() + std::time::Duration::from_secs(120),
+            ),
         )
     }
+    fn publish_controlled(
+        &self,
+        body: &Value,
+        lifecycle_revision: u64,
+        control: &ReviewerEnqueueControl<'_>,
+    ) -> Result<CommitResult> {
+        let job = uuid(body["original"].as_str().unwrap()).unwrap();
+        let gate = self.store.dispatch_guard()?;
+        self.store.commit_reviewer_job_controlled_with_dispatch(
+            &gate,
+            ReviewerJobWrite {
+                project: self.project,
+                name: &format!("learning.review.job.v1.{job}"),
+                revision: 0,
+                command: job,
+                value: body,
+                updates: &[],
+                guards: &[
+                    ProjectionGuard {
+                        key: self.setting.clone(),
+                        expected_revision: body["settingsRevision"].as_u64().unwrap(),
+                    },
+                    ProjectionGuard {
+                        key: format!("project.lifecycle.v1.{}", self.project),
+                        expected_revision: lifecycle_revision,
+                    },
+                ],
+                inventory: &CommitInventory::project(&self.project.to_string(), 0),
+            },
+            control,
+        )
+    }
+
     fn counts(&self) -> (u64, u64, u64, u64) {
         self.store.lock().unwrap().query_row(
             "SELECT (SELECT count(*) FROM commands),(SELECT count(*) FROM events),(SELECT count(*) FROM request_claim_roots),(SELECT count(*) FROM projections WHERE projection_key LIKE 'learning.review.quota.v1.%' OR projection_key='learning.review.scheduler.v1')",
@@ -274,4 +313,151 @@ fn missing_settings_locator_or_original_receipt_never_mints_a_job() {
         }
         assert_eq!(f.counts(), before);
     }
+}
+
+#[test]
+fn current_settings_alone_cannot_make_missing_lifecycle_authoritative() {
+    let f = Fixture::new();
+    let gate = f.store.dispatch_guard().unwrap();
+    let mut owner = f
+        .store
+        .prepare_native_namespace_current_with_dispatch(
+            &gate,
+            NativeNamespaceSelection::LearningReviewSettings { project: f.project },
+        )
+        .unwrap()
+        .unwrap();
+    for _ in 0..1000 {
+        if owner.progress().complete {
+            break;
+        }
+        f.store
+            .advance_native_namespace_current_with_dispatch(&gate, &mut owner)
+            .unwrap();
+    }
+    assert!(owner.progress().complete);
+    drop(gate);
+    let before = f.counts();
+    assert!(f.publish(&f.body('8', 1)).is_err());
+    assert_eq!(before, f.counts());
+    f.warm().unwrap();
+    assert!(!f.publish(&f.body('8', 1)).unwrap().duplicate);
+}
+
+#[test]
+fn stopped_or_expired_queue_write_has_no_effect_but_original_ack_still_recovers() {
+    let f = Fixture::new();
+    f.warm().unwrap();
+    let body = f.body('9', 1);
+    let stop = AtomicBool::new(true);
+    let stopped =
+        ReviewerEnqueueControl::new(&stop, Instant::now() + std::time::Duration::from_secs(120));
+    let live = AtomicBool::new(false);
+    let expired = ReviewerEnqueueControl::new(&live, Instant::now());
+    let before = f.counts();
+    for control in [&stopped, &expired] {
+        assert!(f.publish_controlled(&body, 0, control).is_err());
+        assert_eq!(before, f.counts());
+    }
+    let first = f.publish(&body).unwrap();
+    let after = f.counts();
+    for control in [&stopped, &expired] {
+        let recovered = f.publish_controlled(&body, 0, control).unwrap();
+        assert!(recovered.duplicate);
+        assert_eq!(recovered.revision, first.revision);
+        assert_eq!(after, f.counts());
+    }
+}
+
+#[test]
+fn later_deletion_blocks_fresh_job_without_erasing_original_ack() {
+    let f = Fixture::new();
+    f.warm().unwrap();
+    let original = f.body('6', 1);
+    let first = f.publish(&original).unwrap();
+    let lifecycle = format!("project.lifecycle.v1.{}", f.project);
+    f.store
+        .commit_with_inventory(
+            &lifecycle,
+            0,
+            &Uuid::new_v4().to_string(),
+            &json!({"schema_version":1,"project_id":f.project,"generation":1,"state":"deleting"}),
+            &[],
+            &[],
+            &[],
+            &CommitInventory::project(&f.project.to_string(), 0),
+        )
+        .unwrap();
+    f.warm().unwrap();
+    let mut fresh = f.body('7', 1);
+    fresh["lifecycleGeneration"] = json!(1);
+    let live = AtomicBool::new(false);
+    let control =
+        ReviewerEnqueueControl::new(&live, Instant::now() + std::time::Duration::from_secs(120));
+    let before = f.counts();
+    assert!(f.publish_controlled(&fresh, 1, &control).is_err());
+    assert_eq!(before, f.counts());
+    let recovered = f.publish(&original).unwrap();
+    assert!(recovered.duplicate);
+    assert_eq!(first.revision, recovered.revision);
+    assert_eq!(before, f.counts());
+}
+
+#[test]
+fn legacy_uncontrolled_api_can_recover_but_cannot_create_a_fresh_job() {
+    let f = Fixture::new();
+    f.warm().unwrap();
+    let body = f.body('5', 1);
+    let job = uuid(body["original"].as_str().unwrap()).unwrap();
+    let name = format!("learning.review.job.v1.{job}");
+    let guards = [
+        ProjectionGuard {
+            key: f.setting.clone(),
+            expected_revision: 1,
+        },
+        ProjectionGuard {
+            key: format!("project.lifecycle.v1.{}", f.project),
+            expected_revision: 0,
+        },
+    ];
+    let inventory = CommitInventory::project(&f.project.to_string(), 0);
+    let before = f.counts();
+    {
+        let gate = f.store.dispatch_guard().unwrap();
+        assert!(f
+            .store
+            .commit_reviewer_job_with_dispatch(
+                &gate,
+                f.project,
+                &name,
+                0,
+                job,
+                &body,
+                &[],
+                &guards,
+                &inventory
+            )
+            .is_err());
+    }
+    assert_eq!(before, f.counts());
+    f.publish(&body).unwrap();
+    let after = f.counts();
+    let gate = f.store.dispatch_guard().unwrap();
+    assert!(
+        f.store
+            .commit_reviewer_job_with_dispatch(
+                &gate,
+                f.project,
+                &name,
+                0,
+                job,
+                &body,
+                &[],
+                &guards,
+                &inventory
+            )
+            .unwrap()
+            .duplicate
+    );
+    assert_eq!(after, f.counts());
 }

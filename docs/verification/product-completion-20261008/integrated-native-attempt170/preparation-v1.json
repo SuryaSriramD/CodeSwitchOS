@@ -1,0 +1,62 @@
+{
+  "schema": "codeswitch.diagnostic170.runner-preparation.v1",
+  "createdAt": "2026-10-17T06:47:40.721010+00:00",
+  "scope": "BASE-03; disabled preparation only; five original167 supervisor/profile failures",
+  "files": [
+    {
+      "name": "native170-v1.mjs",
+      "sha256": "a5ef5c48d14f20101e018c88894a6b7286c411ac9202a8f39867b39c75e2e080",
+      "bytes": 16340
+    },
+    {
+      "name": "configuration-v1.json",
+      "sha256": "ceca46219f48b4d7dc23cbce83ddf0c2d2302fd0313c1bc75f147d1345f0baf7",
+      "bytes": 1143
+    }
+  ],
+  "syntax": {
+    "command": [
+      "node",
+      "--check",
+      "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion170/runner/native170-v1.mjs"
+    ],
+    "exitCode": 0,
+    "outputBytes": 0,
+    "toolChunk": "8dcd38"
+  },
+  "runtimeExecuted": false,
+  "sourceCaptureExecuted": false,
+  "rootSourceChanged": false,
+  "commands": {
+    "prerequisites": [
+      "format check",
+      "strict workspace/all-target Clippy",
+      "actual Rust1.88 workspace/all-target check"
+    ],
+    "tests": "Exactly five original167 names, separately with --lib --exact --test-threads=1; 2468 filtered out each; offline and single job",
+    "noRetry": true
+  },
+  "guards": [
+    "Exact accepted169 original pass and independent126-case verification plus actual outer0 and empty owner settlement before launch; unresolved pins prevent activation",
+    "169 activity fence absent; output directory created exclusively and active-native retained",
+    "Exact two-file reviewed source delta, original modes/byte counts and hashes; only legitimate admission.rs clean-to-modified Git delta",
+    "Pinned shared runCommand/release-evidence helpers, patch/manifest/source review and original167 enumeration",
+    "Original terminal outcomes saved before accounting; compiler/unknown/interrupt/accounting refusal stops dispatch",
+    "An explicitly complete ordinary test failure with exit101 may continue only after stable full-source observation",
+    "Raw logs unchanged; only three reviewed numeric/Boolean formats allowed between an exact test start and explicit status; single announcement/outcome/footer/summary required",
+    "Final source and all command logs retained; synchronous exclusive final result plus exit assignment; finally removes signal handlers; descendants separately settled by lead"
+  ],
+  "activationProcedure": [
+    "Preserve these disabled files. After169 actual acceptance, fill predecessor.sourceAfterSha256, resultSha256, settlementSha256, verificationPath and verificationSha256 in a fresh configuration-active.json. The verifier record must have evidenceVerified:true, selected126/counts126/0/0 and exact source identity.",
+    "Confirm settlement schema records status starting accepted, actualOuterExit0, sourceStable:true, matching source/identity and processObservation psExit0/matches[]. Any different evidence shape needs a reviewed bounded adjustment, not bypass.",
+    "Have independent source review of this runner and inspect host ownership separately. Integrate only reviewed two-file package after169 fence removal. No runtime is authorized by this preparation.",
+    "Change enabled to true only in the fresh activated config. Run once from the repository via the existing native environment, CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=1 node target/completion170/runner/native170-v1.mjs configuration-active.json. Never overwrite output or automatically retry.",
+    "After terminal completion retain actual outer exit and independently inspect original descendants before removing empty active-native. Complete diagnostic failure is not product acceptance."
+  ],
+  "limits": [
+    "No Cargo/compiler/native/formatter/browser/process/host command was run. Only Node syntax was checked.",
+    "No parser/helper tests were authorized or run; independent source review pending.",
+    "The existing runCommand aborts its direct child; it does not prove all descendants settled. Activity fence intentionally remains.",
+    "No external timer or new deadline replaces any original test deadline."
+  ]
+}

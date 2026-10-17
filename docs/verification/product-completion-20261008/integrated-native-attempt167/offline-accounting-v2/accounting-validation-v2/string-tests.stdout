@@ -1,0 +1,220 @@
+{
+  "kind": "isolated string-only offline accounting checks",
+  "passed": 53,
+  "failed": 0,
+  "cases": [
+    {
+      "name": "Plain explicit target outcomes",
+      "passed": true
+    },
+    {
+      "name": "257 diagnostic rows followed by explicit terminal status",
+      "passed": true
+    },
+    {
+      "name": "Explicit failure remains a failure with captured footer",
+      "passed": true
+    },
+    {
+      "name": "Existing ignored reason remains distinct",
+      "passed": true
+    },
+    {
+      "name": "Unknown diagnostic",
+      "passed": true
+    },
+    {
+      "name": "Diagnostic containing status word is not a status",
+      "passed": true
+    },
+    {
+      "name": "Missing status before next named test",
+      "passed": true
+    },
+    {
+      "name": "Missing final pending status",
+      "passed": true
+    },
+    {
+      "name": "Duplicate standalone terminal status",
+      "passed": true
+    },
+    {
+      "name": "Duplicate test name",
+      "passed": true
+    },
+    {
+      "name": "Unexpected test name",
+      "passed": true
+    },
+    {
+      "name": "Missing expected member",
+      "passed": true
+    },
+    {
+      "name": "Duplicate announcement",
+      "passed": true
+    },
+    {
+      "name": "Duplicate summary",
+      "passed": true
+    },
+    {
+      "name": "Wrong announced count",
+      "passed": true
+    },
+    {
+      "name": "Wrong summary count",
+      "passed": true
+    },
+    {
+      "name": "Measured outcome is not accepted",
+      "passed": true
+    },
+    {
+      "name": "Filtered target is not accepted",
+      "passed": true
+    },
+    {
+      "name": "Failure footer without explicit failed outcome",
+      "passed": true
+    },
+    {
+      "name": "Outcome before target announcement",
+      "passed": true
+    },
+    {
+      "name": "Outcome after target summary",
+      "passed": true
+    },
+    {
+      "name": "Named outcome after target summary",
+      "passed": true
+    },
+    {
+      "name": "Failure status conflicts with passing summary",
+      "passed": true
+    },
+    {
+      "name": "Unknown output between completed cases",
+      "passed": true
+    },
+    {
+      "name": "Suffix on non-ignored status",
+      "passed": true
+    },
+    {
+      "name": "Empty expected list refuses",
+      "passed": true
+    },
+    {
+      "name": "Duplicate expected names refuse",
+      "passed": true
+    },
+    {
+      "name": "Source diagnostic grammar: inventory ReadBudget expired: bytes=123 byte_limit_reached=false deadline_overrun=1.2µs",
+      "passed": true
+    },
+    {
+      "name": "Source diagnostic grammar: project selection receipt budget refused: bytes=5 byte_limit_exceeded=true elapsed_micros=6",
+      "passed": true
+    },
+    {
+      "name": "Source diagnostic grammar: project selection namespace budget refused: bytes=5 byte_limit_exceeded=false elapsed_micros=6",
+      "passed": true
+    },
+    {
+      "name": "Source diagnostic grammar: project selection final live check refused: stopped_now=true deadline_elapsed_now=false",
+      "passed": true
+    },
+    {
+      "name": "Source diagnostic grammar: project selection fixture failed: stage=prepare",
+      "passed": true
+    },
+    {
+      "name": "Source diagnostic grammar: project selection fixture failed: stage=commit",
+      "passed": true
+    },
+    {
+      "name": "Source diagnostic grammar: project selection fixture failed: stage=advance target_phase=true originals=1 physical_rows=2 complete=false interrupted=false deadline_elapsed=true",
+      "passed": true
+    },
+    {
+      "name": "Source diagnostic grammar: project capacity fixture failed: zero_based_ordinal=3",
+      "passed": true
+    },
+    {
+      "name": "Source diagnostic grammar: project selection storage failure: site=crates/orchestrator/src/projects.rs:1 variant=InvalidInput",
+      "passed": true
+    },
+    {
+      "name": "Source diagnostic grammar: project selection database code: Some(DatabaseBusy)",
+      "passed": true
+    },
+    {
+      "name": "Source diagnostic grammar: project selection I/O code: kind=Other os=Some(-1)",
+      "passed": true
+    },
+    {
+      "name": "Completed synthetic audit preserves original refusal separately",
+      "passed": true
+    },
+    {
+      "name": "Audit refuses: Missing exit",
+      "passed": true
+    },
+    {
+      "name": "Audit refuses: Negative exit",
+      "passed": true
+    },
+    {
+      "name": "Audit refuses: Signaled command",
+      "passed": true
+    },
+    {
+      "name": "Audit refuses: Interrupted command",
+      "passed": true
+    },
+    {
+      "name": "Audit refuses: Unknown process outcome",
+      "passed": true
+    },
+    {
+      "name": "Audit refuses: Different original failure",
+      "passed": true
+    },
+    {
+      "name": "Audit refuses: Source drift",
+      "passed": true
+    },
+    {
+      "name": "Audit refuses: Missing source stability",
+      "passed": true
+    },
+    {
+      "name": "Audit refuses: Bad log digest",
+      "passed": true
+    },
+    {
+      "name": "Audit refuses: Altered command",
+      "passed": true
+    },
+    {
+      "name": "Audit refuses: Final outcome list mismatch",
+      "passed": true
+    },
+    {
+      "name": "Audit refuses: Interrupted final runner",
+      "passed": true
+    },
+    {
+      "name": "Nonzero actual command exit never becomes target pass",
+      "passed": true
+    },
+    {
+      "name": "Missing final original artifact is an error",
+      "passed": true
+    }
+  ],
+  "limits": "No native/Cargo/browser/host/process commands, live artifact reads, filesystem fixture writes or active-runner changes."
+}

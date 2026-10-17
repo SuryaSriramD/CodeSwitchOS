@@ -1,0 +1,25 @@
+{
+  "at": "2026-10-17T07:19:07.435532+00:00",
+  "firstOuterSession": 17629,
+  "firstOuterExit": 0,
+  "firstChunk": "9be4de",
+  "refinedOuterSession": 8182,
+  "refinedOuterExit": 0,
+  "refinedChunk": "b356b2",
+  "sourceOrHostMutation": false,
+  "files": [
+    {
+      "path": "observation.json",
+      "sha256": "a3bb357a849665b48ab80731fb9566442482796e3ad58195f1373016ca3df407"
+    },
+    {
+      "path": "observation-v2.json",
+      "sha256": "b0197cf46c820fe650cf140041d589dba07e36526a9bf3ed3ec5ef3271016848"
+    },
+    {
+      "path": "run-correlation.json",
+      "sha256": "886b89403798149c3783903ae5dcf941306e76d35d7a38c77bba3732f0e46f72"
+    }
+  ],
+  "limits": "Native power log transitions only; no individual test outcome or exact rejection cause inferred. Original broad parser retained with explicit correction."
+}

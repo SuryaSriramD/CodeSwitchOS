@@ -827,7 +827,7 @@ fn actual_project_navigation_does_not_reassign_saved_or_pending_candidates() {
     let catalog = f.service.project_catalog(&f.session).unwrap();
     let opened = f
         .service
-        .open_project(
+        .open_project_fixture(
             &f.session,
             &OpenProjectRequest {
                 command_id: "candidate-inventory-second-project".into(),

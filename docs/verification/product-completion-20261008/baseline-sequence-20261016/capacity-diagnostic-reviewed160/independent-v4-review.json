@@ -1,0 +1,194 @@
+{
+  "checks": [
+    {
+      "command": [
+        "/Users/suryasriramduvvuri/.rustup/toolchains/stable-aarch64-apple-darwin/bin/rustfmt",
+        "--edition",
+        "2021",
+        "--check",
+        "--config",
+        "skip_children=true",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/capacity-recovery/source-v4/crates/orchestrator/src/projects.rs",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/capacity-recovery/source-v4/crates/orchestrator/src/projects_selection.rs",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/capacity-recovery/source-v4/crates/orchestrator/src/projects_tests.rs",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/capacity-recovery/source-v4/crates/storage/src/namespace_initialization.rs",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/capacity-recovery/source-v4/crates/storage/src/execution_receipts_desktop_project.rs",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/capacity-recovery/source-v4/crates/storage/src/inventory.rs",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/capacity-recovery/source-v4/crates/storage/src/execution_receipts_desktop_selection.rs"
+      ],
+      "exitCode": 0,
+      "name": "rustfmt",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "--check",
+        "--whitespace=error-all",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/capacity-recovery/diagnostic-v4.patch"
+      ],
+      "exitCode": 0,
+      "name": "apply",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "/Users/suryasriramduvvuri/.rustup/toolchains/stable-aarch64-apple-darwin/bin/clippy-driver",
+        "--crate-type",
+        "lib",
+        "--emit",
+        "metadata",
+        "--edition",
+        "2021",
+        "--crate-name",
+        "capacity_mapper_shape",
+        "-D",
+        "warnings",
+        "-o",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/capacity-diagnostic-review/v4-default.rmeta",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/capacity-diagnostic-review/clippy-v4-shape.rs"
+      ],
+      "exitCode": 0,
+      "name": "isolated-clippy-default",
+      "sourceSha256": "f2525b41830457ca77db6ea650e86c8f0347b68dd5b9f0927d1e5f0982dc3fec",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "/Users/suryasriramduvvuri/.rustup/toolchains/stable-aarch64-apple-darwin/bin/clippy-driver",
+        "--crate-type",
+        "lib",
+        "--emit",
+        "metadata",
+        "--edition",
+        "2021",
+        "--crate-name",
+        "capacity_mapper_shape",
+        "-D",
+        "warnings",
+        "-o",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/capacity-diagnostic-review/v4-test-cfg.rmeta",
+        "--cfg",
+        "test",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/capacity-diagnostic-review/clippy-v4-shape.rs"
+      ],
+      "exitCode": 0,
+      "name": "isolated-clippy-test-cfg",
+      "sourceSha256": "f2525b41830457ca77db6ea650e86c8f0347b68dd5b9f0927d1e5f0982dc3fec",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "createdAt": "2026-10-16T10:24:51.576509+00:00",
+  "exactPatchReconstruction": true,
+  "independentSourceChecks": [
+    {
+      "baseSha256": "9e0a13fa299daeb7db1938c2b7ff63bb5cbb3bd9d20ae08c26b78a65f2435229",
+      "newlinesRestored": 3,
+      "originalDurationExpressionsUnchanged": true,
+      "path": "crates/orchestrator/src/projects.rs",
+      "rootMatchesBase": true,
+      "v3ToV4OnlyTrailingNewlines": true,
+      "v4Sha256": "cc2d5538f895e958103716da6812a13f29b6c7b64d83d47c00c02b62890237f0"
+    },
+    {
+      "baseSha256": "9a060e5209af014c8883323eca16690730dcc93df578a6691b8b846f2b4cba78",
+      "newlinesRestored": 3,
+      "originalDurationExpressionsUnchanged": true,
+      "path": "crates/orchestrator/src/projects_selection.rs",
+      "rootMatchesBase": true,
+      "v3ToV4OnlyTrailingNewlines": true,
+      "v4Sha256": "26de97003aa212f9bab641c72664bc3bd7d107f2ca5c9febc47cd2c487ba70d5"
+    },
+    {
+      "baseSha256": "ded0f187b3af6bd0bbd5c849d9689758d619b1849b11e021f7bec09006c344f6",
+      "newlinesRestored": 1,
+      "originalDurationExpressionsUnchanged": true,
+      "path": "crates/orchestrator/src/projects_tests.rs",
+      "rootMatchesBase": true,
+      "v3ToV4OnlyTrailingNewlines": true,
+      "v4Sha256": "654c7990a7828640733a193b29d0786d8799ddc8377ff3b19b6eb323b76f2ba7"
+    },
+    {
+      "baseSha256": "e598c118a0ff3ed6cb8c5be6faaa6e209dde2a29fef41900996925898ac4910b",
+      "newlinesRestored": 1,
+      "originalDurationExpressionsUnchanged": true,
+      "path": "crates/storage/src/namespace_initialization.rs",
+      "rootMatchesBase": true,
+      "v3ToV4OnlyTrailingNewlines": true,
+      "v4Sha256": "0cf35b328c4fcb58cea6ab3b2de75d855e61e554c488f301dbb67417e02ed49a"
+    },
+    {
+      "baseSha256": "0deed00d0824f735f13616b4b00ced6109ce9df1b87c5777e8abddc9aabb7c4d",
+      "newlinesRestored": 1,
+      "originalDurationExpressionsUnchanged": true,
+      "path": "crates/storage/src/execution_receipts_desktop_project.rs",
+      "rootMatchesBase": true,
+      "v3ToV4OnlyTrailingNewlines": true,
+      "v4Sha256": "c50e7036e86948ac8b347a13f880dd29585f17636a475799e4a3730ce3642aee"
+    },
+    {
+      "baseSha256": "5abab2feac24377dc310eb71fc99faa9b0ddba5295d45a0a3c3a75366e6dc3c1",
+      "newlinesRestored": 2,
+      "originalDurationExpressionsUnchanged": true,
+      "path": "crates/storage/src/inventory.rs",
+      "rootMatchesBase": true,
+      "v3ToV4OnlyTrailingNewlines": true,
+      "v4Sha256": "701a5f32f615d731bafcfc9193d6699417793c7139c484a1238e7940224654cd"
+    },
+    {
+      "baseSha256": "ca46df5b0533262da69a73510baeccfa266fb1036872a9283dfa1ca2828c12f9",
+      "newlinesRestored": 1,
+      "originalDurationExpressionsUnchanged": true,
+      "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+      "rootMatchesBase": true,
+      "v3ToV4OnlyTrailingNewlines": true,
+      "v4Sha256": "63134c431f0d9314af672f3c6ed6420142d9cc6dd2ae4505efbbaca2bcdb1d48"
+    }
+  ],
+  "kind": "Independent capacity diagnostic v4 source review and bounded copied-overlay checks",
+  "limits": [
+    "The small clippy-driver metadata checks verify only the mapper and output expression shape; they do not replace full workspace strict Clippy/compilation.",
+    "No capacity failure cause or behavioral repair is established; run the unchanged original case only under the lead-selected diagnostic sequence.",
+    "Post-refusal Stop/time values are not atomic predicate captures, and diagnostic elapsed times cannot qualify performance.",
+    "Seven source-file equality checks do not settle the separate source provenance guard failure reported by the lead.",
+    "If history-reader repair changes overlapping files first, rebase and re-review these diagnostic hunks; do not copy complete stale overlay files."
+  ],
+  "manifest": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/capacity-recovery/diagnostic-v4-manifest.json",
+    "sha256": "00ea8d46e114d5ec7db4c87c560e6f5e4d5d72324bc456c70f5ec9ee5c11dace"
+  },
+  "notPerformed": [
+    "Root source edits",
+    "Progress edits",
+    "Cargo invocation",
+    "Full project compilation or actual Rust1.88 check",
+    "Native runtime fixtures or provider inference",
+    "Browser launch",
+    "Root patch integration"
+  ],
+  "patch": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/capacity-recovery/diagnostic-v4.patch",
+    "sha256": "bc944ec9e915e4dfe3f43312cf075175ea02907aa3612f849a3a84df6a7e96c2"
+  },
+  "preservedProperties": [
+    "Original deadlines, capacity limit, byte budgets, checked arithmetic, source authentication, Stop guards, publication recipes and error returns are unchanged.",
+    "Original capacity registration and refusal assertions remain; the sole fixture alteration is failure-only observation before the existing unwrap.",
+    "Current storage Error matching is exhaustive and referenced progress fields exist. No full-error formatting, record content, credentials, SQL, provider/account data or runtime repository paths are logged.",
+    "Feature propagation remains the existing orchestrator dev dependency enabling storage fault-injection; no new dependency/feature. Service fixture diagnostics remain cfg(test), storage hooks cfg(test or fault-injection).",
+    "V3 differences from v2 are solely the forwarding wrapper, best-effort output and formatting; v4 changes only12 newline escapes."
+  ],
+  "resolvedReviewFindings": {
+    "R1": "Non-test typed track_caller forwarding wrapper retains original persist(error); direct map_err closures preserve diagnostic call sites. Isolated strict Clippy passes default and test configurations.",
+    "R2": "Independent rustfmt --check on all seven copied v4 files passes.",
+    "R3": "All12 diagnostic output hooks use best-effort Write::write_fmt, ignoring I/O results; no output error is propagated or unwrapped. Fixed built-in formatted values retain the original returned error.",
+    "R4": "All12 diagnostic format literals retain explicit trailing newlines. Removing only those12 added escapes reconstructs v3 bytes exactly."
+  },
+  "schemaVersion": 1,
+  "verdict": "Clear for lead-owned diagnostic integration after original diagnostic/provenance prerequisites; not integrated or project-qualified",
+  "workItem": "BASE-03"
+}

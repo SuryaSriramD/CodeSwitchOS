@@ -1,0 +1,14 @@
+[
+  {
+    "role": "test",
+    "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/egress_canary-5da2cc83dc795436",
+    "bytes": 3359968,
+    "sha256": "b68227b7acdccc7f83f7561011bd6806fa7ff2db7c2ece004fb05fbc6af988a0"
+  },
+  {
+    "role": "helper",
+    "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/codeswitch-runner",
+    "bytes": 3988992,
+    "sha256": "7a6e8b32a81d2cc93bb60a177dbb663c3bd2d17dee15427eb7f121eefd504030"
+  }
+]

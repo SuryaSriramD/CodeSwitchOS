@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-15T19:33:35.049310+00:00",
+  "scope": "Read-only clarification and prospective reversible archive procedure; no process inspection, cache mutation, archive creation or cleanup executed.",
+  "supersedesCurrentTrendInterpretation": {
+    "earlierAssessment": "assessment.json",
+    "meaning": "Earlier two specialist measurements describe a temporary decrease during compilation, not a continuous downward trend or prediction.",
+    "parentProvidedLaterObservation": {
+      "observedUtc": "2026-10-15T19:31:29Z",
+      "availableBytes": 4874240000,
+      "nativeCompilationSeconds": 47.63,
+      "state": "Native compilation completed; native tests running.",
+      "independentlyRecheckedBySpecialist": false
+    },
+    "currentRecommendation": "Keep all cache untouched during live157. Recheck actual free space after157 before any debug app build. Full compiler/link/bundle/staging peak requirement remains UNKNOWN."
+  },
+  "exactCandidate": {
+    "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/msrv-1.88.0",
+    "metadataLastWritesUtc": {
+      "root": "2026-10-08T10:06:01.239157+00:00",
+      "debug": "2026-10-08T10:13:17.915782+00:00",
+      "debug/deps": "2026-10-08T10:14:43.397520+00:00",
+      "debug/examples": "2026-10-08T10:14:41.245768+00:00",
+      "debug/incremental": "2026-10-08T10:14:41.758001+00:00"
+    },
+    "metadataLimit": "Directory mtimes do not prove whole-tree last write or absence of an open process. No full tree inventory or open-owner audit was done.",
+    "selectionRules": [
+      "nativeEnvironment defaults to the canonical checkout hash directory when CARGO_TARGET_DIR is unset; it does not append a compiler-version suffix.",
+      "The current parent-confirmed explicit target is the candidate directory parent, not msrv-1.88.0.",
+      "runnerBuildPlan propagates the selected targetDirectory and appends aarch64-apple-darwin plus debug/release. +1.88.0 changes compiler toolchain, not targetDirectory.",
+      "An explicit CARGO_TARGET_DIR or cargo --target-dir could select this old tree. Therefore current configuration separation is source-backed, but absolute liveness/custody is not certified."
+    ],
+    "measuredSubset": {
+      "regularFiles": 1791,
+      "logicalBytes": 736740122,
+      "summedStBlocksBytes": 740401152,
+      "paths": [
+        "debug/deps",
+        "debug/examples",
+        "aarch64-apple-darwin/debug/deps"
+      ],
+      "completeAtEachListedFlatLeaf": true,
+      "wholeTreeMeasured": false,
+      "reclaimableBytesKnown": false
+    },
+    "otherSmallCandidate": {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/toolchains/node-v24.18.0-darwin-arm64.tar.gz",
+      "logicalBytes": 52087559,
+      "allocatedBytes": 52088832,
+      "note": "Separate extracted runtime remains excluded. This small archive does not establish sufficient build space; no action proposed during157."
+    }
+  },
+  "prospectiveProcedureAfterSeparateLeadDecision": [
+    {
+      "step": 1,
+      "action": "Wait for157 final result/source snapshot and all owned child processes to settle. Confirm no current or queued native command selects the exact old msrv target. Check exact target open ownership read-only; absence must be established, not inferred from mtime. Hold the operation within that quiescent window."
+    },
+    {
+      "step": 2,
+      "action": "Resolve and record exact old-root/parent identity without following a redirected root. Inventory only this old tree, bounded by a selected finite entry/byte limit: relative paths, file kinds, modes, UID/GID, regular-file sizes/SHA256, symlink target text, hardlink groups and applicable xattrs/flags. Never traverse symlink targets. Reject unsupported/special nodes, changed identity, unexpected prior .app bundles/evidence or hardlink ownership that cannot be preserved. Keep all releases, active host/target build trees, toolchains, profile copies and existing evidence excluded."
+    },
+    {
+      "step": 3,
+      "action": "Create a new private uniquely named preservation directory on HD-B1 under an ignored artifact location, with exclusive creation. Check destination capacity. Build one uncompressed metadata-preserving archive of only the old msrv tree using an existing macOS archive tool that records Unix modes, symlink targets and hardlinks without dereferencing links. Use an archive rather than a plain cross-filesystem directory copy when the destination cannot represent Unix metadata. Do not overwrite any existing file or archive."
+    },
+    {
+      "step": 4,
+      "action": "Read every archive entry back without extracting or following links. Match a complete unique path/type manifest, each regular-file byte digest, modes, symlink targets, hardlink relations and any additional promised metadata to the source inventory; reject missing, extra, duplicate or unsafe paths. Hash and flush the complete archive and its manifest. An archive checksum alone is not a source-content verification."
+    },
+    {
+      "step": 5,
+      "action": "Reinventory the exact original tree and recheck quiescence/root identity; require equality with the original manifest. Preserve source-before/source-after/archive-verification plus original-path and restoration instructions outside the cache. If verification, flushing, source stability or supported metadata preservation is uncertain, retain the source and stop."
+    },
+    {
+      "step": 6,
+      "action": "Only after the preceding conditions and a separate concrete lead decision, remove exactly the verified inactive msrv tree through a bounded operation that rechecks original root identity and does not follow links. Never remove the checkout target parent, active debug/aarch64 trees, historical releases, staged apps, profile copy or evidence. Retain the off-volume archive/manifest. Restoration must rebuild the complete original path with archived modes/links before reusing that cache."
+    },
+    {
+      "step": 7,
+      "action": "Measure actual available bytes after removal. Do not equate logical file size, summed st_blocks, tar size or APFS cloned/snapshot data with space recovered. Recheck remaining build/staging headroom; do not promise that this candidate is sufficient."
+    }
+  ],
+  "procedureStatus": "Unexecuted operational proposal. Existing source proves target-selection separation; full ownership inventory, inactivity, archival metadata fidelity and recoverable bytes remain to be verified. No clean-up during live qualification.",
+  "artifactReferences": [
+    {
+      "path": "target/completion157/build-space/assessment.json",
+      "sha256": "a6efc750072d81e7f61140befe6107953dee959b7cd84572b242b103abf9006e"
+    },
+    {
+      "path": "target/completion157/build-space/shallow-cache-inventory.json",
+      "sha256": "26ff8eeb14d253b34218225802133c8a93139878c94b9d71af87151c21837697"
+    },
+    {
+      "path": "target/completion157/build-space/secondary-cache-inventory.json",
+      "sha256": "e636f66e739c2ed66ddfbc6a53b82154e8c3abd62d8719e22041268d06ce7349"
+    },
+    {
+      "path": "target/completion157/build-space/old-msrv-flat-measurements.json",
+      "sha256": "84a29360a836498577ede0f7872517b799161dc2ff8be179653bfda0c53ba8c1"
+    }
+  ]
+}

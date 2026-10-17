@@ -1,4 +1,7 @@
 use super::*;
+use codeswitch_storage::{
+    CommitInventory, InventoryAttribution, InventoryResource, InventoryResourceKind,
+};
 
 pub(crate) fn edge_key(id: Uuid) -> String {
     format!("artifact.dependency.v1.{id}")
@@ -177,7 +180,7 @@ pub(super) fn commit(
     let value = json(record)?;
     let guards = crate::worker_repository_input::unique_guards(guards.to_vec())?;
     store
-        .commit_guarded_with_dispatch(
+        .commit_with_inventory_with_dispatch(
             gate,
             &edge_key(record.edge_id),
             record.command.expected_revision,
@@ -188,7 +191,9 @@ pub(super) fn commit(
                 "artifactDependencyChanged",
                 value.clone(),
             )],
+            &[],
             &guards,
+            &inventory(record),
         )
         .map_err(persist)?;
     #[cfg(test)]
@@ -199,4 +204,48 @@ pub(super) fn commit(
         read_receipt(store, record.edge_id, record.command.command_id)?.ok_or_else(invalid)?;
     saved.duplicate = false;
     Ok(saved)
+}
+
+// Fresh dependency statement only, from the validated scope/source in change_user.
+// Logical references preserve lineage; they are not ownership of the referenced
+// objects, physical BlobRefs, cleanup authority or historical backfill.
+fn inventory(record: &DependencyVersionRecord) -> CommitInventory {
+    let mut attribution = InventoryAttribution::project(
+        record
+            .command
+            .scope
+            .selection
+            .expected_project_id
+            .to_string(),
+    );
+    attribution.resources = [
+        format!(
+            "worker.artifact.journal.v1.{}",
+            record.selection.artifact.artifact_id
+        ),
+        format!(
+            "workspace.managed.repository.v1:{}",
+            record.artifact_source.workspace_id
+        ),
+        format!(
+            "workspace.capture.v1.{}",
+            record.artifact_source.baseline.capture_id
+        ),
+        format!("workspace.preparation.v1.{}", record.artifact_source.job_id),
+    ]
+    .into_iter()
+    .collect::<std::collections::BTreeSet<_>>()
+    .into_iter()
+    .map(|identity| InventoryResource {
+        kind: InventoryResourceKind::ManagedResource,
+        identity,
+        bytes: None,
+    })
+    .collect();
+    CommitInventory {
+        primary: attribution.clone(),
+        command: attribution.clone(),
+        companions: Default::default(),
+        events: vec![attribution],
+    }
 }

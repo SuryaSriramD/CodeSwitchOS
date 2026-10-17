@@ -8,12 +8,124 @@ use std::{
 };
 type Owner<'a> = ExperimentWorkspaceOwner<'a, NativeBackend<FakePlatform>>;
 thread_local! {
+    static DIAGNOSTIC: RefCell<Diagnostic> = RefCell::new(Diagnostic::default());
     static EXPIRED: Cell<bool> = const { Cell::new(false) };
     static ROLLBACK: Cell<u64> = const { Cell::new(0) };
     static BEFORE_SPAWN: RefCell<Option<Box<dyn FnOnce()>>> = const { RefCell::new(None) };
     static BEFORE_ANCHOR: RefCell<Option<Box<dyn FnOnce()>>> = const { RefCell::new(None) };
     static AFTER_MEASUREMENTS: RefCell<Option<Box<dyn FnOnce()>>> = const { RefCell::new(None) };
     static BEFORE_FINISH: RefCell<Option<Box<dyn FnOnce()>>> = const { RefCell::new(None) };
+}
+// Test-only metadata: no command, path, identity, environment or runtime output.
+// Fixed call-site labels and hard caps keep a stalled fixture's report bounded.
+const MAX_DIAGNOSTIC_STAGES: usize = 16;
+const MAX_DIAGNOSTIC_ERRORS: usize = 8;
+#[derive(Debug, Default)]
+struct DiagnosticTiming {
+    calls: u64,
+    total: Duration,
+    max: Duration,
+}
+impl DiagnosticTiming {
+    fn add(&mut self, elapsed: Duration) {
+        self.calls = self.calls.saturating_add(1);
+        self.total = self.total.saturating_add(elapsed);
+        self.max = self.max.max(elapsed);
+    }
+}
+#[derive(Default)]
+struct Diagnostic {
+    timings: Vec<(&'static str, DiagnosticTiming)>,
+    errors: Vec<(&'static str, Option<codeswitch_runner::ClientError>)>,
+    error_count: u64,
+    last_transport_end: Option<Instant>,
+    transport_gap: DiagnosticTiming,
+}
+pub(super) struct DiagnosticSpan {
+    stage: &'static str,
+    started: Instant,
+    transport: bool,
+}
+pub(super) fn diagnostic_span(stage: &'static str, transport: bool) -> DiagnosticSpan {
+    let started = Instant::now();
+    if transport {
+        DIAGNOSTIC.with(|state| {
+            let mut state = state.borrow_mut();
+            if let Some(previous) = state.last_transport_end {
+                state
+                    .transport_gap
+                    .add(started.saturating_duration_since(previous));
+            }
+        });
+    }
+    DiagnosticSpan {
+        stage,
+        started,
+        transport,
+    }
+}
+impl Drop for DiagnosticSpan {
+    fn drop(&mut self) {
+        let ended = Instant::now();
+        let elapsed = ended.saturating_duration_since(self.started);
+        DIAGNOSTIC.with(|state| {
+            let mut state = state.borrow_mut();
+            if let Some((_, timing)) = state
+                .timings
+                .iter_mut()
+                .find(|(stage, _)| *stage == self.stage)
+            {
+                timing.add(elapsed);
+            } else if state.timings.len() < MAX_DIAGNOSTIC_STAGES {
+                let mut timing = DiagnosticTiming::default();
+                timing.add(elapsed);
+                state.timings.push((self.stage, timing));
+            }
+            if self.transport {
+                state.last_transport_end = Some(ended);
+            }
+        });
+    }
+}
+fn diagnostic_error(stage: &'static str, error: Option<codeswitch_runner::ClientError>) {
+    DIAGNOSTIC.with(|state| {
+        let mut state = state.borrow_mut();
+        state.error_count = state.error_count.saturating_add(1);
+        if state.errors.len() < MAX_DIAGNOSTIC_ERRORS {
+            state.errors.push((stage, error));
+        }
+    });
+}
+pub(super) fn diagnostic_client_result<T>(
+    stage: &'static str,
+    result: &std::result::Result<T, codeswitch_runner::ClientError>,
+) {
+    if let Err(error) = result {
+        diagnostic_error(stage, Some(*error));
+    }
+}
+pub(super) fn diagnostic_local_result<T>(stage: &'static str, result: &Result<T>) {
+    if result.is_err() {
+        diagnostic_error(stage, None);
+    }
+}
+pub(super) fn reset_diagnostics() {
+    DIAGNOSTIC.with(|state| *state.borrow_mut() = Diagnostic::default());
+}
+pub(super) fn diagnostics(s: &PositiveControlState) -> String {
+    DIAGNOSTIC.with(|state| {
+        let state = state.borrow();
+        format!(
+            "timings={:?}, transport_gap={:?}, errors={:?}, error_count={}, phase={:?}, failure={:?}, spawn_attempted={}, process_started={}, finished={}, pending={}, cancel_attempted={}, last_sequence={}, stdout_bytes={}, stderr_bytes={}, terminal={:?}, stream={:?}, observed={:?}",
+            state.timings, state.transport_gap, state.errors, state.error_count,
+            s.committed.as_ref().map(|saved| saved.record.phase),
+            s.failure, s.spawn_attempted, s.process_id.is_some(), s.finished, s.pending.is_some(),
+            s.cancel_attempted, s.last_sequence, s.stdout_count, s.stderr_count,
+            s.terminal.as_ref().map(|terminal| (terminal.reason, terminal.exit_code, terminal.signal)),
+            s.terminal.as_ref().and_then(|terminal| terminal.stream.as_ref()).map(|stream| (stream.complete, stream.last_sequence, stream.stdout_bytes, stream.stderr_bytes, stream.input_bytes, stream.input_closed)),
+            s.committed.as_ref().and_then(|saved| saved.record.observation.as_ref()).map(|observation| (observation.complete_received_stream, observation.terminal_mirror_matches, observation.positive_matrix_observed, observation.postrun_seals_observed)),
+        )
+    })
 }
 pub(super) fn budget_override() -> Option<Duration> {
     EXPIRED.get().then_some(Duration::ZERO)
@@ -62,6 +174,7 @@ fn quoted(path: &std::path::Path) -> String {
     format!("'{}'", path.to_str().unwrap().replace('\'', "'\\''"))
 }
 fn fixture(mode: &str) -> Fixture {
+    PositiveControlState::reset_diagnostics_for_tests();
     let f = Fixture::new();
     let real = std::env::var_os("CODESWITCH_RUNNER_TEST_HELPER")
         .map(PathBuf::from)
@@ -169,7 +282,11 @@ fn drive(
     while !state.finished && Instant::now() < until {
         state.advance(owner, config, intent).unwrap();
     }
-    assert!(state.finished, "bounded synthetic control must finish");
+    assert!(
+        state.finished,
+        "bounded synthetic control must finish: {}",
+        diagnostics(state)
+    );
 }
 fn snapshot(f: &Fixture) -> Result<Option<ExperimentPositiveControlHistory>> {
     ExperimentWorkspaceService::new(&f.service.store)
@@ -197,7 +314,12 @@ fn fixed_real_runner_control_has_exact_full_native_stream_and_no_input_or_author
     drive(&mut state, &owner, &config, &intent);
     assert_eq!(launch_count(&f), 1);
     let record = &state.record().unwrap().record;
-    assert_eq!(record.phase, ExperimentPositiveControlPhase::Observed);
+    assert_eq!(
+        record.phase,
+        ExperimentPositiveControlPhase::Observed,
+        "{}",
+        diagnostics(&state)
+    );
     let o = record.observation.as_ref().unwrap();
     assert!(
         o.complete_received_stream && o.terminal_mirror_matches && o.helper_eof_and_exit_validated
@@ -841,16 +963,11 @@ fn actual_positive_claim_inventory_and_stopped_history_keep_original_source_and_
             .projection,
         value(&stopped.record).unwrap()
     );
-    let inventory = f
-        .service
-        .store
-        .project_deletion_inventory(&Uuid::new_v4().to_string())
-        .unwrap();
-    let resource = inventory
-        .resources
-        .iter()
-        .find(|r| r.resource.identity == execution_intent::key(id))
-        .unwrap();
+    let resources = crate::experiment_workspace::tests::application_resources(
+        &f.service.store,
+        &[execution_intent::key(id)],
+    );
+    let resource = &resources[0];
     assert_eq!(
         resource.resource.kind,
         InventoryResourceKind::ManagedResource

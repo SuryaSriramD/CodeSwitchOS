@@ -1,0 +1,21 @@
+{
+  "complete": true,
+  "outcome": {
+    "name": "supervisor_instructions::tests::large_decided_backlog_advances_in_bounded_bookkeeping_without_model_decisions",
+    "status": "ok",
+    "startLine": 28,
+    "statusLine": 28
+  },
+  "summary": {
+    "line": 30,
+    "status": "ok",
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "measured": 0,
+    "filtered": 2468,
+    "duration": "16.99s"
+  },
+  "diagnostics": [],
+  "rawLogUnmodified": true
+}

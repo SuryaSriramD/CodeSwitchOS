@@ -1,0 +1,23 @@
+{
+  "name": "format",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "fmt",
+    "--all",
+    "--",
+    "--check"
+  ],
+  "startedAt": "2026-10-16T11:22:32.859Z",
+  "finishedAt": "2026-10-16T11:23:25.684Z",
+  "durationMs": 52824,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logBytes": 175,
+  "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+  "sourceVerification": "Source captured before first command and after last; root must preserve the sole native lane and no concurrent source writes."
+}

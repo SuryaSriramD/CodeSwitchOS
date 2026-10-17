@@ -1,0 +1,20 @@
+{
+  "base": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+  "reconstructedFromLostScratch": true,
+  "patchSha256": "5c7749bc6fc481255b0fcd164beab4bc73885c8a6e2478c35a6c2ce60fe26cd9",
+  "rustfmt": "pass",
+  "cargo": "not-run",
+  "tests": "not-run",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_simulation_command_tests.rs",
+      "baseSha256": "04e7913487fc05cb2b9abe5b2cf0b59e8eb6973df76c7b9a6e693303596c532a",
+      "sourceSha256": "0673f4fb84b1bc8e1b837e344e61d136be40015e1e474f3a783c9139635070e5"
+    },
+    {
+      "path": "crates/orchestrator/src/simulation_commands_tests.rs",
+      "baseSha256": "51c6079b2c0d1200ca888f3f77b32cadff69f2ca9438c2a4c4abb39a9b194272",
+      "sourceSha256": "05dfb185fd3f6c6056d6e4fcc2b508b5bebcbbbcecdae064916cee74f4665e39"
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-15T14:38:01.842716+00:00",
+  "scope": "Step1 BASE-03 source-only review of fixture-derived finite current-census allowance; no implementation",
+  "status": "conditional approach sound with exact native completion and unchanged timing gates",
+  "observedEvidence": {
+    "source": "docs/verification/product-completion-20261008/integrated-native-attempt146/integration-admission-repairs.log",
+    "state": "Native146 still running when read; not final run acceptance",
+    "examples": [
+      "desktop navigation and later genuine scope stopped at1000 advances:52 originals+948 physical, complete=false,interrupted=false",
+      "Other observed cases stop at51 originals+949 physical,complete=false,interrupted=false",
+      "Actual pipe case reaches final admission snapshot at tool_approvals.rs1315, after original response/outbox/effect checks; snapshot returns RequestClaimArchiveUnavailable wrapper after independent scope revoke."
+    ]
+  },
+  "exactFormula": {
+    "N": "Number of protected HEAD original-command rows for the unchanged, valid dense FreshStore source cut. Native census independently authenticates the sequence; raw count alone does not prove density/currentness.",
+    "P": "Sum of COUNT(*) over commands,data_inventory_commits,data_inventory_records,projections,events,outbox,event_search,data_inventory_references in the same read-only fixture transaction.",
+    "allowance": "checked_add(N,P).checked_add(1), with fallible conversion to loop type.",
+    "reason": [
+      "Scan::advance reads one protected original with read_page(limit1), advances cursor and returns; this accounts forN calls.",
+      "After originals, each call authenticates one surviving physical row and returns; this accounts forP calls. All exhausted/empty tables are skipped in the same while loop, so no separate per-table page is needed.",
+      "After the final physical row, table still refers to its table and complete remains false. One more advance exhausts remaining table cursors, then enclosing Store advance checks selected candidate equality, terminal budget and source stamp and marks completion. Thus the extra1 is necessary; +8 is not.",
+      "A ready native inspection may already be complete and take0 calls. A valid cold owner starts counters at0. The formula is an upper allowance for these new owners, not a token or serialized cursor."
+    ]
+  },
+  "minimalImplementationContract": [
+    "Add explicit test-fixture variants accepting the known projects.db path and existing fixture key. Keep current warm_provider/warm_store defaults and unrelated callers at1000.",
+    "Read only the nine counts using SQLITE_OPEN_READ_ONLY and the existing static-key formatting in one deferred read transaction; use fixed table names, checked nonnegative sums and overflow rejection. Do not print keys or raw payloads. The query only establishes finite work allowance.",
+    "Bind the helper to the caller known exact disposable fixture path/key, never infer a production Store path or accept a count as currentness proof. Avoid a public production Store API or generic currentness bypass.",
+    "Freeze allowance once per exact prepared inspection from that unchanged fixture. Keep the actual owner, exact Store/session/guard and native advance calls; stop on any error/interrupted state, source drift or exhaustion. Never allocate a replacement owner, silently refresh allowance, skip damaged rows or treat the raw count as completion.",
+    "The read-only count transaction must end before performing native advances. Any mutation between count/prepare/advance stays subject to actual original owner stamps; undercount can only fail the helper, not justify retrying or fabricated completion.",
+    "Require actual final progress.complete and !progress.interrupted after the last permitted call. Preserve bounded per-page budgets and all native/approval/runtime/test deadlines; a larger actual fixture may still fail its existing runtime predicate.",
+    "Apply to affected tool_approvals fixture helpers inspect_positive_scope_context and inspect_after_independent_fixture_write, covering their new-Store provider/Admission census loops. The explicit Store warm at qualified_exact_effect_without_real_user_scope also requires the same fixture-derived variant. Do not globally replace every1000 loop.",
+    "For actual_pipe final admission snapshot, independently revoked ApproveOnce invalidates the original Store proof. After all existing Written/native-resolved/invalidated/one-reply/effect/context-delivery assertions, verify the stale proof and genuinely inspect the original Store before final attempts.len assertion. Deny has no corresponding independent revoke; avoid asserting it is stale. Keep all earlier live behavior and failure boundaries unchanged."
+  ],
+  "requiredTestsOrChecks": [
+    "A known healthy disposable fixture above1000 actual pages must complete through real inspection, with an observed finite allowance and final native complete&&!interrupted.",
+    "For the same valid cold fixture, allowance-1 must leave inspection incomplete (whereP>0); the final extra advance must perform actual completion, rather than merely matching counters.",
+    "An actual source write during/after preparation must still interrupt/refuse the same owner. Damaged witnesses and missing inventory must continue to fail; count coverage never exempts them.",
+    "Run the existing affected admission cases with identical duration expressions/approval scope and original outcome assertions. A completed census alone is not evidence that a live approval survived its unchanged deadline."
+  ],
+  "limits": [
+    "No root source edits, Cargo, runtime tests, database opening or implementation by this reviewer.",
+    "The measured1000 exhaustion demonstrates that the constant is too small for these expanded fixtures; it does not establish that the next page succeeds or that data integrity is sound.",
+    "This is a test-fixture work allowance only, not a production scalability improvement, authenticated precomputed census or a closure of data lifecycle acceptance."
+  ],
+  "sources": [
+    {
+      "path": "crates/storage/src/execution_receipts_namespace_census.rs",
+      "sha256": "fec1e696788609dd4988380c82d980cd301fa35c8cff82c9a8c6d606e76cd0a4"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_census_range.rs",
+      "sha256": "3f9a3fe64df08f28ae157b6b1bd42543d2278c7c960fee01804c374eadaf9355"
+    },
+    {
+      "path": "crates/storage/src/namespace_current.rs",
+      "sha256": "d09f593c19bb8c2128aab437f527b2b91625165aef08d492b06de09232b12044"
+    },
+    {
+      "path": "crates/orchestrator/src/connections_current.rs",
+      "sha256": "fb79e76c17f4a03b0f9d43fd5ff5390b56d2b9873c04a988fe9a708ff36db93b"
+    },
+    {
+      "path": "crates/orchestrator/tests/support/provider_current.rs",
+      "sha256": "ed651ee418382381fb0720469450439612153ee05777959d106c571cba2a3167"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/tool_approvals.rs",
+      "sha256": "3aa26ba6fb7ecfc1cb63b3840d26a8d6fb20dedb38a7539a509c189d94caa76a"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission.rs",
+      "sha256": "01b4f1e2cc53bf72aa5620ab172da75c25653ed6c11f999c73f0ec33358f0c23"
+    }
+  ],
+  "parentAction": "Preserve original failures, record approach in Progress.md, and review the exact future patch before running focused tests."
+}

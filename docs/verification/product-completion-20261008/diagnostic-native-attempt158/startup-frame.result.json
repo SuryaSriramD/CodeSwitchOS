@@ -1,0 +1,44 @@
+{
+  "id": "startup-frame",
+  "name": "ordinary_history::append::send_origin::startup::tests::output_tests::native_frame_source_freezes_exact_input_and_rejects_crossed_original_receipts_without_release",
+  "externalCeilingMs": 600000,
+  "startedAt": "2026-10-16T07:56:06.370Z",
+  "finishedAt": "2026-10-16T07:57:17.334Z",
+  "exitCode": 0,
+  "signal": null,
+  "directChildClosed": true,
+  "pid": 11064,
+  "timedOut": false,
+  "parentInterrupted": false,
+  "spawnError": null,
+  "childEvidenceError": null,
+  "signalAttempts": [],
+  "durationMs": 15911,
+  "processGroup": {
+    "state": "absent"
+  },
+  "status": "passed",
+  "completeExact": true,
+  "summaries": [
+    {
+      "result": "ok",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0
+    }
+  ],
+  "primarySummary": {
+    "result": "ok",
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0
+  },
+  "zeroTestSummaries": 0,
+  "exactNamedCaseSeen": true,
+  "logSha256": "ebbdbb9cb9fd240408f7b75b24d2dad91efc51c2ead2c087475df6e7a0322187",
+  "logBytes": 3257,
+  "logFinal": false,
+  "logDigestMeaning": "Observed bytes at direct-child return; separately grouped child/descriptor settlement is lead-owned.",
+  "descendantsSettled": "not-established-by-this-runner",
+  "furtherCase": "No automatic continuation; root must verify prior owned-child settlement before invoking another case."
+}

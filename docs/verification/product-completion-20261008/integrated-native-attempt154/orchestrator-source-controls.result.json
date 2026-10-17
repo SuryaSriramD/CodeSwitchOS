@@ -1,0 +1,64 @@
+{
+  "name": "orchestrator-source-controls",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "experiment_workspace::native::positive_control::tests::fixed_real_runner_control_has_exact_full_native_stream_and_no_input_or_authority_changes",
+    "experiment_workspace::native::positive_control::tests::post_read_stop_and_file_substitution_are_rechecked_before_spawn",
+    "experiment_workspace::native::positive_control::tests::deadline_uses_original_sticky_token_and_cannot_be_reset_by_claim_ack_retry",
+    "experiment_workspace::native::restricted_canary::tests::original_owner_fixed_sequence_has_actual_pipe_receipts_eof_and_outer_terminal_only",
+    "experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof",
+    "experiment_workspace::native::restricted_canary::tests::live_source_",
+    "experiment_workspace::native::restricted_canary::tests::expired_original_stage_budget_never_spawns_or_rearms"
+  ],
+  "startedAt": "2026-10-15T17:00:27.135Z",
+  "finishedAt": "2026-10-15T17:01:46.948Z",
+  "durationMs": 79812,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "7ee765e16bb5dd7581a4b62eb1ae89134ff8e0528734087ac94dafe295109af3",
+  "filterCoverage": [
+    {
+      "filter": "experiment_workspace::native::positive_control::tests::fixed_real_runner_control_has_exact_full_native_stream_and_no_input_or_authority_changes",
+      "selected": 1
+    },
+    {
+      "filter": "experiment_workspace::native::positive_control::tests::post_read_stop_and_file_substitution_are_rechecked_before_spawn",
+      "selected": 1
+    },
+    {
+      "filter": "experiment_workspace::native::positive_control::tests::deadline_uses_original_sticky_token_and_cannot_be_reset_by_claim_ack_retry",
+      "selected": 1
+    },
+    {
+      "filter": "experiment_workspace::native::restricted_canary::tests::original_owner_fixed_sequence_has_actual_pipe_receipts_eof_and_outer_terminal_only",
+      "selected": 1
+    },
+    {
+      "filter": "experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof",
+      "selected": 1
+    },
+    {
+      "filter": "experiment_workspace::native::restricted_canary::tests::live_source_",
+      "selected": 3
+    },
+    {
+      "filter": "experiment_workspace::native::restricted_canary::tests::expired_original_stage_budget_never_spawns_or_rearms",
+      "selected": 1
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

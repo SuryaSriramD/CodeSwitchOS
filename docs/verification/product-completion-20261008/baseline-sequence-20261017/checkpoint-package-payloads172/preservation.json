@@ -1,0 +1,423 @@
+{
+  "createdAt": "2026-10-17T08:25:43.011544+00:00",
+  "scope": "Exact bounded historical package and raw endpoint payload preservation; no execution or integration",
+  "inspection": {
+    "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint-preservation172/inspection-v1.json",
+    "sha256": "7df4fe3c506cee32f4d47c8ed37c92a77871b8dcd37da1aa4aea404f16cec942"
+  },
+  "groups": {
+    "initialization171-v1": [
+      "target/completion171/initialization-diagnostics/initialization-diagnostics-v1.patch",
+      "target/completion171/initialization-diagnostics/manifest-v1.json",
+      "target/completion171/initialization-diagnostics/native_worker.rs",
+      "target/completion171/initialization-diagnostics/source-v1/native_worker.rs"
+    ],
+    "initialization171-v2": [
+      "target/completion171/initialization-diagnostics/initialization-diagnostics-v2.patch",
+      "target/completion171/initialization-diagnostics/manifest-v2.json",
+      "target/completion171/initialization-diagnostics/native_worker.rs",
+      "target/completion171/initialization-diagnostics/source-v2/native_worker.rs"
+    ],
+    "profile170-v2": [
+      "target/completion170/profile-diagnostics/admission.rs",
+      "target/completion170/profile-diagnostics/manifest-v2.json",
+      "target/completion170/profile-diagnostics/profile-diagnostics-v2.patch",
+      "target/completion170/profile-diagnostics/source-v2/admission.rs",
+      "target/completion170/profile-diagnostics/source-v2/supervisor_instructions_tests.rs",
+      "target/completion170/profile-diagnostics/supervisor_instructions_tests.rs"
+    ],
+    "ACK-reference160": [
+      "target/completion160/ack-reference-repair/base/crates/orchestrator/tests/workspace_observation/inventory.rs",
+      "target/completion160/ack-reference-repair/manifest.json",
+      "target/completion160/ack-reference-repair/repair.patch",
+      "target/completion160/ack-reference-repair/source/crates/orchestrator/tests/workspace_observation/inventory.rs"
+    ],
+    "capacity-v5": [
+      "target/completion160/capacity-recovery/base-v5/crates/orchestrator/src/projects.rs",
+      "target/completion160/capacity-recovery/base-v5/crates/orchestrator/src/projects_selection.rs",
+      "target/completion160/capacity-recovery/base-v5/crates/orchestrator/src/projects_tests.rs",
+      "target/completion160/capacity-recovery/base-v5/crates/storage/src/execution_receipts_desktop_project.rs",
+      "target/completion160/capacity-recovery/base-v5/crates/storage/src/execution_receipts_desktop_selection.rs",
+      "target/completion160/capacity-recovery/base-v5/crates/storage/src/inventory.rs",
+      "target/completion160/capacity-recovery/base-v5/crates/storage/src/namespace_initialization.rs",
+      "target/completion160/capacity-recovery/diagnostic-v5-manifest.json",
+      "target/completion160/capacity-recovery/diagnostic-v5.patch",
+      "target/completion160/capacity-recovery/source-v5/crates/orchestrator/src/projects.rs",
+      "target/completion160/capacity-recovery/source-v5/crates/orchestrator/src/projects_selection.rs",
+      "target/completion160/capacity-recovery/source-v5/crates/orchestrator/src/projects_tests.rs",
+      "target/completion160/capacity-recovery/source-v5/crates/storage/src/execution_receipts_desktop_project.rs",
+      "target/completion160/capacity-recovery/source-v5/crates/storage/src/execution_receipts_desktop_selection.rs",
+      "target/completion160/capacity-recovery/source-v5/crates/storage/src/inventory.rs",
+      "target/completion160/capacity-recovery/source-v5/crates/storage/src/namespace_initialization.rs"
+    ],
+    "native161-disabled-preparation": [
+      "target/completion161/configuration.json",
+      "target/completion161/lead-launch-example.json",
+      "target/completion161/manifest.json",
+      "target/completion161/native161.mjs",
+      "target/completion161/preparation-review.json",
+      "target/completion161/source-scope-inspection.json"
+    ],
+    "endpoint157-raw-evidence": [
+      "target/completion157/endpoint-compiler-inspection/inspection.json",
+      "target/completion157/endpoint-compiler-inspection/libsandbox-cstring.stdout.txt",
+      "target/completion157/endpoint-native-parser/disassembly-command.json",
+      "target/completion157/endpoint-native-parser/disassembly.stderr.txt",
+      "target/completion157/endpoint-native-parser/disassembly.stdout.txt",
+      "target/completion157/endpoint-native-parser/function-starts-review.json",
+      "target/completion157/endpoint-native-parser/function-starts.stdout.txt",
+      "target/completion157/endpoint-native-parser/network-filter-routine.txt"
+    ]
+  },
+  "files": [
+    {
+      "originalPath": "target/completion157/endpoint-compiler-inspection/inspection.json",
+      "archiveMember": "target/completion157/endpoint-compiler-inspection/inspection.json",
+      "bytes": 11533,
+      "mode": 448,
+      "sha256": "4bae4879de1b9e10aa132d3acec6c3730e9b931923ba6155e3f5ab9dd399c3a1"
+    },
+    {
+      "originalPath": "target/completion157/endpoint-compiler-inspection/libsandbox-cstring.stdout.txt",
+      "archiveMember": "target/completion157/endpoint-compiler-inspection/libsandbox-cstring.stdout.txt",
+      "bytes": 202580,
+      "mode": 448,
+      "sha256": "e708b02e01bab6009a70ce97fe519e3f9d5e3f5b9f5313e1a8cc0315e0e53577"
+    },
+    {
+      "originalPath": "target/completion157/endpoint-native-parser/disassembly-command.json",
+      "archiveMember": "target/completion157/endpoint-native-parser/disassembly-command.json",
+      "bytes": 771,
+      "mode": 448,
+      "sha256": "d59ae547a4dd156fb9f830afa05dfc316e2934a1665a1abac3ea4b11c81dd141"
+    },
+    {
+      "originalPath": "target/completion157/endpoint-native-parser/disassembly.stderr.txt",
+      "archiveMember": "target/completion157/endpoint-native-parser/disassembly.stderr.txt",
+      "bytes": 0,
+      "mode": 448,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "originalPath": "target/completion157/endpoint-native-parser/disassembly.stdout.txt",
+      "archiveMember": "target/completion157/endpoint-native-parser/disassembly.stdout.txt",
+      "bytes": 2391275,
+      "mode": 448,
+      "sha256": "323ee9d1f6bfbd28b632aef9439a3c248aa710c806f0baaf5cb87f0956595a00"
+    },
+    {
+      "originalPath": "target/completion157/endpoint-native-parser/function-starts-review.json",
+      "archiveMember": "target/completion157/endpoint-native-parser/function-starts-review.json",
+      "bytes": 5449,
+      "mode": 448,
+      "sha256": "56768395b072dd84418fbaaabb4f6ff10e4b2aa01c3e8c8672aae3061249f008"
+    },
+    {
+      "originalPath": "target/completion157/endpoint-native-parser/function-starts.stdout.txt",
+      "archiveMember": "target/completion157/endpoint-native-parser/function-starts.stdout.txt",
+      "bytes": 34813,
+      "mode": 448,
+      "sha256": "a8ef3d539b927e97abbb33ed168a07d9541c0de544a98e39ebe0d0d82b6626fa"
+    },
+    {
+      "originalPath": "target/completion157/endpoint-native-parser/network-filter-routine.txt",
+      "archiveMember": "target/completion157/endpoint-native-parser/network-filter-routine.txt",
+      "bytes": 13511,
+      "mode": 448,
+      "sha256": "a8638e374f0b82b937a816182868c9c69f247f68d6c32584710b13590c950f97"
+    },
+    {
+      "originalPath": "target/completion160/ack-reference-repair/base/crates/orchestrator/tests/workspace_observation/inventory.rs",
+      "archiveMember": "target/completion160/ack-reference-repair/base/crates/orchestrator/tests/workspace_observation/inventory.rs",
+      "bytes": 29468,
+      "mode": 448,
+      "sha256": "46d2855a86b90fbb02a2c17a2fae5568a7a976a4a45d7df40c53e3e36b1b19fd"
+    },
+    {
+      "originalPath": "target/completion160/ack-reference-repair/manifest.json",
+      "archiveMember": "target/completion160/ack-reference-repair/manifest.json",
+      "bytes": 3005,
+      "mode": 448,
+      "sha256": "d4474a2e82bc83182548aa01a69bad6448b5908c23425d6a908197abb664fa5d"
+    },
+    {
+      "originalPath": "target/completion160/ack-reference-repair/repair.patch",
+      "archiveMember": "target/completion160/ack-reference-repair/repair.patch",
+      "bytes": 9712,
+      "mode": 448,
+      "sha256": "83d21164984f4b93255af4033f2ac456bd165ba847f4102d2d61b2c75ea9d64a"
+    },
+    {
+      "originalPath": "target/completion160/ack-reference-repair/source/crates/orchestrator/tests/workspace_observation/inventory.rs",
+      "archiveMember": "target/completion160/ack-reference-repair/source/crates/orchestrator/tests/workspace_observation/inventory.rs",
+      "bytes": 36925,
+      "mode": 448,
+      "sha256": "062b35dc9d2d48bfc48cfbad1edd27eb2061a24ac64b450fff9e77f12236d86a"
+    },
+    {
+      "originalPath": "target/completion160/capacity-recovery/base-v5/crates/orchestrator/src/projects.rs",
+      "archiveMember": "target/completion160/capacity-recovery/base-v5/crates/orchestrator/src/projects.rs",
+      "bytes": 29633,
+      "mode": 448,
+      "sha256": "207bc099487ea475e759864a7dc487517a049a0d5e3627ba0ac99dd55574414a"
+    },
+    {
+      "originalPath": "target/completion160/capacity-recovery/base-v5/crates/orchestrator/src/projects_selection.rs",
+      "archiveMember": "target/completion160/capacity-recovery/base-v5/crates/orchestrator/src/projects_selection.rs",
+      "bytes": 26182,
+      "mode": 448,
+      "sha256": "9a060e5209af014c8883323eca16690730dcc93df578a6691b8b846f2b4cba78"
+    },
+    {
+      "originalPath": "target/completion160/capacity-recovery/base-v5/crates/orchestrator/src/projects_tests.rs",
+      "archiveMember": "target/completion160/capacity-recovery/base-v5/crates/orchestrator/src/projects_tests.rs",
+      "bytes": 29351,
+      "mode": 448,
+      "sha256": "c2d8e2b361a8dd371493309647ec1bfe1e354e9b277ba5012b30bcf48d95a76d"
+    },
+    {
+      "originalPath": "target/completion160/capacity-recovery/base-v5/crates/storage/src/execution_receipts_desktop_project.rs",
+      "archiveMember": "target/completion160/capacity-recovery/base-v5/crates/storage/src/execution_receipts_desktop_project.rs",
+      "bytes": 24722,
+      "mode": 448,
+      "sha256": "0deed00d0824f735f13616b4b00ced6109ce9df1b87c5777e8abddc9aabb7c4d"
+    },
+    {
+      "originalPath": "target/completion160/capacity-recovery/base-v5/crates/storage/src/execution_receipts_desktop_selection.rs",
+      "archiveMember": "target/completion160/capacity-recovery/base-v5/crates/storage/src/execution_receipts_desktop_selection.rs",
+      "bytes": 23248,
+      "mode": 448,
+      "sha256": "b57c966f27bf1b974a5047a7493d89705ebbce9691ac99f097e34a625cef9429"
+    },
+    {
+      "originalPath": "target/completion160/capacity-recovery/base-v5/crates/storage/src/inventory.rs",
+      "archiveMember": "target/completion160/capacity-recovery/base-v5/crates/storage/src/inventory.rs",
+      "bytes": 50101,
+      "mode": 448,
+      "sha256": "5abab2feac24377dc310eb71fc99faa9b0ddba5295d45a0a3c3a75366e6dc3c1"
+    },
+    {
+      "originalPath": "target/completion160/capacity-recovery/base-v5/crates/storage/src/namespace_initialization.rs",
+      "archiveMember": "target/completion160/capacity-recovery/base-v5/crates/storage/src/namespace_initialization.rs",
+      "bytes": 37021,
+      "mode": 448,
+      "sha256": "e598c118a0ff3ed6cb8c5be6faaa6e209dde2a29fef41900996925898ac4910b"
+    },
+    {
+      "originalPath": "target/completion160/capacity-recovery/diagnostic-v5-manifest.json",
+      "archiveMember": "target/completion160/capacity-recovery/diagnostic-v5-manifest.json",
+      "bytes": 10368,
+      "mode": 448,
+      "sha256": "1350301968922c8f8b71430a83e0e66d5e7935dacd67cc9dcf19bbfd0082c530"
+    },
+    {
+      "originalPath": "target/completion160/capacity-recovery/diagnostic-v5.patch",
+      "archiveMember": "target/completion160/capacity-recovery/diagnostic-v5.patch",
+      "bytes": 14681,
+      "mode": 448,
+      "sha256": "b4ed48721b84f8c1d8b2a7ded5ddb78d970876ab767a33592bc9cdfc7cfb77f8"
+    },
+    {
+      "originalPath": "target/completion160/capacity-recovery/source-v5/crates/orchestrator/src/projects.rs",
+      "archiveMember": "target/completion160/capacity-recovery/source-v5/crates/orchestrator/src/projects.rs",
+      "bytes": 32581,
+      "mode": 448,
+      "sha256": "03eadfb439f9e9ac82bcd20f30fd018dc5f3473de356df688ff732de6e96a84b"
+    },
+    {
+      "originalPath": "target/completion160/capacity-recovery/source-v5/crates/orchestrator/src/projects_selection.rs",
+      "archiveMember": "target/completion160/capacity-recovery/source-v5/crates/orchestrator/src/projects_selection.rs",
+      "bytes": 28035,
+      "mode": 448,
+      "sha256": "26de97003aa212f9bab641c72664bc3bd7d107f2ca5c9febc47cd2c487ba70d5"
+    },
+    {
+      "originalPath": "target/completion160/capacity-recovery/source-v5/crates/orchestrator/src/projects_tests.rs",
+      "archiveMember": "target/completion160/capacity-recovery/source-v5/crates/orchestrator/src/projects_tests.rs",
+      "bytes": 29606,
+      "mode": 448,
+      "sha256": "45a78a5bcaed32679326f5984220b1e03b98766bbd2ec11455f2055d125299d5"
+    },
+    {
+      "originalPath": "target/completion160/capacity-recovery/source-v5/crates/storage/src/execution_receipts_desktop_project.rs",
+      "archiveMember": "target/completion160/capacity-recovery/source-v5/crates/storage/src/execution_receipts_desktop_project.rs",
+      "bytes": 25120,
+      "mode": 448,
+      "sha256": "c50e7036e86948ac8b347a13f880dd29585f17636a475799e4a3730ce3642aee"
+    },
+    {
+      "originalPath": "target/completion160/capacity-recovery/source-v5/crates/storage/src/execution_receipts_desktop_selection.rs",
+      "archiveMember": "target/completion160/capacity-recovery/source-v5/crates/storage/src/execution_receipts_desktop_selection.rs",
+      "bytes": 23615,
+      "mode": 448,
+      "sha256": "878f4f0a2230a945b61b2a5df63de293a3c77e027920900fc93b40875626f2c2"
+    },
+    {
+      "originalPath": "target/completion160/capacity-recovery/source-v5/crates/storage/src/inventory.rs",
+      "archiveMember": "target/completion160/capacity-recovery/source-v5/crates/storage/src/inventory.rs",
+      "bytes": 50505,
+      "mode": 448,
+      "sha256": "701a5f32f615d731bafcfc9193d6699417793c7139c484a1238e7940224654cd"
+    },
+    {
+      "originalPath": "target/completion160/capacity-recovery/source-v5/crates/storage/src/namespace_initialization.rs",
+      "archiveMember": "target/completion160/capacity-recovery/source-v5/crates/storage/src/namespace_initialization.rs",
+      "bytes": 37416,
+      "mode": 448,
+      "sha256": "0cf35b328c4fcb58cea6ab3b2de75d855e61e554c488f301dbb67417e02ed49a"
+    },
+    {
+      "originalPath": "target/completion161/configuration.json",
+      "archiveMember": "target/completion161/configuration.json",
+      "bytes": 9708,
+      "mode": 448,
+      "sha256": "6bfd6114b5b7c0efaace8df5582c2237ceadfd087a656eaeecc0c16b48592c11"
+    },
+    {
+      "originalPath": "target/completion161/lead-launch-example.json",
+      "archiveMember": "target/completion161/lead-launch-example.json",
+      "bytes": 407,
+      "mode": 448,
+      "sha256": "f933469526cc1adc572333ba46ec8d21941220cd5200766ac541c312349035eb"
+    },
+    {
+      "originalPath": "target/completion161/manifest.json",
+      "archiveMember": "target/completion161/manifest.json",
+      "bytes": 864,
+      "mode": 448,
+      "sha256": "799cb6a8239d486effba3b152b01c495b88f6ca91382ea6792b6d26fd6fdd924"
+    },
+    {
+      "originalPath": "target/completion161/native161.mjs",
+      "archiveMember": "target/completion161/native161.mjs",
+      "bytes": 26041,
+      "mode": 448,
+      "sha256": "89cbf60a63c0e08afc92c0d11f751ec06de73f651424d59043b962df6cdf05b5"
+    },
+    {
+      "originalPath": "target/completion161/preparation-review.json",
+      "archiveMember": "target/completion161/preparation-review.json",
+      "bytes": 6031,
+      "mode": 448,
+      "sha256": "b8ae6c53f2ad13ea9b535037e82207f8aa64b76e3a6d39d7172825f7f3ba9271"
+    },
+    {
+      "originalPath": "target/completion161/source-scope-inspection.json",
+      "archiveMember": "target/completion161/source-scope-inspection.json",
+      "bytes": 11831,
+      "mode": 448,
+      "sha256": "6c7f4dd458e68dd26af543f3e980b48ec12a9ec0ea7e114128a8a8ac37affd4b"
+    },
+    {
+      "originalPath": "target/completion170/profile-diagnostics/admission.rs",
+      "archiveMember": "target/completion170/profile-diagnostics/admission.rs",
+      "bytes": 92204,
+      "mode": 448,
+      "sha256": "16c2ef02572d0c5678618e966d7a7b9fc7f59dfee7ce3627eb98b34ec713d09c"
+    },
+    {
+      "originalPath": "target/completion170/profile-diagnostics/manifest-v2.json",
+      "archiveMember": "target/completion170/profile-diagnostics/manifest-v2.json",
+      "bytes": 2070,
+      "mode": 448,
+      "sha256": "d652187bdf0c3421ac5184c3fdc573d0d52c825703ea20e7eceacf3d29dfa8a4"
+    },
+    {
+      "originalPath": "target/completion170/profile-diagnostics/profile-diagnostics-v2.patch",
+      "archiveMember": "target/completion170/profile-diagnostics/profile-diagnostics-v2.patch",
+      "bytes": 7593,
+      "mode": 448,
+      "sha256": "dbef6d687339b9eb2058708e07ebcc4e815720c0c9d631adff730801aff68c9e"
+    },
+    {
+      "originalPath": "target/completion170/profile-diagnostics/source-v2/admission.rs",
+      "archiveMember": "target/completion170/profile-diagnostics/source-v2/admission.rs",
+      "bytes": 94991,
+      "mode": 448,
+      "sha256": "cdb570e011c2e1222ba577abced76c776e8b0797335ca167d68bd18e43e8c674"
+    },
+    {
+      "originalPath": "target/completion170/profile-diagnostics/source-v2/supervisor_instructions_tests.rs",
+      "archiveMember": "target/completion170/profile-diagnostics/source-v2/supervisor_instructions_tests.rs",
+      "bytes": 69409,
+      "mode": 448,
+      "sha256": "201ffdbb03924dfca9b97d84e36d42d9044c9bbeafbdc8a6b7ec942659ab6ddf"
+    },
+    {
+      "originalPath": "target/completion170/profile-diagnostics/supervisor_instructions_tests.rs",
+      "archiveMember": "target/completion170/profile-diagnostics/supervisor_instructions_tests.rs",
+      "bytes": 68227,
+      "mode": 448,
+      "sha256": "f8d68d507626e218177ae92023470ee4062bc48486e8cca330c0b150041dac3c"
+    },
+    {
+      "originalPath": "target/completion171/initialization-diagnostics/initialization-diagnostics-v1.patch",
+      "archiveMember": "target/completion171/initialization-diagnostics/initialization-diagnostics-v1.patch",
+      "bytes": 10401,
+      "mode": 448,
+      "sha256": "6da5012d77f72c1b7b98e853d6973a3332f5c99a12de0e51a4548c700b098f0c"
+    },
+    {
+      "originalPath": "target/completion171/initialization-diagnostics/initialization-diagnostics-v2.patch",
+      "archiveMember": "target/completion171/initialization-diagnostics/initialization-diagnostics-v2.patch",
+      "bytes": 10388,
+      "mode": 448,
+      "sha256": "16c17e1119b729f075974012d1f995c9426f70edbc21acb4bf6d9a6ff0e5461c"
+    },
+    {
+      "originalPath": "target/completion171/initialization-diagnostics/manifest-v1.json",
+      "archiveMember": "target/completion171/initialization-diagnostics/manifest-v1.json",
+      "bytes": 1815,
+      "mode": 448,
+      "sha256": "4c465d1fb1c78701189e13642f7b2251b84a992bde2ba552fa933f1db458e817"
+    },
+    {
+      "originalPath": "target/completion171/initialization-diagnostics/manifest-v2.json",
+      "archiveMember": "target/completion171/initialization-diagnostics/manifest-v2.json",
+      "bytes": 2720,
+      "mode": 448,
+      "sha256": "649ff294fc8b54ff37773e7048e0244b7f51f185afebc830ff858496e0ff9139"
+    },
+    {
+      "originalPath": "target/completion171/initialization-diagnostics/native_worker.rs",
+      "archiveMember": "target/completion171/initialization-diagnostics/native_worker.rs",
+      "bytes": 34208,
+      "mode": 448,
+      "sha256": "27f23b1df3b6eafb46ecd1da031723b606b06e7d7c89a71a5a98420ea160ca82"
+    },
+    {
+      "originalPath": "target/completion171/initialization-diagnostics/source-v1/native_worker.rs",
+      "archiveMember": "target/completion171/initialization-diagnostics/source-v1/native_worker.rs",
+      "bytes": 40680,
+      "mode": 448,
+      "sha256": "d49b120e2c6d96452bd5389bb828ea73e9cfb8e1cb6abf422a1fd4cc6dacdeb6"
+    },
+    {
+      "originalPath": "target/completion171/initialization-diagnostics/source-v2/native_worker.rs",
+      "archiveMember": "target/completion171/initialization-diagnostics/source-v2/native_worker.rs",
+      "bytes": 40668,
+      "mode": 448,
+      "sha256": "3e9c4ae72c340905198ac3d5eb03f20cd27221266427a8bd73d61bd8d826a184"
+    }
+  ],
+  "archive": {
+    "repositoryPath": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint-package-payloads172/known-package-payloads.tar.gz",
+    "additionalTemporaryInternalCopy": "/private/tmp/codeswitch-packages172-zujgwrpi/known-package-payloads.tar.gz",
+    "bytes": 616418,
+    "sha256": "81476dfcf173a4a790559e9b6083a78cf1a2e01c40dc1098454b8ce50199c398",
+    "memberCount": 47,
+    "verifiedAllMemberBytesSizesModes": true
+  },
+  "checks": {
+    "allOriginalPinsMatchBeforeAndAfter": true,
+    "allArchiveMembersVerified": true,
+    "repositoryAndTemporaryCopiesIdentical": true
+  },
+  "limitations": [
+    "Only explicitly inspected historical source images/manifests/patches/native161 preparation and eight endpoint157 raw files are included; this is not all ignored target or dependency closure.",
+    "The two parked conversation packages, grouped167 triage and .archify remain separate preservation scopes.",
+    "All source files remain in place; no cache cleanup, source/index change, runtime command or acceptance claim.",
+    "Original timestamps/xattrs are not retained; /private/tmp copy is temporary."
+  ],
+  "qualificationAccepted": false
+}

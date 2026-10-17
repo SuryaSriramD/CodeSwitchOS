@@ -1,0 +1,23 @@
+{
+  "name": "orchestrator",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-16T16:04:36.546Z",
+  "finishedAt": "2026-10-17T05:21:26.289Z",
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 349114,
+  "logSha256": "f3c7fb166b2b4e72bede8ad31123acb973d55ca9c2ff80a42b8164006add6eb8"
+}

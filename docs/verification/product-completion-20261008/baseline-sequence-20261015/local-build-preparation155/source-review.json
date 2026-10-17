@@ -1,0 +1,267 @@
+{
+  "format": 1,
+  "scope": "BASE-02 read-only preparation for a separately staged local debug candidate and bounded startup/Context/history smoke",
+  "execution": "NOT RUN: no build, Cargo, tests, signing, app launch, CUA, provider call or root/Progress edit",
+  "prerequisite": "Wait for baseline-candidate155 to finish and release the single Cargo lane; retain its final source/result files, including enabled endpoint failures. This checklist does not close BASE-03.",
+  "parameters": {
+    "EVIDENCE_DIR": "Fresh canonical directory under docs/verification/product-completion-20261008, e.g. baseline-local-candidate-<fresh-id>; do not overwrite baseline-candidate155.",
+    "BUILT_APP": "Resolve the actual nativeEnvironment/runnerBuildPlan target, not a stale target directory. Default for this checkout is /Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/aarch64-apple-darwin/debug/bundle/macos/CodeSwitchOS.app; explicit CARGO_TARGET_DIR overrides it.",
+    "STAGED_APP": "Fresh private candidate directory ending in CodeSwitchOS.app; preserve /Applications, ~/Applications/CodeSwitchOS.app and all previous named candidates.",
+    "PROFILE": "One explicit lowercase/digit/hyphen verification-profile name, at most 64 characters; fresh disposable profile or a separately preserved known disposable history profile."
+  },
+  "checklist": [
+    {
+      "step": 1,
+      "action": "Preserve the previous artifact before rebuilding its Tauri output slot.",
+      "commands": [
+        {
+          "argv": [
+            "/usr/bin/ditto",
+            "<existing BUILT_APP>",
+            "<fresh preserved directory>/CodeSwitchOS.app"
+          ],
+          "when": "Only if the exact old build-output bundle exists; destination must not exist."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "release:evidence",
+            "verify",
+            "--manifest",
+            "<old artifact.json>",
+            "--app",
+            "<preserved old CodeSwitchOS.app>",
+            "--output",
+            "<EVIDENCE_DIR>/previous-bundle-verification.json"
+          ],
+          "when": "A matching old manifest is available."
+        }
+      ],
+      "record": "Keep the old manifest, source/failure evidence and prior staged app unchanged. If the build-output bundle has no matching prior manifest, preserve it as unidentified historical bytes; do not attest it against current source. No existing script automatically preserves the whole previous app: runner staging only preserves its own previous executable on copy failure."
+    },
+    {
+      "step": 2,
+      "action": "Capture current source/toolchain identity and non-secret build inputs.",
+      "commands": [
+        {
+          "argv": [
+            "pnpm",
+            "release:evidence",
+            "snapshot",
+            "--output",
+            "<EVIDENCE_DIR>/source-before-build.json"
+          ]
+        }
+      ],
+      "record": "Snapshot records Git commit/branch/dirty source, file digests/modes, dependency locks, declared toolchain and observed Node/pnpm/rustc/cargo. Separately record exact build argv, effective CARGO_TARGET_DIR/profile/target, macOS/Xcode/SDK versions and ignored tauri.macos.conf.json hash/signing selection. Do not copy signing secrets or environment wholesale. The ignored macOS config and generated release resources are not sourceSnapshot inputs."
+    },
+    {
+      "step": 3,
+      "action": "Build the identified debug app through the existing native wrapper.",
+      "commands": [
+        {
+          "cwd": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "@codeswitchos/desktop",
+            "tauri",
+            "build",
+            "--debug",
+            "--target",
+            "aarch64-apple-darwin",
+            "--bundles",
+            "app"
+          ],
+          "environment": {
+            "CARGO_BUILD_JOBS": "1"
+          }
+        }
+      ],
+      "record": "Retain actual exit code and complete build log. Wrapper builds/stages the exact arm64 private runner, packages IDE services, invokes frontend build and pre-sign compatibility/identity generation. Do not use pnpm build as a native app build: it produces frontend assets only. Omit CODESWITCH_RELEASE_IDENTITY_DESCRIPTOR for this local development candidate; development identity remains unprovisioned. Current ignored macOS config selects a local certificate; availability must be checked at execution time."
+    },
+    {
+      "step": 4,
+      "action": "Stage the new bundle separately, verify it, and attest exact bytes.",
+      "commands": [
+        {
+          "argv": [
+            "/usr/bin/ditto",
+            "<BUILT_APP>",
+            "<STAGED_APP>"
+          ],
+          "when": "Fresh destination only; preserve existing candidates."
+        },
+        {
+          "argv": [
+            "/usr/bin/codesign",
+            "--verify",
+            "--deep",
+            "--strict",
+            "<STAGED_APP>"
+          ]
+        },
+        {
+          "argv": [
+            "pnpm",
+            "release:evidence",
+            "attest",
+            "--snapshot",
+            "<EVIDENCE_DIR>/source-before-build.json",
+            "--app",
+            "<STAGED_APP>",
+            "--checks",
+            "<EVIDENCE_DIR>/checks.json",
+            "--output",
+            "<EVIDENCE_DIR>/artifact-before-smoke.json"
+          ]
+        }
+      ],
+      "record": "checks.json combines honest completed baseline155 checks with this build/stage/signature result, using exact evidence references. Failed endpoint checks remain failed. Attest captures the application tree digest and signature, checks source/toolchain equality and refuses drift. Build hooks regenerate some tracked resources; any changed bytes must be investigated and requalified rather than silently recapturing a new baseline. Strict signature success is not notarization or public distribution."
+    },
+    {
+      "step": 5,
+      "action": "Run only the bounded installed smoke after desktop prerequisites are available.",
+      "commands": [
+        {
+          "argv": [
+            "<STAGED_APP>/Contents/MacOS/codeswitch-desktop",
+            "--verification-profile=<PROFILE>"
+          ],
+          "method": "Launch the exact staged executable with the argument present from process birth; retain returned PID and log. Do not activate an already running normal-profile app or omit the profile."
+        }
+      ],
+      "observations": [
+        "Confirm the window title names the expected Verification profile and startup reaches a usable workspace without recovery failure. Record actual elapsed time and errors.",
+        "In the ordinary conversation UI, open Context and select Search saved evidence. Confirm the intended evidence page and correct project scope are reachable; source route is App.tsx:1215-1219, then App.tsx:820-824 and ImportedHistoryContext.tsx:15-16.",
+        "Using only known disposable retained history, search one known native process observation, open its exact saved record, inspect original identity/provenance, change query or record type and confirm stale exact selection clears. Source keeps output omitted/descendant settlement unverified; no replay or provider submission is part of this smoke.",
+        "Quit the exact candidate normally, reopen the same explicit disposable profile, and repeat one retained-history read. Record failures, blockers and not-run scopes separately."
+      ],
+      "record": "There is no existing CLI script that establishes installed startup/Context/history acceptance. codex-ui-smoke/editor-browser-smoke are source/browser fixtures, not installed Tauri evidence. A fresh empty profile can qualify startup/Context/empty-state only; it cannot qualify positive historical reads without known disposable history."
+    },
+    {
+      "step": 6,
+      "action": "Bind installed results to the exact app digest and verify the final evidence.",
+      "commands": [
+        {
+          "argv": [
+            "pnpm",
+            "release:evidence",
+            "attest",
+            "--snapshot",
+            "<EVIDENCE_DIR>/source-before-build.json",
+            "--app",
+            "<STAGED_APP>",
+            "--checks",
+            "<EVIDENCE_DIR>/checks.json",
+            "--acceptance",
+            "<EVIDENCE_DIR>/installed-acceptance.json",
+            "--output",
+            "<EVIDENCE_DIR>/artifact-after-smoke.json"
+          ]
+        },
+        {
+          "argv": [
+            "pnpm",
+            "release:evidence",
+            "verify",
+            "--manifest",
+            "<EVIDENCE_DIR>/artifact-after-smoke.json",
+            "--app",
+            "<STAGED_APP>",
+            "--output",
+            "<EVIDENCE_DIR>/artifact-verification.json"
+          ]
+        }
+      ],
+      "record": "Each executed installed acceptance row requires name, status, scope, recordedAt, manual method or argv, evidence references and applicationSha256 equal to the initial artifact digest. All output filenames are fresh; release-evidence writes with wx. Never replace the earlier not-run/failed artifact."
+    }
+  ],
+  "concretePrerequisites": [
+    "Apple Silicon macOS and available local Rust/pnpm/Tauri dependencies, SDK and enough internal APFS space for the target and preserved/staged copies. Native wrapper supports only aarch64-apple-darwin, dev/release profiles; verification smoke specifically needs debug_assertions.",
+    "Prepared js-debug 1.140.0 resource and matching receipt or separately authorized download. prepare-ide-services fetches a pinned upstream asset if absent; this audit performed no network operation.",
+    "Current local development signing identity selected by ignored tauri.macos.conf.json must be usable, or the lead must explicitly choose a supported local signing configuration before building. Developer ID/notarization credentials are not Step1 requirements.",
+    "Unlocked desktop and native UI control for smoke, plus accessible app Keychain master key. A verification profile derives its key from the normal app master and does not avoid Keychain. This source path isolates native profile directories but does not explicitly configure isolated webview data.",
+    "A disposable selected project and already known retained history for positive history smoke; preserve any reused disposable profile before an upgrade and do not substitute the normal user store. Provider authentication/inference is not required for historical reads.",
+    "All mutable build and qualification work stays sequential. Do not change source or invoke preparation scripts while baseline155 is frozen."
+  ],
+  "notRequiredForThisSlice": [
+    "release:candidate create (requires release/download descriptor and builds an unsigned updater publication handoff; not the local Tauri build command)",
+    "sign-experiment-development (separate optional provisioned-development copy/sign flow; not automatically required)",
+    "provider journeys, updater activation, public publication, Developer ID notarization/stapling, new runtime policy or migrations"
+  ],
+  "localSources": [
+    {
+      "path": "package.json",
+      "sha256": "72c9acc556760e542798affe813a2c5e0dfb1a41f684262244947fafd1a41571"
+    },
+    {
+      "path": "apps/desktop/package.json",
+      "sha256": "678f26c5e2650f101f42c728ce9f14104620302a1cfae1d087f9e471ab71520f"
+    },
+    {
+      "path": "scripts/native.mjs",
+      "sha256": "f05e938c6fa93f4d908987d0abfc3de79f24529ce630168ea2dd94bb9fe2cae3"
+    },
+    {
+      "path": "scripts/native-environment.mjs",
+      "sha256": "15944216f19c9630eaaeef4715ac65dcf42821259d1ee7fd2f58e11c27dc8eae"
+    },
+    {
+      "path": "scripts/runner-packaging.mjs",
+      "sha256": "0e8ad629cc4f2026fabcacfdbdb5d6aee9e1b9169464f42fb8ce7f32b43d1266"
+    },
+    {
+      "path": "scripts/prepare-ide-services.mjs",
+      "sha256": "a43e5972b61c21af8d4407c9aa4214102bb17371e04cb4f6b2bcf831ab57ef56"
+    },
+    {
+      "path": "scripts/release-bundle-resources.mjs",
+      "sha256": "8745ba739d72e717b66c310cd70d7c500816c96c5dfb312f3bc6c31d4e143b9e"
+    },
+    {
+      "path": "scripts/release-evidence.mjs",
+      "sha256": "b5b2372b0c3069a37cf2dc02000176903f66f90557f2fe1b4b3483dcd1c3c959"
+    },
+    {
+      "path": "scripts/qualification-run.mjs",
+      "sha256": "b2af19d7630ab26d14e3b268b4aa43e0016127092291711189ae4ccb33fb8ba4"
+    },
+    {
+      "path": "scripts/release-candidate.mjs",
+      "sha256": "2ea288c639dc449f912381ae4ee10ed79ba13d87dd1596cf20d1935174c67229"
+    },
+    {
+      "path": "scripts/sign-experiment-development.mjs",
+      "sha256": "10180abc160ff08f5356e0da54a2dad702741c1bc7f3959a8b83f9e836768eb4"
+    },
+    {
+      "path": "apps/desktop/src-tauri/tauri.conf.json",
+      "sha256": "71936450915b52311f824caf5947d40405220deccd65ef2b23eefd726f118415"
+    },
+    {
+      "path": "apps/desktop/src-tauri/tauri.macos.conf.json",
+      "sha256": "911e0c8e0291f3770d71b45b16c5b0545a876c676cd3e329b125a93f4334be39"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/application_profile.rs",
+      "sha256": "200bf40153ddeef32e46eeb3ee4eefee8d0ea3df02c2b1bc2b6f3c42ca8a851b"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lib.rs",
+      "sha256": "15b84a46a3f008473c0e943403e693b57e440aa17e363fbcdff4b49c391523b9"
+    },
+    {
+      "path": "apps/desktop/src/App.tsx",
+      "sha256": "35019ee882e54420aeb83424142b00e53d3d473e370dbce53e543164f027da1a"
+    },
+    {
+      "path": "apps/desktop/src/ImportedHistoryContext.tsx",
+      "sha256": "30c00c1c8a80ae38e67fa480ae65b5bffc4b1fc057974a750983979bb96a2884"
+    },
+    {
+      "path": "apps/desktop/src/NativeProcessEvidence.tsx",
+      "sha256": "65ef8b0944be19e69ee4490253bd06d593a2c1fcedceb641d255f73db1856928"
+    }
+  ]
+}

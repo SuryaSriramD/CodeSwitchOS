@@ -57,7 +57,7 @@ mod migration;
 #[path = "direct_chat_models.rs"]
 mod models;
 #[path = "direct_chat_preparation.rs"]
-mod preparation;
+pub(crate) mod preparation;
 #[path = "direct_chat_provider.rs"]
 mod provider;
 #[path = "direct_chat_async_question_parse.rs"]
@@ -2644,17 +2644,60 @@ pub async fn get_direct_chat_catalogue(
     .await
     .map_err(|_| "Conversation catalogue could not be read")?
 }
+// Compatibility name uses the same caller-retained original; no generated retry.
 #[tauri::command]
-pub async fn prepare_direct_chat_message(
+pub(crate) fn prepare_direct_chat_message(
     state: State<'_, DesktopState>,
     broker: State<'_, Arc<DirectChatBroker>>,
-    request: preparation::PrepareRequest,
-) -> Result<preparation::PreparedMessage> {
-    let runtime = state.startup.runtime()?;
-    let broker = Arc::clone(broker.inner());
-    tauri::async_runtime::spawn_blocking(move || broker.prepare_from_source(&runtime, request))
-        .await
-        .map_err(|_| "Message preparation was interrupted. Your message has not been submitted.")?
+    request: crate::native_activity::direct_chat_preparation::Request,
+) -> Result<crate::native_activity::direct_chat_preparation::View> {
+    submit_direct_chat_preparation(state, broker, request)
+}
+#[tauri::command]
+pub(crate) fn get_direct_chat_preparation_session(
+    state: State<'_, DesktopState>,
+) -> crate::native_activity::direct_chat_preparation::Session {
+    crate::native_activity::direct_chat_preparation::session(&state.native_activity)
+}
+#[tauri::command]
+pub(crate) fn submit_direct_chat_preparation(
+    state: State<'_, DesktopState>,
+    broker: State<'_, Arc<DirectChatBroker>>,
+    request: crate::native_activity::direct_chat_preparation::Request,
+) -> Result<crate::native_activity::direct_chat_preparation::View> {
+    crate::native_activity::direct_chat_preparation::submit(
+        &state.native_activity,
+        &state.startup.runtime()?,
+        broker.inner(),
+        request,
+    )
+}
+#[tauri::command]
+pub(crate) fn get_direct_chat_preparation(
+    state: State<'_, DesktopState>,
+    request: crate::native_activity::direct_chat_preparation::Identity,
+) -> Result<crate::native_activity::direct_chat_preparation::View> {
+    crate::native_activity::direct_chat_preparation::status(&state.native_activity, request)
+}
+#[tauri::command]
+pub(crate) fn list_direct_chat_preparations(
+    state: State<'_, DesktopState>,
+) -> Result<Vec<crate::native_activity::direct_chat_preparation::View>> {
+    crate::native_activity::direct_chat_preparation::list(&state.native_activity)
+}
+#[tauri::command]
+pub(crate) fn stop_direct_chat_preparation(
+    state: State<'_, DesktopState>,
+    request: crate::native_activity::direct_chat_preparation::Identity,
+) -> Result<crate::native_activity::direct_chat_preparation::View> {
+    crate::native_activity::direct_chat_preparation::stop(&state.native_activity, request)
+}
+#[tauri::command]
+pub(crate) fn acknowledge_direct_chat_preparation(
+    state: State<'_, DesktopState>,
+    request: crate::native_activity::direct_chat_preparation::Acknowledge,
+) -> Result<()> {
+    crate::native_activity::direct_chat_preparation::acknowledge(&state.native_activity, request)
 }
 #[tauri::command]
 pub async fn send_direct_chat_message(

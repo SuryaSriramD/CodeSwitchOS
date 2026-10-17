@@ -1,0 +1,80 @@
+--- final-native-accounting-v1.mjs
++++ final-native-accounting-v2.mjs
+@@ -1,4 +1,4 @@
+-// Offline final172 accounting only: no native work, retries, snapshots, mutation or acceptance.
++// Offline final172 accounting v2: exact original Git fixture output only; no native work or acceptance.
+ import fs from 'node:fs';
+ import { createHash } from 'node:crypto';
+ import { dirname, resolve } from 'node:path';
+@@ -35,7 +35,15 @@
+ ];
+ 
+ const diagnostic = line => diagnosticPatterns.some(pattern => pattern.test(line));
+-function accountCapturedTarget(bytes, selected, isDoc) {
++// These two inherited Git messages belong only to this original172 pending test.
++// They are not added to the general diagnostic grammar.
++const gitFixtureOutput = Object.freeze({
++  target: 'unit:codeswitch_workspace:src/lib.rs',
++  test: 'agent_copy::tests::packed_linked_worktree_capture_and_existing_destination_are_safe',
++  first: 'Preparing worktree (detached HEAD 9589138)',
++  second: 'HEAD is now at 9589138 baseline',
++});
++function accountCapturedTarget(bytes, selected, isDoc, targetKey) {
+   const lines = new TextDecoder('utf-8', { fatal: true }).decode(bytes).split(/\r?\n/);
+   const startPattern = isDoc ? docStart : unitStart;
+   const issues = [], observations = [], diagnostics = [], seen = new Set();
+@@ -65,11 +73,25 @@
+       seen.add(start[1]); pending = { name: start[1], startLine: number, diagnosticLines: [] };
+       const status = start[2].match(terminal);
+       if (status) finish(status, number);
++      else if (targetKey === gitFixtureOutput.target && start[1] === gitFixtureOutput.test && start[2] === gitFixtureOutput.first) {
++        pending.gitOutputStage = 1;
++        pending.diagnosticLines.push(number);
++        diagnostics.push({ line: number, embeddedAfterTestStart: true, text: start[2], source: 'exact-original172-git-fixture' });
++      }
+       else if (diagnostic(start[2])) { pending.diagnosticLines.push(number); diagnostics.push({ line: number, embeddedAfterTestStart: true, text: start[2] }); }
+       else issues.push(`Unrecognized test-start suffix at line ${number}.`);
+     } else if (pending) {
+       const status = line.match(terminal);
+-      if (status && pending.diagnosticLines.length) finish(status, number);
++      if (pending.gitOutputStage === 1) {
++        if (line === gitFixtureOutput.second) {
++          pending.gitOutputStage = 2;
++          pending.diagnosticLines.push(number);
++          diagnostics.push({ line: number, embeddedAfterTestStart: false, text: line, source: 'exact-original172-git-fixture' });
++        } else issues.push(`Missing or reordered exact Git continuation at line ${number}.`);
++      } else if (pending.gitOutputStage === 2) {
++        if (status && pending.diagnosticLines.length) finish(status, number);
++        else issues.push(`Missing explicit status immediately after exact Git continuation at line ${number}.`);
++      } else if (status && pending.diagnosticLines.length) finish(status, number);
+       else if (diagnostic(line)) { pending.diagnosticLines.push(number); diagnostics.push({ line: number, embeddedAfterTestStart: false, text: line }); }
+       else issues.push(`Unrecognized or ambiguous pending-test output at line ${number}.`);
+     } else if (observations.length === selected.length && line === 'failures:') {
+@@ -103,7 +125,7 @@
+ function parseBlock(block) {
+   const lines = block.lines, starts = block.isDoc ? docStart : unitStart;
+   const selected = lines.flatMap(line => { const m = starts.exec(line); return m ? [m[1]] : []; });
+-  const accounting = accountCapturedTarget(Buffer.from(lines.join('\n')), selected, block.isDoc);
++  const accounting = accountCapturedTarget(Buffer.from(lines.join('\n')), selected, block.isDoc, block.key);
+   const summaries = lines.flatMap((line, i) => summaryPattern.test(line) ? [i] : []);
+   const end = summaries[0] ?? lines.length;
+   const markers = lines.slice(0, end).flatMap((line, i) => line === 'failures:' ? [i] : []);
+@@ -122,7 +144,7 @@
+   // Read final original records FIRST. A live run with missing final artifacts cannot reach its log.
+   const result = json(`${directory}/result.json`), checks = json(`${directory}/checks.json`);
+   const before = json(`${directory}/source-before.json`), after = json(`${directory}/source-after.json`);
+-  const outer = json('target/completion172/outer-result.json'), command = json(`${directory}/native.result.json`);
++  const outer = json('target/completion172/outer-result.json'), command = JSON.parse(pinned(`${directory}/native.result.json`, '5c645bf73a3d187c2a35bb71d33bd05aaa1ae5970f4b128b4e2d896cf81faf25'));
+   pinned('target/completion172/launch.mjs', 'ba6ec71c77dec0baa78eb2691d190172ec344e59719ad36c055a956cf5def522');
+   pinned('scripts/qualification-run.mjs', '767116623839dae2ef20f4f1508e1ce3102e1092a302d3e23cd5eda53d26489d');
+   pinned('scripts/release-evidence.mjs', 'b5b2372b0c3069a37cf2dc02000176903f66f90557f2fe1b4b3483dcd1c3c959');
+@@ -134,7 +156,8 @@
+   const integrity = checks.find(row => row.name === 'Source identity remained unchanged');
+   assert(integrity?.status === 'passed' && ['source-before.json', 'source-after.json'].every(name => integrity.evidence.some(e => e.path === `${directory}/${name}` && e.sha256 === cache.get(e.path)?.sha256)), 'Final source evidence digest differs.');
+   assert(equal(command.command, expectedCommand) && [0, 101].includes(command.exitCode) && command.signal === null && command.interrupted === false && !command.spawnError && !command.processOutcomeUnknown && typeof command.finishedAt === 'string', 'Original native terminal outcome is missing, unknown, interrupted or wrong command.');
+-  const bytes = read(`${directory}/native.log`);
++  pinned('crates/workspace/src/agent_copy.rs', '6cbf7aa0a5ce1361a74c69db0f366201a39e853788e507a5d5d345799fb32a35');
++  const bytes = pinned(`${directory}/native.log`, 'e5d2742593a4d26ad106570d8fbbba5adcd601fe70edbed8b17ba68007e4c476');
+   assert(command.evidence.length === 1 && command.evidence[0].path === `${directory}/native.log` && command.evidence[0].sha256 === digest(bytes), 'Native log digest differs from original terminal record.');
+   assert(bytes.length > prelude.bytes && digest(bytes.subarray(0, prelude.bytes)) === prelude.sha256, 'Known original build prelude differs.');
+   const lines = new TextDecoder('utf-8', { fatal: true }).decode(bytes.subarray(prelude.bytes)).split(/\r?\n/);

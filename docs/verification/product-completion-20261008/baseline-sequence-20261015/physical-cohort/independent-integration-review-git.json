@@ -1,0 +1,131 @@
+{
+  "format": 1,
+  "reviewer": "git_recovery",
+  "scope": "Read-only native154 integrated-source custody check, active BASE-03 only.",
+  "status": "PASS: all eleven actual root files exactly match frozen integrated assembly and reviewed package bytes plus the two explicit export merges.",
+  "integrationManifestSha256": "a715131da060e147eeb6bbb8b162fe2bd8cdb9dcad4d73d56f68465e8d254129",
+  "combinedPatchSha256": "db6d1e5a1bfa0f3e63583ded3b706f3ebecd0a52eb29262f7ce756e51f851c84",
+  "packageChecks": [
+    {
+      "package": "storage-cohort",
+      "manifestSha256": "2ae85a6e9a42e0ae69d1f04f4df712f20573f02e9e1889bf658269fa1bc0829a",
+      "patchSha256": "539ac03c86dacfd43a2c82ceaad53c1386f9fe2a0d907ac5daa68c0c62cd7ef8",
+      "matchesReviewed": true
+    },
+    {
+      "package": "desktop-cohort",
+      "manifestSha256": "7a9d2628f9058e2cd6fdfa4795e07c7efe29f1fac8880b9c9a7b5d94ac2ccf98",
+      "patchSha256": "c9002674705434bd07f06b9e46132e8054e0f47cd6fb978976c942218a0f0062",
+      "matchesReviewed": true
+    },
+    {
+      "package": "admission-pair",
+      "manifestSha256": "c4c1a0c87a2f4d596d769e32b35d52eed3ba4c02f49498167fd6b13011f9ef9d",
+      "patchSha256": "8c6e7ba6477750243f6b4f9ae0fd91f6fc63d659925471cbaa04781c657b92e6",
+      "matchesReviewed": true
+    }
+  ],
+  "files": [
+    {
+      "path": "crates/storage/src/execution_receipts_namespace_census.rs",
+      "sha256": "82de073ca1cacc24bb3a01931a86d371f33d9356fd5d72059501dfd78d3df7d9",
+      "rootEqualsFrozenAssemblyAndReviewedSource": true,
+      "exportMerge": false
+    },
+    {
+      "path": "crates/storage/src/namespace_current.rs",
+      "sha256": "a706a1ffbeb9b41efbb5a9a84dc8af6e9d5bc3f5fc3c89af79e57448ef86fd1b",
+      "rootEqualsFrozenAssemblyAndReviewedSource": true,
+      "exportMerge": true
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "sha256": "17189ba4a255b5ebf0ea86f0aa393e90c6e606b8c12b694fafbb9a1aaff69de4",
+      "rootEqualsFrozenAssemblyAndReviewedSource": true,
+      "exportMerge": true
+    },
+    {
+      "path": "crates/storage/src/namespace_cohort.rs",
+      "sha256": "210c8d04363f6d716b8c956647b122531449d11c397905c284595ac09dd9bc98",
+      "rootEqualsFrozenAssemblyAndReviewedSource": true,
+      "exportMerge": false
+    },
+    {
+      "path": "crates/storage/src/namespace_cohort_tests.rs",
+      "sha256": "dc862df80183eb7f9cf27884bc14f0a8e6b6c8fb78303aaf98e21ccad11ccc69",
+      "rootEqualsFrozenAssemblyAndReviewedSource": true,
+      "exportMerge": false
+    },
+    {
+      "path": "crates/storage/src/namespace_desktop_selection.rs",
+      "sha256": "d5d6c421fea55a1f747dd76de498061b8df3c137bbdb7e890a8a5618ef4b6cbc",
+      "rootEqualsFrozenAssemblyAndReviewedSource": true,
+      "exportMerge": false
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection_tests.rs",
+      "sha256": "878a1cce6aee6241330236ca3ded78b8841d49485ec11abf49446457c58410f2",
+      "rootEqualsFrozenAssemblyAndReviewedSource": true,
+      "exportMerge": false
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection.rs",
+      "sha256": "9a060e5209af014c8883323eca16690730dcc93df578a6691b8b846f2b4cba78",
+      "rootEqualsFrozenAssemblyAndReviewedSource": true,
+      "exportMerge": false
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection_tests.rs",
+      "sha256": "31a545c86b7578dc9ac3c757c86fa2e0d0f03229c08f711dd2855db69ee982eb",
+      "rootEqualsFrozenAssemblyAndReviewedSource": true,
+      "exportMerge": false
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/census_allowance.rs",
+      "sha256": "7ec2cd71145b018a878a7e0e35e95e3c8960bc7b36fbcfc36b0f614efb8be5c6",
+      "rootEqualsFrozenAssemblyAndReviewedSource": true,
+      "exportMerge": false
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/tool_approvals.rs",
+      "sha256": "d50372b0ec7a27502aab293b6ecc9fa23ad2cbc787ec5515e3a5a0e4ca48cef2",
+      "rootEqualsFrozenAssemblyAndReviewedSource": true,
+      "exportMerge": false
+    }
+  ],
+  "exportMerge": {
+    "deltaSha256": "c13deb71a4404fa9bbe70d4c3774805f662afb137241c9fcd7aa4fe5e656ccfc",
+    "manifestSha256": "b5fc6639232d60fc12f58c29b78ce3eb913d5e8722f1d49ec2d0c5087dd3291a",
+    "count": 2,
+    "onlyChange": "NativeDesktopSelectionTarget added to Storage reexports, plus formatting/trailing commas."
+  },
+  "sourceReviews": [
+    {
+      "path": "target/completion154/storage-cohort/independent-production-review-git-v2.json",
+      "sha256": "e8c9022a9f662732917f51b36bc8b60cca302894907b7d065033f182dccea227"
+    },
+    {
+      "path": "target/completion154/storage-cohort/independent-tests-review-v2.json",
+      "sha256": "196ab28bcf39bdf905e735497a7e56a7023f7b3edfb74d7443aaba967e7ded8a"
+    },
+    {
+      "path": "target/completion154/desktop-cohort/independent-review-git-v2.json",
+      "sha256": "6391c3c7835e084cc5ee167942dffca8b9d348486f293c530ecf7e52e5409a23"
+    },
+    {
+      "path": "target/completion154/admission-pair/independent-review-git.json",
+      "sha256": "d0b587c8e646d0568e7e656c16e469559c988f26b79bc75ecbb6d598406aedd6"
+    }
+  ],
+  "notes": [
+    "Manifest scope retains its assembly-time not-integrated wording; this artifact records current read-only observation after parent integration, without modifying that frozen manifest.",
+    "Captured before hashes checked against package bases; after hashes independently checked against current root, assembly source and correct final package source directories.",
+    "Combined patch has exactly the eleven manifest paths and the recorded digest; no extra patch file was accepted.",
+    "The separate fourteen-test review is present at its reported digest."
+  ],
+  "limits": [
+    "Point-in-time source identity only. Native154 remains running; final source stability and all command outcomes belong to the lead final snapshot.",
+    "No Cargo, compiler, test, git mutation or root source/Progress edit performed. Only this compact review artifact was written.",
+    "No performance pass, full baseline acceptance or later feature activation claimed."
+  ]
+}

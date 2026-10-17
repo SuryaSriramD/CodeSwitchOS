@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "recordedAt": "2026-10-16T10:32:34.137476+00:00",
+  "workItem": "BASE-03",
+  "scope": "Independent read-only precise attribution of original-binary diagnostic158 decision-concurrency and existing test-only relocation patch; no tests, process observation/signals, Cargo or root edits",
+  "verdict": "The reproduced158 pre-barrier failure and orphaned barrier are directly evidenced. The reviewed relocation addresses this exact intra-fixture cold-setup contention opportunity and prevents any relocated setup error from orphaning a barrier. No patch amendment is required by the new evidence. Runtime repair remains unverified.",
+  "directEvidence": {
+    "originalTest": "supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record",
+    "prelaunch": {
+      "verifiedAt": "2026-10-16T10:23:46.597Z",
+      "sourceSha256": "228145bc858d799e3c3f5498be207836b43d97b99ad456191de18b5b654e24ae",
+      "sourceIdentitySha256": "34052b92bf0b6f2cbaaa12c6a2264b0c952ed018043cfb28063f1667af8537a0",
+      "meaning": "Frozen harness records successful source/provenance and executable-identity check before launch; reviewer validates this record and preserved file, not a new whole-repository snapshot."
+    },
+    "panic": {
+      "worker": 2706789,
+      "file": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "line": 1494,
+      "column": 53,
+      "expression": "Store::open(path, &KEY).unwrap()",
+      "error": "DispatchBusy",
+      "logBytes": 3260,
+      "logSha256": "d36d9512ec676a5590af43a27779d16bb40220476b82d8ef62ec5fb8a05016bc",
+      "prefixEqualsFinalLog": true
+    },
+    "sample": {
+      "pid": 20836,
+      "parentPid": 20150,
+      "sampleSha256": "d3d4fe51b36b2966315dfd46debf67c3094358a41556af339131000f50c9d115",
+      "survivingWorker": 2706788,
+      "survivingWorkerFrames": "supervisor_instructions_tests.rs1496 -> std::sync::Barrier::wait -> pthread_cond_wait",
+      "testParentFrames": "supervisor_instructions_tests.rs1505 -> JoinHandle::join -> pthread_join",
+      "failedWorkerListed": false,
+      "bounds": "272 samples of each of three listed threads. This later sample does not observe the dispatch-gate holder at the earlier panic."
+    },
+    "outcome": {
+      "status": "incomplete",
+      "signal": "SIGTERM",
+      "durationMs": 218074,
+      "directChildClosed": true,
+      "completeExact": false,
+      "completedSummaries": [],
+      "reason": "Lead revalidated and signaled only owned20836 after preserving prefix/sample. Harness result and separate settlement are retained. This is incomplete diagnostic recovery, not a completed test failure/pass."
+    }
+  },
+  "causalAttribution": [
+    {
+      "confidence": "direct source plus emitted error",
+      "fact": "At1494 the worker has not yet inspected current decision sources or reached Barrier::wait. Store::open317-330 opens DispatchGate then calls acquire; acquire uses unchanged WAIT5s. In the reviewed source the acquire_with_timeout deadline branch268 is the DispatchBusy producer on this open path. This is a dispatch acquisition timeout, not a reported SQLite busy error."
+    },
+    {
+      "confidence": "source-supported mechanism; exact holder not observed",
+      "fact": "Both original workers open the same fixture projects.db. After open, each runs inspect_current_decision_sources, whose local dispatch guard covers both complete ProviderConnections/Admission cold scans. A peer can attempt Store::open while either another open or that guarded inspection occupies the same gate. No timestamp/lock-holder trace establishes which competing phase owned the lock throughout the failed5s acquisition. Do not describe a measured scan duration or identify the exact holder as fact."
+    },
+    {
+      "confidence": "direct panic plus sampled state plus fixed control flow",
+      "fact": "The two-party barrier has exactly two workers and one arrival per worker.2706789 panics before its arrival;2706788 waits at that barrier and the test parent joins it. No replacement worker or second arrival exists. The barrier never releases, so neither record_decision invocation or final equality/single-event assertion executes in this attempt."
+    },
+    {
+      "confidence": "source plus sampled state",
+      "fact": "The surviving worker has already returned from the inspection helper at1496; its helper-local guard has dropped. The sample shows an orphaned barrier/join, not a still-held database lock or live record_decision deadlock."
+    }
+  ],
+  "patchAssessment": {
+    "patchSha256": "1fbd85447f0872bec985a2956123eda417f33abd57de51f356053e3f157c9b91",
+    "baseSha256": "ec3239b3e9a14bb73d82b030fa048fecf832e27ecdbeff942c4a2f506591f153",
+    "newSha256": "f8d68d507626e218177ae92023470ee4062bc48486e8cca330c0b150041dac3c",
+    "preservedDiagnosticSourceEqualsBase": true,
+    "currentRootMatchesBaseAtReview": true,
+    "currentRootSha256": "ec3239b3e9a14bb73d82b030fa048fecf832e27ecdbeff942c4a2f506591f153",
+    "inverseOnlySetupRelocationRestoresEntireBase": true,
+    "helperByteIdentical": true,
+    "change": "Open both independent Store instances serially before either inspection; run unchanged guarded inspections serially on those exact owners; only then create Barrier(2), move each Store into a worker and run original simultaneous decision calls. No in-worker reopen or copied cache is introduced.",
+    "whyAddressesReproducedClass": "A worker Store::open can no longer contend with its peer cold open/inspection, because all those fallible operations finish before workers exist. A failure there remains an explicit panic but cannot leave a barrier waiter. The actual concurrent record_decision race and its guarded production behavior remain exercised.",
+    "preserved": [
+      "Two independent Store owners and their own authenticated current caches",
+      "Original two-participant barrier and both record_decision calls",
+      "Both joins and unwraps",
+      "Exact returned-record equality and one supervisorDecisionRecorded event",
+      "Entire inspection helper including1000-advance cap",
+      "All production dispatch/SQLite/evidence deadlines and error semantics"
+    ],
+    "limitations": [
+      "Does not establish the observed contender identity or timing.",
+      "Does not prevent unrelated external contention or errors in serial setup.",
+      "Does not establish a general guarantee against thread-spawn failure or panic after worker creation.",
+      "No compilation or runtime verification of the patch has run in this review."
+    ]
+  },
+  "historicalSeparation": {
+    "qualification157": "Its retained sample supports the same orphaned barrier structure, but default captured panic payload was lost when its incomplete target was terminated.",
+    "diagnostic158": "New nocapture run supplies actual DispatchBusy at Store::open1494 on the same frozen source/binary.",
+    "rule": "Treat158 as a newly reproduced and diagnosed failure. Same source and same barrier shape make this a plausible explanation for157, but do not retroactively claim157 emitted DispatchBusy or prove its exact cause."
+  },
+  "nextAction": "After original158 finalization/settlement, integrate the already-reviewed one-file patch and run the prepared focused native159 format/strict Clippy/actual1.88/five exact cases. Preserve both original157 and diagnostic158 incomplete outcomes. No fresh reproduction of the unchanged hung fixture is needed.",
+  "checks": {
+    "hashAndByteAssertions": "passed",
+    "sourceReadback": "all listed files rehashed below",
+    "runtimeTests": "not run",
+    "Cargo": "not run",
+    "processProbesOrSignals": "not run",
+    "rootSourceEdits": false,
+    "ProgressEdits": "lead-owned",
+    "newEvidenceOnly": "target/completion160/concurrency-diagnostic-review"
+  },
+  "inputs": [
+    {
+      "path": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "bytes": 68004,
+      "sha256": "ec3239b3e9a14bb73d82b030fa048fecf832e27ecdbeff942c4a2f506591f153"
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "bytes": 49413,
+      "sha256": "17189ba4a255b5ebf0ea86f0aa393e90c6e606b8c12b694fafbb9a1aaff69de4"
+    },
+    {
+      "path": "crates/storage/src/dispatch_gate.rs",
+      "bytes": 14956,
+      "sha256": "45fe8063a7f38262ec1f46cb6ebabc4759138bfab3eedc212614eaf8f350b153"
+    },
+    {
+      "path": "target/completion158/supervisor-concurrency-fixture/manifest.json",
+      "bytes": 3971,
+      "sha256": "bbc0a77d9abd0ad18647a1078c669d93d3cc453cadd8c6a10b553b39280401df"
+    },
+    {
+      "path": "target/completion158/supervisor-concurrency-fixture/independent-review.json",
+      "bytes": 3091,
+      "sha256": "3d4b856f9af33441589cf840e4016568189e3b6396993023590ee4638d623961"
+    },
+    {
+      "path": "target/completion158/supervisor-concurrency-fixture/changes.patch",
+      "bytes": 1345,
+      "sha256": "1fbd85447f0872bec985a2956123eda417f33abd57de51f356053e3f157c9b91"
+    },
+    {
+      "path": "target/completion158/supervisor-concurrency-fixture/base/crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "bytes": 68004,
+      "sha256": "ec3239b3e9a14bb73d82b030fa048fecf832e27ecdbeff942c4a2f506591f153"
+    },
+    {
+      "path": "target/completion158/supervisor-concurrency-fixture/source/crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "bytes": 68227,
+      "sha256": "f8d68d507626e218177ae92023470ee4062bc48486e8cca330c0b150041dac3c"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/diagnostic-native-attempt158/decision-concurrency.log",
+      "bytes": 3260,
+      "sha256": "d36d9512ec676a5590af43a27779d16bb40220476b82d8ef62ec5fb8a05016bc"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/diagnostic-native-attempt158/decision-concurrency.result.json",
+      "bytes": 1130,
+      "sha256": "9a9924f53fe53d58f923f771b43b96f7f0d4bc8adfcad71cc42e98901e92e675"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/diagnostic-native-attempt158/decision-concurrency.settlement.json",
+      "bytes": 644,
+      "sha256": "610c8e9f023eb620de09296d11d803284b65f080a4036bc1d22a709f7c50c5cb"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/diagnostic-native-attempt158/decision-concurrency.prelaunch.json",
+      "bytes": 685,
+      "sha256": "6aa0d7eb9763acc8e6bb5bb2bd8c16301b0d1a3d111c786a08c33d7257ff9126"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/diagnostic-native-attempt158/decision-concurrency.child.json",
+      "bytes": 125,
+      "sha256": "dd76b6e09b02a77e8ea4ab1e97ccbaf7b71b1ffcfdd40fa8f71cc69965884679"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/concurrency-diagnostic160/source.rs",
+      "bytes": 68004,
+      "sha256": "ec3239b3e9a14bb73d82b030fa048fecf832e27ecdbeff942c4a2f506591f153"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/concurrency-diagnostic160/original-stack.txt",
+      "bytes": 108265,
+      "sha256": "d3d4fe51b36b2966315dfd46debf67c3094358a41556af339131000f50c9d115"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/concurrency-diagnostic160/log-prefix.txt",
+      "bytes": 3260,
+      "sha256": "d36d9512ec676a5590af43a27779d16bb40220476b82d8ef62ec5fb8a05016bc"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/concurrency-diagnostic160/recovery-intent.json",
+      "bytes": 759,
+      "sha256": "72da27622d14d63adcc0e5e56f9c20beb22031c7e78084957557126514354886"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/concurrency-diagnostic160/signal-result.json",
+      "bytes": 119,
+      "sha256": "b0ceebb27cf08514c112fea1a6cafdda8cf170b0efc4fc7ebebec726f0d0d796"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/observation-gap157/fixture-stall-review.json",
+      "bytes": 11767,
+      "sha256": "286507736944af187db64ad636ace751d11db71c687c2a3873af5abb640be8a2"
+    }
+  ]
+}

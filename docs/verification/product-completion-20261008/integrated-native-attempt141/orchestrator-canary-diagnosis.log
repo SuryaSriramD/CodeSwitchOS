@@ -1,0 +1,48 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "experiment_workspace::native::restricted_canary::tests::live_source_bundle_is_fresh_at_every_boundary",
+    "experiment_workspace::native::restricted_canary::tests::live_source_reuse_refuses_raw_write_after_last_read_before_transport",
+    "experiment_workspace::native::restricted_canary::tests::original_owner_fixed_sequence_has_actual_pipe_receipts_eof_and_outer_terminal_only",
+    "experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.35s
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 48.67s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 4 tests
+test experiment_workspace::native::restricted_canary::tests::live_source_bundle_is_fresh_at_every_boundary ... ok
+test experiment_workspace::native::restricted_canary::tests::live_source_reuse_refuses_raw_write_after_last_read_before_transport ... ok
+test experiment_workspace::native::restricted_canary::tests::original_owner_fixed_sequence_has_actual_pipe_receipts_eof_and_outer_terminal_only ... ok
+test experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof ... 
+thread 'experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof' (421950) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:629:5:
+timings=[("dispatchGate", DiagnosticTiming { calls: 9, total: 1.559874ms, max: 477.625µs }), ("currentLive", DiagnosticTiming { calls: 9, total: 3.203733791s, max: 434.634833ms }), ("launch", DiagnosticTiming { calls: 1, total: 3.319375ms, max: 3.319375ms }), ("activePoll", DiagnosticTiming { calls: 5, total: 297.125µs, max: 82.958µs }), ("writeInput", DiagnosticTiming { calls: 3, total: 148.958µs, max: 70.75µs })], transport_gap=DiagnosticTiming { calls: 8, total: 2.770629333s, max: 388.56975ms }, errors=[], error_count=0, failure=None, spawn_attempted=true, process_started=true, finished=false, pending=false, last_sequence=4, stdout_bytes=302, stderr_bytes=0, input_attempted=3, input_written_events=3, input_written_bytes=1694, input_closed_events=0, eof_attempted=false, eof_received=false, terminal=None
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 2457 filtered out; finished in 51.98s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "kind": "independent-review-line-convention-addendum",
+  "recordedAt": "2026-10-15T20:03:23.525921+00:00",
+  "reviewedReport": {
+    "path": "target/completion157/endpoint-native-parser/network-filter-routine-review.json",
+    "sha256": "a187be38cabc166d5c75122f4e56e1d845b9a4cfb54daf1b4b90bbdecbfe7f3f"
+  },
+  "priorReview": {
+    "path": "target/completion157/endpoint-native-parser/independent-review.json",
+    "sha256": "7ecc69b109381375d37057c6dc9143063bdc946d876ee7b7a814c46c90b815f0",
+    "preservedUnchanged": true
+  },
+  "verdict": "Source-clear within the exact authorized routine and string-entry scope; no remaining blocker.",
+  "correction": {
+    "withdrawn": "The prior review described the physical LF-number difference as a required citation correction. That was too strong: the report uses valid universal-newline-normalized text positions.",
+    "cause": "Exactly two bare CR bytes precede the cited entries. Path.read_text() translates them to LF before split('\\n'); all14 report rawLine positions match that convention. Physical byte0x0A positions are two lower.",
+    "example": {
+      "text": "parse_network_address",
+      "reportNormalizedTextLine": 5097,
+      "physicalByteLfLine": 5095,
+      "sameDisplayedAddress": "0x184EC7D71",
+      "sameComputedStart": "0x184EC7D5C"
+    },
+    "all14NormalizedEntriesMatch": true,
+    "all14AsciiLengthsAndStartAddressesMatch": true,
+    "noReportContentChangeRequired": true
+  },
+  "unchangedConclusions": [
+    "292 contiguous instructions in the exact named interval; no other routine inspected.",
+    "Low32 x2 host0/1 + protocol low8 shifted8 + port shifted16 interpretation is clear.",
+    "Unsigned CMN/B.LS predicate accepts exactly1..65535; unresolved conversion lexical rules remain unqualified.",
+    "Unresolved external helper calls and downstream condition/kernel semantics remain outside this review.",
+    "No exact-address branch evidenced in this inspected host-string path; no claim that no other matcher exists.",
+    "No source/test/policy changes, sandbox invocations, probes, Cargo, OS or provider actions; no endpoint gate closure."
+  ],
+  "parentAction": "Record the final narrow source-clear review and retained line-convention correction in Progress."
+}

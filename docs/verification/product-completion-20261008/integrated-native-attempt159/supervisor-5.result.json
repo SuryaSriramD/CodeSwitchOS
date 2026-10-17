@@ -1,0 +1,35 @@
+{
+  "name": "supervisor-5",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "supervisor_instructions::tests::overwritten_decision_instruction_and_progress_projections_fail_authentication",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--exact",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-16T10:40:02.508Z",
+  "finishedAt": "2026-10-16T10:40:09.822Z",
+  "durationMs": 7314,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "6da049c9cc516bf60c5e3d8c5d9b91e43443e2749fbb2ffdfa5bc0acae65adaf",
+  "filterCoverage": [
+    {
+      "filter": "supervisor_instructions::tests::overwritten_decision_instruction_and_progress_projections_fail_authentication",
+      "selected": 1
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-17T12:32:14.271450+00:00",
+  "psExit": 0,
+  "ownerPid": 95827,
+  "ownerGroup": 95827,
+  "scopeTokens": [
+    "native175-v3.mjs",
+    "codeswitch_desktop-",
+    "/cargo-targets/bb476ba44205babd5604df5f/"
+  ],
+  "excludedInspectionPids": [
+    98217
+  ],
+  "matches": []
+}

@@ -887,10 +887,23 @@ impl<'a> AdmissionService<'a> {
             });
         }
         let profile = observation.profile;
+        #[cfg(test)]
+        let mut profile_now_ms = None;
         if profile.id.is_nil()
             || profile.revoked
             || !hash_valid(&profile.profile_hash)
-            || profile.expires_at_ms <= now_ms()
+            || profile.expires_at_ms <= {
+                #[cfg(test)]
+                {
+                    let now = now_ms();
+                    profile_now_ms = Some(now);
+                    now
+                }
+                #[cfg(not(test))]
+                {
+                    now_ms()
+                }
+            }
             || [
                 profile.credential_precedence_evidence,
                 profile.containment_evidence,
@@ -900,6 +913,34 @@ impl<'a> AdmissionService<'a> {
             .any(Uuid::is_nil)
             || next.profiles.contains_key(&profile.id)
         {
+            #[cfg(test)]
+            {
+                let _ = std::io::Write::write_fmt(
+                    &mut std::io::stderr(),
+                    format_args!(
+                        concat!(
+                            "admission profile rejection: stage=1 clock_compared={} ",
+                            "compared_now_ms={} expires_at_ms={} nil_id={} revoked={} ",
+                            "invalid_hash={} expired={} nil_evidence={} duplicate_id={}\n"
+                        ),
+                        profile_now_ms.is_some(),
+                        profile_now_ms.unwrap_or(0),
+                        profile.expires_at_ms,
+                        profile.id.is_nil(),
+                        profile.revoked,
+                        !hash_valid(&profile.profile_hash),
+                        profile_now_ms.is_some_and(|now| profile.expires_at_ms <= now),
+                        [
+                            profile.credential_precedence_evidence,
+                            profile.containment_evidence,
+                            profile.runtime_profile_evidence,
+                        ]
+                        .iter()
+                        .any(Uuid::is_nil),
+                        next.profiles.contains_key(&profile.id),
+                    ),
+                );
+            }
             return Err(invalid(
                 "A new exact qualified profile observation is required",
             ));
@@ -1963,11 +2004,44 @@ fn eligible_profile<'a>(
         .profiles
         .get(&id)
         .ok_or_else(|| denied("Native execution profile has not been qualified"))?;
+    #[cfg(test)]
+    let mut profile_now_ms = None;
     if profile.revoked
-        || profile.expires_at_ms <= now_ms()
+        || profile.expires_at_ms <= {
+            #[cfg(test)]
+            {
+                let now = now_ms();
+                profile_now_ms = Some(now);
+                now
+            }
+            #[cfg(not(test))]
+            {
+                now_ms()
+            }
+        }
         || profile.connection != *connection
         || profile.role != role
     {
+        #[cfg(test)]
+        {
+            let _ = std::io::Write::write_fmt(
+                &mut std::io::stderr(),
+                format_args!(
+                    concat!(
+                        "admission profile rejection: stage=2 clock_compared={} ",
+                        "compared_now_ms={} expires_at_ms={} revoked={} expired={} ",
+                        "connection_mismatch={} role_mismatch={}\n"
+                    ),
+                    profile_now_ms.is_some(),
+                    profile_now_ms.unwrap_or(0),
+                    profile.expires_at_ms,
+                    profile.revoked,
+                    profile_now_ms.is_some_and(|now| profile.expires_at_ms <= now),
+                    profile.connection != *connection,
+                    profile.role != role,
+                ),
+            );
+        }
         return Err(denied(
             "Execution profile is revoked, expired or bound to another runtime/role",
         ));

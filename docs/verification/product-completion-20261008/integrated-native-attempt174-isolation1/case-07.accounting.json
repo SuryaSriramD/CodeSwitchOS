@@ -1,0 +1,21 @@
+{
+  "complete": true,
+  "outcome": {
+    "name": "native_activity::github_publication_grant::tests::negative_revocation_retains_one_original_worker_and_cannot_replay_approval",
+    "status": "ok",
+    "startLine": 34,
+    "statusLine": 34
+  },
+  "summary": {
+    "line": 36,
+    "status": "ok",
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "measured": 0,
+    "filtered": 1515,
+    "duration": "0.07s"
+  },
+  "diagnostics": [],
+  "rawLogUnmodified": true
+}

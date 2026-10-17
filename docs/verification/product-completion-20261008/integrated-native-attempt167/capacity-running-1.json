@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-16T17:09:53.006419+00:00",
+  "kind": "read-only capacity-case runtime observation",
+  "originalSession": 40897,
+  "pid": 86201,
+  "ppid": 86200,
+  "pgid": 84272,
+  "started": "Fri Oct 16 21:34:38 2026",
+  "state": "R",
+  "cpuTime": "56:28.29",
+  "cpuPercent": 99.3,
+  "rssKiB": 116928,
+  "executable": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b",
+  "logTail": "test service::projects::tests::registration_validates_directory_and_capacity_without_creating_files ... project selection fixture failed: stage=advance target_phase=false originals=2 physical_rows=29 complete=true interrupted=false deadline_elapsed=false",
+  "note": "Actual original process remains live; CPU observation is not a test pass or proof of per-project progress. No signal or mutation."
+}

@@ -1,0 +1,1479 @@
+--- a/crates/orchestrator/src/learning_review.rs
++++ b/crates/orchestrator/src/learning_review.rs
+@@ -17,6 +17,9 @@
+     time::{SystemTime, UNIX_EPOCH},
+ };
+ use uuid::Uuid;
++#[path = "learning_review_enqueue.rs"]
++mod enqueue;
++pub use enqueue::LearningReviewEnqueuePreparation;
+ #[path = "learning_review_journal.rs"]
+ mod journal;
+ #[path = "learning_review_metadata.rs"]
+@@ -586,9 +589,33 @@
+         project: Uuid,
+         pin: &LearningNativePin,
+     ) -> Result<ReviewEnqueueReceipt> {
++        let stop = std::sync::atomic::AtomicBool::new(false);
++        let control = codeswitch_storage::ReviewerEnqueueControl::new(
++            &stop,
++            std::time::Instant::now() + std::time::Duration::from_secs(REVIEW_DEADLINE_SECONDS),
++        );
++        self.enqueue_learning_review_controlled(core, project, pin, &control)
++    }
++    fn enqueue_learning_review_controlled(
++        &self,
++        core: &CoreSession,
++        project: Uuid,
++        pin: &LearningNativePin,
++        control: &codeswitch_storage::ReviewerEnqueueControl<'_>,
++    ) -> Result<ReviewEnqueueReceipt> {
+         let gate = self.store.dispatch_guard().map_err(fail)?;
++        self.enqueue_learning_review_held(&gate, core, project, pin, control)
++    }
++    fn enqueue_learning_review_held(
++        &self,
++        gate: &DispatchGuard<'_>,
++        core: &CoreSession,
++        project: Uuid,
++        pin: &LearningNativePin,
++        control: &codeswitch_storage::ReviewerEnqueueControl<'_>,
++    ) -> Result<ReviewEnqueueReceipt> {
+         let mut guards = registered(self, core, project)?;
+-        let Some(setting) = settings(self, &gate, project)? else {
++        let Some(setting) = settings(self, gate, project)? else {
+             return Ok(ReviewEnqueueReceipt {
+                 original: None,
+                 phase: None,
+@@ -606,7 +633,7 @@
+                 execution_available: false,
+             });
+         }
+-        let budget = self.store.evidence_read_budget(&gate).map_err(fail)?;
++        let budget = self.store.evidence_read_budget(gate).map_err(fail)?;
+         let source = crate::learning::native::resolve(self, project, pin)?;
+         let decoded: serde_json::Value = serde_json::from_str(&source.context).map_err(fail)?;
+         let redacted_context =
+@@ -624,7 +651,7 @@
+         let evidence_digest = hash(&evidence)?;
+         let original = journal::identity(project, &evidence_digest);
+         if let Some(prior) =
+-            journal::original::<ReviewJob>(self, &gate, project, &job_key(original), original)?
++            journal::original::<ReviewJob>(self, gate, project, &job_key(original), original)?
+         {
+             if prior.project != project
+                 || prior.original != original
+@@ -632,7 +659,7 @@
+             {
+                 return Err(unavailable());
+             }
+-            let current = read_job(self, &gate, project, original)?;
++            let current = read_job(self, gate, project, original)?;
+             return Ok(ReviewEnqueueReceipt {
+                 original: Some(original),
+                 phase: Some(current.phase),
+@@ -641,8 +668,8 @@
+                 execution_available: false,
+             });
+         }
+-        let mut c = catalog(self, &gate, project)?;
+-        let q = quota(self, &gate, project)?;
++        let mut c = catalog(self, gate, project)?;
++        let q = quota(self, gate, project)?;
+         let number = c.next / PAGE;
+         let (page_revision, mut p) = if c.next % PAGE == 0 {
+             (
+@@ -655,7 +682,7 @@
+                 },
+             )
+         } else {
+-            page(self, &gate, project, number)?
++            page(self, gate, project, number)?
+         };
+         if p.originals.len() as u64 != c.next % PAGE {
+             return Err(unavailable());
+@@ -709,9 +736,9 @@
+             },
+         ];
+         budget.check().map_err(fail)?;
+-        journal::commit(
++        journal::commit_controlled(
+             self,
+-            &gate,
++            gate,
+             project,
+             journal::Write {
+                 key: &job_key(original),
+@@ -721,6 +748,7 @@
+                 updates: &updates,
+                 guards: &guards,
+             },
++            Some(control),
+         )?;
+         Ok(ReviewEnqueueReceipt {
+             original: Some(original),
+--- /dev/null
++++ b/crates/orchestrator/src/learning_review_enqueue.rs
+@@ -0,0 +1,263 @@
++//! Bounded optional metadata preparation for one original persisted process pin.
++//! Owns source collection only; never a process, writer, inference or promotion.
++use super::*;
++use crate::native_process_evidence_query::NativeProcessEvidenceRef;
++use codeswitch_storage::{
++    NativeNamespaceCurrent, NativeNamespaceSelection, NativeProjectLifecycleInspection,
++    NativeProjectLifecycleState, ReviewerEnqueueControl,
++};
++use std::{
++    sync::{
++        atomic::{AtomicBool, Ordering},
++        Arc,
++    },
++    time::{Duration, Instant},
++};
++
++pub struct LearningReviewEnqueuePreparation {
++    service: Arc<CoordinatorService>,
++    core: Arc<CoreSession>,
++    core_revision: u64,
++    pin: LearningNativePin,
++    project: Uuid,
++    stop: Arc<AtomicBool>,
++    parent_stop: Arc<AtomicBool>,
++    deadline: Instant,
++    lifecycle: NativeProjectLifecycleInspection,
++    setting_owner: Option<NativeNamespaceCurrent>,
++    setting: Option<ReviewSettings>,
++    settings_started: bool,
++    interrupted: bool,
++    consumed: bool,
++}
++impl LearningReviewEnqueuePreparation {
++    /// Called by an already retained worker. The reference was produced by an
++    /// acknowledged native process append, never reconstructed from provider text.
++    pub fn begin(
++        service: Arc<CoordinatorService>,
++        core: Arc<CoreSession>,
++        reference: NativeProcessEvidenceRef,
++        stop: Arc<AtomicBool>,
++        parent_stop: Arc<AtomicBool>,
++        deadline: Instant,
++    ) -> Result<Self> {
++        if reference.project_id.is_nil()
++            || reference.process_run_id.is_nil()
++            || reference.event_id != Some(reference.command_id)
++            || reference.command_id.is_nil()
++            || deadline > Instant::now() + Duration::from_secs(REVIEW_DEADLINE_SECONDS)
++        {
++            return Err(unavailable());
++        }
++        running(&stop, deadline)?;
++        running(&parent_stop, deadline)?;
++        let gate = service.store.dispatch_guard().map_err(fail)?;
++        let core_revision = crate::working_copy::check_session(&service, &core)?;
++        let lifecycle = service
++            .store
++            .prepare_native_project_lifecycle_inspection_with_dispatch(&gate, reference.project_id)
++            .map_err(fail)?;
++        running(&stop, deadline)?;
++        running(&parent_stop, deadline)?;
++        drop(gate);
++        Ok(Self {
++            service,
++            core,
++            core_revision,
++            project: reference.project_id,
++            pin: LearningNativePin::Process { reference },
++            stop,
++            parent_stop,
++            deadline,
++            lifecycle,
++            setting_owner: None,
++            setting: None,
++            settings_started: false,
++            interrupted: false,
++            consumed: false,
++        })
++    }
++    fn live(&self) -> Result<()> {
++        if self.interrupted || self.consumed {
++            return Err(unavailable());
++        }
++        running(&self.stop, self.deadline)?;
++        running(&self.parent_stop, self.deadline)
++    }
++    fn current_core(&self) -> Result<()> {
++        if crate::working_copy::check_session(&self.service, &self.core)? != self.core_revision {
++            return Err(unavailable());
++        }
++        Ok(())
++    }
++    pub fn ready(&self) -> bool {
++        self.live().is_ok()
++            && self.lifecycle.progress().complete
++            && self.settings_started
++            && self
++                .setting_owner
++                .as_ref()
++                .is_none_or(|owner| owner.progress().complete)
++    }
++    /// Advances at most one original/physical page. No Store or activity guard
++    /// survives between calls; an interrupted owner can never reset its deadline.
++    pub fn advance(&mut self) -> Result<bool> {
++        if let Err(error) = self.live() {
++            self.interrupted = true;
++            return Err(error);
++        }
++        if self.ready() {
++            return Err(unavailable());
++        }
++        self.interrupted = true;
++        let gate = self.service.store.dispatch_guard().map_err(fail)?;
++        self.current_core()?;
++        running(&self.stop, self.deadline)?;
++        running(&self.parent_stop, self.deadline)?;
++        if !self.lifecycle.progress().complete {
++            self.service
++                .store
++                .advance_native_project_lifecycle_inspection_with_dispatch(
++                    &gate,
++                    &mut self.lifecycle,
++                )
++                .map_err(fail)?;
++        } else if !self.settings_started {
++            let lifecycle = self
++                .service
++                .store
++                .read_native_project_lifecycle_owner_with_dispatch(&gate, &self.lifecycle)
++                .map_err(fail)?;
++            if lifecycle.state() != NativeProjectLifecycleState::Active {
++                return Err(unavailable());
++            }
++            self.setting_owner = self
++                .service
++                .store
++                .prepare_native_namespace_current_with_dispatch(
++                    &gate,
++                    NativeNamespaceSelection::LearningReviewSettings {
++                        project: self.project,
++                    },
++                )
++                .map_err(fail)?;
++            // Freeze the same selected body under this native gate. A later
++            // legitimate Settings write may not silently rebind this worker.
++            self.setting = settings(&self.service, &gate, self.project)?;
++            if self.setting_owner.is_some() != self.setting.is_some() {
++                return Err(unavailable());
++            }
++            self.settings_started = true;
++        } else {
++            self.service
++                .store
++                .advance_native_namespace_current_with_dispatch(
++                    &gate,
++                    self.setting_owner.as_mut().ok_or_else(unavailable)?,
++                )
++                .map_err(fail)?;
++        }
++        self.current_core()?;
++        running(&self.stop, self.deadline)?;
++        running(&self.parent_stop, self.deadline)?;
++        self.interrupted = false;
++        Ok(self.ready())
++    }
++    /// Consumes the original preparation once, rechecks exact selected sources,
++    /// then reaches the fixed publisher's own Immediate-transaction checks.
++    pub fn finish(&mut self) -> Result<ReviewEnqueueReceipt> {
++        if let Err(error) = self.live() {
++            self.interrupted = true;
++            return Err(error);
++        }
++        if !self.ready() {
++            return Err(unavailable());
++        }
++        self.consumed = true;
++        let gate = self.service.store.dispatch_guard().map_err(fail)?;
++        self.current_core()?;
++        running(&self.stop, self.deadline)?;
++        running(&self.parent_stop, self.deadline)?;
++        let lifecycle = self
++            .service
++            .store
++            .read_native_project_lifecycle_owner_with_dispatch(&gate, &self.lifecycle)
++            .map_err(fail)?;
++        if lifecycle.state() != NativeProjectLifecycleState::Active {
++            return Err(unavailable());
++        }
++        let Some(setting) = &self.setting else {
++            return Ok(omitted("Automatic review settings are unavailable."));
++        };
++        let current = self
++            .service
++            .store
++            .read_native_namespace_current_with_dispatch(
++                &gate,
++                NativeNamespaceSelection::LearningReviewSettings {
++                    project: self.project,
++                },
++            )
++            .map_err(fail)?
++            .ok_or_else(unavailable)?;
++        if current.revision != setting.revision
++            || current.value != serde_json::to_value(setting).map_err(fail)?
++        {
++            return Err(unavailable());
++        }
++        if !setting.enabled {
++            return Ok(omitted("Automatic learning is disabled."));
++        }
++        let LearningNativePin::Process { reference } = &self.pin else {
++            return Err(unavailable());
++        };
++        let observed = crate::native_process_evidence_query::exact_observation_under_dispatch(
++            &self.service,
++            reference,
++            lifecycle.generation(),
++        )?;
++        if observed
++            .batch
++            .observation
++            .as_ref()
++            .is_none_or(|observation| {
++                !matches!(
++                    observation.data,
++                    crate::native_process_evidence::NativeProcessData::LaunchNotStarted { .. }
++                        | crate::native_process_evidence::NativeProcessData::SpawnFailed { .. }
++                        | crate::native_process_evidence::NativeProcessData::LeaderExited { .. }
++                )
++            })
++        {
++            return Err(unavailable());
++        }
++        let control = ReviewerEnqueueControl::new(&self.stop, self.deadline)
++            .with_parent_stop(&self.parent_stop);
++        self.service.enqueue_learning_review_held(
++            &gate,
++            &self.core,
++            self.project,
++            &self.pin,
++            &control,
++        )
++    }
++}
++fn running(stop: &AtomicBool, deadline: Instant) -> Result<()> {
++    if stop.load(Ordering::Acquire) || Instant::now() >= deadline {
++        return Err(unavailable());
++    }
++    Ok(())
++}
++fn omitted(message: &str) -> ReviewEnqueueReceipt {
++    ReviewEnqueueReceipt {
++        original: None,
++        phase: None,
++        duplicate: false,
++        omitted: Some(message.into()),
++        execution_available: false,
++    }
++}
++
++#[cfg(test)]
++#[path = "learning_review_enqueue_tests.rs"]
++mod tests;
+--- /dev/null
++++ b/crates/orchestrator/src/learning_review_enqueue_tests.rs
+@@ -0,0 +1,233 @@
++use super::*;
++use crate::native_process_evidence::{
++    AppendNativeProcessObservation, NativeProcessData, NativeProcessKind, PrepareNativeProcess,
++};
++use crate::{Actor, Command, Operation};
++use std::os::unix::fs::PermissionsExt;
++struct Fixture {
++    dir: tempfile::TempDir,
++    _lock: codeswitch_storage::RetainedApplicationLock,
++    service: Arc<CoordinatorService>,
++    core: Arc<CoreSession>,
++    project: Uuid,
++}
++impl Fixture {
++    fn new(enabled: bool) -> Self {
++        let dir = tempfile::tempdir().unwrap();
++        std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
++        let (mut service, core, lock) =
++            crate::connections::current::tests::fixture_service(dir.path(), &[91; 32]);
++        service.runtime_policy_trust = crate::runtime_policy::PRODUCTION_TRUST;
++        crate::admission::initialization::initialize_fixture(&service, &core);
++        let state = service
++            .execute(Command {
++                command_id: Uuid::new_v4().to_string(),
++                expected_revision: 0,
++                actor: Actor::User,
++                operation: Operation::CreateProject {
++                    name: "Retained review enqueue".into(),
++                    root_path: dir.path().to_string_lossy().into(),
++                },
++            })
++            .unwrap();
++        let project = state.project.unwrap().id.parse().unwrap();
++        if enabled {
++            service
++                .set_learning_review_settings(
++                    &core,
++                    &ReviewSettingsRequest {
++                        scope: LearningScope {
++                            expected_project_id: project,
++                            expected_project_revision: state.revision,
++                        },
++                        command_id: Uuid::new_v4(),
++                        expected_revision: 1,
++                        enabled: true,
++                    },
++                )
++                .unwrap();
++        }
++        Self {
++            dir,
++            _lock: lock,
++            service: Arc::new(service),
++            core: Arc::new(core),
++            project,
++        }
++    }
++    fn source(&self) -> NativeProcessEvidenceRef {
++        let copy = self
++            .service
++            .resolve_working_copy(&self.core, self.project, "original")
++            .unwrap();
++        let batch = self
++            .service
++            .prepare_native_process(
++                &self.core,
++                &PrepareNativeProcess {
++                    request_id: Uuid::new_v4(),
++                    project_id: self.project,
++                    original_project_revision: self.service.snapshot().unwrap().revision,
++                    binding: copy.binding,
++                    kind: NativeProcessKind::PtyShell,
++                    canonical_cwd: copy.root.to_str().unwrap().into(),
++                    program: "/bin/sh".into(),
++                    args: vec![],
++                    definition: None,
++                    native_service_session_id: None,
++                },
++            )
++            .unwrap();
++        let receipt = self
++            .service
++            .append_native_launcher_observation(
++                &self.core,
++                &AppendNativeProcessObservation {
++                    event_id: Uuid::new_v4(),
++                    project_id: self.project,
++                    process_run_id: batch.receipt.process_run_id,
++                    expected_revision: batch.receipt.revision,
++                    observed_at_ms: 1,
++                    data: NativeProcessData::LaunchNotStarted {
++                        detail: "Fixture never launched a process".into(),
++                    },
++                },
++            )
++            .unwrap();
++        NativeProcessEvidenceRef {
++            project_id: receipt.project_id,
++            process_run_id: receipt.process_run_id,
++            command_id: receipt.command_id,
++            project_sequence: receipt.project_sequence,
++            revision: receipt.revision,
++            event_id: receipt.event_id,
++            request_digest: receipt.request_digest,
++        }
++    }
++    fn begin(
++        &self,
++        reference: NativeProcessEvidenceRef,
++        stop: Arc<AtomicBool>,
++    ) -> Result<LearningReviewEnqueuePreparation> {
++        LearningReviewEnqueuePreparation::begin(
++            Arc::clone(&self.service),
++            Arc::clone(&self.core),
++            reference,
++            stop,
++            Arc::new(AtomicBool::new(false)),
++            Instant::now() + Duration::from_secs(REVIEW_DEADLINE_SECONDS),
++        )
++    }
++    fn counts(&self) -> (u64, u64) {
++        let c = rusqlite::Connection::open(self.dir.path().join("projects.db")).unwrap();
++        c.pragma_update(None, "key", format!("x'{}'", "5b".repeat(32)))
++            .unwrap();
++        c.query_row("SELECT (SELECT count(*) FROM commands),(SELECT count(*) FROM projections WHERE projection_key LIKE 'learning.review.job.v1.%')",[],|r|Ok((r.get(0)?,r.get(1)?))).unwrap()
++    }
++}
++fn ready(owner: &mut LearningReviewEnqueuePreparation) {
++    for _ in 0..1000 {
++        if owner.ready() {
++            return;
++        }
++        owner.advance().unwrap();
++    }
++    assert!(
++        owner.ready(),
++        "actual retained source collection did not complete"
++    );
++}
++#[test]
++fn cold_original_publishes_one_metadata_job_and_recovery_does_not_dispatch() {
++    let f = Fixture::new(true);
++    let reference = f.source();
++    let before = f.counts();
++    let mut owner = f
++        .begin(reference.clone(), Arc::new(AtomicBool::new(false)))
++        .unwrap();
++    assert!(owner.finish().is_err());
++    assert_eq!(before, f.counts());
++    ready(&mut owner);
++    assert_eq!(before, f.counts(), "source preparation must be read-only");
++    let receipt = owner.finish().unwrap();
++    assert!(receipt.original.is_some());
++    assert!(!receipt.duplicate);
++    assert!(!receipt.execution_available);
++    let after = f.counts();
++    assert_eq!(after.1, before.1 + 1);
++    assert!(owner.finish().is_err());
++    let mut retry = f
++        .begin(reference, Arc::new(AtomicBool::new(false)))
++        .unwrap();
++    ready(&mut retry);
++    let recovered = retry.finish().unwrap();
++    assert!(recovered.duplicate);
++    assert_eq!(receipt.original, recovered.original);
++    assert_eq!(after, f.counts());
++}
++#[test]
++fn stop_during_collection_is_sticky_and_never_creates_a_job() {
++    let f = Fixture::new(true);
++    let reference = f.source();
++    let stop = Arc::new(AtomicBool::new(false));
++    let mut owner = f.begin(reference.clone(), Arc::clone(&stop)).unwrap();
++    let before = f.counts();
++    owner.advance().unwrap();
++    stop.store(true, Ordering::Release);
++    assert!(owner.advance().is_err());
++    stop.store(false, Ordering::Release);
++    assert!(owner.advance().is_err());
++    assert!(owner.finish().is_err());
++    assert!(f.begin(reference, Arc::new(AtomicBool::new(true))).is_err());
++    assert_eq!(before, f.counts());
++}
++#[test]
++fn settings_change_after_collection_cannot_rebind_the_original() {
++    let f = Fixture::new(true);
++    let reference = f.source();
++    let mut owner = f
++        .begin(reference, Arc::new(AtomicBool::new(false)))
++        .unwrap();
++    ready(&mut owner);
++    f.service
++        .set_learning_review_settings(
++            &f.core,
++            &ReviewSettingsRequest {
++                scope: LearningScope {
++                    expected_project_id: f.project,
++                    expected_project_revision: f.service.snapshot().unwrap().revision,
++                },
++                command_id: Uuid::new_v4(),
++                expected_revision: 2,
++                enabled: false,
++            },
++        )
++        .unwrap();
++    let before = f.counts();
++    assert!(owner.finish().is_err());
++    assert_eq!(before, f.counts());
++}
++#[test]
++fn disabled_preparation_omits_without_resolving_a_supplied_process_pin() {
++    let f = Fixture::new(false);
++    let event = Uuid::new_v4();
++    let reference = NativeProcessEvidenceRef {
++        project_id: f.project,
++        process_run_id: Uuid::new_v4(),
++        command_id: event,
++        project_sequence: 1,
++        revision: 2,
++        event_id: Some(event),
++        request_digest: "a".repeat(64),
++    };
++    let before = f.counts();
++    let mut owner = f
++        .begin(reference, Arc::new(AtomicBool::new(false)))
++        .unwrap();
++    ready(&mut owner);
++    let receipt = owner.finish().unwrap();
++    assert!(receipt.original.is_none());
++    assert!(receipt.omitted.is_some());
++    assert!(!receipt.execution_available);
++    assert_eq!(before, f.counts());
++}
+--- a/crates/orchestrator/src/learning_review_journal.rs
++++ b/crates/orchestrator/src/learning_review_journal.rs
+@@ -54,6 +54,15 @@
+     project: Uuid,
+     write: Write<'_, T>,
+ ) -> Result<()> {
++    commit_controlled(service, gate, project, write, None)
++}
++pub(super) fn commit_controlled<T: Serialize>(
++    service: &CoordinatorService,
++    gate: &DispatchGuard<'_>,
++    project: Uuid,
++    write: Write<'_, T>,
++    control: Option<&codeswitch_storage::ReviewerEnqueueControl<'_>>,
++) -> Result<()> {
+     let Write {
+         key,
+         revision,
+@@ -87,9 +96,26 @@
+         return Err(unavailable());
+     }
+     let receipt = if key.starts_with("learning.review.job.v1.") {
+-        service.store.commit_reviewer_job_with_dispatch(
+-            gate, project, key, revision, command, &value, updates, &guards, &inventory,
+-        )
++        if let Some(control) = control {
++            service.store.commit_reviewer_job_controlled_with_dispatch(
++                gate,
++                codeswitch_storage::ReviewerJobWrite {
++                    project,
++                    name: key,
++                    revision,
++                    command,
++                    value: &value,
++                    updates,
++                    guards: &guards,
++                    inventory: &inventory,
++                },
++                control,
++            )
++        } else {
++            service.store.commit_reviewer_job_with_dispatch(
++                gate, project, key, revision, command, &value, updates, &guards, &inventory,
++            )
++        }
+     } else {
+         service.store.commit_with_inventory_with_dispatch(
+             gate,
+--- a/crates/orchestrator/src/learning_review_tests.rs
++++ b/crates/orchestrator/src/learning_review_tests.rs
+@@ -60,6 +60,21 @@
+             )
+             .unwrap();
+         let gate = self.service.store.dispatch_guard().unwrap();
++        let mut lifecycle = self
++            .service
++            .store
++            .prepare_native_project_lifecycle_inspection_with_dispatch(&gate, self.project)
++            .unwrap();
++        for _ in 0..1000 {
++            if lifecycle.progress().complete {
++                break;
++            }
++            self.service
++                .store
++                .advance_native_project_lifecycle_inspection_with_dispatch(&gate, &mut lifecycle)
++                .unwrap();
++        }
++        assert!(lifecycle.progress().complete);
+         let mut owner = self
+             .service
+             .store
+--- a/crates/storage/src/lib.rs
++++ b/crates/storage/src/lib.rs
+@@ -102,8 +102,8 @@
+ pub use release_cohort::{CurrentReleaseCohort, ReleaseCohortEnrollment, ReleaseCohortObservation};
+ pub use request_claims::{
+     FreshRequestClaim, FreshReviewerClaim, RequestClaimCommit, RequestClaimInspection,
+-    RequestClaimSpec, ReviewerAttemptReservation, ReviewerBackfillProgress,
+-    ReviewerNamespaceCensus, ReviewerNamespaceProgress, ReviewerRequestDomain,
++    RequestClaimSpec, ReviewerAttemptReservation, ReviewerBackfillProgress, ReviewerEnqueueControl,
++    ReviewerJobWrite, ReviewerNamespaceCensus, ReviewerNamespaceProgress, ReviewerRequestDomain,
+     ReviewerRequestIdentity, ReviewerRequestInspection, ReviewerReservationSpec,
+     SUPPORTED_REQUEST_CLAIM_ARCHIVE_FORMATS,
+ };
+--- a/crates/storage/src/request_claim_reviewer_import_tests.rs
++++ b/crates/storage/src/request_claim_reviewer_import_tests.rs
+@@ -351,32 +351,44 @@
+     let gate = f.store.dispatch_guard().unwrap();
+     let first = f
+         .store
+-        .commit_reviewer_job_with_dispatch(
++        .commit_reviewer_job_controlled_with_dispatch(
+             &gate,
+-            f.project,
+-            &name,
+-            0,
+-            job,
+-            &body,
+-            &[],
+-            &guards,
+-            &owner,
++            crate::ReviewerJobWrite {
++                project: f.project,
++                name: &name,
++                revision: 0,
++                command: job,
++                value: &body,
++                updates: &[],
++                guards: &guards,
++                inventory: &owner,
++            },
++            &crate::ReviewerEnqueueControl::new(
++                &std::sync::atomic::AtomicBool::new(false),
++                std::time::Instant::now() + std::time::Duration::from_secs(120),
++            ),
+         )
+         .unwrap();
+     assert!(!first.duplicate);
+     let before = f.counts();
+     let duplicate = f
+         .store
+-        .commit_reviewer_job_with_dispatch(
++        .commit_reviewer_job_controlled_with_dispatch(
+             &gate,
+-            f.project,
+-            &name,
+-            0,
+-            job,
+-            &body,
+-            &[],
+-            &guards,
+-            &owner,
++            crate::ReviewerJobWrite {
++                project: f.project,
++                name: &name,
++                revision: 0,
++                command: job,
++                value: &body,
++                updates: &[],
++                guards: &guards,
++                inventory: &owner,
++            },
++            &crate::ReviewerEnqueueControl::new(
++                &std::sync::atomic::AtomicBool::new(false),
++                std::time::Instant::now() + std::time::Duration::from_secs(120),
++            ),
+         )
+         .unwrap();
+     assert!(duplicate.duplicate);
+@@ -392,31 +404,43 @@
+     cancelled["phase"] = json!("cancelled");
+     cancelled["revision"] = json!(2);
+     f.store
+-        .commit_reviewer_job_with_dispatch(
++        .commit_reviewer_job_controlled_with_dispatch(
+             &gate,
+-            f.project,
+-            &name,
+-            1,
+-            Uuid::new_v4(),
+-            &cancelled,
+-            &[],
+-            &guards,
+-            &owner,
++            crate::ReviewerJobWrite {
++                project: f.project,
++                name: &name,
++                revision: 1,
++                command: Uuid::new_v4(),
++                value: &cancelled,
++                updates: &[],
++                guards: &guards,
++                inventory: &owner,
++            },
++            &crate::ReviewerEnqueueControl::new(
++                &std::sync::atomic::AtomicBool::new(false),
++                std::time::Instant::now() + std::time::Duration::from_secs(120),
++            ),
+         )
+         .unwrap();
+     let before = f.counts();
+     assert!(f
+         .store
+-        .commit_reviewer_job_with_dispatch(
++        .commit_reviewer_job_controlled_with_dispatch(
+             &gate,
+-            f.project,
+-            &name,
+-            1,
+-            Uuid::new_v4(),
+-            &cancelled,
+-            &[],
+-            &guards,
+-            &owner
++            crate::ReviewerJobWrite {
++                project: f.project,
++                name: &name,
++                revision: 1,
++                command: Uuid::new_v4(),
++                value: &cancelled,
++                updates: &[],
++                guards: &guards,
++                inventory: &owner
++            },
++            &crate::ReviewerEnqueueControl::new(
++                &std::sync::atomic::AtomicBool::new(false),
++                std::time::Instant::now() + std::time::Duration::from_secs(120)
++            ),
+         )
+         .is_err());
+     assert_eq!(f.counts(), before);
+@@ -529,16 +553,22 @@
+     let name = format!("learning.review.job.v1.{request}");
+     assert!(f
+         .store
+-        .commit_reviewer_job_with_dispatch(
++        .commit_reviewer_job_controlled_with_dispatch(
+             &gate,
+-            f.project,
+-            &name,
+-            0,
+-            request,
+-            &value(f.project, request, &digest),
+-            &[],
+-            &[],
+-            &owner
++            crate::ReviewerJobWrite {
++                project: f.project,
++                name: &name,
++                revision: 0,
++                command: request,
++                value: &value(f.project, request, &digest),
++                updates: &[],
++                guards: &[],
++                inventory: &owner
++            },
++            &crate::ReviewerEnqueueControl::new(
++                &std::sync::atomic::AtomicBool::new(false),
++                std::time::Instant::now() + std::time::Duration::from_secs(120)
++            ),
+         )
+         .is_err());
+     assert_eq!(f.counts(), before);
+@@ -724,6 +754,22 @@
+     }
+ }
+ fn warm_native_current(store: &Store, selection: crate::NativeNamespaceSelection) {
++    if let crate::NativeNamespaceSelection::LearningReviewSettings { project } = selection {
++        let gate = store.dispatch_guard().unwrap();
++        let mut owner = store
++            .prepare_native_project_lifecycle_inspection_with_dispatch(&gate, project)
++            .unwrap();
++        for _ in 0..1000 {
++            if owner.progress().complete {
++                break;
++            }
++            store
++                .advance_native_project_lifecycle_inspection_with_dispatch(&gate, &mut owner)
++                .unwrap();
++        }
++        assert!(owner.progress().complete);
++    }
++
+     let gate = store.dispatch_guard().unwrap();
+     let mut current = store
+         .prepare_native_namespace_current_with_dispatch(&gate, selection)
+@@ -984,16 +1030,22 @@
+         for duplicate in [false, true] {
+             let receipt = f
+                 .store
+-                .commit_reviewer_job_with_dispatch(
++                .commit_reviewer_job_controlled_with_dispatch(
+                     &gate,
+-                    f.project,
+-                    &name,
+-                    0,
+-                    job,
+-                    &body,
+-                    &[],
+-                    &guards,
+-                    &inventory,
++                    crate::ReviewerJobWrite {
++                        project: f.project,
++                        name: &name,
++                        revision: 0,
++                        command: job,
++                        value: &body,
++                        updates: &[],
++                        guards: &guards,
++                        inventory: &inventory,
++                    },
++                    &crate::ReviewerEnqueueControl::new(
++                        &std::sync::atomic::AtomicBool::new(false),
++                        std::time::Instant::now() + std::time::Duration::from_secs(120),
++                    ),
+                 )
+                 .unwrap();
+             assert_eq!(receipt.duplicate, duplicate);
+@@ -1009,16 +1061,22 @@
+         cancelled["revision"] = json!(2);
+         cancelled["phase"] = json!("cancelled");
+         f.store
+-            .commit_reviewer_job_with_dispatch(
++            .commit_reviewer_job_controlled_with_dispatch(
+                 &gate,
+-                f.project,
+-                &name,
+-                1,
+-                Uuid::new_v4(),
+-                &cancelled,
+-                &[],
+-                &guards,
+-                &inventory,
++                crate::ReviewerJobWrite {
++                    project: f.project,
++                    name: &name,
++                    revision: 1,
++                    command: Uuid::new_v4(),
++                    value: &cancelled,
++                    updates: &[],
++                    guards: &guards,
++                    inventory: &inventory,
++                },
++                &crate::ReviewerEnqueueControl::new(
++                    &std::sync::atomic::AtomicBool::new(false),
++                    std::time::Instant::now() + std::time::Duration::from_secs(120),
++                ),
+             )
+             .unwrap();
+         assert_eq!(
+@@ -1219,16 +1277,22 @@
+     let gate = f.store.dispatch_guard().unwrap();
+     let first = f
+         .store
+-        .commit_reviewer_job_with_dispatch(
++        .commit_reviewer_job_controlled_with_dispatch(
+             &gate,
+-            f.project,
+-            &name,
+-            0,
+-            job,
+-            &body,
+-            &[],
+-            &guards,
+-            &inventory,
++            crate::ReviewerJobWrite {
++                project: f.project,
++                name: &name,
++                revision: 0,
++                command: job,
++                value: &body,
++                updates: &[],
++                guards: &guards,
++                inventory: &inventory,
++            },
++            &crate::ReviewerEnqueueControl::new(
++                &std::sync::atomic::AtomicBool::new(false),
++                std::time::Instant::now() + std::time::Duration::from_secs(120),
++            ),
+         )
+         .unwrap();
+     assert!(!first.duplicate);
+@@ -1256,31 +1320,43 @@
+     let gate = f.store.dispatch_guard().unwrap();
+     assert!(f
+         .store
+-        .commit_reviewer_job_with_dispatch(
++        .commit_reviewer_job_controlled_with_dispatch(
+             &gate,
+-            f.project,
+-            &format!("learning.review.job.v1.{other_job}"),
+-            0,
+-            other_job,
+-            &other,
+-            &[],
+-            &current_guards,
+-            &inventory
++            crate::ReviewerJobWrite {
++                project: f.project,
++                name: &format!("learning.review.job.v1.{other_job}"),
++                revision: 0,
++                command: other_job,
++                value: &other,
++                updates: &[],
++                guards: &current_guards,
++                inventory: &inventory
++            },
++            &crate::ReviewerEnqueueControl::new(
++                &std::sync::atomic::AtomicBool::new(false),
++                std::time::Instant::now() + std::time::Duration::from_secs(120)
++            ),
+         )
+         .is_err());
+     assert_eq!(f.counts(), before);
+     let original = f
+         .store
+-        .commit_reviewer_job_with_dispatch(
++        .commit_reviewer_job_controlled_with_dispatch(
+             &gate,
+-            f.project,
+-            &name,
+-            0,
+-            job,
+-            &body,
+-            &[],
+-            &guards,
+-            &inventory,
++            crate::ReviewerJobWrite {
++                project: f.project,
++                name: &name,
++                revision: 0,
++                command: job,
++                value: &body,
++                updates: &[],
++                guards: &guards,
++                inventory: &inventory,
++            },
++            &crate::ReviewerEnqueueControl::new(
++                &std::sync::atomic::AtomicBool::new(false),
++                std::time::Instant::now() + std::time::Duration::from_secs(120),
++            ),
+         )
+         .unwrap();
+     assert!(original.duplicate);
+--- a/crates/storage/src/request_claim_reviewer_queue.rs
++++ b/crates/storage/src/request_claim_reviewer_queue.rs
+@@ -2,6 +2,52 @@
+ //! queue occupancy is never a reviewer dispatch or runtime qualification.
+ use super::*;
+ use crate::commit_engine::execution_receipts::{self, original_companion};
++use std::{
++    sync::atomic::{AtomicBool, Ordering},
++    time::Instant,
++};
++/// Borrowed cancellation/deadline for one retained enqueue worker. This can only
++/// refuse a fresh write; it cannot grant access, inference or reviewer authority.
++pub struct ReviewerEnqueueControl<'a> {
++    stopped: &'a AtomicBool,
++    parent_stopped: Option<&'a AtomicBool>,
++    deadline: Instant,
++}
++impl<'a> ReviewerEnqueueControl<'a> {
++    pub fn new(stopped: &'a AtomicBool, deadline: Instant) -> Self {
++        Self {
++            stopped,
++            parent_stopped: None,
++            deadline,
++        }
++    }
++    pub fn with_parent_stop(mut self, parent_stopped: &'a AtomicBool) -> Self {
++        self.parent_stopped = Some(parent_stopped);
++        self
++    }
++    fn check(&self) -> Result<()> {
++        if self.stopped.load(Ordering::Acquire)
++            || self
++                .parent_stopped
++                .is_some_and(|stop| stop.load(Ordering::Acquire))
++            || Instant::now() >= self.deadline
++        {
++            return Err(Error::RequestClaimArchiveUnavailable);
++        }
++        Ok(())
++    }
++}
++/// Closed queue metadata recipe. Its contents do not issue a dispatch permit.
++pub struct ReviewerJobWrite<'a> {
++    pub project: Uuid,
++    pub name: &'a str,
++    pub revision: u64,
++    pub command: Uuid,
++    pub value: &'a Value,
++    pub updates: &'a [ProjectionUpdate],
++    pub guards: &'a [ProjectionGuard],
++    pub inventory: &'a CommitInventory,
++}
+ const JOB: &str = "learning.review.job.v1.";
+ /// Private transaction binding. Only this fixed publisher can construct one;
+ /// generic commit callers cannot bypass the format2 job-write fence.
+@@ -196,6 +242,69 @@
+         guards: &[ProjectionGuard],
+         inventory: &CommitInventory,
+     ) -> Result<CommitResult> {
++        self.commit_reviewer_job_in(
++            gate,
++            ReviewerJobWrite {
++                project,
++                name,
++                revision,
++                command,
++                value,
++                updates,
++                guards,
++                inventory,
++            },
++            None,
++        )
++    }
++    /// Fresh queue births require a retained worker's negative control. Existing
++    /// exact receipts are recovered before evaluating Stop or current policy.
++    pub fn commit_reviewer_job_controlled_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++        write: ReviewerJobWrite<'_>,
++        control: &ReviewerEnqueueControl<'_>,
++    ) -> Result<CommitResult> {
++        self.commit_reviewer_job_in(gate, write, Some(control))
++    }
++    fn require_reviewer_enqueue_lifecycle_in(
++        &self,
++        c: &Connection,
++        project: Uuid,
++        value: &Value,
++        guards: &[ProjectionGuard],
++        budget: &mut reviewer_namespace::Budget,
++    ) -> Result<()> {
++        let lifecycle =
++            self.require_native_project_lifecycle_in(c, project, &mut |n| budget.charge(n))?;
++        if lifecycle.state() != crate::NativeProjectLifecycleState::Active
++            || value.get("lifecycleGeneration").and_then(Value::as_u64)
++                != Some(lifecycle.generation())
++            || !guards.iter().any(|g| {
++                g.key == format!("project.lifecycle.v1.{project}")
++                    && g.expected_revision == lifecycle.revision()
++            })
++        {
++            return Err(Error::RequestClaimArchiveUnavailable);
++        }
++        Ok(())
++    }
++    fn commit_reviewer_job_in(
++        &self,
++        gate: &DispatchGuard<'_>,
++        write: ReviewerJobWrite<'_>,
++        control: Option<&ReviewerEnqueueControl<'_>>,
++    ) -> Result<CommitResult> {
++        let ReviewerJobWrite {
++            project,
++            name,
++            revision,
++            command,
++            value,
++            updates,
++            guards,
++            inventory,
++        } = write;
+         self.validate_dispatch_guard(gate)?;
+         if project.is_nil() || command.is_nil() || revision >= i64::MAX as u64 - 1 {
+             return Err(Error::InvalidInput);
+@@ -242,6 +351,16 @@
+                 return Ok(receipt);
+             }
+             if revision == 0 {
++                control
++                    .ok_or(Error::RequestClaimArchiveUnavailable)?
++                    .check()?;
++                self.require_reviewer_enqueue_lifecycle_in(
++                    &tx,
++                    project,
++                    value,
++                    guards,
++                    &mut budget,
++                )?;
+                 self.require_reviewer_enqueue_settings_in(
+                     &tx,
+                     project,
+@@ -251,6 +370,11 @@
+                 )?;
+             }
+             budget.charge(0)?;
++            if revision == 0 {
++                control
++                    .ok_or(Error::RequestClaimArchiveUnavailable)?
++                    .check()?;
++            }
+             let receipt = prepared.apply(&tx, &self.key, &mut |_| Ok(()))?;
+             tx.commit()?;
+             if !receipt.duplicate {
+@@ -313,20 +437,10 @@
+             )? {
+                 return Err(Error::IntegrityFailed);
+             }
+-            let lifecycle = guards
+-                .iter()
+-                .find(|g| g.key == format!("project.lifecycle.v1.{project}"))
+-                .ok_or(Error::InvalidInput)?;
+-            active_lifecycle(&tx, lifecycle)?;
+-            let generation: Option<u64> = tx.query_row("SELECT json_extract(value_json,'$.generation') FROM projections WHERE projection_key=?1", [&lifecycle.key], |r| r.get(0)).optional()?;
+-            if generation.unwrap_or(0) != leaf.identity.lifecycle_generation
+-                || !guards.iter().any(|g| {
+-                    g.key == format!("learning.review.settings.v1.{project}")
+-                        && g.expected_revision == leaf.identity.settings_revision
+-                })
+-            {
+-                return Err(Error::IntegrityFailed);
+-            }
++            control
++                .ok_or(Error::RequestClaimArchiveUnavailable)?
++                .check()?;
++            self.require_reviewer_enqueue_lifecycle_in(&tx, project, value, guards, &mut budget)?;
+             self.require_reviewer_enqueue_settings_in(&tx, project, value, guards, &mut budget)?;
+             let claim = prospective_root(root, &leaf, proof, &self.key)?;
+             events.push(claim.root_event()?);
+@@ -401,6 +515,11 @@
+         if let Some(claim) = &claim {
+             claim.validate(&tx, &self.key)?;
+         }
++        if revision == 0 {
++            control
++                .ok_or(Error::RequestClaimArchiveUnavailable)?
++                .check()?;
++        }
+         let receipt = prepared.apply(&tx, &self.key, &mut |_| Ok(()))?;
+         if receipt.duplicate {
+             return Err(Error::IntegrityFailed);
+--- a/crates/storage/src/request_claim_reviewer_queue_settings_tests.rs
++++ b/crates/storage/src/request_claim_reviewer_queue_settings_tests.rs
+@@ -40,6 +40,19 @@
+     }
+     fn warm(&self) -> Result<()> {
+         let gate = self.store.dispatch_guard()?;
++        let mut lifecycle = self
++            .store
++            .prepare_native_project_lifecycle_inspection_with_dispatch(&gate, self.project)?;
++        for _ in 0..1000 {
++            if lifecycle.progress().complete {
++                break;
++            }
++            self.store
++                .advance_native_project_lifecycle_inspection_with_dispatch(&gate, &mut lifecycle)?;
++        }
++        if !lifecycle.progress().complete {
++            return Err(Error::InvalidInput);
++        }
+         let mut current = self
+             .store
+             .prepare_native_namespace_current_with_dispatch(
+@@ -73,23 +86,49 @@
+             "phase":"queued","attempts":0,"deadlineSeconds":120,"executionAvailable":false})
+     }
+     fn publish(&self, body: &Value) -> Result<CommitResult> {
++        let stop = AtomicBool::new(false);
++        self.publish_controlled(
++            body,
++            0,
++            &ReviewerEnqueueControl::new(
++                &stop,
++                Instant::now() + std::time::Duration::from_secs(120),
++            ),
++        )
++    }
++    fn publish_controlled(
++        &self,
++        body: &Value,
++        lifecycle_revision: u64,
++        control: &ReviewerEnqueueControl<'_>,
++    ) -> Result<CommitResult> {
+         let job = uuid(body["original"].as_str().unwrap()).unwrap();
+         let gate = self.store.dispatch_guard()?;
+-        self.store.commit_reviewer_job_with_dispatch(
++        self.store.commit_reviewer_job_controlled_with_dispatch(
+             &gate,
+-            self.project,
+-            &format!("learning.review.job.v1.{job}"),
+-            0,
+-            job,
+-            body,
+-            &[],
+-            &[ProjectionGuard {
+-                key: self.setting.clone(),
+-                expected_revision: body["settingsRevision"].as_u64().unwrap(),
+-            }],
+-            &CommitInventory::project(&self.project.to_string(), 0),
+-        )
+-    }
++            ReviewerJobWrite {
++                project: self.project,
++                name: &format!("learning.review.job.v1.{job}"),
++                revision: 0,
++                command: job,
++                value: body,
++                updates: &[],
++                guards: &[
++                    ProjectionGuard {
++                        key: self.setting.clone(),
++                        expected_revision: body["settingsRevision"].as_u64().unwrap(),
++                    },
++                    ProjectionGuard {
++                        key: format!("project.lifecycle.v1.{}", self.project),
++                        expected_revision: lifecycle_revision,
++                    },
++                ],
++                inventory: &CommitInventory::project(&self.project.to_string(), 0),
++            },
++            control,
++        )
++    }
++
+     fn counts(&self) -> (u64, u64, u64, u64) {
+         self.store.lock().unwrap().query_row(
+             "SELECT (SELECT count(*) FROM commands),(SELECT count(*) FROM events),(SELECT count(*) FROM request_claim_roots),(SELECT count(*) FROM projections WHERE projection_key LIKE 'learning.review.quota.v1.%' OR projection_key='learning.review.scheduler.v1')",
+@@ -275,3 +314,150 @@
+         assert_eq!(f.counts(), before);
+     }
+ }
++
++#[test]
++fn current_settings_alone_cannot_make_missing_lifecycle_authoritative() {
++    let f = Fixture::new();
++    let gate = f.store.dispatch_guard().unwrap();
++    let mut owner = f
++        .store
++        .prepare_native_namespace_current_with_dispatch(
++            &gate,
++            NativeNamespaceSelection::LearningReviewSettings { project: f.project },
++        )
++        .unwrap()
++        .unwrap();
++    for _ in 0..1000 {
++        if owner.progress().complete {
++            break;
++        }
++        f.store
++            .advance_native_namespace_current_with_dispatch(&gate, &mut owner)
++            .unwrap();
++    }
++    assert!(owner.progress().complete);
++    drop(gate);
++    let before = f.counts();
++    assert!(f.publish(&f.body('8', 1)).is_err());
++    assert_eq!(before, f.counts());
++    f.warm().unwrap();
++    assert!(!f.publish(&f.body('8', 1)).unwrap().duplicate);
++}
++
++#[test]
++fn stopped_or_expired_queue_write_has_no_effect_but_original_ack_still_recovers() {
++    let f = Fixture::new();
++    f.warm().unwrap();
++    let body = f.body('9', 1);
++    let stop = AtomicBool::new(true);
++    let stopped =
++        ReviewerEnqueueControl::new(&stop, Instant::now() + std::time::Duration::from_secs(120));
++    let live = AtomicBool::new(false);
++    let expired = ReviewerEnqueueControl::new(&live, Instant::now());
++    let before = f.counts();
++    for control in [&stopped, &expired] {
++        assert!(f.publish_controlled(&body, 0, control).is_err());
++        assert_eq!(before, f.counts());
++    }
++    let first = f.publish(&body).unwrap();
++    let after = f.counts();
++    for control in [&stopped, &expired] {
++        let recovered = f.publish_controlled(&body, 0, control).unwrap();
++        assert!(recovered.duplicate);
++        assert_eq!(recovered.revision, first.revision);
++        assert_eq!(after, f.counts());
++    }
++}
++
++#[test]
++fn later_deletion_blocks_fresh_job_without_erasing_original_ack() {
++    let f = Fixture::new();
++    f.warm().unwrap();
++    let original = f.body('6', 1);
++    let first = f.publish(&original).unwrap();
++    let lifecycle = format!("project.lifecycle.v1.{}", f.project);
++    f.store
++        .commit_with_inventory(
++            &lifecycle,
++            0,
++            &Uuid::new_v4().to_string(),
++            &json!({"schema_version":1,"project_id":f.project,"generation":1,"state":"deleting"}),
++            &[],
++            &[],
++            &[],
++            &CommitInventory::project(&f.project.to_string(), 0),
++        )
++        .unwrap();
++    f.warm().unwrap();
++    let mut fresh = f.body('7', 1);
++    fresh["lifecycleGeneration"] = json!(1);
++    let live = AtomicBool::new(false);
++    let control =
++        ReviewerEnqueueControl::new(&live, Instant::now() + std::time::Duration::from_secs(120));
++    let before = f.counts();
++    assert!(f.publish_controlled(&fresh, 1, &control).is_err());
++    assert_eq!(before, f.counts());
++    let recovered = f.publish(&original).unwrap();
++    assert!(recovered.duplicate);
++    assert_eq!(first.revision, recovered.revision);
++    assert_eq!(before, f.counts());
++}
++
++#[test]
++fn legacy_uncontrolled_api_can_recover_but_cannot_create_a_fresh_job() {
++    let f = Fixture::new();
++    f.warm().unwrap();
++    let body = f.body('5', 1);
++    let job = uuid(body["original"].as_str().unwrap()).unwrap();
++    let name = format!("learning.review.job.v1.{job}");
++    let guards = [
++        ProjectionGuard {
++            key: f.setting.clone(),
++            expected_revision: 1,
++        },
++        ProjectionGuard {
++            key: format!("project.lifecycle.v1.{}", f.project),
++            expected_revision: 0,
++        },
++    ];
++    let inventory = CommitInventory::project(&f.project.to_string(), 0);
++    let before = f.counts();
++    {
++        let gate = f.store.dispatch_guard().unwrap();
++        assert!(f
++            .store
++            .commit_reviewer_job_with_dispatch(
++                &gate,
++                f.project,
++                &name,
++                0,
++                job,
++                &body,
++                &[],
++                &guards,
++                &inventory
++            )
++            .is_err());
++    }
++    assert_eq!(before, f.counts());
++    f.publish(&body).unwrap();
++    let after = f.counts();
++    let gate = f.store.dispatch_guard().unwrap();
++    assert!(
++        f.store
++            .commit_reviewer_job_with_dispatch(
++                &gate,
++                f.project,
++                &name,
++                0,
++                job,
++                &body,
++                &[],
++                &guards,
++                &inventory
++            )
++            .unwrap()
++            .duplicate
++    );
++    assert_eq!(after, f.counts());
++}
+--- a/crates/storage/src/request_claims.rs
++++ b/crates/storage/src/request_claims.rs
+@@ -15,6 +15,7 @@
+ #[path = "request_claim_reviewer_reservation.rs"]
+ mod reviewer_reservation;
+ pub use reviewer::{ReviewerRequestDomain, ReviewerRequestIdentity, ReviewerRequestInspection};
++pub use reviewer_queue::{ReviewerEnqueueControl, ReviewerJobWrite};
+ pub use reviewer_reservation::{
+     FreshReviewerClaim, ReviewerAttemptReservation, ReviewerReservationSpec,
+ };

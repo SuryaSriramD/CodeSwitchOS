@@ -1,0 +1,22 @@
+{
+  "artifactSha256": "70b4da80e08997f57e72a173e08699dc3b3e74f1296d19ee4eefa04feeb32ed1",
+  "reviewType": "Design contract source sanity-check, not an implementation review",
+  "reviewer": "storage_recovery",
+  "confirmed": [
+    "Same original UUID is necessary to fence later positive selection; a new UUID is insufficient.",
+    "Existing commands/P-Q/inventory can encode terminal outcome without new SQL tables; compatibility remains central.",
+    "An absent public/exact probe is not an unused proof; actual completed protected cut or previously durable claim is required.",
+    "An original worker may irreversibly seal a no-positive-publication branch and persist selectionNotPublished before returning; this record does not claim threadJoined.",
+    "Actual UI publication and ACK still require original join; no later code/destructor may publish positive from the sealed branch.",
+    "Failed/uncertain negative writes stay unresolved and cannot expose ACKable errors.",
+    "Success-token retirement needs separate durable metadata/retention design if the entire retired map is bounded."
+  ],
+  "notRun": [
+    "implementation",
+    "Cargo",
+    "runtime tests",
+    "migration",
+    "production activation"
+  ],
+  "progressRecording": "Parent owns Progress.md entry."
+}

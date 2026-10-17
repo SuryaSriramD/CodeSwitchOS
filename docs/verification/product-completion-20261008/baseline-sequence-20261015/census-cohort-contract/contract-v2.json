@@ -1,0 +1,171 @@
+{
+  "format": 2,
+  "status": "Design only, selected conservative physical-only variant; no production implementation or activation.",
+  "scope": "BASE-03 bounded navigation/currentness prerequisite. Existing single Scan and publishing APIs retain semantics. No archive/history redesign, new schema, grant, dispatch authority, or persisted proof.",
+  "basis": {
+    "profile": "target/completion153/storage-profile-review/analysis.json",
+    "profileSha256": "44c4ba161a8eee9e6f2554f6204e4e11ee3c44b4b7c202de985b5ec653f34708",
+    "consumerDesign": "target/completion153/project-profile-review/cohort-consumer-design.json",
+    "consumerDesignSha256": "582bf14540342e21720d8493992bb63b0917845900c5019e9ad7ca029c8a2a29",
+    "selectedByLead": "Conservative physical-only cohort. Every member original-page proof/routing stays separate; one physical-row authentication fans out only inside the actual page Transaction."
+  },
+  "closedMembership": [
+    {
+      "kind": "DesktopHeads",
+      "bound": 2,
+      "members": [
+        "DesktopActiveProject",
+        "DesktopProjectCatalog"
+      ],
+      "derivation": "Fixed internal pair; authenticate both exact initial candidates before exposing any selected project/catalogue read."
+    },
+    {
+      "kind": "DesktopResolved",
+      "bound": 4,
+      "members": "Archives(active,destination), deduplicated; Lifecycles(active,destination,removed subject when Remove), deduplicated.",
+      "derivation": "Only after exact completed phase1 owner read and validated existing resolver. Store adapter revalidates original phase1 owner and closed typed operation relation. Register/Select: <=2 archives + <=2 lifecycles. Remove: destination==active, removed!=active and exact catalogue subject, so one archive + two lifecycle members. No arbitrary caller Vec<NativeNamespaceSelection>, strings, bootstrap names or extra keys.",
+      "frozenIdentity": "Canonical selected/bootstrap keys and ordered typed target set fixed before capture. Nil/duplicate/unknown/mismatched target or wrong operation rejects. Canonical internal dedup happens before freeze; duplicate caller members are not accepted."
+    },
+    {
+      "kind": "ProviderAdmission",
+      "bound": 2,
+      "members": [
+        "ProviderConnections",
+        "Admission"
+      ],
+      "derivation": "Fixed internal pair. Missing candidate retains the existing unavailable/None observation; it never becomes default, initialized or lifecycle-style absent authority. Initial implementation may conservatively refuse to issue a usable pair if either candidate is missing."
+    }
+  ],
+  "actualApiShape": {
+    "lowerPrivate": "New module-private Cohort (no Clone/Serde/public fields), bounded member state and private closed plan. capture(&rusqlite::Transaction, key, closed_plan, charge) and advance(&mut self, &rusqlite::Transaction, key, charge). These signatures require actual transaction custody; do not infer it from Connection/autocommit flags.",
+    "lowerMember": "Exact typed selection, canonical selected/bootstrap strings, frozen Option<Binding>, private existing Scan original cursor/latest/write count/hash state. Common frozen physical maxima/cursor belong only to this cohort. No public proof token or member extraction.",
+    "storeOwner": "Store-owned non-Clone/non-Serde wrapper retains archive_instance, original stamp, exact closed phase, bounded source state and sticky interrupted status. Existing actual DispatchGuard is checked at capture/page/read boundaries.",
+    "desktop": "Keep the actual NativeDesktopSelectionInspection as original outer source owner. Phase1 owns its completed heads cohort. The one allowed phase2 transition captures a fresh resolved cohort from the beginning under the same stamp/cut; it does not append members to phase1 or borrow its global coverage for new targets. Prior completed heads remain required at final read/publication.",
+    "refresh": "New fixed pair preparation/advance/read adapter retains one actual pair owner; standalone NativeNamespaceCurrent paths remain unchanged. Do not combine separately prepared owners or issue fresh authority from saved results.",
+    "noGenericHooks": "No caller-supplied callback authorizes currentness, no generic batch proof API, no arbitrary namespace list, no exported authenticated physical relation. The existing charge callback is negative budget control only."
+  },
+  "capture": [
+    "Validate dispatch guard, Store instance, closed plan and bounded keys. Lock Store, capture before=(data_version,total_changes), and open actual Deferred Transaction.",
+    "Authenticate every exact candidate with the existing candidate function/domain checks in frozen order. Preserve present ownership/original/companion/content checks; candidate None is only provisional absence.",
+    "Capture existing protected RangeCut and all eight physical maxima under that same actual transaction. Require FreshStore exactly as Scan::capture does; no legacy-anchor relaxation. Every member starts at that exact cut/maxima and its exact existing native-namespace-cut/v1(selected,bootstrap) chain.",
+    "To minimize initial changes, internally constructing bounded existing Scan states through unchanged Scan::capture in the one transaction and comparing all cuts/maxima is valid; capture repetition is not the optimization. The resulting common physical cursor cannot import a scan from outside this constructor.",
+    "Precharge bounded retained metadata/serialization before allocation under existing budget, run final charge(0), commit read transaction, recheck stamp and guard. Any incomplete capture returns no usable owner. No lock/Transaction survives the call."
+  ],
+  "advanceOriginals": [
+    "Process members in frozen order. Each actual page advances exactly one pending member original with the existing read_page(...,1), command_at, receipt_charged, footprint private charge/read, related-original validator, selected/bootstrap/related routing, before-revision/latest binding, namespace-write count, original hash update and final charge. No factorization, shared original receipt, changed proof order or omitted terminal validation.",
+    "An explicit private original-only entry may be extracted from Scan::advance without changing its body/order; existing Scan::advance invokes the same body. The cohort must never accidentally enter member physical iteration while another member original cursor remains unfinished.",
+    "Every member must satisfy its existing cut.complete(cursor) before cohort physical phase starts. No positive/absence cache publication or completed-member result is available at a member original boundary."
+  ],
+  "advancePhysical": [
+    "One common table/after/maxima cursor traverses commands, data_inventory_commits, data_inventory_records, projections, events, outbox, event_search, data_inventory_references in exactly the existing order. Empty-table progression and final terminal no-row call remain; no surface/prefix exemption.",
+    "Inside one actual Deferred Transaction, apply existing row length preflights/bounded reads, inventory_origin, private control/original proof, event-search/outbox relation and public projection companion/content authentication by calling the unchanged selected-independent physical(tx,key,cut,table,row,charge) exactly once for this row.",
+    "Keep returned (primary,command) only on this call stack. It is not cached or stored in owner, returned as a proof, serialized, or reused on another page/Transaction. Shared authentication is valid only because every member was bound to identical cut/maxima in this same original cohort.",
+    "For each frozen member in order, precharge bounded hash serialization/work; compute the exact existing native-namespace-survivor/v1(&member.chain, table, row, authenticated_tuple) digest. Retain per-member terminal charge after update and one final aggregate terminal charge. Each member gets one logical coverage row; common cursor records one actual authenticated row.",
+    "Advance common row cursor only as part of successful page state. Prefer computing at most four next hashes before applying any; on every error after work begins the whole owner is sticky interrupted, so partial internal updates can never be observed as a completed member. No member may publish or independently resume.",
+    "The final traversal step requires all eight surfaces exhausted, all original cursors terminal, and current per-member candidate reauthentication/closure below. No completion by row count or progress boolean alone."
+  ],
+  "pageCustodyAndBudgets": [
+    "Before work: validate actual guard, original instance, allowable phase/not complete/not interrupted, exact original stamp; mark interrupted before beginning work. Guard/instance precheck failures retain current existing precheck semantics; any error after work begins is sticky.",
+    "Each page has one existing Budget (32 MiB / 5 seconds) and active evidence_read_budget, unchanged. The whole page, including all fanout, shares it; never reset per member or multiply it by four. Retain existing per-read charge/error behavior and original-pass charges exactly.",
+    "Shared physical authentication is paid once because it runs once. Charge every retained per-member hash/tuple serialization and bounded next-hash buffer before allocation, with checked size sums, conservative exact byte-length bound and individual charge(0) between member updates plus final charge(0). Do not claim omitted duplicate proof allocations still happen; do not omit costs of retained work.",
+    "The outer actual project/refresh owner retains original absolute deadline and Stop/Core/guard checks around each real bounded page; no rearming. A lower source/candidate/budget/stamp/guard/transaction failure publishes no newly completed member proof. A successful lower all-member currentness cache may precede an upper post-page Stop/Core refusal: that cache is read-only source evidence, while the exact upper owner becomes sticky unusable and no upper result/selection writer survives. Do not claim atomic Stop/Core-to-cache publication that the actual Store API does not provide.",
+    "After work: final budget, commit read Transaction, verify unchanged stamp and dispatch guard while Store scope remains controlled. Release Store/dispatch locks between pages. A later write invalidates through the existing stamp/cache discipline; native successor support is not expanded by this design."
+  ],
+  "allMemberClosure": [
+    "In one final actual page transaction reauthenticate every exact selected candidate with existing domain validators. For every member require actual==frozen candidate and original scan.latest==actual; provisional None additionally requires namespace_writes==0, including selected/bootstrap/related writes. Every check precedes any new cache publication.",
+    "Retain per-member chain digests, original count, latest binding, routed-write count and final terminal checks. Candidate failure of the last member invalidates the whole cohort; no earlier member may remain newly qualified by this failed attempt.",
+    "Desktop head/archive None remains exact owner-scoped absence only. Lifecycle absent result additionally retains canonical project/bootstrap, complete zero-write proof and existing Active0/proven_absent semantics. Provider/Admission None never gets this lifecycle mapping.",
+    "After successful SQL/budget/stamp/guard completion, publish required current entries/absence only as one atomic existing bounded-cache update at this exact cut/stamp. Prepare any allocation/fallible capacity work first, protect every cohort key from eviction, and swap/update under one cache lock with no fallible prefix publication. Do not add a new global mutable proof cache.",
+    "Preserve other cache entries only under existing compatible stamp/cut rules; contradiction invalidates/refuses. Cache capacity policy must not immediately evict a member just inserted for this cohort. If room cannot be made without violating pinned/cohort rules, refuse conservatively before publication.",
+    "Only after complete all-member publication can owner become complete. Completed historical progress or serialized candidate bytes cannot reconstruct it."
+  ],
+  "consumerJoin": [
+    "After completed resolved cohort legitimately publishes lifecycle proofs, call existing prepare_project_lifecycle_inspection_with_dispatch for each exact resolved project. Its actual current candidate/cache match constructs a real ready lower owner. Keep existing upper lifecycle prepare/finish Core/Stop/deadline, typed read and original custody; do not fabricate completed lifecycle owners or export a proof token.",
+    "Keep exact original-first ProjectOpen receipt recovery unchanged. Actual Immediate publisher still rechecks the retained desktop source owner, exact required lifecycle set equality, each fresh lifecycle observation/state Active, new destination proven_absent, selected/catalogue/archive recipe/Core guards and original Stop/deadline. No implicit recensus, retry publisher or new writer grant.",
+    "Provider/Admission pair publishes existing current entries only after both full proofs. Ordinary actual admission/provider consumers still independently validate current candidates/account/policy and their real atomic boundary. The cohort is currentness preparation, not positive execution authority.",
+    "Do not change existing external renderer/worker request identities or ACK/Stop semantics. Progress should distinguish actual authenticated original/physical work from member coverage; counts cannot authorize completion. Existing single Scan progress semantics remain unchanged."
+  ],
+  "orderingAndCompatibility": [
+    "Per-member original proof order and recipe bytes are unchanged. Global order changes from each whole original+physical scan to all original passes then one physical walk; first reported corruption/work order across members can therefore differ. All corrupt states still refuse, with no partial newly published proof.",
+    "Per-member successful cut/latest/namespace-write count/coverage digest must equal an independent old Scan at the same source; using the exact old digest domain/input makes this a differential oracle. Internal cohort identity additionally binds fixed ordered member set, instance and cut; it is never persisted authority.",
+    "Keep old standalone Scan/public APIs, general PreparedCommit/publishing, source-stamp checks, deadlines and assertions untouched. Factoring a private original-only helper is acceptable only with exact body/order equivalence and regression coverage. Sharing original-page authentication is explicitly out of this increment."
+  ],
+  "regressionMatrix": [
+    {
+      "group": "Differential normal proof",
+      "cases": "Closed pairs and maximum4; Register/Select/Remove; same old/destination; present and genuine absent heads/archive/lifecycle; unrelated originals; multi-write original touching multiple members; bootstrap/related writes. Compare each member cut/latest/count/digest against independent old scans."
+    },
+    {
+      "group": "Complete corruption closure",
+      "cases": "Missing/corrupt protected Q/P/footprint/anchor/original/locator/inventory/current candidate; coherent old selected projection rollback; missing locator with surviving physical evidence; corrupt later member; each of eight physical surfaces including orphan outbox/search/ref; wrong project/ownership/generation/bootstrap. Reject and publish no new member cache state."
+    },
+    {
+      "group": "Actual one-row work",
+      "cases": "Deterministic test-only counters show each cohort physical row authenticates once, all member digests update once, all original reads remain per member; fresh owner repeats real authentication. No timing pass inferred from counters."
+    },
+    {
+      "group": "Terminal and budgets",
+      "cases": "Fail first read, late member hash, final row, table exhaustion, final candidate, final charge(0), posttransaction stamp/guard; cumulative bytes/overflow, active evidence budget, fixed local time expiry. Lower failure leaves whole owner sticky unavailable and no prefix cache publication. Stop/Core before or after page must leave the exact upper owner unusable even if successful lower currentness evidence was already cached. Original deadlines unchanged."
+    },
+    {
+      "group": "Custody and membership",
+      "cases": "Wrong Store/guard/Core/session, source writes same connection/external between capture/page/final read, target mutation/addition/removal, noncanonical/nil/wrong/duplicate selection, attempted resumed interrupted/complete owner, cross-owner imports unavailable by API; restart cannot reconstruct."
+    },
+    {
+      "group": "Cache and domain boundaries",
+      "cases": "Full bounded cache, all-member insertion/eviction reservation, conflicting cut/candidate, late candidate failure, exact lifecycle absence vs missing provider/admission, no disappearance-as-unused authority. Reuse existing real lifecycle ready-owner and publisher rejection tests."
+    },
+    {
+      "group": "Integration acceptance",
+      "cases": "Original unchanged20s navigation/rename, original3s EOF/source controls, focused existing census/physical/lifecycle/desktop/admission/initialization families, format/strict Clippy/MSRV. Root owns execution; then broader baseline gates. No cap/deadline/assertion weakening."
+    }
+  ],
+  "expectedStructuralChangeNotPerformanceClaim": "For the measured cold Register shape, six project physical walks become two newly frozen cohort walks; each refresh pair becomes one. All original-page scans remain separate, plus all per-selection and final checks. Sample proportions indicate material possible headroom, not guaranteed deadline success.",
+  "excluded": [
+    "Shared original receipt/footprint proof factorization",
+    "Cross-page or cross-call physical evidence cache",
+    "Owner serialization/restoration/import",
+    "Hidden census loops",
+    "Legacy ownership backfill or prefix exemption",
+    "Initializer/grant/publisher authority from absence",
+    "Broader archive redesign",
+    "Deadline/assertion/budget cap relaxation"
+  ],
+  "supersedesForDesignOnly": {
+    "path": "target/completion153/census-cohort-contract/contract.json",
+    "sha256": "a6810599566a49fe202ce7cb950cee1a196da7122fa6ab221b5f717cf0718759",
+    "preserved": true,
+    "changes": [
+      "Concrete shared APIs and typed selector",
+      "Clarify lower read-only cache vs later upper Stop/Core refusal",
+      "Pair caller adoption preserves three old standalone helper tests"
+    ]
+  },
+  "concreteApiContract": {
+    "lowerNamespace": [
+      "pub(crate) struct Cohort; pub(crate) fn Cohort::capture(tx: &Transaction, key: &[u8;32], members: &[(String,String)], charge: &mut impl FnMut(usize)->Result<()>) -> Result<Self>",
+      "Cohort::advance(&mut self, tx: &Transaction, key: &[u8;32], charge) -> Result<()>",
+      "Cohort::cut()->RangeCut; complete()->Result<bool>; original_records()->u64; physical_rows()->u64; len()->usize",
+      "Cohort::member(index:usize)->Result<MemberView<'_>>. Internal read-only view exposes selected(), bootstrap(), latest()->Option<&Binding>, originals()->u64, rows()->u64, namespace_writes()->u64, digest()->&str. No extraction, mutation, Clone/Serde or proof import."
+    ],
+    "lowerRestriction": "This is crate-private implementation plumbing, not a public arbitrary namespace API. Enforce2..=4 distinct bounded selected/bootstrap pairs; only the reviewed parent-private CohortSources adapter invokes capture in production, with closed typed Store plans. MemberView is internal diagnostic/state access, not authority.",
+    "parentCurrentModule": [
+      "struct CohortSources { private frozen sources, private namespace::Cohort, private validated-completion/failure state }; child desktop module uses parent-private API, cannot assemble existing owners or completed proof bytes.",
+      "fn capture_cohort_in(tx:&Transaction, key:&[u8;32], selections:&[NativeNamespaceSelection], charge)->Result<CohortSources>: canonical derivation + all initial candidate bindings + actual new cohort capture. Accept only source-selected closed production plans (pair,heads,typed resolved target); do not export publicly.",
+      "fn advance_cohort_in(tx:&Transaction, key:&[u8;32], sources:&mut CohortSources, charge)->Result<()>: one original or physical step; if structurally complete, validate all actual candidates/latest/absence and terminal budget before marking internal closure valid. Any failure after work starts is sticky.",
+      "fn read_cohort_in(tx:&Transaction, key:&[u8;32], sources:&CohortSources, charge)->Result<Vec<Option<Projection>>>: only complete validated bundle; reauthenticate in frozen member order and return ordinary projection observations, not completion tokens.",
+      "CohortSources::progress()->NativeNamespaceCurrentProgress; cut()->RangeCut; selections()->&[NativeNamespaceSelection] (or equivalent bounded read-only iterator). progress.original_records is actual sum of member original steps; physical_rows is common actual row steps.",
+      "Store::publish_completed_cohort_current(c:&Connection, expected_stamp:(u64,u64), sources:&CohortSources, charge)->Result<()> is parent-private: derive cacheable subset ONLY Admission/ProviderConnections/ProjectLifecycle; complete validated actual bundle and exact cut/stamp required. No caller filter, completed bool or binding vector."
+    ],
+    "publicationProtocol": "Caller holds real Store connection lock. Final all-candidate validation occurs inside actual page TX, then final charge, TX commit, poststamp and dispatch guard. Atomic cache helper prepares bounded copy/eviction with all cohort keys protected, charges allocations and last charge(0), rechecks exact stamp, then assigns whole staged cache without a subsequent fallible step. Owner completion/clearing sticky-in-progress follows through infallible field assignments. No fallible prefix cache update. Successful lower evidence is independent of later upper post-page Stop/Core refusal.",
+    "desktopSelector": "pub enum NativeDesktopSelectionTarget { Destination { project:Uuid }, Remove { project:Uuid } }. Existing phase2 prepare method receives this typed target. Lower reauthenticates phase1, derives actual active. Remove requires nonnil removed!=active and exact current catalog.value.projects membership (NOT union with removedProjects); destination=active. Destination uses exact supplied canonical destination and active; final existing recipe/publisher still validates new/known/operation semantics.",
+    "publicPair": [
+      "pub struct NativeProviderAdmissionCurrent { private instance/stamp/sources/completion/interruption state }; progress()->NativeNamespaceCurrentProgress",
+      "Store::prepare_native_provider_admission_current_with_dispatch(&DispatchGuard)->Result<Option<NativeProviderAdmissionCurrent>>: both initial candidates present required for usable pair; None remains only unavailable observation and publishes nothing.",
+      "Store::advance_native_provider_admission_current_with_dispatch(&DispatchGuard,&mut NativeProviderAdmissionCurrent)->Result<NativeNamespaceCurrentProgress>",
+      "pub struct NativeProviderAdmissionRead { pub provider_connections:Projection, pub admission:Projection }",
+      "Store::read_native_provider_admission_current_with_dispatch(&DispatchGuard,&NativeProviderAdmissionCurrent)->Result<NativeProviderAdmissionRead>: exact bound-source recheck at actual read transaction/current cache; does not silently become a later source."
+    ],
+    "pairFixtureCaller": "Lead adds a paired fixture helper only where independent refresh is needed. Existing warm_store_for_fixture and its three standalone allowance tests remain unchanged. New paired helper reports one actual provider+admission progress entry; no second synthetic scan/report, no artificial cache seeding, existing real Core refresh retained."
+  }
+}

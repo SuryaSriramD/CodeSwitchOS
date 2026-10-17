@@ -640,22 +640,13 @@ fn actual_workspace_journal_originals_are_application_owned_logical_references_o
             Some(proof.ownership)
         );
     }
-    let before = f
-        .service
-        .store
-        .project_deletion_inventory(&Uuid::new_v4().to_string())
-        .unwrap();
     let ids = [
         format!("qualification.experiment.v1.{}", f.command.experiment_id),
         format!("workspace.managed.repository.v1:{}", f.command.workspace_id),
         format!("workspace.storage.volume.v1:{}", f.command.volume_id),
     ];
-    for id in ids {
-        let resource = before
-            .resources
-            .iter()
-            .find(|r| r.resource.identity == id)
-            .unwrap();
+    let resources = application_resources(&f.service.store, &ids);
+    for resource in &resources {
         assert_eq!(
             resource.resource.kind,
             InventoryResourceKind::ManagedResource
@@ -802,4 +793,47 @@ fn erased_declared_workspace_inventory_blocks_the_retained_owner_before_effects(
         .snapshot(&f.session, f.command.experiment_id)
         .is_err());
     assert_eq!(count(), before);
+}
+
+/// Read authenticated application resource groups from the actual complete
+/// inventory scan; a deletion preview for an unrelated project excludes them.
+pub(super) fn application_resources(
+    store: &Store,
+    identities: &[String],
+) -> Vec<codeswitch_storage::InventoryResourceSummary> {
+    let project = Uuid::new_v4().to_string();
+    let summary = store.project_deletion_inventory(&project).unwrap();
+    assert!(summary
+        .resources
+        .iter()
+        .all(|r| !identities.contains(&r.resource.identity)));
+    let mut scan = store.begin_deletion_inventory(&project).unwrap();
+    let mut resources = Vec::new();
+    let mut complete = false;
+    for _ in 0..1000 {
+        let page = scan.next_page(128).unwrap();
+        for resource in page.resources {
+            if identities.contains(&resource.resource.identity) {
+                assert!(!resources.iter().any(
+                    |prior: &codeswitch_storage::InventoryResourceSummary| prior.resource.identity
+                        == resource.resource.identity
+                ));
+                resources.push(resource);
+            }
+        }
+        if page.complete {
+            complete = true;
+            break;
+        }
+    }
+    assert!(
+        complete,
+        "actual inventory scan did not complete within the original bounded allowance"
+    );
+    assert_eq!(
+        resources.len(),
+        identities.len(),
+        "every exact application resource must be present once"
+    );
+    resources
 }

@@ -1,0 +1,14 @@
+{
+  "startedAt": "2026-10-15T18:47:44.834953+00:00",
+  "finishedAt": "2026-10-15T18:54:33.707956+00:00",
+  "command": [
+    "/usr/sbin/diskutil",
+    "mount",
+    "readOnly",
+    "disk4s1"
+  ],
+  "exitCode": 1,
+  "stdout": "",
+  "stderr": "Volume on disk4s1 failed to mount\nIf you think the volume is supported but damaged, try the \"readOnly\" option\n",
+  "scope": "Read-only mount of the uniquely identified project volume; no explicit repair or read-write mount."
+}

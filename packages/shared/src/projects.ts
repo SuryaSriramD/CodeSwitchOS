@@ -42,3 +42,23 @@ export interface ChooseLocalProjectFolderRequest {
   expectedProjectRevision: number;
 }
 export interface LocalProjectFolderSelection { name: string; rootPath: string; }
+
+/** One retained native project-selection worker. Read/Stop never submit work. */
+export interface ProjectSelectionView {
+  request: OpenProjectRequest;
+  requestDigest: string;
+  returned: boolean;
+  joined: boolean;
+  stopped: boolean;
+  recoveryRequired: boolean;
+  result: ProjectOpenReceipt | null;
+  error: string | null;
+  publication: string | null;
+}
+export interface ProjectSelectionApi {
+  submit(request: OpenProjectRequest): Promise<ProjectSelectionView>;
+  status(request: { commandId: string }): Promise<ProjectSelectionView>;
+  list(): Promise<ProjectSelectionView[]>;
+  stop(request: { commandId: string }): Promise<ProjectSelectionView>;
+  acknowledge(request: { commandId: string; publication: string }): Promise<void>;
+}

@@ -1,0 +1,122 @@
+{
+  "kind": "BASE-03 exact legacy project-original compatibility and evidence limitation review",
+  "createdAtUtc": "2026-10-16T06:42:17.998694+00:00",
+  "disposition": "Concrete deterministic reader/fixture contract mismatch; no production or fixture patch selected. Preserve the promised later-companion-revision recovery contract rather than add a current-companion-only substitute.",
+  "observationBoundary": "The two project failure status lines in the retained157 prefix have no available original panic payload. The static mismatch below is independent source evidence, not attribution of the actual buffered panic.",
+  "evidenceManifest": {
+    "path": "source-manifest.json",
+    "sha256": "5d2e230ba7e6b70c24e67217a004a892b7ff521bc160a5c3248460292949e224"
+  },
+  "mismatch": {
+    "fixture": "crates/orchestrator/src/projects_tests.rs:793-899",
+    "producer": "Lines832-855 call commit_with_updates with catalogue primary, one active companion, one localProjectSelected receipt event, and the actual Core guard. Inventory is None by this API; its old fingerprint is deliberately retained.",
+    "consumer": "projects.rs304-325 -> execution_receipts_desktop_selection.rs506-519 -> catalog_original140-194; line156 unconditionally requires inventory_in(...).Some.",
+    "result": "If fixture setup succeeds and execution reaches that read, the existing original cannot satisfy the unconditional inventory requirement. The mismatch does not depend on a missing directory, current capacity, native timing, or a provider.",
+    "notLegacyMigration": "This is a pre-inventory API original created on a current Store with protected post-anchor P/Q. It is not proof that a genuinely pre-continuity migrated record has Q or can use the same read path."
+  },
+  "preservedContract": [
+    {
+      "source": "docs/project-deletion-storage.md:7-13",
+      "claim": "Old original bytes/fingerprints stay unchanged. Exact pre-v3 original recovery precedes fresh inventoried writes, returns its historical result, leaves ownership unmapped, and rejects changed requests under the same ID."
+    },
+    {
+      "source": "crates/storage/src/lib.rs:540-546",
+      "claim": "Later current companion revisions do not invalidate a historical receipt. A duplicate does not permit repeating external effects."
+    },
+    {
+      "source": "crates/orchestrator/src/projects.rs:199-211; projects_tests.rs:411-457",
+      "claim": "Saved receipt lookup does not select a project or read its filesystem. Existing recovery test carries the original through another selection and removal of its old directory; this test uses the current inventoried producer, so it demonstrates the general contract rather than proving legacy coverage."
+    },
+    {
+      "source": "crates/orchestrator/src/projects.rs:304-325",
+      "claim": "Original command ID, canonical request digest, original result revision, exact single event identity and original receipt payload must agree. The same UUID with altered input remains an error."
+    }
+  ],
+  "fingerprint": {
+    "source": "crates/storage/src/commit_engine.rs:115-140,151-233",
+    "legacyCompanionRecipe": "SHA256(JSON(canonical_value((companionCommitV1, primary key, expected primary revision, primary Value, NewEvent list, sorted ProjectionUpdate list, sorted ProjectionGuard list)))). The command UUID is tied by the protected original/Q record but is not itself a member of this legacy hash tuple.",
+    "inventoryVariant": "When inventory is supplied, the final hash instead covers canonical (inventoriedCommitV1, legacy base hash, full inventory, Store-derived raw primary/companion projection bindings). It therefore binds inventory presence, ownership and resources as well as the underlying recipe.",
+    "consequence": "A None-inventory reconstruction whose full fingerprint matches can distinguish the exact legacy recipe from an inventoried original with all public inventory erased, under the existing hash integrity assumption. Merely observing inventory absence cannot do so.",
+    "noDecoder": "The authenticated final fingerprint is a commitment; it does not provide the original tuple, inventory variant tag, companion values or read-only guards."
+  },
+  "originalInputMap": [
+    {
+      "input": "Original command UUID and primary key",
+      "available": "Yes, original P and Q OriginalBinding; exact caller ID and catalogue commandId are checked.",
+      "source": "execution_receipts.rs:57-61,99-106; execution_receipts_original_companion.rs:170-227; projects.rs:314-324"
+    },
+    {
+      "input": "Expected primary revision and original catalogue body",
+      "available": "Yes for an intact original: result.revision-1 plus original projection_json; full P content is bound by Q. Catalogue records project identities, requestDigest, original receipt and archivedDigest, not a full request recipe.",
+      "source": "execution_receipts.rs:380-455; execution_receipts_footprint.rs:192-209; projects.rs:83-97"
+    },
+    {
+      "input": "Original NewEvent project/kind/payload",
+      "available": "Yes for intact associated original events. The selected event payload is only ProjectOpenReceipt; it does not contain active/archive state or guard revisions.",
+      "source": "execution_receipts.rs:403-448; execution_receipts_desktop_selection.rs:163-172; projects_tests.rs:840-843"
+    },
+    {
+      "input": "Companion key, expected revision, after revision and value digest",
+      "available": "Yes in the complete protected private footprint. This records every write, not arbitrary read guards.",
+      "source": "execution_receipts_footprint.rs:7-23,36-68"
+    },
+    {
+      "input": "Original ACTIVE companion value",
+      "available": "Not retained as a value in this original catalogue P, Q, footprint or receipt event. The current ACTIVE row may still supply exact bytes that can be checked against the footprint; after overwrite that row supplies a different value. No directly referenced immutable locator for the old ACTIVE body was found in this recipe. A later mutable project Archive.state can also retain a candidate for this earlier ACTIVE value; it must match the original footprint exactly. Neither that later archive nor its continued availability is guaranteed by the original receipt, and subsequent archive changes can remove that candidate from this path.",
+      "source": "execution_receipts_footprint.rs:9-14; execution_receipts.rs:57-106; projects.rs:83-106; projects_tests.rs:845-848"
+    },
+    {
+      "input": "Original leaving-project Archive companion value, if any",
+      "available": "Same limitation. Archive.state contains the former active state while that mutable archive row survives; catalogue.archivedDigest is only its typed hash. The immutable catalogue original and event do not retain the full Archive value. Later archive replacement can remove that candidate body from this directly referenced path.",
+      "source": "projects.rs:83-106; projects_selection.rs:516-538,550-594; historical-project-recipe-65927695.txt original lines327-403"
+    },
+    {
+      "input": "Original Core read guard",
+      "available": "For the inspected legitimate recipe, its expected revision can be related to authenticated Q.before.revision: the actual guarded transaction checked that Core revision and Q captured execution state before this non-execution write. Q does not store a general list of guards, so this is a closed producer-specific relation, not a generic guard decoder.",
+      "source": "historical-project-recipe-65927695.txt original lines317-320; execution_receipts.rs:79-80,923-938; commit_engine.rs:324-340"
+    },
+    {
+      "input": "Destination Archive read guard, when restoring a non-current existing project",
+      "available": "The inspected producer reads the destination archive and puts its revision in a guard. Read guards are absent from the write footprint and Q does not retain the guard list. The request/catalogue does not record this archive revision. Current archive metadata may provide a candidate while it survives, but does not establish the lost historical value.",
+      "source": "historical-project-recipe-65927695.txt original lines355-403; projects_selection.rs:550-595; execution_receipts_footprint.rs:54-68"
+    },
+    {
+      "input": "Optional fresh learning companions in later source recipes",
+      "available": "The inspected later historical recipe adds their values as companions. They are subject to the same digest-versus-body limit. This is not asserted to be part of every genuine pre-v3 recipe or the failing fixture, which has only ACTIVE.",
+      "source": "historical-project-recipe-65927695.txt original lines434-448; execution_receipts_footprint.rs:54-68"
+    },
+    {
+      "input": "Protected SnapshotContent as an alternate body source",
+      "available": "Not an ACTIVE/archive copy: SnapshotContent contains only an execution Projection, and is generated only when the primary or a companion mutates execution.authority.v1. This catalogue recipe only guards Core.",
+      "source": "execution_receipts.rs:86-97,468-479,537-548"
+    }
+  ],
+  "archiveEvidenceLimits": "The existing archive consumer first receives actual current archive bytes, checks the owning original catalogue/event, and compares the typed archivedDigest (projects_selection.rs550-594). That can authenticate an available candidate; it cannot reconstruct an overwritten archive from its digest. No global history search, backup access, database contents or new evidence oracle was attempted. This is a limit of the directly referenced recovery path, not a claim that no copy can exist anywhere in historical records or a backup. No repository-wide data search was performed; additional copies, if found later, would need exact protected provenance before use.",
+  "protectionBoundaries": [
+    "Do not change catalog_original in place: it also serves current catalogue authentication, archive authentication and the fixed fresh-publisher duplicate path (execution_receipts_desktop_selection.rs195-255,543-548).",
+    "The existing ACTIVE historical precedent authenticates original P/Q/full footprint and then reconstructs a simple no-companion/no-guard None-inventory recipe. Its erased-inventory regression must remain intact; that simpler reconstruction does not supply the missing catalogue companion bytes (execution_receipts_desktop_project.rs223-291; tests276-324).",
+    "A missing original with retained private evidence remains corruption, never an unused original or permission to create a new selection (execution_receipts_desktop_project.rs142-161).",
+    "Historical acknowledgment cannot create a completed current source, lifecycle absence, selected writer, provider dispatch, ownership mapping or restored execution authority. Fresh source/lifecycle/Core/Stop/deadline checks remain separate (projects_selection.rs104-155; execution_receipts_desktop_selection.rs520-592).",
+    "Missing/redacted/corrupt source bodies and missing private witnesses must remain unavailable/errors. Do not recover by assuming default AppSnapshot, guessing a historical guard, inferring ownership from a project ID, or writing new metadata to classify an old original."
+  ],
+  "nextProofNeeds": [
+    "Obtain the separately retained exact diagnostic for the original failing case before attributing157 failure cause.",
+    "A complete repair must authenticate historical original acknowledgment after companion revisions change while still refusing erased inventoried evidence. It needs retained exact recipe inputs or another already-authenticated discriminator for the original inventory variant, not current absence.",
+    "The directly inspected P/Q/footprint/event/archive path does not itself provide those missing bodies or a separate variant discriminator. Establish an existing authoritative historical source if one exists, or explicitly design a compatible recovery contract before implementation. Future metadata cannot retroactively prove unavailable old bytes.",
+    "Regression scope must include original legacy acknowledgment after later ACTIVE/archive changes, changed same-UUID input, full/partial inventory erasure on a fresh original, missing/corrupt P/Q/footprint/event/body, unchanged ownership/record counts, and no fresh selection or lifecycle authority. The original fixtures/assertions/deadlines remain unchanged."
+  ],
+  "notPerformed": [
+    "Production or fixture patch",
+    "Root source or Progress edits",
+    "Cargo/build/runtime tests",
+    "Database/Keychain/user data reads",
+    "Provider/network/host probes",
+    "Migration, backfill, classification or authority activation"
+  ],
+  "coordination": "Parent chose source limitation report over partial production addition. Review peer independently identified the same compatibility mismatch and guardrails; final report review pending.",
+  "supersedes": {
+    "path": "source-limitation-review.json",
+    "sha256": "78df97ca46d5ca63e8c4ca9d65bb11f9de086e7533c72f31f7e4d2eac5e6e3c7",
+    "delta": "Clarifies that a later mutable archive can preserve an old ACTIVE candidate, and that this bounded source review does not establish global absence of other copies."
+  }
+}

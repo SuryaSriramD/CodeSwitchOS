@@ -1,0 +1,62 @@
+{
+  "commands": [
+    {
+      "name": "syntax-1",
+      "argv": [
+        "node",
+        "--check",
+        "scripts/editor-browser-deadline.cjs"
+      ],
+      "startedAt": "2026-10-16T12:41:38.940695+00:00",
+      "exitCode": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "syntax-2",
+      "argv": [
+        "node",
+        "--check",
+        "scripts/editor-browser-owner.cjs"
+      ],
+      "startedAt": "2026-10-16T12:41:39.154357+00:00",
+      "exitCode": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "syntax-3",
+      "argv": [
+        "node",
+        "--check",
+        "scripts/editor-browser-smoke.cjs"
+      ],
+      "startedAt": "2026-10-16T12:41:39.286558+00:00",
+      "exitCode": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "syntax-4",
+      "argv": [
+        "node",
+        "--check",
+        "scripts/qualification-run.mjs"
+      ],
+      "startedAt": "2026-10-16T12:41:39.362995+00:00",
+      "exitCode": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "isolated-browser-recovery-and-qualification",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/editor-browser-deadline.test.cjs",
+        "scripts/qualification-run.test.mjs"
+      ],
+      "startedAt": "2026-10-16T12:41:39.443290+00:00",
+      "exitCode": 0,
+      "logSha256": "6a2f34a421acf21c433ec7c4c2fd0b814e0f78226d1ccdf1280dc18fba2ffdce"
+    }
+  ],
+  "expectedCommands": 5,
+  "status": "passed"
+}

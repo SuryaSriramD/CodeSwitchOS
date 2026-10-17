@@ -1,0 +1,10 @@
+--- v1/interleaved-accounting.mjs
++++ v2/interleaved-accounting-v2.mjs
+@@ -59,6 +59,7 @@
+       else if (diagnostic(line)) { pending.diagnosticLines.push(number); diagnostics.push({ line: number, embeddedAfterTestStart: false, text: line }); }
+       else issues.push(`Unrecognized or ambiguous pending-test output at line ${number}.`);
+     } else if (observations.length === selected.length && line === 'failures:') {
++      if (!observations.some(row => row.status === 'FAILED')) issues.push(`Failure footer without an explicit failed outcome at line ${number}.`);
+       footer = true; // Failed-test captured diagnostics are retained, never parsed as statuses.
+     } else if (footer) {
+       if (line.startsWith('running ') || line.match(terminal)) issues.push(`Ambiguous harness token in failure footer at line ${number}.`);

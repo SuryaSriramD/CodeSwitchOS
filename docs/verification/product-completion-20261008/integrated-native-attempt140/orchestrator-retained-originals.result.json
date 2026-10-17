@@ -1,0 +1,59 @@
+{
+  "name": "orchestrator-retained-originals",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "projects::selection::tests::",
+    "project_lifecycle::current::tests::",
+    "learning_review::enqueue::tests::",
+    "learning_review::tests::",
+    "native_process_evidence::tests::optional_review_preparation_is_independent_of_original_native_process_evidence",
+    "simulation_commands::tests::"
+  ],
+  "startedAt": "2026-10-15T12:18:53.310Z",
+  "finishedAt": "2026-10-15T12:21:11.003Z",
+  "durationMs": 137692,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "e453e030f787feb5d02b299481124700466806ae07b79a799784919660143a28",
+  "filterCoverage": [
+    {
+      "filter": "projects::selection::tests::",
+      "selected": 6
+    },
+    {
+      "filter": "project_lifecycle::current::tests::",
+      "selected": 7
+    },
+    {
+      "filter": "learning_review::enqueue::tests::",
+      "selected": 4
+    },
+    {
+      "filter": "learning_review::tests::",
+      "selected": 10
+    },
+    {
+      "filter": "native_process_evidence::tests::optional_review_preparation_is_independent_of_original_native_process_evidence",
+      "selected": 1
+    },
+    {
+      "filter": "simulation_commands::tests::",
+      "selected": 3
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

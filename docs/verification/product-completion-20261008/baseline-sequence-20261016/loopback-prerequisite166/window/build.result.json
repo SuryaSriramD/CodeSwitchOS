@@ -1,0 +1,22 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-runner",
+    "--test",
+    "egress_canary",
+    "--no-run",
+    "--offline",
+    "--locked",
+    "--message-format=json-render-diagnostics"
+  ],
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 57278,
+  "logSha256": "9fa89f913b6d87b501b96cf9c3043ee54cc90f5312b1b6311ceab6b17a7942a5",
+  "complete": true
+}

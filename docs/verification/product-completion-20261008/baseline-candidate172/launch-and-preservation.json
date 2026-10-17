@@ -1,0 +1,39 @@
+{
+  "at": "2026-10-17T07:24:57.883743+00:00",
+  "outerSession": 71041,
+  "launchChunk": "86bd81",
+  "ownerPid": 63650,
+  "activityFence": "target/completion172/active-native",
+  "command": [
+    "/usr/bin/caffeinate",
+    "-i",
+    "node",
+    "target/completion172/launch.mjs"
+  ],
+  "sourceSha256": "7cc573269367f58f9549a79ede9073b7c9466e2a0361ce445e7b2167bb2971ab",
+  "evidence": [
+    {
+      "path": "launch.mjs",
+      "sha256": "ba6ec71c77dec0baa78eb2691d190172ec344e59719ad36c055a956cf5def522"
+    },
+    {
+      "path": "source-preflight.json",
+      "sha256": "5f4af12176cdc48d1fc63ee4ae5e7a00a9f3de86546dd370d18d7ed2d5bb4c5d"
+    },
+    {
+      "path": "preparation.json",
+      "sha256": "3f1a7180e4799f901d98c485b039debaa48839f239798e5507e464099ed850fa"
+    },
+    {
+      "path": "owner.json",
+      "sha256": "763ed43b9348624a29797ef38c5aad830b378638523579602c127724365d7623"
+    },
+    {
+      "path": "independent-launch-review.json",
+      "sha256": "ff25e2c92d0a060e33e9bb4572e1a308dd5a7ac303e99ba2f9e1b9519e4e1c96"
+    }
+  ],
+  "status": "running",
+  "qualificationAccepted": false,
+  "limitations": "No administrator request or host-interface mutation. Existing endpoint gates remain unresolved; final source, exact outcomes and owner settlement required."
+}

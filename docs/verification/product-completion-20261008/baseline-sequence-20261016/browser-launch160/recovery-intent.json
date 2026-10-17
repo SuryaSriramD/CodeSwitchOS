@@ -1,0 +1,13 @@
+{
+  "observedAt": "2026-10-16T11:04:07.449329+00:00",
+  "pid": 35912,
+  "parent": 35880,
+  "exactCommand": "node scripts/editor-browser-smoke.cjs",
+  "children": [],
+  "logBytes": 888,
+  "logSha256": "f7b1f364344eb4392e2c3fc750fd5b3d8d35b49a21ad02a69baba7de7705a77a",
+  "sampleSha256": "671bf820d0db46e779fb285e09749ef8574610f979d273ca85f0e51d6e5d1044",
+  "reason": "More than twice the original180second browser deadline elapsed; no scenario reached or final report retained. Frozen sample shows Node event wait and rolldown worker activity/waits but does not identify a specific JS promise. Original harness awaits dependency optimization without a deadline rejection. Recover only this owned fixture as incomplete; preserve parent qualification for final accounting.",
+  "signal": "SIGTERM",
+  "scope": "No other browser/app or process group signalled."
+}

@@ -175,11 +175,18 @@ fn authenticate_source(
     store: &Store,
     reserved: &ExperimentReservationHistory,
     record: &ExperimentRestrictedCanaryRecord,
+    sources: Option<(
+        &ExperimentExecutionIntentHistory,
+        &ExperimentPositiveControlHistory,
+    )>,
 ) -> Result<(
     ExperimentExecutionIntentHistory,
     ExperimentPositiveControlHistory,
 )> {
-    let source = execution_intent::read_history(store, reserved)?.ok_or_else(invalid)?;
+    let source = match sources {
+        Some((source, _)) => source.clone(),
+        None => execution_intent::read_history(store, reserved)?.ok_or_else(invalid)?,
+    };
     if source.record.revision != 1
         || source.record.phase != ExperimentExecutionIntentPhase::Intent
         || source.record.stop_requested
@@ -191,7 +198,10 @@ fn authenticate_source(
     {
         return Err(invalid());
     }
-    let positive = positive_control::read_history(store, reserved)?.ok_or_else(invalid)?;
+    let positive = match sources {
+        Some((_, positive)) => positive.clone(),
+        None => positive_control::read_history(store, reserved)?.ok_or_else(invalid)?,
+    };
     if positive.record.phase != ExperimentPositiveControlPhase::Observed
         || positive.record.revision != 2
         || positive_receipt(&positive)? != record.binding.positive_source
@@ -231,6 +241,16 @@ pub(super) fn read_history(
     store: &Store,
     reserved: &ExperimentReservationHistory,
 ) -> Result<Option<ExperimentRestrictedCanaryHistory>> {
+    read_history_in(store, reserved, None)
+}
+fn read_history_in(
+    store: &Store,
+    reserved: &ExperimentReservationHistory,
+    sources: Option<(
+        &ExperimentExecutionIntentHistory,
+        &ExperimentPositiveControlHistory,
+    )>,
+) -> Result<Option<ExperimentRestrictedCanaryHistory>> {
     let id = reserved.record.identity.experiment_id;
     let commands = store
         .command_ids_with_prefix(&format!("experiment-restricted-canary:{id}:"), 3)
@@ -260,7 +280,7 @@ pub(super) fn read_history(
     if record.revision == 0 || record.revision > MAX_REVISION {
         return Err(invalid());
     }
-    let (source, positive) = authenticate_source(store, reserved, &record)?;
+    let (source, positive) = authenticate_source(store, reserved, &record, sources)?;
     validate_record(&record, &source, &positive)?;
     let index = index.ok_or_else(invalid)?;
     if projection.revision != record.revision

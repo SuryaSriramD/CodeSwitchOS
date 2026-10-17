@@ -1,0 +1,44 @@
+{
+  "id": "project-legacy",
+  "name": "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+  "externalCeilingMs": 600000,
+  "startedAt": "2026-10-16T07:09:28.459Z",
+  "finishedAt": "2026-10-16T07:10:08.799Z",
+  "exitCode": 101,
+  "signal": null,
+  "directChildClosed": true,
+  "pid": 92805,
+  "timedOut": false,
+  "parentInterrupted": false,
+  "spawnError": null,
+  "childEvidenceError": null,
+  "signalAttempts": [],
+  "durationMs": 1499,
+  "processGroup": {
+    "state": "absent"
+  },
+  "status": "failed",
+  "completeExact": true,
+  "summaries": [
+    {
+      "result": "FAILED",
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0
+    }
+  ],
+  "primarySummary": {
+    "result": "FAILED",
+    "passed": 0,
+    "failed": 1,
+    "ignored": 0
+  },
+  "zeroTestSummaries": 0,
+  "exactNamedCaseSeen": true,
+  "logSha256": "199035023c257f2a34725830b48592408bde5d9bd1258e799966826f0bf54b2c",
+  "logBytes": 3648,
+  "logFinal": false,
+  "logDigestMeaning": "Observed bytes at direct-child return; separately grouped child/descriptor settlement is lead-owned.",
+  "descendantsSettled": "not-established-by-this-runner",
+  "furtherCase": "No automatic continuation; root must verify prior owned-child settlement before invoking another case."
+}

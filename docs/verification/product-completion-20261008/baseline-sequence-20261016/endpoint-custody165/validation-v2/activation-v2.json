@@ -1,0 +1,50 @@
+{
+  "kind": "native165 one-field activation contract",
+  "runner": {
+    "path": "target/completion165/custody-validation/native165-v2.mjs",
+    "bytes": 22716,
+    "sha256": "04b299daf5f04a862b3cfc42e1628a4b315f2a4ade6d046aa55ff4b3f4b95917"
+  },
+  "disabledConfig": {
+    "path": "target/completion165/custody-validation/configuration-v2.json",
+    "bytes": 5039,
+    "sha256": "353239220655f77d72fa0e18a041141370d897a8c1fe402ec5c9f2c05f12ed96"
+  },
+  "rule": "After independent runner review and exact root integration, create a separate enabled copy by changing only the single launchEnabled false field to true in runner and retained configuration; reverse that edit to recover exact reviewed disabled bytes. Record both hashes. No other change is admitted.",
+  "invocation": [
+    "/usr/bin/caffeinate",
+    "-i",
+    "node",
+    "<separate-enabled-runner.mjs>",
+    "integrated-native-attempt165",
+    "<actual-lead-launch-record.json>"
+  ],
+  "environment": {
+    "CARGO_NET_OFFLINE": "true",
+    "CARGO_BUILD_JOBS": "1",
+    "CARGO_TARGET_DIR": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f"
+  },
+  "requiredLeadLaunchFields": {
+    "kind": "native165 fileport-custody launch prerequisites",
+    "browser163Settled": true,
+    "shadow164Settled": true,
+    "soleNativeLane": true,
+    "noConcurrentSourceWrites": true,
+    "noConcurrentHeavyFrontend": true,
+    "custodyFixtureOnlyIntegrated": true,
+    "freshCustodyAttemptNeverStarted": true,
+    "settlementEvidence": "<actual repository-relative settlement evidence path>",
+    "settlementEvidenceSha256": "<actual sha256>"
+  },
+  "acceptance": [
+    "All four commands passed; exact14 selected unique tests and zero failures/ignored/measured; complete retained logs/results.",
+    "Final source/provenance equal to pre-command snapshot; only exact reviewed custody delta from browser163 admitted.",
+    "Actual outer terminal completion exit0 without interruption, then separate known-child/descendant settlement; retain empty active-native fence until settled.",
+    "Failure, missing/negative/signal/interrupted outcomes remain failed or incomplete. Preserve evidence and do not automatically retry."
+  ],
+  "limits": [
+    "No sockets, native fixture, provider, browser, source snapshot or host mutation ran during this preparation.",
+    "Temporary loopback prerequisite is separate and must wait until custody owner settlement.",
+    "This focused pass cannot close V1/V2 egress, installed or complete-candidate acceptance."
+  ]
+}

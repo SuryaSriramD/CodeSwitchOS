@@ -27,7 +27,7 @@ Runs retain original project/conversation/task/provider/copy identities. Parenta
 
 Context publication, pending input, transport delivery, and provider acknowledgment are distinct. Relevant updates are sent at supported provider boundaries. The 512-entry recent projection has durable checkpoints and an encrypted evidence archive. A long command may still have updates waiting; the UI reports that state honestly.
 
-The [implementation plan](IMPLEMENTATION_PLAN.md) governs active contracts and waves. [PRODUCT_TRACKER.md](PRODUCT_TRACKER.md) records implemented behavior, remaining acceptance and installed-app evidence. Provider authentication stays in official runtimes. Open VSX is excluded.
+The [implementation plan](Progress.md#delivery-phases) governs active contracts and waves. [Progress.md](Progress.md) records implemented behavior, remaining acceptance and installed-app evidence. Provider authentication stays in official runtimes. Open VSX is excluded.
 
 ## Implemented boundaries and qualification · 26 September 2026
 
@@ -35,7 +35,7 @@ The [implementation plan](IMPLEMENTATION_PLAN.md) governs active contracts and w
 - Context is automatic for ordinary conversations at supported runtime boundaries. Explicit paired learning evaluations instead pin the same frozen context for both arms; they remain visible in project activity but do not consume live peer updates. Reviewed checkpoints and approved instruction Skills add durable continuity without copying hidden provider state. [Evaluation contract](docs/learning-evaluation.md).
 - Encrypted backup includes private managed working copies. Activation publishes a new authenticated store generation, retains previous data and rejects historical managed roots outside the selected store. Read-only restored-file mapping grants no execution authority. Original/active stores cannot be trashed; inactive generations require authenticated quiescent ownership and exact directory identity. [Recovery evidence](docs/verification/data-recovery-20260926.md).
 
-Actual Codex broker tests establish simultaneous independent processes, isolated edits and acknowledged shared decisions. The intermediate signed-app coding journey is separately recorded. Claude account-backed coding and final assembled-app/editor/plugin/recovery/release qualification remain open. [Provider evidence](docs/verification/provider-runtime-20260926.md) · [installed evidence](docs/verification/installed-wave1-20260926.md) · [authoritative delivery tracker](PRODUCT_TRACKER.md).
+Actual Codex broker tests establish simultaneous independent processes, isolated edits and acknowledged shared decisions. The intermediate signed-app coding journey is separately recorded. Claude account-backed coding and final assembled-app/editor/plugin/recovery/release qualification remain open. [Provider evidence](docs/verification/provider-runtime-20260926.md) · [installed evidence](docs/verification/installed-wave1-20260926.md) · [authoritative delivery tracker](Progress.md).
 
 ## Historical architecture references
 
@@ -43,13 +43,13 @@ The following dated material preserves design history. Its fixed supervisor/team
 
 ## IDE and orchestration update · 25 September 2026
 
-**Corrected direction:** integrate the IDE workbench into the existing CodeSwitchOS React/Tauri application (`apps/desktop`). Embed editor and terminal components, and connect Explorer/search, Git, language/debug services and optional agents to existing Rust services through Tauri IPC. Preserve one application identity, project state and encrypted data owner. The separate Code-OSS shell was an assistant misinterpretation and is superseded; its prototype results do not establish in-app feature completion. Open VSX stays excluded; compatible plugins require their own in-app host integration. The durable development task/context graph remains reusable, with real worker dispatch still pending. [Implementation plan](IMPLEMENTATION_PLAN.md) and [central tracker](PRODUCT_TRACKER.md) govern this correction.
+**Corrected direction:** integrate the IDE workbench into the existing CodeSwitchOS React/Tauri application (`apps/desktop`). Embed editor and terminal components, and connect Explorer/search, Git, language/debug services and optional agents to existing Rust services through Tauri IPC. Preserve one application identity, project state and encrypted data owner. The separate Code-OSS shell was an assistant misinterpretation and is superseded; its prototype results do not establish in-app feature completion. Open VSX stays excluded; compatible plugins require their own in-app host integration. The durable development task/context graph remains reusable, with real worker dispatch still pending. [Implementation plan](Progress.md#delivery-phases) and [central tracker](Progress.md) govern this correction.
 
 ## Product scope correction · 18 September 2026
 
 CodeSwitchOS is an **agentic coding tool**. The default journey is a direct coding session through a connected official Claude Code or Codex runtime: open a repository, prompt, approve tools when required, observe real edits, review changes and checks, follow up, and resume supported sessions. Provider subscription access remains subject to the runtime's supported authentication and entitlement rules.
 
-The supervisor and two workers described below were an illustrative collaboration design, not a mandatory hierarchy, product limit, or release gate. Supervised delegation is optional and uses task-appropriate agent counts within explicit resource and permission limits. Qualify the direct coding journey for both providers before making collaborative scenarios a delivery requirement. The existing fixed-team model still needs generalization; this correction does not establish live native execution. Read the historical topology and pair matrices below in that optional-feature scope. The current product direction and delivery order are in [conversation UX](docs/conversation-ux.md) and the [implementation plan](IMPLEMENTATION_PLAN.md).
+The supervisor and two workers described below were an illustrative collaboration design, not a mandatory hierarchy, product limit, or release gate. Supervised delegation is optional and uses task-appropriate agent counts within explicit resource and permission limits. Qualify the direct coding journey for both providers before making collaborative scenarios a delivery requirement. The existing fixed-team model still needs generalization; this correction does not establish live native execution. Read the historical topology and pair matrices below in that optional-feature scope. The current product direction and delivery order are in [conversation UX](docs/conversation-ux.md) and the [implementation plan](Progress.md#delivery-phases).
 
 ## 1. Architecture decision
 
@@ -57,7 +57,7 @@ Build CodeSwitchOS as a **local desktop application with a modular Rust core, a 
 
 This design implements the [PRD v1.3](CodeSwitchOS_PRD_v1.3.docx) and [TRD v1.3](CodeSwitchOS_TRD_v1.3.docx). The [project context](PROJECT_CONTEXT.md) summarizes their requirements. Decisions labeled **Recommended** below resolve or refine open points for this architecture; they do not amend the original specifications or claim that feasibility has been demonstrated.
 
-Version 0.3 incorporates the user's selected direction: **native Claude Code/Codex workers report to a model-backed supervisor that directs their work and collects current context**. The private beta includes one supervisor and two top-level builders, with Claude + Codex, Claude + Claude, and Codex + Codex pair qualification. The user confirms the initial assignments and final combined diff. The [parallel-agent design](MULTI_AGENT_CONTEXT.md), [supervisor architecture](SUPERVISOR_ARCHITECTURE.md), and [implementation plan](IMPLEMENTATION_PLAN.md) specify this extension.
+Version 0.3 incorporates the user's selected direction: **native Claude Code/Codex workers report to a model-backed supervisor that directs their work and collects current context**. The private beta includes one supervisor and two top-level builders, with Claude + Codex, Claude + Claude, and Codex + Codex pair qualification. The user confirms the initial assignments and final combined diff. The [parallel-agent design](MULTI_AGENT_CONTEXT.md), [supervisor architecture](SUPERVISOR_ARCHITECTURE.md), and [implementation plan](Progress.md#delivery-phases) specify this extension.
 
 Managed execution starts with official local runtimes and tested native sandbox/permission controls. The earlier conversational plan's mandatory macOS VM layer is superseded by native-first feasibility; stronger isolation remains a fallback if required boundaries cannot be enforced. Encryption and conservative unknown-charge admission are confirmed beta requirements, subject to implementation and validation.
 
@@ -288,7 +288,7 @@ Application Support/CodeSwitchOS/
 
 Use SQLite WAL, foreign keys, short transactions, and `synchronous=FULL`; evaluate `fullfsync` on supported macOS storage. Acknowledge only after commit. Validate the promised crash model against the packaged database and filesystem; power-loss resistance is a separate test from killing the app. [SQLite durability settings](https://sqlite.org/pragma.html#pragma_synchronous)
 
-**Confirmed beta encryption requirement:** SQLCipher for the database and authenticated encryption for sensitive blobs, using a Keychain-protected application data key. These foundations are implemented; the [implementation status](docs/IMPLEMENTATION_STATUS.md) separates component evidence from the remaining coordinated database/blob/workspace backup, key recovery, packaged journeys and performance gates. Beta cannot silently substitute plaintext. Backup recovery restores app-owned project state without exporting provider credentials; provider authentication is re-established through native flows when necessary.
+**Confirmed beta encryption requirement:** SQLCipher for the database and authenticated encryption for sensitive blobs, using a Keychain-protected application data key. These foundations are implemented; the [implementation status](Progress.md#current-completion-baseline) separates component evidence from the remaining coordinated database/blob/workspace backup, key recovery, packaged journeys and performance gates. Beta cannot silently substitute plaintext. Backup recovery restores app-owned project state without exporting provider credentials; provider authentication is re-established through native flows when necessary.
 
 ### Logical model
 
@@ -598,7 +598,7 @@ The Rust-first package placement is a recommended refinement of TRD §9. Preserv
 | 3 MVP beta | Local import/search, approvals, recovery/failover, skills, staged learning/export, supervisor plus two builders and reviewed integration | All PRD §9 journeys, TRD safety fixtures, three builder pairs, supervisor recovery/context delivery and exact-result adoption |
 | 4 Power features | Broader adaptation, semantic retrieval, cross-agent review, bidirectional automatic failover, user worktree workflows | Evidence of quality improvement without weakened authority |
 
-The [implementation plan](IMPLEMENTATION_PLAN.md) sequences these increments for development by the user with Codex. The supervisor-led parallel slice is included in private beta: two workers, independent workspaces, shared context, dependency/artifact versions, and serial reviewed integration. Acceptance is detailed in [MULTI_AGENT_CONTEXT.md](MULTI_AGENT_CONTEXT.md) and [SUPERVISOR_ARCHITECTURE.md](SUPERVISOR_ARCHITECTURE.md). Multi-user teams/sync remain later work.
+The [implementation plan](Progress.md#delivery-phases) sequences these increments for development by the user with Codex. The supervisor-led parallel slice is included in private beta: two workers, independent workspaces, shared context, dependency/artifact versions, and serial reviewed integration. Acceptance is detailed in [MULTI_AGENT_CONTEXT.md](MULTI_AGENT_CONTEXT.md) and [SUPERVISOR_ARCHITECTURE.md](SUPERVISOR_ARCHITECTURE.md). Multi-user teams/sync remain later work.
 
 ### Required adversarial and recovery tests
 

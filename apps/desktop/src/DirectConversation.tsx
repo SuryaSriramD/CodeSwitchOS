@@ -121,7 +121,7 @@ export function DirectConversation({ api, exportApi, snapshotRevision = 0, proje
   const currentOwner = useRef({ owner, active, preferredWorkingCopyId });
   currentOwner.current = { owner, active, preferredWorkingCopyId };
   const [checkingFiles, setCheckingFiles] = useState(false);
-  const { historyObservation, value, draft, busy, stopPending, error, uncertain, pending, provider, parallelEnabled, selectedSkill, recall, settings } = useSyncExternalStore(owner.subscribe, owner.snapshot, owner.snapshot);
+  const { preparation, historyObservation, value, draft, busy, stopPending, error, uncertain, pending, provider, parallelEnabled, selectedSkill, recall, settings } = useSyncExternalStore(owner.subscribe, owner.snapshot, owner.snapshot);
   const providerLabel = provider === "claude" ? "Claude Code" : "Codex";
   const authBlocked = useClaudeAuthenticationBlocked(provider === "claude" && value?.runtimeAvailable ? api.claudeLogin : undefined);
   const conversation = value?.conversation;
@@ -334,6 +334,15 @@ export function DirectConversation({ api, exportApi, snapshotRevision = 0, proje
           <p className="dc-progress" role="status">{uncertain ? "Recovering your message…" : "Sending…"}</p></section>}
       </div>}
       {questionHistory.enabled && <div className="dc-question-history" aria-label="Saved question history">
+        {preparation && <section className="dc-turn" aria-label="Original message preparation">
+          <p role="status">{preparation.stopping ? "Stopping message preparation…" : preparation.ready ? "Your original message is ready to send." : "Preparing your original message…"}</p>
+          <button type="button" disabled={busy || stopPending} onClick={() => void owner.refresh()}>Check preparation</button>
+          {preparation.ready && <button type="button" disabled={busy || stopPending || checkingFiles || !!writeBlockReason || authBlocked} onClick={async () => {
+            if (beforeSend) { setCheckingFiles(true); try { if (!await beforeSend()) return; } finally { setCheckingFiles(false); } }
+            await owner.continuePreparation();
+          }}>Continue prepared message</button>}
+          <button type="button" disabled={stopPending || preparation.stopping} onClick={() => void owner.stopPreparation()}>Stop preparation</button>
+        </section>}
         {questionHistory.busy && <p className="dc-progress" role="status">Reading saved questions…</p>}
         {questionHistory.error && <p className="dc-error" role="alert">{questionHistory.error}</p>}
         {questionHistory.unavailableCount > 0 && <p className="dc-progress">Some saved messages could not be checked for questions.</p>}

@@ -1,0 +1,20 @@
+{
+  "name": "case-06",
+  "test": "native_activity::learning_review::tests::missing_task_with_any_surviving_custody_cannot_acknowledge_as_absent",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::learning_review::tests::missing_task_with_any_surviving_custody_cannot_acknowledge_as_absent",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T12:30:55.126Z"
+}

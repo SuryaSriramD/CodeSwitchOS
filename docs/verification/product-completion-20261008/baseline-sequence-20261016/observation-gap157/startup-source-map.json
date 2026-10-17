@@ -1,0 +1,403 @@
+{
+  "schema": 1,
+  "createdAt": "2026-10-16T06:12:06.603197+00:00",
+  "scope": "Step1 BASE-03 provisional source map for the first seven new orchestrator FAILED statuses in still-live full157. Read-only; no diagnosis or patch selected.",
+  "observations": {
+    "current157": {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/native.log",
+      "observedByteLength": 415545,
+      "observedPrefixSha256": "74ab350a4df8d9439c9412b5b373bf6d9d12dd6ae9e16a5cdcf787b4987de6aa",
+      "completeLastLine": false,
+      "linesRead": 3436,
+      "selectedStatuses": [
+        {
+          "line": 2641,
+          "text": "test ordinary_history::append::send_origin::startup::tests::output_tests::genuine_native_batch_publishes_format_two_and_lost_ack_never_releases_or_recreates_it ... FAILED"
+        },
+        {
+          "line": 2644,
+          "text": "test ordinary_history::append::send_origin::startup::tests::output_tests::native_frame_source_freezes_exact_input_and_rejects_crossed_original_receipts_without_release ... FAILED"
+        },
+        {
+          "line": 2645,
+          "text": "test ordinary_history::append::send_origin::startup::tests::output_tests::only_the_same_live_batch_can_prepare_original_bookkeeping ... FAILED"
+        },
+        {
+          "line": 2655,
+          "text": "test ordinary_history::append::send_origin::startup::tests::responses_tests::original_stop_closes_retained_local_tls_and_foreign_control_cannot_substitute ... FAILED"
+        },
+        {
+          "line": 2661,
+          "text": "test ordinary_history::append::send_origin::startup::tests::responses_tests::responses_input_revocation_or_replaced_transmission_cannot_reuse_armed_listener ... FAILED"
+        },
+        {
+          "line": 2663,
+          "text": "test ordinary_history::append::send_origin::startup::tests::retained_cleanup_tests::successful_negative_cleanup_keeps_original_after_account_or_core_revocation ... FAILED"
+        },
+        {
+          "line": 2664,
+          "text": "test ordinary_history::append::send_origin::startup::tests::same_process_account_or_configuration_drift_retains_stage_and_sends_no_frame ... FAILED"
+        }
+      ],
+      "startupFamilyStatusCount": 40,
+      "startupFamilyPassCount": 33,
+      "startupFamilyFailCount": 7,
+      "panicOrFailureHeaderCount": 0,
+      "targetSummariesObserved": [
+        {
+          "line": 1548,
+          "text": "test result: ok. 1506 passed; 0 failed; 10 ignored; 0 measured; 0 filtered out; finished in 1630.78s"
+        },
+        {
+          "line": 1554,
+          "text": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+        }
+      ]
+    },
+    "historical155": {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate155/native.log",
+      "observedByteLength": 386413,
+      "observedPrefixSha256": "bf75c4e23f2cf6f69b376cb4cfdcb2ba0e7c8c8992747c13936ec237335bd393",
+      "completeLastLine": false,
+      "linesRead": 3195,
+      "selectedStatuses": [
+        {
+          "line": 2739,
+          "text": "test ordinary_history::append::send_origin::startup::tests::output_tests::genuine_native_batch_publishes_format_two_and_lost_ack_never_releases_or_recreates_it ... ok"
+        },
+        {
+          "line": 2742,
+          "text": "test ordinary_history::append::send_origin::startup::tests::output_tests::native_frame_source_freezes_exact_input_and_rejects_crossed_original_receipts_without_release ... ok"
+        },
+        {
+          "line": 2743,
+          "text": "test ordinary_history::append::send_origin::startup::tests::output_tests::only_the_same_live_batch_can_prepare_original_bookkeeping ... ok"
+        },
+        {
+          "line": 2753,
+          "text": "test ordinary_history::append::send_origin::startup::tests::responses_tests::original_stop_closes_retained_local_tls_and_foreign_control_cannot_substitute ... ok"
+        },
+        {
+          "line": 2759,
+          "text": "test ordinary_history::append::send_origin::startup::tests::responses_tests::responses_input_revocation_or_replaced_transmission_cannot_reuse_armed_listener ... ok"
+        },
+        {
+          "line": 2761,
+          "text": "test ordinary_history::append::send_origin::startup::tests::retained_cleanup_tests::successful_negative_cleanup_keeps_original_after_account_or_core_revocation ... ok"
+        },
+        {
+          "line": 2762,
+          "text": "test ordinary_history::append::send_origin::startup::tests::same_process_account_or_configuration_drift_retains_stage_and_sends_no_frame ... ok"
+        }
+      ],
+      "startupFamilyStatusCount": 40,
+      "startupFamilyPassCount": 40,
+      "startupFamilyFailCount": 0,
+      "panicOrFailureHeaderCount": 17,
+      "targetSummariesObserved": [
+        {
+          "line": 1645,
+          "text": "test result: FAILED. 1491 passed; 15 failed; 10 ignored; 0 measured; 0 filtered out; finished in 1253.46s"
+        },
+        {
+          "line": 1652,
+          "text": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+        }
+      ]
+    },
+    "limitations": [
+      "Live157 prefix is hashed by observed byte length only; no full live log is copied. Final target summary, command exit and final source verification remain pending.",
+      "Historical155 was interrupted; its seven individual OK lines do not qualify the full target/candidate. Listed source files match both starting snapshots; this is not a whole-tree stability claim.",
+      "Test output is serial per native.started.json --test-threads=1. Status order has no per-test timestamp; a long observation gap cannot establish host sleep or locate it inside any assertion.",
+      "No current panic payload has been observed if panicOrFailureHeaderCount remains zero. A failed status alone supplies no assertion location or error category."
+    ]
+  },
+  "sourceManifest": "source-manifest.json",
+  "cases": [
+    {
+      "name": "output_tests::genuine_native_batch_publishes_format_two_and_lost_ack_never_releases_or_recreates_it",
+      "source": "crates/orchestrator/src/ordinary_history_send_output_tests.rs",
+      "bodyLines": [
+        158,
+        236
+      ],
+      "prerequisites": [
+        "input_sent:7-16",
+        "seed_original_evidence:103-141",
+        "capture:18-33",
+        "prepare_evidence:143-155"
+      ],
+      "assertionMap": [
+        "185-187: original publication must succeed once at revision2",
+        "200-204: lost ACK must recover duplicate with same command/digest",
+        "217-229: two batches, format2, captured native observation and no exit claim",
+        "230-235: original batch pointer retained, raw output refused, active writer/run held"
+      ],
+      "diagnosticNeed": "Distinguish shared startup/capture/evidence preparation unwrap from publication/recovery/content predicates."
+    },
+    {
+      "name": "output_tests::native_frame_source_freezes_exact_input_and_rejects_crossed_original_receipts_without_release",
+      "source": "crates/orchestrator/src/ordinary_history_send_output_tests.rs",
+      "bodyLines": [
+        602,
+        749
+      ],
+      "prerequisites": [
+        "input_sent_with_fault(output-children):603",
+        "seed/capture/prepare/publish:604-613",
+        "protocol_source_child helper:477-600"
+      ],
+      "assertionMap": [
+        "615-625: child observation refused before durable delivery",
+        "626-637,670-681: genuine evidence/archive/original observation publications succeed",
+        "644-669: crossed captured frame or sequence refused",
+        "690-744: exact originals readable twice, cross-original receipts refused",
+        "745-748: no extra commands and original batch/writer/run retained"
+      ],
+      "diagnosticNeed": "Need exact unwrap/assertion; cannot infer a crossed-receipt guard regression merely from test name."
+    },
+    {
+      "name": "output_tests::only_the_same_live_batch_can_prepare_original_bookkeeping",
+      "source": "crates/orchestrator/src/ordinary_history_send_output_tests.rs",
+      "bodyLines": [
+        71,
+        101
+      ],
+      "prerequisites": [
+        "first input_sent and capture:72-73",
+        "second independent input_sent after first batch:74"
+      ],
+      "assertionMap": [
+        "75-83: foreign original cannot prepare bookkeeping",
+        "84-91: original batch preparation succeeds",
+        "92-99: original Stop succeeds and retains identical sequence1 batch",
+        "100: active writer/run remain held"
+      ],
+      "diagnosticNeed": "Second fixture construction can separate first/second prerequisites in time; no duration measured. Identify whether first/foreign setup, original preparation, Stop or final read failed."
+    },
+    {
+      "name": "responses_tests::original_stop_closes_retained_local_tls_and_foreign_control_cannot_substitute",
+      "source": "crates/orchestrator/src/ordinary_history_send_responses_tests.rs",
+      "bodyLines": [
+        138,
+        166
+      ],
+      "prerequisites": [
+        "sent helper58-64: ready, admission InputHeld, single write InputSent",
+        "two independent sent fixtures139-140",
+        "gate prepare/take_configuration/activation143-144",
+        "genuine local TLS fixture attach145; handshake bounded separately"
+      ],
+      "assertionMap": [
+        "146: local TLS initially open",
+        "148-151: foreign Stop cannot close or cancel original",
+        "153-159: original Stop causes pump refusal and peer close within1s",
+        "160-165: incomplete gateway, actual cleanup, no later pump/rearm, writer held"
+      ],
+      "diagnosticNeed": "Separate startup/activation or local TLS handshake failure from the foreign/original Stop identity predicates and1s close assertion."
+    },
+    {
+      "name": "responses_tests::responses_input_revocation_or_replaced_transmission_cannot_reuse_armed_listener",
+      "source": "crates/orchestrator/src/ordinary_history_send_responses_tests.rs",
+      "bodyLines": [
+        222,
+        265
+      ],
+      "prerequisites": [
+        "loop false,true; each uses fresh ready/admitted original224-230",
+        "false branch creates second independent ready/admitted fixture235-238; true branch revokes existing gate233"
+      ],
+      "assertionMap": [
+        "254-260: replaced transmission or revoked gate refuses first input",
+        "261: original process has not completed input",
+        "262: no gate acceptance/DNS observation",
+        "263: original writer/run held"
+      ],
+      "diagnosticNeed": "Exact panic must identify loop/setup boundary versus expected negative control; no network/provider dispatch is asserted by these synthetic activation fixtures."
+    },
+    {
+      "name": "retained_cleanup_tests::successful_negative_cleanup_keeps_original_after_account_or_core_revocation",
+      "source": "crates/orchestrator/src/ordinary_history_send_retained_cleanup_tests.rs",
+      "bodyLines": [
+        6,
+        54
+      ],
+      "prerequisites": [
+        "three iterations: unchanged, account disconnect, fresh Core generation7-20",
+        "real original startup ready9; original identity/pid/revision retained10-13"
+      ],
+      "assertionMap": [
+        "23-32: Stop retains original identity/PID and successful cancelled-not-timed-out shutdown",
+        "37-48: second Stop returns same result pointer/chunk count/revision and owners",
+        "49: further advance/admit/write refused",
+        "50-52: held active view for same-Core cases"
+      ],
+      "diagnosticNeed": "Need exact iteration/error: startup readiness, disconnect/Core write, shutdown I/O/timed_out or later custody/read oracle are distinct.100ms stop grace is not itself a newly inferred total elapsed limit."
+    },
+    {
+      "name": "same_process_account_or_configuration_drift_retains_stage_and_sends_no_frame",
+      "source": "crates/orchestrator/src/ordinary_history_send_startup_tests.rs",
+      "bodyLines": [
+        487,
+        509
+      ],
+      "prerequisites": [
+        "two explicit child faults account/config488-489",
+        "advance until native error with unchanged5s fixture loop490-497"
+      ],
+      "assertionMap": [
+        "498-500: durable stage5/fresh retained and no initial inference frame",
+        "501: all later positive startup paths refuse",
+        "502-506: no admission attempt",
+        "507: active writer/run retained"
+      ],
+      "diagnosticNeed": "Initial error is expected, not a failure by itself. Need panic to distinguish stage assertion, bounded wait, snapshot error or final held-view refusal."
+    }
+  ],
+  "sharedSetup": [
+    {
+      "source": "crates/orchestrator/src/ordinary_history_send_startup_tests.rs",
+      "lines": [
+        76,
+        188
+      ],
+      "facts": "Independent provider-ready encrypted temporary Store, synthetic signed test policy, explicit test-only archive activation, actual current-provider proof, exact append and original writer/run/Fresh stages."
+    },
+    {
+      "source": "crates/orchestrator/src/ordinary_history_send_startup_tests.rs",
+      "lines": [
+        190,
+        331
+      ],
+      "facts": "Synthetic authenticated connection and measured local Python launch, private test profile with120000ms absolute expiry, actual admission inspection, finite project/account limits then retained startup recipe."
+    },
+    {
+      "source": "crates/orchestrator/src/ordinary_history_send_startup_tests.rs",
+      "lines": [
+        398,
+        427
+      ],
+      "facts": "Actual /usr/bin/python3 local JSON-line child; only account/config fault branches and echo/typed local output. No real provider request."
+    },
+    {
+      "source": "crates/orchestrator/src/ordinary_history_reads_tests.rs",
+      "lines": [
+        30,
+        71
+      ],
+      "facts": "Per-fixture tempdir/project/provider application lock and genuine admission initialization; separate fixtures do not intentionally share their Store."
+    },
+    {
+      "source": "crates/orchestrator/src/ordinary_history_send_startup.rs",
+      "lines": [
+        368,
+        404
+      ],
+      "facts": "Every advance validates original Send journal, cancellation, retained profile and source owners. Therefore failed readiness may be a custody/currentness/expiry/IO condition, not automatically a timeout."
+    }
+  ],
+  "unchangedBounds": [
+    {
+      "source": "crates/orchestrator/src/ordinary_history_send_startup_tests.rs",
+      "lines": [
+        279,
+        279
+      ],
+      "bound": "120000ms profile expiry relative to UTC creation; validated in conversation_admission.rs78,294,786."
+    },
+    {
+      "source": "crates/orchestrator/src/ordinary_history_send_startup_tests.rs",
+      "lines": [
+        344,
+        355
+      ],
+      "bound": "ready():5s Instant outer loop,1ms sleep."
+    },
+    {
+      "source": "crates/orchestrator/src/ordinary_history_send_startup_tests.rs",
+      "lines": [
+        490,
+        497
+      ],
+      "bound": "explicit account/config rejection wait:5s Instant."
+    },
+    {
+      "source": "crates/orchestrator/src/ordinary_history_send_output_tests.rs",
+      "lines": [
+        7,
+        33
+      ],
+      "bound": "input write completion3s and output capture3s, independent loops."
+    },
+    {
+      "source": "crates/orchestrator/src/ordinary_history_send_output_tests.rs",
+      "lines": [
+        143,
+        155
+      ],
+      "bound": "native evidence preparation at most2000 real advances."
+    },
+    {
+      "source": "crates/orchestrator/src/admission_initialization.rs",
+      "lines": [
+        279,
+        295
+      ],
+      "bound": "setup current admission inspection at most4096 real advances."
+    },
+    {
+      "source": "crates/providers/src/ordinary_runtime_owner.rs",
+      "lines": [
+        298,
+        305
+      ],
+      "bound": "metadata phase8s Instant; checks318,369; separate new-session phase8s at453."
+    },
+    {
+      "source": "crates/orchestrator/src/ordinary_history_send_responses_tests.rs",
+      "lines": [
+        155,
+        159
+      ],
+      "bound": "original TLS peer close1s after Stop."
+    },
+    {
+      "source": "crates/orchestrator/src/ordinary_egress/responses_tls_fixture.rs",
+      "lines": [
+        138,
+        155
+      ],
+      "bound": "actual local TLS fixture handshake3s."
+    },
+    {
+      "source": "crates/orchestrator/src/ordinary_egress/mod.rs",
+      "lines": [
+        25,
+        28
+      ],
+      "bound": "gateway max4 connections,8MiB total,60s lifetime,5s handshake."
+    },
+    {
+      "source": "crates/orchestrator/src/ordinary_history_send_startup.rs",
+      "lines": [
+        998,
+        1015
+      ],
+      "bound": "Stop retains result using100ms grace and1MiB retained shutdown stream limit; uncertain/error remains retained."
+    }
+  ],
+  "nextEvidenceRequired": [
+    "Wait for current target completion and preserve the exact seven panic blocks, source locations, typed errors/left-right values and target summary. Do not restart live157 or edit source while it remains live.",
+    "Classify each panic as shared setup/currentness/expiry, real process protocol/IO, output evidence publication/recovery, or the named control assertion before proposing a patch. Expected negative errors and actual test failures must remain distinct.",
+    "Only if diagnostics point to timing, correlate existing retained command timing/host-event evidence with the exact failing interval; overnight sleep is presently unproven. Do not weaken any deadline or recast failed controls as unavailable passes.",
+    "After source remains frozen through final snapshot, select one evidenced cause and smallest legitimate repair or unchanged diagnostic reproduction; do not widen to later-feature activation."
+  ],
+  "notPerformed": [
+    "Cargo/tests/builds",
+    "process or network/policy probes",
+    "source/Progress edits",
+    "host changes or sleep-log collection",
+    "patch creation",
+    "whole live-log capture"
+  ]
+}

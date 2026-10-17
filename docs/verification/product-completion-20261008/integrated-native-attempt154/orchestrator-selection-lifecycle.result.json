@@ -1,0 +1,39 @@
+{
+  "name": "orchestrator-selection-lifecycle",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "service::projects::selection::tests::",
+    "project_lifecycle::current::tests::"
+  ],
+  "startedAt": "2026-10-15T16:51:53.279Z",
+  "finishedAt": "2026-10-15T16:53:50.662Z",
+  "durationMs": 117382,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "333fb9288f1ed497dad54c46d6dab686000e1d3584a99d84afc4b1c84490b4a8",
+  "filterCoverage": [
+    {
+      "filter": "service::projects::selection::tests::",
+      "selected": 9
+    },
+    {
+      "filter": "project_lifecycle::current::tests::",
+      "selected": 7
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

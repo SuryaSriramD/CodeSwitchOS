@@ -1,0 +1,64 @@
+{
+  "baseHarness": {
+    "bytes": 19964,
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/diagnostic-native-attempt158/harness.mjs",
+    "sha256": "d1e31250c349e00588f5446f26de8ac597734f447488b3be7b7d8b049a91bd0e"
+  },
+  "createdAt": "2026-10-16T10:31:44.830454+00:00",
+  "exactTransformationVerified": true,
+  "followupHarness": {
+    "bytes": 20093,
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/drift-followup.mjs",
+    "sha256": "049677b04b19ba46720befe11d1f10ef85f85852ecb8d3315f2d4aa4f164b989"
+  },
+  "kind": "Independent source-only one-case drift follow-up harness review",
+  "limits": [
+    "Read-only source review; no Node/harness execution, tests, Cargo, root source or Progress edit by reviewer.",
+    "Original descendant/process settlement is supplied by the lead; this review does not repeat live process probes.",
+    "The added rejected-snapshot preservation covers case prelaunch; init behavior remains byte-identical and still compares its snapshot before writing source-before.",
+    "A follow-up pass would remain one exact-case diagnostic outcome and would not explain historical157 failures or qualify the complete candidate."
+  ],
+  "onlyChanges": [
+    "Fresh output directory diagnostic-native-attempt158-drift-followup1; original158 artifacts are not overwritten.",
+    "Filter original selected case objects to startup-drift only, retaining its original name and600-second external safety ceiling.",
+    "Persist the complete source-prelaunch snapshot with exclusive creation before running the unchanged source/provenance comparison. Failure to write or mismatch still blocks before log creation or spawn."
+  ],
+  "originalEvidence": {
+    "driftChildStarted": false,
+    "driftPhase": "prelaunch blocked",
+    "finalExecutableStable": true,
+    "finalSourceStable": true,
+    "inputs": [
+      {
+        "bytes": 499,
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/diagnostic-native-attempt158/startup-drift.result.json",
+        "sha256": "66fd5b21f16536c7b7cce8400a9b496e82fd918f4217fb3c44c847e64a28a286"
+      },
+      {
+        "bytes": 17914,
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/diagnostic-native-attempt158/result.json",
+        "sha256": "6f540dbfe2ebeaf967d37e05ac8cacf246ca06fece383a08a29ad6f1c96e2298"
+      },
+      {
+        "bytes": 3196,
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/diagnostic-native-attempt158/final-case-evidence.json",
+        "sha256": "c5f6f49f91a595ac74bed931a0b121e97566274c12167997bd8ea5b4a77de135"
+      }
+    ],
+    "interpretation": "The original drift test never launched. This fresh scoped attempt does not convert its refused prelaunch into a pass and cannot overwrite original evidence.",
+    "stableExistingLogs": 9,
+    "unavailableLog": "startup-drift"
+  },
+  "schemaVersion": 1,
+  "unchangedControls": [
+    "Exact original test binary/helper paths and pinned source/provenance constants.",
+    "Launch-record prerequisites, runtime environment validation, executable hashing/identity guards, original157 completed-source-stable reference checks.",
+    "Frozen harness/plan/launch-record verification, exclusive output and per-case started record, active-case fence.",
+    "Original --exact --nocapture --test-threads=1 arguments; no Cargo or compilation or automatic retry/next case.",
+    "Source comparison still occurs before spawn and before starting operational test timer.",
+    "Original direct-child recovery signals/grace/final wait, timeout and incomplete classifications, child/group limits and lead-owned descendant settlement.",
+    "Original final source/executable/log integrity checks and no rewriting of case outcomes."
+  ],
+  "verdict": "Clear for exactly one lead-invoked startup-drift attempt after recorded original settlement; no guard or deadline relaxation",
+  "workItem": "BASE-03"
+}

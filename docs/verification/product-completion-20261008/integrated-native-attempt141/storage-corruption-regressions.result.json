@@ -1,0 +1,39 @@
+{
+  "name": "storage-corruption-regressions",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "execution_receipts::desktop_project::selection::tests::missing_original_never_becomes_an_unused_selection",
+    "evidence_read_budget::tests::unchanged_read_scope_detects_same_connection_and_external_writes_stickily"
+  ],
+  "startedAt": "2026-10-15T12:42:24.707Z",
+  "finishedAt": "2026-10-15T12:42:38.277Z",
+  "durationMs": 13570,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "31f9b7f75a5c51b54f23a263be7e0fa09da27bb4116eedcf5fda1def154b23d9",
+  "filterCoverage": [
+    {
+      "filter": "execution_receipts::desktop_project::selection::tests::missing_original_never_becomes_an_unused_selection",
+      "selected": 1
+    },
+    {
+      "filter": "evidence_read_budget::tests::unchanged_read_scope_detects_same_connection_and_external_writes_stickily",
+      "selected": 1
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

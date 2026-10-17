@@ -1,0 +1,37 @@
+{
+  "at": "2026-10-17T12:34:57.849721+00:00",
+  "pid": 99270,
+  "ppid": 2003,
+  "pgid": 99270,
+  "argv": [
+    "/usr/bin/caffeinate",
+    "-i",
+    "pnpm",
+    "qualify",
+    "--output",
+    "docs/verification/product-completion-20261008/baseline-browser-build177",
+    "--suites",
+    "editor-browser,build"
+  ],
+  "environment": {
+    "PLAYWRIGHT_BROWSER": "webkit",
+    "PLAYWRIGHT_MODULE_PATH": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright",
+    "PLAYWRIGHT_BROWSERS_PATH": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright",
+    "CARGO_NET_OFFLINE": "true",
+    "CARGO_BUILD_JOBS": "1",
+    "CARGO_TARGET_DIR": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f"
+  },
+  "unsetEnvironment": [
+    "PLAYWRIGHT_EXECUTABLE_PATH"
+  ],
+  "predecessorSettlementSha256": "908addc211c911b2a437a0c3bbf133d5a9afd964fba949e8bb1ce09de9b84034",
+  "expectedSourceSha256": "ad419300ae03dfb109651c0dc883710c540b8fbcbaaeb86f6ffddd10f902b321",
+  "expectedSourceIdentitySha256": "ce45e1a2180365f312e9f3d6585a5188ea2fef1a14abf1bb31823f7c51493d42",
+  "diagnosisPath": "docs/verification/product-completion-20261008/baseline-candidate172/browser-dependency-diagnosis.json",
+  "qualificationRunnerSha256": "767116623839dae2ef20f4f1508e1ce3102e1092a302d3e23cd5eda53d26489d",
+  "readOnlyPreparationReviewer": "/root/browser_recovery",
+  "preparation": "15 named existing runtime/fixture files match163/172; no install/source edit. Original180000ms bounds,cold cache and9scenario selection unchanged.",
+  "scope": "source-browser and frontend production build; no Tauri bundle or installed qualification",
+  "status": "dispatch-intent",
+  "qualificationAccepted": false
+}

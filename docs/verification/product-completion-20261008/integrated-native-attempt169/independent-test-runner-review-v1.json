@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "capacity_recovery",
+  "scope": "BASE-03 read-only source review of two added regression tests and original native169 runner; no runtime acceptance.",
+  "inputs": {
+    "runnerSha256": "693ed9d12ec9b22026e6ff1e5ea006075d96d66df3a62d75683cd482d8bd844d",
+    "manifestSha256": "6d84fa65f8e82d2a7f0b48432c99ccce6ca1a1075bb5f2babfe0e02da6bfe761",
+    "patchSha256": "54d992bc295d1cc142c9ee2da700b16d460528600338a6beb7f962d460af3bfd",
+    "priorListSha256": "806df77fdb670f0f5c78ab295a895929ef19860d53a2a2613b4226a0d6863bc5",
+    "sourceFiles": [
+      {
+        "path": "crates/orchestrator/src/integration_workspace_tests.rs",
+        "sha256": "bf4132c87b4145488b0092363e005ca8b48af00f4ffdce0de06aad319ea05c60",
+        "testCount": 34
+      },
+      {
+        "path": "crates/orchestrator/src/integration_checks_tests.rs",
+        "sha256": "503741224f2209a2d9e6fad959071feb4654f8629531aa07b730792e278c9390",
+        "testCount": 28
+      },
+      {
+        "path": "crates/orchestrator/src/integration_checks_census_tests.rs",
+        "sha256": "338d1e5a0323bf0efe6b7b229be6e5b79fcd0c206ee045988717564c580972bb",
+        "testCount": 3
+      },
+      {
+        "path": "crates/orchestrator/src/integration_check_evidence_tests.rs",
+        "sha256": "6fce947c760abcc741431d9b4482bf2ad6a5325ddc6572d898b965a9575baa18",
+        "testCount": 9
+      },
+      {
+        "path": "crates/orchestrator/src/integration_check_selection_tests.rs",
+        "sha256": "dbdc161b611650cb3d4fd23cad4b2d38b4c86f45ce1d67e42dd936eceac0338b",
+        "testCount": 26
+      },
+      {
+        "path": "crates/orchestrator/src/team_check_inbox_tests.rs",
+        "sha256": "eb518774fa9a0bd7d696e3c019f3e574114a1dde0da19a0860fa3df65b535b17",
+        "testCount": 10
+      },
+      {
+        "path": "crates/orchestrator/src/integration_check_inventory_tests.rs",
+        "sha256": "b6d6d2f358b84ec581daa58f4bf6059477d087004e15620900676d96c4d29f93",
+        "testCount": 16
+      }
+    ],
+    "fiveFilePins": [
+      {
+        "path": "crates/orchestrator/src/integration_checks.rs",
+        "beforeSha256": "fa60609bd333414af27fe28619427a297f4797bc96303155e4cec3e45b62d6d0",
+        "afterSha256": "1ce618f4d221f1395ade5a9b0e2ba4fcd42f97936046485bf590a8a4cc93ea07",
+        "mode": 448
+      },
+      {
+        "path": "crates/orchestrator/src/integration_checks_ledger.rs",
+        "beforeSha256": "8c97aa78e54a8a233be4f52b48d4c054a1dd4f05f50b0de59f21d9cc9e92f8a1",
+        "afterSha256": "beffed835e2395494935e124d83dc6e8dced34a345b68c093f49957fcf45ae16",
+        "mode": 448
+      },
+      {
+        "path": "crates/orchestrator/src/integration_checks_tests.rs",
+        "beforeSha256": "51a6bd17ab444978ccfcd9fdd89f8a0443d8bffe29afb1fabc2330e6562dfd0d",
+        "afterSha256": "503741224f2209a2d9e6fad959071feb4654f8629531aa07b730792e278c9390",
+        "mode": 448
+      },
+      {
+        "path": "crates/orchestrator/src/integration_workspace.rs",
+        "beforeSha256": "534e78e7c5d7f503a4e30ddd76ce178b7348a6c4f35cb7391fb12503709abe51",
+        "afterSha256": "5a781745f36c947333c197b42ab9c4b107b530cc643e741950a62950f7e16d16",
+        "mode": 448
+      },
+      {
+        "path": "crates/orchestrator/src/integration_workspace_ledger.rs",
+        "beforeSha256": "1c3b2b85a15a407844b5aef6b8864cfc6f75e680e38d60a50fd746db0babc725",
+        "afterSha256": "9bd9e7e288ad81f0941a5c2308a75259053ed00478c8e6f0f02ba3f9d8a7129f",
+        "mode": 448
+      }
+    ]
+  },
+  "finding": "No blocking source/test fixture defect identified by this review. Original runner remains unchanged while lead owns live native169 and independent final acceptance.",
+  "testChecks": [
+    "One current call on a Reserved nonempty batch requires exactly one authenticated journal read. Standalone comparison requires two total reads and compares the complete serialized receipts.",
+    "Four projection drift cases require denial, then a fresh successful gate and exactly one read; expired control cannot silently satisfy these negative controls because the succeeding reads must also pass.",
+    "Same-database Store is opened before holding the original guard; foreign guard belongs to a different database. No nested acquisition of the same database guard is attempted.",
+    "Project, candidate and workspace scope mismatches use an authentic produced pass, each with exactly one read; correct scope and absent-batch consumer remain successful.",
+    "The new cases do not launch a helper. Existing 60-second preparation, 30-second admission, 10-second approved command and resulting40-second check-phase budget are unchanged; the correct final reads must pass those same controls.",
+    "Original timeout regression retains the one-second command, eight-second assertion and15-second drive bound."
+  ],
+  "caseAccounting": {
+    "sourceCount": 126,
+    "uniqueSourceCount": 126,
+    "priorCount": 124,
+    "removed": [],
+    "added": [
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::current_batch_reuses_one_journal_read_and_reauthenticates_each_guard",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::prepared_journal_rejects_foreign_store_and_guard_before_batch_lookup"
+    ],
+    "sortedNamesSha256": "37fc30899afb8122a1e7164f33e863e8db5e5635e8be69d8c693869ebfac7f34"
+  },
+  "runnerLimitations": [
+    {
+      "issue": "The original runner checks summary126 and three case substrings, not equality of126 unique terminal outcomes.",
+      "requiredAcceptance": "Lead independently compares every terminal case/outcome with original167 module124 plus exactly the two new cases, with no missing, duplicate, ignored or unexpected cases."
+    },
+    {
+      "issue": "Original runner leaves SIGINT/SIGTERM abort listeners installed after synchronous result write, so a sufficiently late delivered signal could be swallowed after a passed record.",
+      "requiredAcceptance": "Require actual original outer completion with no known interruption and separate exact-owner settlement; passed JSON alone is insufficient. Later runners should remove listeners in the same synchronous finalization turn."
+    }
+  ],
+  "soleLane": "Commands await sequentially, Cargo offline/jobs1 and serial libtest are explicit. Absence of predecessor activity marker is not a global process lock. Lead owns actual sole-lane admission and terminal settlement.",
+  "notRun": [
+    "Cargo",
+    "native tests",
+    "compiler",
+    "process probes",
+    "source snapshots",
+    "host mutations"
+  ],
+  "rootOrProgressEdits": false
+}

@@ -1,0 +1,193 @@
+{
+  "kind": "provisional read-only failure source map",
+  "createdAtUtc": "2026-10-16T06:12:48.773403+00:00",
+  "scope": "BASE-03, two observed service::projects failures only; no implementation selected",
+  "observations": {
+    "current": {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/native.log",
+      "observedLength": 415545,
+      "observedPrefixSha256": "74ab350a4df8d9439c9412b5b373bf6d9d12dd6ae9e16a5cdcf787b4987de6aa",
+      "matches": [
+        {
+          "line": 3254,
+          "byteStart": 395065,
+          "byteEndExclusive": 395186,
+          "sha256": "8a8e5fff3ba56983cd283198bdcec0d46cfb7187828576547a160e025fda2727",
+          "text": "test service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows ... FAILED"
+        },
+        {
+          "line": 3255,
+          "byteStart": 395186,
+          "byteEndExclusive": 395297,
+          "sha256": "d4b3f2fcac69068348c61f2bdb056494053fbc5d5c265b3523a29fe5a59cde97",
+          "text": "test service::projects::tests::registration_validates_directory_and_capacity_without_creating_files ... FAILED"
+        }
+      ],
+      "targetPanicHeadersSeen": [],
+      "limits": "Read-only observation of this captured prefix; live log can grow. No full-target or source-stability conclusion."
+    },
+    "historical": {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt131/native-full.log",
+      "observedLength": 827686,
+      "observedPrefixSha256": "13c4b6b80a9bcc366716285f0dd0e66df683e25a155b4bc2502d0b30e6c932f9",
+      "matches": [
+        {
+          "line": 3331,
+          "byteStart": 392749,
+          "byteEndExclusive": 392866,
+          "sha256": "9f0edd1beb12ae52e9a23ae489f8a6a8e570dc03cf14170b75a43f1d5e91efc2",
+          "text": "test service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows ... ok"
+        },
+        {
+          "line": 3332,
+          "byteStart": 392866,
+          "byteEndExclusive": 392973,
+          "sha256": "b6f7d3c08cfdc0be9e0f540a8e9fd5be6b25d0b78b6be98b4a139c06b5b0c282",
+          "text": "test service::projects::tests::registration_validates_directory_and_capacity_without_creating_files ... ok"
+        }
+      ],
+      "targetPanicHeadersSeen": [],
+      "limits": "Read-only observation of this captured prefix; live log can grow. No full-target or source-stability conclusion."
+    }
+  },
+  "sourceManifest": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 2094,
+      "sha256": "5dd31c5223accebb3c1b6e6adb3346607d811d0b26b8fbc81e29f32f785688f4"
+    },
+    {
+      "path": "crates/orchestrator/src/projects.rs",
+      "bytes": 29551,
+      "sha256": "9e0a13fa299daeb7db1938c2b7ff63bb5cbb3bd9d20ae08c26b78a65f2435229"
+    },
+    {
+      "path": "crates/orchestrator/src/projects_tests.rs",
+      "bytes": 29293,
+      "sha256": "ded0f187b3af6bd0bbd5c849d9689758d619b1849b11e021f7bec09006c344f6"
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection.rs",
+      "bytes": 26182,
+      "sha256": "9a060e5209af014c8883323eca16690730dcc93df578a6691b8b846f2b4cba78"
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "bytes": 49413,
+      "sha256": "17189ba4a255b5ebf0ea86f0aa393e90c6e606b8c12b694fafbb9a1aaff69de4"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+      "bytes": 23127,
+      "sha256": "ca46df5b0533262da69a73510baeccfa266fb1036872a9283dfa1ca2828c12f9"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_project.rs",
+      "bytes": 24722,
+      "sha256": "0deed00d0824f735f13616b4b00ced6109ce9df1b87c5777e8abddc9aabb7c4d"
+    },
+    {
+      "path": "crates/storage/src/namespace_desktop_selection.rs",
+      "bytes": 11813,
+      "sha256": "d5d6c421fea55a1f747dd76de498061b8df3c137bbdb7e890a8a5618ef4b6cbc"
+    },
+    {
+      "path": "crates/storage/src/namespace_current.rs",
+      "bytes": 35977,
+      "sha256": "a706a1ffbeb9b41efbb5a9a84dc8af6e9d5bc3f5fc3c89af79e57448ef86fd1b"
+    },
+    {
+      "path": "crates/storage/src/namespace_cohort.rs",
+      "bytes": 16454,
+      "sha256": "210c8d04363f6d716b8c956647b122531449d11c397905c284595ac09dd9bc98"
+    },
+    {
+      "path": "crates/storage/src/inventory.rs",
+      "bytes": 50101,
+      "sha256": "5abab2feac24377dc310eb71fc99faa9b0ddba5295d45a0a3c3a75366e6dc3c1"
+    },
+    {
+      "path": "target/completion154/lead/native154.mjs",
+      "bytes": 6700,
+      "sha256": "99fb09e3a70424bd9a427b4eca97962745abdf63cf6e87f9d0cc0a8c4dd5e9a3"
+    }
+  ],
+  "sharedFixture": {
+    "source": "crates/orchestrator/src/projects_tests.rs:5",
+    "setup": [
+      "Fresh temporary SQLite Store with fixed disposable test key and real begin_execution_lifecycle.",
+      "Fixture::register creates its directory, reads current project catalogue, freezes current selected/project/catalogue revisions and allocates a fresh request UUID.",
+      "Current open_project_fixture retains one actual NativeProjectSelection and explicitly advances pages until complete before fixed commit. Each fresh helper call has original now+120s deadline; no inference/provider setup is directly required by these project APIs."
+    ],
+    "caution": "The test name does not imply the fixture creates no directories; it explicitly creates them."
+  },
+  "legacyRecovery": {
+    "test": "crates/orchestrator/src/projects_tests.rs:793",
+    "fixtureProof": [
+      "Constructs one exact catalogue/receipt and active companion.",
+      "Uses deliberately pre-v3 commit_with_updates with Core guard; that path passes inventory=None (crates/storage/src/lib.rs:702).",
+      "Captures original deletion inventory and command evidence, renames the project directory away, requires same request to recover duplicate=true, then requires exact unchanged inventory/evidence and changed-payload same UUID rejection."
+    ],
+    "callPath": [
+      "open_project_fixture (projects_selection.rs:691)",
+      "prepare_project_selection (projects_selection.rs:104), original lookup before fresh preparation at117",
+      "project_original (projects.rs:304)",
+      "read_native_desktop_selection_original (execution_receipts_desktop_selection.rs:506)",
+      "original_bounded then catalog_original (execution_receipts_desktop_selection.rs:140)"
+    ],
+    "staticMismatch": {
+      "source": "crates/storage/src/execution_receipts_desktop_selection.rs:156",
+      "predicate": "inventory_in(c, &original.command, charge)?.ok_or(Error::IntegrityFailed)?",
+      "reason": "The new fixed original reader requires inventory for every catalogue original, while this intentional historical fixture creates an original without inventory.",
+      "status": "Concrete source compatibility mismatch candidate, not a diagnostic-confirmed runtime cause."
+    },
+    "preserveOnAnyFutureRepair": [
+      "Authenticate the original saved receipt and exact request before current filesystem validation.",
+      "Never invent legacy project ownership or retroactively backfill unauthenticated inventory.",
+      "Preserve missing-public/protected-evidence refusal, exact original binding, and changed-payload UUID rejection.",
+      "Do not convert historical acknowledgement into fresh selection or execution authority."
+    ]
+  },
+  "capacity": {
+    "test": "crates/orchestrator/src/projects_tests.rs:687",
+    "sequence": [
+      "Reject relative directory request.",
+      "For n=0..64, create fixture directory and require fresh retained selection success.",
+      "Require OverLimit selection error.",
+      "Require current catalogue projects length exactly64."
+    ],
+    "limitsVerified": [
+      "Orchestrator MAX_PROJECTS=64 (projects.rs:18).",
+      "Fixed storage desktop project MAX_PROJECTS=64 (execution_receipts_desktop_project.rs:9).",
+      "Inventory owners accepts at most64 project IDs (inventory.rs:807); resources bound516 (inventory.rs:20).",
+      "Original upper selection deadline remains120seconds per request (projects_selection.rs:16,691); local fixed desktop reader budget64MiB/5seconds (execution_receipts_desktop_project.rs:22).",
+      "Current cache capacity64 is an eviction bound, not by itself a64-project refusal (namespace_current.rs:21\u201357)."
+    ],
+    "pending": [
+      "Exact panic line/error and failing loop iteration are not yet available in captured log.",
+      "Cannot distinguish fixture catalogue read, preparation, per-page census, recipe, fixed commit, or final assertions from result line alone.",
+      "Growing history entails repeated real bounded reads; no deadline or byte-budget cause is claimed without diagnostics."
+    ],
+    "noFinding": "No simple inconsistent numeric project/owner cap was found."
+  },
+  "historicalLimits": [
+    "Both exact tests passed in retained native131; that is older-source evidence and does not qualify157.",
+    "Native154 focused projects filter is service::projects::selection::tests::, not these service::projects::tests cases.",
+    "The adjacent nine retained selection tests pass in the captured157 result lines, but their narrower coverage does not settle these failures."
+  ],
+  "nextRequiredEvidence": "Wait for this original orchestrator target to emit the exact failure panic/error/line; preserve it before selecting any correction. The live run and source remain untouched.",
+  "notPerformed": [
+    "Cargo or dependency commands",
+    "Tests or new runtime probes",
+    "Source or Progress edits",
+    "Profile/credential access",
+    "Process changes",
+    "Failure repair",
+    "Full native completion inference"
+  ],
+  "parentProvidedContext": {
+    "qualificationSession": 70773,
+    "runStillLive": true,
+    "reportedGap": "20:48Z to06:06Z; no causal attribution to gap"
+  }
+}

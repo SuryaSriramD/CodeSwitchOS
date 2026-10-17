@@ -1,0 +1,21 @@
+{
+  "complete": true,
+  "outcome": {
+    "name": "supervisor_instructions_desktop::tests::nested_summary_string_and_evidence_bounds_are_independent",
+    "status": "ok",
+    "startLine": 28,
+    "statusLine": 28
+  },
+  "summary": {
+    "line": 30,
+    "status": "ok",
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "measured": 0,
+    "filtered": 2468,
+    "duration": "2.74s"
+  },
+  "diagnostics": [],
+  "rawLogUnmodified": true
+}

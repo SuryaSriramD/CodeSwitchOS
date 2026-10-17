@@ -1,0 +1,53 @@
+{
+  "name": "history-18",
+  "exactTest": "service::projects::selection::tests::fresh_selection_requires_actual_source_archive_lifecycle_pages",
+  "crate": "codeswitch-orchestrator",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "service::projects::selection::tests::fresh_selection_requires_actual_source_archive_lifecycle_pages",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--exact",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-16T11:49:07.180Z",
+  "finishedAt": "2026-10-16T11:49:07.943Z",
+  "durationMs": 763,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logBytes": 1011,
+  "logSha256": "1fc20d35f347a24428738aad99ac50d17baaac0a3a5f1e062690bd4d39441254",
+  "nativeResults": {
+    "expected": "service::projects::selection::tests::fresh_selection_requires_actual_source_archive_lifecycle_pages",
+    "announced": [
+      1
+    ],
+    "selected": [
+      "service::projects::selection::tests::fresh_selection_requires_actual_source_archive_lifecycle_pages"
+    ],
+    "summaries": [
+      {
+        "outcome": "ok",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0,
+        "measured": 0,
+        "filtered": 2466,
+        "duration": "0.26s"
+      }
+    ],
+    "passed": true
+  },
+  "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+}

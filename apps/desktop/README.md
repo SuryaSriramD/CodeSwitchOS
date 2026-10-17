@@ -17,7 +17,7 @@ The normal app flow is **open project → message → edit/check → review chan
 
 The existing React/Tauri application contains Monaco editing, Explorer/search, terminals, language/debug services, Git graph/worktrees and a defined local extension cohort. The separate Code-OSS prototype was removed. General VS Code compatibility and an extension marketplace are outside the supported release scope.
 
-Implementation and installed acceptance are separate. The latest recorded installed Codex journey retained uncertain ownership after Stop; the first Claude coding attempt exposed a protocol-correlation failure. Source repairs are under qualification. Complete both-provider journeys, workbench/extension/recovery acceptance and public release checks remain open. Verified handoff activation, automatic failover, external Connections/GitHub and automatic learning are unavailable. The [current product tracker](../../PRODUCT_TRACKER.md) records exact source, evidence and remaining gates.
+Read [Progress.md](../../Progress.md) for current implementation, verification and remaining release gates. Record new work and check outcomes there. Component tests and installed acceptance are tracked separately in that file.
 
 ## Legacy team workflow reference
 

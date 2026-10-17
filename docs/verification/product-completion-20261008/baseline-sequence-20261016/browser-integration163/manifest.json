@@ -1,0 +1,17 @@
+{
+  "kind": "Immutable browser validation preparation",
+  "files": [
+    {
+      "path": "target/completion163/browser-validation/preflight.json",
+      "bytes": 5878,
+      "sha256": "faecd2b1e44a889fd38ea75071fbb04a474d6ccafacc70807e7a23c7fac90f2d"
+    },
+    {
+      "path": "target/completion163/browser-validation/validation.json",
+      "bytes": 6317,
+      "sha256": "e2cb18fa776afdec45c35177b257fb76645567b4ae14661ebcd536e33a619e7e"
+    }
+  ],
+  "preparationOnly": true,
+  "progressRecord": "Progress.md only; this artifact is executable-command and source-preflight documentation, not a separate tracker."
+}

@@ -1,0 +1,39 @@
+{
+  "name": "storage-review-queue",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "request_claims::reviewer_queue::settings_tests::",
+    "request_claims::reviewer_namespace::import::tests::"
+  ],
+  "startedAt": "2026-10-15T11:36:17.572Z",
+  "finishedAt": "2026-10-15T11:37:58.049Z",
+  "durationMs": 100477,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "7022daee882e21ccdd4b55d4aed37c946c9d05a8f16b1f0593218419d139521b",
+  "filterCoverage": [
+    {
+      "filter": "request_claims::reviewer_queue::settings_tests::",
+      "selected": 8
+    },
+    {
+      "filter": "request_claims::reviewer_namespace::import::tests::",
+      "selected": 18
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

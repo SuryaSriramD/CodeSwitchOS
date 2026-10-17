@@ -1,0 +1,93 @@
+{
+  "name": "storage-new-originals",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "execution_receipts::experiment::tests::",
+    "execution_receipts::experiment::configuration_tests::",
+    "execution_receipts::experiment::intent::tests::",
+    "execution_receipts::experiment::positive::tests::",
+    "execution_receipts::experiment::restricted::tests::",
+    "execution_receipts::experiment::metadata::tests::",
+    "execution_receipts::artifact_consumption::tests::",
+    "execution_receipts::integration_workspace::tests::",
+    "execution_receipts::desktop_project::tests::",
+    "namespace_initialization::artifact_checks::tests::",
+    "namespace_initialization::current::lifecycle::tests::",
+    "request_claims::reviewer_queue::settings_tests::",
+    "request_claims::reviewer_namespace::import::tests::format_two_current_disable_refuses_new_job_but_preserves_exact_old_queue_ack"
+  ],
+  "startedAt": "2026-10-13T16:45:18.495Z",
+  "finishedAt": "2026-10-13T16:46:23.775Z",
+  "durationMs": 65279,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": null,
+  "status": "passed",
+  "logSha256": "641e91602bbd8120a532552dca2f69bc76139b906466ed99baaea7551314d1e1",
+  "filterCoverage": [
+    {
+      "filter": "execution_receipts::experiment::tests::",
+      "selected": 5
+    },
+    {
+      "filter": "execution_receipts::experiment::configuration_tests::",
+      "selected": 4
+    },
+    {
+      "filter": "execution_receipts::experiment::intent::tests::",
+      "selected": 4
+    },
+    {
+      "filter": "execution_receipts::experiment::positive::tests::",
+      "selected": 4
+    },
+    {
+      "filter": "execution_receipts::experiment::restricted::tests::",
+      "selected": 5
+    },
+    {
+      "filter": "execution_receipts::experiment::metadata::tests::",
+      "selected": 4
+    },
+    {
+      "filter": "execution_receipts::artifact_consumption::tests::",
+      "selected": 7
+    },
+    {
+      "filter": "execution_receipts::integration_workspace::tests::",
+      "selected": 6
+    },
+    {
+      "filter": "execution_receipts::desktop_project::tests::",
+      "selected": 8
+    },
+    {
+      "filter": "namespace_initialization::artifact_checks::tests::",
+      "selected": 7
+    },
+    {
+      "filter": "namespace_initialization::current::lifecycle::tests::",
+      "selected": 12
+    },
+    {
+      "filter": "request_claims::reviewer_queue::settings_tests::",
+      "selected": 4
+    },
+    {
+      "filter": "request_claims::reviewer_namespace::import::tests::format_two_current_disable_refuses_new_job_but_preserves_exact_old_queue_ack",
+      "selected": 1
+    }
+  ]
+}

@@ -1018,7 +1018,7 @@ fn policy_replacement_native_resolution_and_current_account_revocation_fence_res
                     json!({"method":"serverRequest/resolved","params":{"threadId":THREAD,"requestId":approval.request_id}}),
                 );
             }
-            "account" => f.disconnect(),
+            "account" => disconnect_with_fixture_allowance(&f),
             _ => unreachable!(),
         }
         assert!(
@@ -1164,6 +1164,11 @@ fn actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts
         let workspace = h.prepare(&volume);
         let (command, policy, _) = synthetic_command(&f, workspace.root(), "approval_transport");
         let p = h.run_with_launch(&workspace, &command, &policy);
+        // Establish the exact user scope and ceiling before the native runtime
+        // and its original approval deadline start.
+        if choice == ToolDecision::ApproveOnce {
+            qualify(&f, &p, "echo synthetic approval", 0);
+        }
         let managed = h.wrapper(&workspace);
         let request = f.request(&p);
         let (mut transport, frame) = native_session(&f, &p, &managed, &request, command, policy);
@@ -1204,9 +1209,6 @@ fn actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts
         service
             .observe(&id(), codex(&mut transport), &live)
             .unwrap();
-        if choice == ToolDecision::ApproveOnce {
-            qualify(&f, &p, "echo synthetic approval", 0);
-        }
         service
             .decide(
                 &id(),
@@ -1310,6 +1312,11 @@ fn actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts
             super::native_dispatch::delivery(&f, &p).record.state,
             ContextDeliveryState::Queued
         );
+        if choice == ToolDecision::ApproveOnce {
+            // The final current read needs this Store's proof after the revoke.
+            // All original live transport/effect assertions above must pass first.
+            inspect_after_independent_fixture_write(&f);
+        }
         assert_eq!(f.admission().snapshot().unwrap().attempts.len(), 1);
     }
 }
@@ -1670,6 +1677,62 @@ pub(super) fn scope_job(
     provider_fixture::warm_store(&f.store);
     (job, captured)
 }
+// A newly opened fixture service must establish its own current proofs before
+// a positive scope context/write. No old owner or historical receipt supplies it.
+fn inspect_positive_scope_context(f: &Fixture, service: &CoordinatorService) {
+    assert!(service.connections().is_err());
+    super::census_allowance::warm_provider_for_fixture(service, &f.session, &f.path(), &KEY);
+    super::census_allowance::warm_admission_for_fixture(service, &f.session, &f.path(), &KEY);
+}
+
+// Independent fixture mutations invalidate this Store's private current proof.
+// Recover through the genuine bounded inspection, preserving the live approval.
+fn inspect_after_independent_fixture_write(f: &Fixture) {
+    inspect_after_independent_fixture_write_with_timing(f, None);
+}
+fn inspect_after_independent_fixture_write_with_timing(
+    f: &Fixture,
+    reports: Option<&mut [Option<super::census_allowance::FixtureCensusTiming>; 2]>,
+) {
+    for selection in [
+        codeswitch_storage::NativeNamespaceSelection::ProviderConnections,
+        codeswitch_storage::NativeNamespaceSelection::Admission,
+    ] {
+        assert!(matches!(
+            f.store.read_native_namespace_current(selection),
+            Err(codeswitch_storage::Error::RequestClaimArchiveUnavailable)
+        ));
+    }
+    let _ = super::census_allowance::warm_provider_admission_for_fixture(
+        &f.store,
+        &f.path(),
+        &KEY,
+        reports,
+    );
+}
+
+// This larger fixture uses the same actual Disconnect and current-proof work
+// as Fixture::disconnect, with an explicit finite effort allowance. Other
+// fixtures retain the default helpers and their original bounds.
+fn disconnect_with_fixture_allowance(f: &Fixture) {
+    let coordinator = CoordinatorService::new(Store::open(f.path(), &KEY).unwrap());
+    super::census_allowance::warm_provider_for_fixture(&coordinator, &f.session, &f.path(), &KEY);
+    coordinator
+        .update_connection(
+            &ConnectionCommand {
+                command_id: id(),
+                expected_revision: coordinator.connections().unwrap().revision,
+                actor: Actor::User,
+                operation: ConnectionOperation::Disconnect {
+                    provider: ProviderKind::Codex,
+                },
+            },
+            None,
+        )
+        .unwrap();
+    let _ = super::census_allowance::warm_store_for_fixture(&f.store, &f.path(), &KEY);
+}
+
 pub(super) fn save_scope(
     f: &Fixture,
     files: bool,
@@ -1688,26 +1751,7 @@ pub(super) fn save_scope(
     // This newly opened service has no current Provider/Admission proof. Read
     // genuine bounded originals before the first positive scope context only;
     // historical receipt recovery and later revocation/drift stay unchanged.
-    assert!(service.connections().is_err());
-    provider_fixture::warm_provider(&service, &f.session);
-    let mut admission = service
-        .prepare_admission_current_inspection(&f.session)
-        .unwrap()
-        .unwrap();
-    let mut complete = admission.progress().complete;
-    for _ in 0..1000 {
-        if complete {
-            break;
-        }
-        complete = service
-            .advance_admission_current_inspection(&f.session, &mut admission)
-            .unwrap()
-            .complete;
-    }
-    assert!(
-        complete,
-        "original scope admission inspection did not complete"
-    );
+    inspect_positive_scope_context(f, &service);
     let context = service
         .worker_tool_scope()
         .context(
@@ -1752,7 +1796,7 @@ pub(super) fn save_scope(
     // refreshes the original Store's proof.
     drop(service);
     assert!(f.admission().snapshot().is_err());
-    provider_fixture::warm_store(&f.store);
+    let _ = super::census_allowance::warm_store_for_fixture(&f.store, &f.path(), &KEY);
     receipt
 }
 fn change_scope(
@@ -1776,6 +1820,9 @@ fn change_scope(
     let binding = if revoke {
         old.record.request.binding.clone()
     } else {
+        // Positive replacement requires this new Store's real current proof.
+        // Revocation still uses only the saved original binding above.
+        inspect_positive_scope_context(f, &service);
         service
             .worker_tool_scope()
             .context(
@@ -1917,25 +1964,70 @@ fn replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old
                 .clone();
             let frame = (boundary == "claim")
                 .then(|| service.prepare_response(&mut protocol, &live).unwrap());
+            let original = f
+                .store
+                .read_native_tool_request_original(request.dispatch_id, &decision_id)
+                .unwrap()
+                .unwrap();
             let next = change_scope(&f, revoke);
             assert!(next.record.revision > pin.revision);
+            // Scope drift leaves this Store's current proof stale. Historical
+            // recovery must not refresh it or issue a second decision/claim.
+            let stale_admission = || {
+                assert!(matches!(
+                    f.store.read_native_namespace_current(
+                        codeswitch_storage::NativeNamespaceSelection::Admission
+                    ),
+                    Err(codeswitch_storage::Error::RequestClaimArchiveUnavailable)
+                ));
+            };
+            stale_admission();
+            let database = rusqlite::Connection::open_with_flags(
+                f.path(),
+                rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+            )
+            .unwrap();
+            let encoded: String = KEY.iter().map(|byte| format!("{byte:02x}")).collect();
+            database
+                .pragma_update(None, "key", format!("x'{encoded}'"))
+                .unwrap();
+            let counts = || {
+                database
+                    .query_row(
+                        "SELECT (SELECT COUNT(*) FROM commands), \
+                         (SELECT COUNT(*) FROM events), (SELECT COUNT(*) FROM outbox)",
+                        [],
+                        |row| {
+                            Ok((
+                                row.get::<_, u64>(0)?,
+                                row.get::<_, u64>(1)?,
+                                row.get::<_, u64>(2)?,
+                            ))
+                        },
+                    )
+                    .unwrap()
+            };
+            let before = counts();
+            let refused_claim = id();
             if let Some(frame) = frame {
                 assert!(service
-                    .claim_response(&id(), &protocol, &live, &frame)
+                    .claim_response(&refused_claim, &protocol, &live, &frame)
                     .is_err());
             } else {
                 assert!(service.prepare_response(&mut protocol, &live).is_err());
             }
+            // This is the same historical entry point used by the retained
+            // native broker before its live-operation checks. It returns only
+            // the exact original snapshot, never response authority.
             let old = service
-                .decide(
+                .decision_receipt(
                     &decision_id,
                     observed.revision,
-                    &Actor::User,
-                    &protocol,
                     &live,
                     live.identity_digest(),
                     ToolDecision::ApproveOnce,
                 )
+                .unwrap()
                 .unwrap();
             assert_eq!(
                 serde_json::to_value(old).unwrap(),
@@ -1947,6 +2039,97 @@ fn replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old
                     .as_ref(),
                 Some(&pin)
             );
+            assert_eq!(
+                f.store
+                    .read_native_tool_request_original(request.dispatch_id, &decision_id)
+                    .unwrap()
+                    .unwrap(),
+                original
+            );
+            assert!(f
+                .store
+                .read_native_tool_request_original(request.dispatch_id, &refused_claim)
+                .unwrap()
+                .is_none());
+            let retained = service.snapshot().unwrap().unwrap();
+            assert_eq!(
+                retained.requests[&live.id()].response,
+                ResponseState::Intent
+            );
+            assert!(retained.requests[&live.id()].claim_id.is_none());
+            let wrong_dispatch = ToolApprovalService::new(&managed, &f.session, Uuid::new_v4());
+            assert!(wrong_dispatch
+                .decision_receipt(
+                    &decision_id,
+                    observed.revision,
+                    &live,
+                    live.identity_digest(),
+                    ToolDecision::ApproveOnce,
+                )
+                .is_err());
+            let changed_identity = if live.identity_digest() == "f".repeat(64) {
+                "e".repeat(64)
+            } else {
+                "f".repeat(64)
+            };
+            for (revision, identity, choice) in [
+                (
+                    observed.revision,
+                    changed_identity.as_str(),
+                    ToolDecision::ApproveOnce,
+                ),
+                (
+                    observed.revision + 1,
+                    live.identity_digest(),
+                    ToolDecision::ApproveOnce,
+                ),
+                (
+                    observed.revision,
+                    live.identity_digest(),
+                    ToolDecision::Deny,
+                ),
+            ] {
+                assert!(service
+                    .decision_receipt(&decision_id, revision, &live, identity, choice)
+                    .is_err());
+            }
+            stale_admission();
+            assert_eq!(counts(), before);
+
+            // A real Core replacement is a separate, intentional fixture write.
+            // Neither the old fenced session nor the new session can recover
+            // this decision as their own. Both negative reads must be read-only.
+            let fresh = ExecutionAuthority::new(&f.store)
+                .begin_core(
+                    &id(),
+                    ExecutionAuthority::new(&f.store)
+                        .snapshot()
+                        .unwrap()
+                        .revision,
+                )
+                .unwrap()
+                .session;
+            let after_core_write = counts();
+            assert!(service
+                .decision_receipt(
+                    &decision_id,
+                    observed.revision,
+                    &live,
+                    live.identity_digest(),
+                    ToolDecision::ApproveOnce,
+                )
+                .is_err());
+            let restarted = ToolApprovalService::new(&managed, &fresh, request.dispatch_id);
+            assert!(restarted
+                .decision_receipt(
+                    &decision_id,
+                    observed.revision,
+                    &live,
+                    live.identity_digest(),
+                    ToolDecision::ApproveOnce,
+                )
+                .is_err());
+            assert_eq!(counts(), after_core_write);
         }
     }
 }
@@ -1964,12 +2147,62 @@ fn desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scop
     let (mut protocol, approval) = pending(&f, &p, &managed, &request);
     qualify(&f, &p, "echo synthetic approval", 0);
     let service = ToolApprovalService::new(&managed, &f.session, request.dispatch_id);
+    // The synthetic pending callback has a real original approval deadline,
+    // but no NativeTransport runtime. Fixed metadata is emitted only after
+    // live work or on unwind, never between pages or ordinary UI operations.
+    struct NavigationTrace {
+        started: Instant,
+        deadline_ms: Option<u64>,
+        entries: [Option<(&'static str, u128, Option<u64>)>; 32],
+        used: usize,
+        censuses: [[Option<super::census_allowance::FixtureCensusTiming>; 2]; 2],
+    }
+    impl NavigationTrace {
+        fn mark(&mut self, stage: &'static str) {
+            self.entries[self.used] = Some((
+                stage,
+                self.started.elapsed().as_micros(),
+                // This is only the original wall-clock deadline component,
+                // not remaining monotonic approval time or runner lifetime.
+                self.deadline_ms
+                    .map(|deadline| deadline.saturating_sub(now())),
+            ));
+            self.used += 1;
+        }
+    }
+    impl Drop for NavigationTrace {
+        fn drop(&mut self) {
+            for (stage, elapsed_us, wall_remaining_ms) in self.entries.iter().flatten() {
+                eprintln!(
+                    "navigation-approval phase={stage} elapsed_us={elapsed_us} original_wall_remaining_ms={wall_remaining_ms:?}"
+                );
+            }
+            for (index, reports) in self.censuses.iter().enumerate() {
+                for report in reports.iter().flatten() {
+                    report.emit(index + 1);
+                }
+            }
+        }
+    }
+    let mut trace = NavigationTrace {
+        started: Instant::now(),
+        deadline_ms: None,
+        entries: [None; 32],
+        used: 0,
+        censuses: [[None, None], [None, None]],
+    };
+    trace.mark("inspect-start");
     let live = service
         .inspect(&protocol, &approval, Duration::from_secs(20))
         .unwrap();
+    trace.deadline_ms = Some(live.deadline_ms());
+    trace.mark("inspect-complete");
     let observed = service.observe(&id(), &protocol, &live).unwrap();
+    trace.mark("observation-complete");
     let coordinator = CoordinatorService::new(Store::open(f.path(), &KEY).unwrap());
+    trace.mark("coordinator-open-complete");
     let project = coordinator.project_catalog(&f.session).unwrap();
+    trace.mark("first-project-catalog-complete");
     let conversations = coordinator
         .conversation_catalog(
             &f.session,
@@ -1979,6 +2212,7 @@ fn desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scop
             },
         )
         .unwrap();
+    trace.mark("conversation-catalog-complete");
     coordinator
         .change_conversation(
             &f.session,
@@ -1996,12 +2230,22 @@ fn desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scop
             },
         )
         .unwrap();
+    trace.mark("rename-complete");
+    trace.mark("first-refresh-start");
+    inspect_after_independent_fixture_write_with_timing(&f, Some(&mut trace.censuses[0]));
+    trace.mark("first-refresh-complete");
+    trace.mark("first-availability-start");
     assert!(service.approve_once_available(&protocol, &live).unwrap());
+    trace.mark("first-availability-complete");
     let other = f.directory.path().join("another-project");
+    trace.mark("repository-init-start");
     git2::Repository::init(&other).unwrap();
+    trace.mark("repository-init-complete");
     let catalog = coordinator.project_catalog(&f.session).unwrap();
+    trace.mark("second-project-catalog-complete");
+    trace.mark("project-open-start");
     coordinator
-        .open_project(
+        .open_project_fixture(
             &f.session,
             &OpenProjectRequest {
                 command_id: id(),
@@ -2015,7 +2259,14 @@ fn desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scop
             },
         )
         .unwrap();
+    trace.mark("project-open-complete");
+    trace.mark("second-refresh-start");
+    inspect_after_independent_fixture_write_with_timing(&f, Some(&mut trace.censuses[1]));
+    trace.mark("second-refresh-complete");
+    trace.mark("second-availability-start");
     assert!(service.approve_once_available(&protocol, &live).unwrap());
+    trace.mark("second-availability-complete");
+    trace.mark("decision-start");
     service
         .decide(
             &id(),
@@ -2027,9 +2278,16 @@ fn desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scop
             ToolDecision::ApproveOnce,
         )
         .unwrap();
+    trace.mark("decision-complete");
+    trace.mark("prepare-response-start");
     assert!(service.prepare_response(&mut protocol, &live).is_ok());
+    trace.mark("prepare-response-complete");
+    trace.mark("stop-start");
     f.plan(PlanOperation::Stop);
+    trace.mark("stop-complete");
+    trace.mark("post-stop-availability-start");
     assert!(service.approve_once_available(&protocol, &live).is_err());
+    trace.mark("post-stop-availability-complete");
 }
 
 #[test]
@@ -2040,9 +2298,47 @@ fn user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply() {
     let workspace = h.prepare(&volume);
     let (command, policy, _) = synthetic_command(&f, workspace.root(), "approval_transport");
     let p = h.run_with_launch(&workspace, &command, &policy);
+    // Fixed metadata only. Emit after the live work or during failure unwind,
+    // so diagnostic output cannot stall the original transport heartbeat.
+    struct PhaseTrace {
+        started: Instant,
+        entries: [Option<(&'static str, u128, Option<u128>)>; 16],
+        used: usize,
+    }
+    impl PhaseTrace {
+        fn mark(&mut self, stage: &'static str, transport: Option<&NativeTransport>) {
+            self.entries[self.used] = Some((
+                stage,
+                self.started.elapsed().as_millis(),
+                transport.map(|value| value.remaining_runtime().as_millis()),
+            ));
+            self.used += 1;
+        }
+    }
+    impl Drop for PhaseTrace {
+        fn drop(&mut self) {
+            for (stage, elapsed_ms, runtime_remaining_ms) in self.entries.iter().flatten() {
+                eprintln!(
+                    "queue-revocation phase={stage} elapsed_ms={elapsed_ms} runtime_remaining_ms={runtime_remaining_ms:?}"
+                );
+            }
+        }
+    }
+    let mut trace = PhaseTrace {
+        started: Instant::now(),
+        entries: [None; 16],
+        used: 0,
+    };
+    trace.mark("qualification-start", None);
+    // The same independent scope/ceiling prerequisite belongs before launch;
+    // it must not consume the original runner lifetime or starve heartbeats.
+    qualify(&f, &p, "echo synthetic approval", 0);
+    trace.mark("qualification-complete", None);
     let managed = h.wrapper(&workspace);
     let request = f.request(&p);
+    trace.mark("launch-start", None);
     let (mut transport, frame) = native_session(&f, &p, &managed, &request, command, policy);
+    trace.mark("launch-complete", Some(&transport));
     let admitted = managed.admit(&f.session, &request, &frame).unwrap();
     managed
         .submit_once(&f.session, admitted.permit.unwrap(), &frame, |_| {
@@ -2072,7 +2368,7 @@ fn user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply() {
         }
         assert!(Instant::now() < deadline);
     }
-    qualify(&f, &p, "echo synthetic approval", 0);
+    trace.mark("approval-observed", Some(&transport));
     let service = ToolApprovalService::new(&managed, &f.session, request.dispatch_id);
     let live = service
         .inspect(
@@ -2084,6 +2380,7 @@ fn user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply() {
     service
         .observe(&id(), codex(&mut transport), &live)
         .unwrap();
+    trace.mark("decision-start", Some(&transport));
     service
         .decide(
             &id(),
@@ -2095,18 +2392,26 @@ fn user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply() {
             ToolDecision::ApproveOnce,
         )
         .unwrap();
+    trace.mark("decision-complete", Some(&transport));
     let reply = service
         .prepare_response(codex(&mut transport), &live)
         .unwrap();
+    trace.mark("claim-start", Some(&transport));
     let mut claim = service
         .claim_response(&id(), codex(&mut transport), &live, &reply)
         .unwrap()
         .unwrap();
+    trace.mark("claim-complete", Some(&transport));
+    trace.mark("revocation-start", Some(&transport));
     change_scope(&f, true);
+    trace.mark("revocation-complete", Some(&transport));
     assert!(service
         .queue_response(&live, &mut claim, &reply, &mut transport)
         .is_err());
-    transport.cancel().unwrap();
+    trace.mark("cancel-start", Some(&transport));
+    let cancelled = transport.cancel();
+    trace.mark("cancel-returned", Some(&transport));
+    cancelled.unwrap();
     let stopped = service.invalidate(&id(), &live, false).unwrap();
     assert_eq!(
         stopped.requests[&live.id()].response,
@@ -2260,10 +2565,14 @@ fn real_user_rule_bound_intersects_even_a_qualified_exact_effect() {
             file_changes: None,
         },
     };
+    inspect_positive_scope_context(&f, &coordinator);
     coordinator
         .worker_tool_scope()
         .set_user(&f.session, &narrow)
         .unwrap();
+    // Test the actual narrowed rule after authenticating the changed source,
+    // rather than accepting refusal merely because the proof became stale.
+    inspect_after_independent_fixture_write(&f);
     assert!(!service.approve_once_available(&protocol, &live).unwrap());
     assert!(service
         .decide(
@@ -2361,10 +2670,37 @@ fn original_decision_proof_refusal(corruption: &str) {
         f.store
             .commit(&key, approved.revision, &id(), &changed, &[])
             .unwrap();
+        // This deliberately malformed current row is a refusal fixture, not
+        // an authenticated snapshot. Preserve exact bytes and all write counts
+        // across both refusal and original-decision recovery.
+        let damaged = f.store.load_projection(&key).unwrap().unwrap();
+        assert_eq!(damaged.value, changed);
+        let database = rusqlite::Connection::open(f.path()).unwrap();
+        database
+            .pragma_update(None, "key", format!("x'{}'", "61".repeat(32)))
+            .unwrap();
+        let counts = || {
+            database
+                .query_row(
+                    "SELECT (SELECT COUNT(*) FROM commands), \
+                     (SELECT COUNT(*) FROM events), (SELECT COUNT(*) FROM outbox)",
+                    [],
+                    |r| {
+                        Ok((
+                            r.get::<_, u64>(0)?,
+                            r.get::<_, u64>(1)?,
+                            r.get::<_, u64>(2)?,
+                        ))
+                    },
+                )
+                .unwrap()
+        };
+        let before = counts();
+        let refused_claim = id();
         if let Some(frame) = frame {
             assert!(
                 service
-                    .claim_response(&id(), &protocol, &live, &frame)
+                    .claim_response(&refused_claim, &protocol, &live, &frame)
                     .is_err(),
                 "{corruption}"
             );
@@ -2394,9 +2730,25 @@ fn original_decision_proof_refusal(corruption: &str) {
             serde_json::to_value(ack).unwrap(),
             serde_json::to_value(approved).unwrap()
         );
-        let current = service.snapshot().unwrap().unwrap();
-        assert_eq!(current.requests[&live.id()].response, ResponseState::Intent);
-        assert!(current.requests[&live.id()].claim_id.is_none());
+        assert!(matches!(
+            service.snapshot(),
+            Err(Error::Persistence(message)) if message == "storage integrity check failed"
+        ));
+        assert_eq!(counts(), before);
+        assert_eq!(f.store.load_projection(&key).unwrap().unwrap(), damaged);
+        assert!(f
+            .store
+            .load_command_evidence(&key, &refused_claim)
+            .unwrap()
+            .is_none());
+        // These are the deliberately injected bytes only. Their equality above
+        // proves refusal did not add a claim; they grant no execution authority.
+        let unchanged: ToolApprovalSnapshot = serde_json::from_value(damaged.value).unwrap();
+        assert_eq!(
+            unchanged.requests[&live.id()].response,
+            ResponseState::Intent
+        );
+        assert!(unchanged.requests[&live.id()].claim_id.is_none());
     }
 }
 #[test]

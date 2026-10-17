@@ -3,7 +3,7 @@ use crate::service::projects::{OpenProjectRequest, ProjectOpenOperation};
 fn navigate(f: &Fixture, operation: ProjectOpenOperation) {
     let c = f.service.project_catalog(&f.session).unwrap();
     f.service
-        .open_project(
+        .open_project_fixture(
             &f.session,
             &OpenProjectRequest {
                 command_id: Uuid::new_v4().to_string(),

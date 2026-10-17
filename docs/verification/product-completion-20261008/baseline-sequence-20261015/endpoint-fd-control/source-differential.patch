@@ -1,0 +1,185 @@
+--- crates/providers/src/ordinary_endpoint_fileport_fixture.c
++++ target/completion143/endpoint-fd-control/fd-control-fixture.c
+@@ -1,16 +1,16 @@
+-/* Standalone disposable fileport-custody fixture. A private Unix socket
++/* Standalone disposable pure-FD differential control. A private Unix socket
+  * transfers exactly one original listener FD from an audit-authenticated
+- * successfully spawned child. The parent converts that FD to a fileport and
+- * closes the FD before the child-death assertions. No Mach bootstrap/registered
+- * port table or system service is changed. This does NOT qualify the official
+- * provider's transport, fileport inheritance, descendants or containment. */
++ * successfully spawned child. The parent retains that exact FD and observes
++ * its socket identity with proc_pidfdinfo before and after child death.
++ * No socket-to-port conversion or port-based inspection occurs. This is only
++ * a comparison for the existing failed reservation fixture, not an endpoint
++ * owner, provider transport or containment qualification. */
+ #include <arpa/inet.h>
+ #include <bsm/libbsm.h>
+ #include <errno.h>
+ #include <fcntl.h>
+ #include <ifaddrs.h>
+ #include <libproc.h>
+-#include <mach/mach.h>
+ #include <poll.h>
+ #include <spawn.h>
+ #include <signal.h>
+@@ -18,7 +18,6 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+-#include <sys/fileport.h>
+ #include <sys/proc_info.h>
+ #include <sys/socket.h>
+ #include <sys/stat.h>
+@@ -37,10 +36,10 @@
+     return (uint64_t)now.tv_sec * 1000U + (uint64_t)now.tv_nsec / 1000000U;
+ }
+ 
+-static int inspect_fileport(fileport_t port, uint16_t expected,
++static int inspect_original_fd(int fd, uint16_t expected,
+                             struct socket_fdinfo *value) {
+     memset(value, 0, sizeof(*value));
+-    if (proc_pidfileportinfo(getpid(), port, PROC_PIDFILEPORTSOCKETINFO,
++    if (fd < 0 || proc_pidfdinfo(getpid(), fd, PROC_PIDFDSOCKETINFO,
+                             value, sizeof(*value)) != sizeof(*value)) return 0;
+     const struct socket_info *s = &value->psi;
+     const struct tcp_sockinfo *tcp = &s->soi_proto.pri_tcp;
+@@ -213,7 +212,7 @@
+     *original = received;
+     return 1;
+ }
+-static int fileport_child(const char *path, int malformed) {
++static int fd_control_child(const char *path, int malformed) {
+     if (!single_threaded()) return 1;
+     int fd = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP), channel = -1;
+     if (fd < 0) return 2;
+@@ -269,22 +268,21 @@
+     for (int fd = 0; fd < 3 && !error; fd++)
+         error = posix_spawn_file_actions_addopen(&actions, fd, "/dev/null", O_RDWR, 0);
+     char selected[] = {(char)('0' + mode), '\0'};
+-    char *argv[] = {(char *)executable, "--fileport-child", selected, (char *)path, NULL};
++    char *argv[] = {(char *)executable, "--fd-control-child", selected, (char *)path, NULL};
+     char *environment[] = {NULL};
+     if (!error) error = posix_spawn(child, executable, &actions, &attributes, argv, environment);
+     posix_spawn_file_actions_destroy(&actions); posix_spawnattr_destroy(&attributes);
+     return error ? 59 : 0;
+ }
+-static int fileport_parent(const char *executable, int mode) {
+-    if (mode < 0 || mode > 2 || !single_threaded()) return 10;
++static int fd_control_parent(const char *executable, int mode) {
++    if ((mode != 0 && mode != 2) || !single_threaded()) return 10;
+     uint32_t other = 0;
+     if (!assigned_ipv4(&other)) return 11;
+-    char directory[] = "/private/tmp/codeswitch-fileport-XXXXXX";
++    char directory[] = "/private/tmp/codeswitch-fd-control-XXXXXX";
+     if (!mkdtemp(directory)) return 116;
+     int directory_fd = open(directory, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+     struct stat original_directory = {0};
+     int listener = -1, channel = -1, transferred = -1, bound = 0, result = 117;
+-    fileport_t held = FILEPORT_NULL;
+     pid_t child = -1;
+     if (directory_fd < 0 || fstat(directory_fd, &original_directory) != 0 ||
+         !S_ISDIR(original_directory.st_mode) || original_directory.st_uid != geteuid() ||
+@@ -317,15 +315,13 @@
+         goto done;
+     }
+     if (message.version != CS_PROBE_VERSION) goto done;
+-    /* FD transfer is only transport. All custody assertions below use this
+-     * exact fileport after the received FD is closed. */
+-    if (fileport_makeport(transferred, &held) != 0) { result = 19; goto done; }
+-    close(transferred); transferred = -1;
++    /* The original received FD is the sole retained listener custody after
++     * the child is reaped. Never convert or replace this descriptor. */
+     uint16_t port = (uint16_t)message.port;
+     struct socket_fdinfo before, after;
+-    if (!inspect_fileport(held, port, &before)) { result = 19; goto done; }
++    if (!inspect_original_fd(transferred, port, &before)) { result = 19; goto done; }
+     if (!stop_and_reap(&child)) { result = 20; goto done; }
+-    if (!inspect_fileport(held, port, &after) || !same_socket(&before, &after)) { result = 21; goto done; }
++    if (!inspect_original_fd(transferred, port, &after) || !same_socket(&before, &after)) { result = 21; goto done; }
+     uint32_t candidates[3] = {htonl(INADDR_ANY), htonl(INADDR_LOOPBACK), other};
+     for (int reuse = 0; reuse <= 1; reuse++) {
+         for (int candidate = 0; candidate < 3; candidate++) {
+@@ -335,21 +331,10 @@
+             }
+         }
+     }
+-    if (mode == 1) {
+-        /* Negative design evidence: this send right is a usable socket
+-         * capability, not an inert or non-droppable provider lifetime token. */
+-        int fd = fileport_makefd(held);
+-        if (fd < 0) { result = 23; goto done; }
+-        struct sockaddr_in endpoint;
+-        socklen_t size = sizeof(endpoint);
+-        int ok = getsockname(fd, (struct sockaddr *)&endpoint, &size) == 0 &&
+-            size == sizeof(endpoint) && endpoint.sin_family == AF_INET &&
+-            endpoint.sin_addr.s_addr == htonl(INADDR_ANY) && ntohs(endpoint.sin_port) == port;
+-        close(fd);
+-        if (!ok) { result = 24; goto done; }
+-    }
+-    if (mach_port_deallocate(mach_task_self(), held) != KERN_SUCCESS) { result = 27; goto done; }
+-    held = FILEPORT_NULL;
++    /* One checked release. Never retry a failed close against a numeric FD. */
++    int released = close(transferred);
++    transferred = -1;
++    if (released != 0) { result = 27; goto done; }
+     result = 0;
+     for (int reuse = 0; reuse <= 1; reuse++)
+         if (!competitor(htonl(INADDR_ANY), port, reuse, 0) ||
+@@ -358,7 +343,6 @@
+ done:
+     if (transferred >= 0) close(transferred);
+     if (child > 0 && !stop_and_reap(&child) && result == 0) result = 26;
+-    if (MACH_PORT_VALID(held) && mach_port_deallocate(mach_task_self(), held) != KERN_SUCCESS && result == 0) result = 27;
+     if (channel >= 0) close(channel);
+     if (listener >= 0) close(listener);
+     if (directory_fd >= 0) {
+@@ -375,10 +359,10 @@
+ }
+ int main(int argc, char **argv) {
+     if (argc < 2 || argv[0][0] != '/') return 52;
+-    if (argc == 4 && strcmp(argv[1], "--fileport-child") == 0) {
+-        const char prefix[] = "/private/tmp/codeswitch-fileport-";
++    if (argc == 4 && strcmp(argv[1], "--fd-control-child") == 0) {
++        const char prefix[] = "/private/tmp/codeswitch-fd-control-";
+         size_t prefix_length = sizeof(prefix) - 1;
+-        if (argv[2][0] < '0' || argv[2][0] > '2' || argv[2][1] != '\0' ||
++        if ((argv[2][0] != '0' && argv[2][0] != '2') || argv[2][1] != '\0' ||
+             strnlen(argv[3], sizeof(((struct sockaddr_un *)0)->sun_path)) != prefix_length + 6 + sizeof("/endpoint") - 1 ||
+             strncmp(argv[3], prefix, prefix_length) != 0 ||
+             strcmp(argv[3] + prefix_length + 6, "/endpoint") != 0) return 53;
+@@ -386,8 +370,8 @@
+             if (!((argv[3][i] >= 'a' && argv[3][i] <= 'z') ||
+                   (argv[3][i] >= 'A' && argv[3][i] <= 'Z') ||
+                   (argv[3][i] >= '0' && argv[3][i] <= '9'))) return 53;
+-        return fileport_child(argv[3], argv[2][0] == '2');
+-    }
+-    if (argc != 2 || argv[1][0] < '0' || argv[1][0] > '2' || argv[1][1] != '\0') return 52;
+-    return fileport_parent(argv[0], argv[1][0] - '0');
+-}
++        return fd_control_child(argv[3], argv[2][0] == '2');
++    }
++    if (argc != 2 || (argv[1][0] != '0' && argv[1][0] != '2') || argv[1][1] != '\0') return 52;
++    return fd_control_parent(argv[0], argv[1][0] - '0');
++}
+--- crates/providers/src/ordinary_endpoint_fileport_probe.c
++++ target/completion143/endpoint-fd-control/fd-control-probe.c
+@@ -1,5 +1,5 @@
+-/* Synchronous Rust-test-owned launcher only. Never changes the caller's Mach
+- * registered/special ports and exposes no process/port identity to Rust. */
++/* Standalone pure-FD diagnostic outer owner. Same original-child observation,
++ * cleanup order and bounds as the retained native fixture launcher. */
+ #include <errno.h>
+ #include <fcntl.h>
+ #include <signal.h>
+@@ -63,8 +63,8 @@
+     return signal_stage * 10 + reap_stage;
+ }
+ 
+-int codeswitch_fileport_probe_parent(const char *executable, int mode) {
+-    if (executable == NULL || executable[0] != '/' || mode < 0 || mode > 2) return 60;
++int codeswitch_fd_control_probe_parent(const char *executable, int mode) {
++    if (executable == NULL || executable[0] != '/' || (mode != 0 && mode != 2)) return 60;
+     posix_spawnattr_t attributes;
+     posix_spawn_file_actions_t actions;
+     if (posix_spawnattr_init(&attributes) != 0) return 61;

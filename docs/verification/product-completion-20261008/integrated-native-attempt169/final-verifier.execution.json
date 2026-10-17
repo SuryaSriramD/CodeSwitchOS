@@ -1,0 +1,11 @@
+{
+  "at": "2026-10-17T06:48:45.500509+00:00",
+  "command": [
+    "node",
+    "target/completion169/verify.mjs"
+  ],
+  "actualExit": 0,
+  "actualOuterSession": 21221,
+  "actualOuterExit": 0,
+  "outerCompletionChunk": "9e4988"
+}

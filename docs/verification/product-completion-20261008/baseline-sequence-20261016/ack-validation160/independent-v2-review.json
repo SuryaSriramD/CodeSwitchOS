@@ -1,0 +1,83 @@
+{
+  "artifactChecks": [
+    {
+      "bytes": 16071,
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-validation-preparation/native160-v2.mjs",
+      "sha256": "5a229d35776cbc2124105672007b0485418facf8bb4bc396e3c364edf314d5c7"
+    },
+    {
+      "bytes": 6263,
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-validation-preparation/scope.json",
+      "sha256": "e598c02515ffd17a990300a3a5649228b1910da3508fcaa9962826d04ab03da9"
+    },
+    {
+      "bytes": 254,
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-validation-preparation/launch-example.json",
+      "sha256": "8987e4669b6959a921f8c7266150525c9b09e94f9b96a2703cfecfca8b9bd74c"
+    },
+    {
+      "bytes": 478,
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-validation-preparation/syntax-v2-result.json",
+      "sha256": "cd2195b39a07cd603f202aa3a47b193b90d40e240da9946f46b574d754f14c4b"
+    },
+    {
+      "bytes": 0,
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-validation-preparation/syntax-v2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1616,
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-validation-preparation/native159-readiness.json",
+      "sha256": "2f2bd53ee29c1afd1c19904cb57eca7c6a0ce3f287fe82cdd4d59d0a73b07634"
+    }
+  ],
+  "correction": {
+    "exactSingleReplacementReconstructsV2": true,
+    "id": "ACK-R1",
+    "onlyDelta": "Final status passed now also requires !controller.signal.aborted.",
+    "priorRunnerUnchanged": true,
+    "resolved": true
+  },
+  "createdAt": "2026-10-16T10:46:40.625583+00:00",
+  "kind": "Independent first-ACK runner v2 final source review",
+  "limits": [
+    "Source-only review; the author-reported Node --check is preserved, but no runner, Cargo, tests or process probes were executed by reviewer.",
+    "This runner itself performs no independent descendant settlement; lead evidence and sole-lane/source-freeze prerequisites remain required.",
+    "Acceptance is limited to formatting and27 affected tests after actual completion."
+  ],
+  "manifest": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-validation-preparation/manifest-v2.json",
+    "sha256": "c095eaa9c8b303fe6a79773685c0ca171335d35c766a1f42b01235b46566c25f"
+  },
+  "priorReview": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-validation-review/review-v1.json",
+    "sha256": "3fb6f90f013e2670c6d5697d7d1da6a6eda923634e243fb8e22eb78035984130"
+  },
+  "retainedProperties": [
+    "Exactly one reviewed first-ACK fixture entry may differ from stable native159; bytes/size/mode/patch identity are pinned and all other source/provenance fields are guarded.",
+    "Native159 complete stable result,8 original logs/results, pinned harness/source and hashed lead owner-settlement evidence are required.",
+    "All27 actual source names matched the list in v1 review; this list and parser are byte-identical in v2.",
+    "Failed, incomplete, not-run, final source drift and explicit interruption cannot produce acceptance; no automatic retry.",
+    "No new-source Clippy/MSRV/full workspace/live-provider/browser/installed pass is inherited."
+  ],
+  "rootSourceOrProgressChanges": false,
+  "runner": {
+    "bytes": 16071,
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/ack-validation-preparation/native160-v2.mjs",
+    "sha256": "5a229d35776cbc2124105672007b0485418facf8bb4bc396e3c364edf314d5c7"
+  },
+  "schemaVersion": 1,
+  "scope": {
+    "actualRuntimeTests": 0,
+    "checks": [
+      "formatting",
+      "complete workspace_observation target"
+    ],
+    "commands": 2,
+    "expectedTests": 27,
+    "filtered": 0,
+    "ignored": 0
+  },
+  "verdict": "Clear for lead-owned integration/launch after the already declared settlement prerequisites",
+  "workItem": "BASE-03"
+}

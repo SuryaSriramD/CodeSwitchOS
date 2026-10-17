@@ -28,4 +28,4 @@ Use subtle translucent toolbar/menu surfaces with opaque reading surfaces. This 
 
 No new voice, attachment, notification, browser-tab or account features are implied by the screenshot. Existing provider authentication, frozen execution settings, encrypted state, Git admission and draft ownership remain unchanged.
 
-Implementation and observed validation are recorded separately in PRODUCT_TRACKER.md and the dated verification record.
+Implementation and observed validation are recorded separately in Progress.md and the dated verification record.

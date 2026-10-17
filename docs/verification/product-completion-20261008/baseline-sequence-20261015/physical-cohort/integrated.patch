@@ -1,0 +1,2532 @@
+--- a/crates/orchestrator/src/projects_selection.rs
++++ b/crates/orchestrator/src/projects_selection.rs
+@@ -3,8 +3,8 @@
+ use super::*;
+ use crate::project_lifecycle::ProjectLifecycleInspection;
+ use codeswitch_storage::{
+-    NativeDesktopSelectionInspection, NativeDesktopSelectionRead, NativeDesktopSelectionTransition,
+-    NativeProjectLifecycleRead, NativeProjectLifecycleState,
++    NativeDesktopSelectionInspection, NativeDesktopSelectionRead, NativeDesktopSelectionTarget,
++    NativeDesktopSelectionTransition, NativeProjectLifecycleRead, NativeProjectLifecycleState,
+ };
+ use std::{
+     sync::{
+@@ -199,12 +199,20 @@
+             let selected = self.resolve_project_selection(&owner.request, &heads)?;
+             let gate = self.store.dispatch_guard().map_err(persist)?;
+             *projects = selected.projects(&owner.request)?;
++            let target = match &owner.request.operation {
++                ProjectOpenOperation::Remove { project_id } => {
++                    NativeDesktopSelectionTarget::Remove {
++                        project: *project_id,
++                    }
++                }
++                ProjectOpenOperation::Register { .. } | ProjectOpenOperation::Select { .. } => {
++                    NativeDesktopSelectionTarget::Destination {
++                        project: parse_id(&selected.destination.id)?,
++                    }
++                }
++            };
+             self.store
+-                .prepare_native_desktop_selection_archives_with_dispatch(
+-                    &gate,
+-                    current,
+-                    parse_id(&selected.destination.id)?,
+-                )
++                .prepare_native_desktop_selection_targets_with_dispatch(&gate, current, target)
+                 .map_err(persist)?;
+             *resolved = Some(Box::new(selected));
+         } else if lifecycles.len() < projects.len() {
+--- a/crates/orchestrator/src/projects_selection_tests.rs
++++ b/crates/orchestrator/src/projects_selection_tests.rs
+@@ -202,3 +202,205 @@
+         .unwrap()
+         .is_none());
+ }
++
++impl Fixture {
++    fn finish_target_cohort(&self, owner: &mut NativeProjectSelection) {
++        loop {
++            if matches!(&owner.source, Source::Current { current, resolved: Some(_), .. }
++                if current.progress().complete)
++            {
++                return;
++            }
++            self.service
++                .advance_project_selection(&self.session, owner)
++                .unwrap();
++        }
++    }
++}
++
++#[test]
++fn completed_target_cohort_uses_genuine_ready_lifecycle_owner_without_new_deadline() {
++    let f = Fixture::new();
++    let request = f.request("ready-lifecycle");
++    let mut owner = f.owner(&request, Arc::new(AtomicBool::new(false)));
++    let deadline = owner.deadline;
++    f.finish_target_cohort(&mut owner);
++    let Source::Current {
++        lifecycles, reads, ..
++    } = &owner.source
++    else {
++        panic!()
++    };
++    assert!(lifecycles.is_empty());
++    assert!(reads.is_empty());
++    f.service
++        .advance_project_selection(&f.session, &mut owner)
++        .unwrap();
++    let Source::Current {
++        lifecycles, reads, ..
++    } = &owner.source
++    else {
++        panic!()
++    };
++    assert_eq!(lifecycles.len(), 1);
++    assert!(lifecycles[0].progress().complete);
++    assert_eq!(lifecycles[0].progress().physical_rows, 0);
++    assert!(reads.is_empty());
++    assert_eq!(owner.deadline, deadline);
++    f.finish(&mut owner);
++    assert_eq!(owner.deadline, deadline);
++    assert!(f
++        .service
++        .project_open_receipt(&f.session, &request)
++        .unwrap()
++        .is_none());
++    let receipt = f
++        .service
++        .commit_project_selection(&f.session, &mut owner)
++        .unwrap();
++    assert!(!receipt.execution_available);
++}
++
++#[test]
++fn stopped_upper_selection_cannot_use_successful_lower_cohort_as_a_writer() {
++    let f = Fixture::new();
++    let request = f.request("stopped-after-cohort");
++    let stop = Arc::new(AtomicBool::new(false));
++    let mut owner = f.owner(&request, Arc::clone(&stop));
++    f.finish_target_cohort(&mut owner);
++    let Source::Current { projects, .. } = &owner.source else {
++        panic!()
++    };
++    let project = projects[0];
++    stop.store(true, Ordering::Release);
++    assert!(f
++        .service
++        .advance_project_selection(&f.session, &mut owner)
++        .is_err());
++    stop.store(false, Ordering::Release);
++    assert!(f
++        .service
++        .advance_project_selection(&f.session, &mut owner)
++        .is_err());
++    assert!(f
++        .service
++        .commit_project_selection(&f.session, &mut owner)
++        .is_err());
++    assert!(f
++        .service
++        .project_open_receipt(&f.session, &request)
++        .unwrap()
++        .is_none());
++    // Valid read-only evidence can survive upper refusal. Only a fresh actual
++    // lifecycle owner observes it; it never restores this stopped selection.
++    let gate = f.service.store.dispatch_guard().unwrap();
++    let lifecycle = f
++        .service
++        .store
++        .prepare_native_project_lifecycle_inspection_with_dispatch(&gate, project)
++        .unwrap();
++    assert!(lifecycle.progress().complete);
++}
++
++#[test]
++fn removal_cohort_derives_active_destination_and_rejects_removed_membership() {
++    let f = Fixture::new();
++    let first = f
++        .service
++        .open_project_fixture(&f.session, &f.request("first"))
++        .unwrap();
++    let second = f
++        .service
++        .open_project_fixture(&f.session, &f.request("second"))
++        .unwrap();
++    assert_ne!(first.project_id, second.project_id);
++    let view = f.service.project_catalog(&f.session).unwrap();
++    let request = OpenProjectRequest {
++        command_id: Uuid::new_v4().to_string(),
++        expected_project_id: view.selected_project_id,
++        expected_project_revision: view.project_revision,
++        expected_catalog_revision: view.revision,
++        operation: ProjectOpenOperation::Remove {
++            project_id: first.project_id,
++        },
++    };
++    let mut owner = f.owner(&request, Arc::new(AtomicBool::new(false)));
++    f.finish_target_cohort(&mut owner);
++    let Source::Current {
++        current, projects, ..
++    } = &owner.source
++    else {
++        panic!()
++    };
++    assert_eq!(
++        projects
++            .iter()
++            .copied()
++            .collect::<std::collections::BTreeSet<_>>(),
++        std::collections::BTreeSet::from([first.project_id, second.project_id])
++    );
++    {
++        let gate = f.service.store.dispatch_guard().unwrap();
++        let read = f
++            .service
++            .store
++            .read_native_desktop_selection_inspection_with_dispatch(&gate, current)
++            .unwrap();
++        assert_eq!(read.destination, Some(second.project_id));
++        assert_eq!(
++            read.archives.keys().copied().collect::<Vec<_>>(),
++            vec![second.project_id]
++        );
++        for project in [first.project_id, second.project_id] {
++            let lifecycle = f
++                .service
++                .store
++                .prepare_native_project_lifecycle_inspection_with_dispatch(&gate, project)
++                .unwrap();
++            assert!(lifecycle.progress().complete);
++        }
++    }
++    f.finish(&mut owner);
++    let receipt = f
++        .service
++        .commit_project_selection(&f.session, &mut owner)
++        .unwrap();
++    assert_eq!(receipt.project_id, second.project_id);
++    let view = f.service.project_catalog(&f.session).unwrap();
++    assert_eq!(view.projects.len(), 1);
++    assert_eq!(view.projects[0].id, second.project_id.to_string());
++    // Exact lower target validation must reject active, missing and previously
++    // removed subjects even though the retained removedProjects entry exists.
++    for removed in [second.project_id, Uuid::new_v4(), first.project_id] {
++        let gate = f.service.store.dispatch_guard().unwrap();
++        let mut lower = f
++            .service
++            .store
++            .prepare_native_desktop_selection_inspection_with_dispatch(&gate)
++            .unwrap();
++        for _ in 0..2000 {
++            if lower.progress().complete {
++                break;
++            }
++            f.service
++                .store
++                .advance_native_desktop_selection_inspection_with_dispatch(&gate, &mut lower)
++                .unwrap();
++        }
++        assert!(lower.progress().complete);
++        assert!(f
++            .service
++            .store
++            .prepare_native_desktop_selection_targets_with_dispatch(
++                &gate,
++                &mut lower,
++                NativeDesktopSelectionTarget::Remove { project: removed },
++            )
++            .is_err());
++        assert!(lower.progress().interrupted);
++    }
++    assert_eq!(
++        f.service.project_catalog(&f.session).unwrap().revision,
++        view.revision
++    );
++}
+--- a/crates/orchestrator/tests/admission/census_allowance.rs
++++ b/crates/orchestrator/tests/admission/census_allowance.rs
+@@ -158,13 +158,103 @@
+     }
+ }
+ 
+-pub(super) fn warm_store_for_fixture_with_timing(
++// Closed native pair used after an independent write. The standalone helper
++// below and its effort-bound controls keep their original one-key inspections.
++// One report describes actual shared work; the second fixed slot remains empty.
++pub(super) fn warm_provider_admission_for_fixture(
+     store: &Store,
+     path: &Path,
+     key: &[u8; 32],
+-    reports: &mut [Option<FixtureCensusTiming>; 2],
+-) -> Vec<NativeNamespaceCurrentProgress> {
+-    warm_store_for_fixture_inner(store, path, key, Some(reports))
++    mut reports: Option<&mut [Option<FixtureCensusTiming>; 2]>,
++) -> NativeNamespaceCurrentProgress {
++    let gate = store.dispatch_guard().unwrap();
++    let mut report = reports.as_mut().map(|reports| {
++        assert!(
++            reports.iter().all(Option::is_none),
++            "retain original census timing"
++        );
++        reports[0].insert(FixtureCensusTiming {
++            namespace: "provider+admission",
++            stage: "prepare",
++            prepare_us: None,
++            count_us: None,
++            advance_us: None,
++            allowance: None,
++            attempted_advances: 0,
++            successful_advances: 0,
++            progress: None,
++        })
++    });
++    let started = report.as_ref().map(|_| Instant::now());
++    let prepared = store.prepare_native_provider_admission_current_with_dispatch(&gate);
++    if let Some(report) = report.as_mut() {
++        report.prepare_us = started.map(|start| start.elapsed().as_micros());
++        report.stage = "prepare-returned";
++    }
++    let mut original = prepared.unwrap().unwrap();
++    if let Some(report) = report.as_mut() {
++        report.stage = "count";
++    }
++    let started = report.as_ref().map(|_| Instant::now());
++    let bound = allowance(path, key);
++    // Both original passes remain; the physical walk and terminal advance run
++    // once. This finite fixture count never proves successful authentication.
++    let originals = bound
++        .originals
++        .checked_mul(2)
++        .expect("pair original count overflow");
++    let advances = usize::try_from(
++        originals
++            .checked_add(bound.physical_rows)
++            .and_then(|n| n.checked_add(1))
++            .expect("pair census allowance overflow"),
++    )
++    .expect("pair census allowance exceeds loop type");
++    if let Some(report) = report.as_mut() {
++        report.count_us = started.map(|start| start.elapsed().as_micros());
++        report.allowance = Some((originals, bound.physical_rows, advances));
++        report.stage = "advance";
++    }
++    let started = report.as_ref().map(|_| Instant::now());
++    for _ in 0..advances {
++        if original.progress().complete {
++            break;
++        }
++        let before = original.progress();
++        if let Some(report) = report.as_mut() {
++            report.attempted_advances += 1;
++            report.progress = Some(before.clone());
++        }
++        let result =
++            store.advance_native_provider_admission_current_with_dispatch(&gate, &mut original);
++        if let Some(report) = report.as_mut() {
++            report.advance_us = started.map(|start| start.elapsed().as_micros());
++            if let Ok(progress) = &result {
++                report.successful_advances += 1;
++                report.progress = Some(progress.clone());
++            } else {
++                report.stage = "advance-error";
++                report.progress = Some(original.progress());
++            }
++        }
++        result.unwrap_or_else(|error| {
++            panic!("original fixture provider/admission census refused after {before:?}: {error:?}")
++        });
++    }
++    let progress = original.progress();
++    if let Some(report) = report.as_mut() {
++        report.advance_us = started.map(|start| start.elapsed().as_micros());
++        report.progress = Some(progress.clone());
++        report.stage = "completion-check";
++    }
++    assert!(
++        progress.complete && !progress.interrupted,
++        "original fixture provider/admission census exhausted {advances} advances: {progress:?}"
++    );
++    if let Some(report) = report.as_mut() {
++        report.stage = "complete";
++    }
++    progress
+ }
+ 
+ fn warm_store_for_fixture_inner(
+--- a/crates/orchestrator/tests/admission/tool_approvals.rs
++++ b/crates/orchestrator/tests/admission/tool_approvals.rs
+@@ -1703,16 +1703,12 @@
+             Err(codeswitch_storage::Error::RequestClaimArchiveUnavailable)
+         ));
+     }
+-    if let Some(reports) = reports {
+-        let _ = super::census_allowance::warm_store_for_fixture_with_timing(
+-            &f.store,
+-            &f.path(),
+-            &KEY,
+-            reports,
+-        );
+-    } else {
+-        let _ = super::census_allowance::warm_store_for_fixture(&f.store, &f.path(), &KEY);
+-    }
++    let _ = super::census_allowance::warm_provider_admission_for_fixture(
++        &f.store,
++        &f.path(),
++        &KEY,
++        reports,
++    );
+ }
+ 
+ // This larger fixture uses the same actual Disconnect and current-proof work
+--- a/crates/storage/src/execution_receipts_desktop_selection_tests.rs
++++ b/crates/storage/src/execution_receipts_desktop_selection_tests.rs
+@@ -438,3 +438,172 @@
+         );
+     }
+ }
++
++#[test]
++fn desktop_cohorts_share_physical_coverage_and_publish_only_completed_lifecycle() {
++    let f = Fixture::new();
++    let before = f.counts();
++    let (originals, physical) = {
++        let c = f.store.lock().unwrap();
++        let originals: u64 = c
++            .query_row(
++                "SELECT COUNT(*) FROM commands WHERE projection_key='execution.continuity.head.v1'",
++                [],
++                |r| r.get(0),
++            )
++            .unwrap();
++        let mut physical = 0u64;
++        for table in [
++            "commands",
++            "data_inventory_commits",
++            "data_inventory_records",
++            "projections",
++            "events",
++            "outbox",
++            "event_search",
++            "data_inventory_references",
++        ] {
++            physical += c
++                .query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |r| {
++                    r.get::<_, u64>(0)
++                })
++                .unwrap();
++        }
++        (originals, physical)
++    };
++    let gate = f.store.dispatch_guard().unwrap();
++    let mut owner = f
++        .store
++        .prepare_native_desktop_selection_inspection_with_dispatch(&gate)
++        .unwrap();
++    f.finish(&gate, &mut owner);
++    assert_eq!(owner.progress().original_records, 2 * originals);
++    assert_eq!(owner.progress().physical_rows, physical);
++    assert!(
++        !f.store
++            .prepare_native_project_lifecycle_inspection_with_dispatch(&gate, f.project)
++            .unwrap()
++            .progress()
++            .complete
++    );
++    f.store
++        .prepare_native_desktop_selection_targets_with_dispatch(
++            &gate,
++            &mut owner,
++            crate::NativeDesktopSelectionTarget::Destination { project: f.project },
++        )
++        .unwrap();
++    assert!(!owner.progress().complete);
++    assert!(
++        !f.store
++            .prepare_native_project_lifecycle_inspection_with_dispatch(&gate, f.project)
++            .unwrap()
++            .progress()
++            .complete
++    );
++    f.finish(&gate, &mut owner);
++    assert_eq!(owner.progress().original_records, 4 * originals);
++    assert_eq!(owner.progress().physical_rows, 2 * physical);
++    let lifecycle = f
++        .store
++        .prepare_native_project_lifecycle_inspection_with_dispatch(&gate, f.project)
++        .unwrap();
++    assert!(lifecycle.progress().complete);
++    assert_eq!(lifecycle.progress().physical_rows, 0);
++    let read = f
++        .store
++        .read_native_project_lifecycle_owner_with_dispatch(&gate, &lifecycle)
++        .unwrap();
++    assert!(read.proven_absent());
++    assert_eq!(read.project(), f.project);
++    assert_eq!(read.state(), NativeProjectLifecycleState::Active);
++    assert_eq!(f.counts(), before);
++}
++
++#[test]
++fn invalid_removal_cannot_retarget_the_original_desktop_cohort() {
++    let f = Fixture::new();
++    let before = f.counts();
++    let gate = f.store.dispatch_guard().unwrap();
++    let mut owner = f
++        .store
++        .prepare_native_desktop_selection_inspection_with_dispatch(&gate)
++        .unwrap();
++    f.finish(&gate, &mut owner);
++    assert!(f
++        .store
++        .prepare_native_desktop_selection_targets_with_dispatch(
++            &gate,
++            &mut owner,
++            crate::NativeDesktopSelectionTarget::Remove { project: f.project },
++        )
++        .is_err());
++    assert!(owner.progress().interrupted);
++    assert!(!owner.progress().complete);
++    assert!(f
++        .store
++        .prepare_native_desktop_selection_targets_with_dispatch(
++            &gate,
++            &mut owner,
++            crate::NativeDesktopSelectionTarget::Destination { project: f.project },
++        )
++        .is_err());
++    assert!(f
++        .store
++        .read_native_desktop_selection_inspection_with_dispatch(&gate, &owner)
++        .is_err());
++    assert_eq!(f.counts(), before);
++}
++
++#[test]
++fn foreign_and_changed_store_cannot_complete_or_publish_desktop_target_members() {
++    let f = Fixture::new();
++    let mut owner = f.owner(false);
++    let other = Store::open(f.directory.path().join("selection.db"), &[246; 32]).unwrap();
++    let other_gate = other.dispatch_guard().unwrap();
++    assert!(other
++        .prepare_native_desktop_selection_targets_with_dispatch(
++            &other_gate,
++            &mut owner,
++            crate::NativeDesktopSelectionTarget::Destination { project: f.project },
++        )
++        .is_err());
++    drop(other_gate);
++    let gate = f.store.dispatch_guard().unwrap();
++    f.store
++        .prepare_native_desktop_selection_targets_with_dispatch(
++            &gate,
++            &mut owner,
++            crate::NativeDesktopSelectionTarget::Destination { project: f.project },
++        )
++        .unwrap();
++    drop(gate);
++    other
++        .commit(
++            "test.cohort.external",
++            0,
++            "external",
++            &json!({"changed":true}),
++            &[],
++        )
++        .unwrap();
++    let before = f.counts();
++    let gate = f.store.dispatch_guard().unwrap();
++    assert!(f
++        .store
++        .advance_native_desktop_selection_inspection_with_dispatch(&gate, &mut owner)
++        .is_err());
++    assert!(owner.progress().interrupted);
++    assert!(f
++        .store
++        .advance_native_desktop_selection_inspection_with_dispatch(&gate, &mut owner)
++        .is_err());
++    assert!(
++        !f.store
++            .prepare_native_project_lifecycle_inspection_with_dispatch(&gate, f.project)
++            .unwrap()
++            .progress()
++            .complete
++    );
++    assert_eq!(f.counts(), before);
++}
+--- a/crates/storage/src/execution_receipts_namespace_census.rs
++++ b/crates/storage/src/execution_receipts_namespace_census.rs
+@@ -141,6 +141,74 @@
+     pub(crate) fn digest(&self) -> &str {
+         &self.chain
+     }
++    fn advance_original(
++        &mut self,
++        c: &Connection,
++        key: &[u8; 32],
++        charge: &mut impl FnMut(usize) -> Result<()>,
++    ) -> Result<()> {
++        let (next, facts) = read_page(c, key, &self.cut, &self.cursor, 1, charge)?;
++        let command = command_at(c, next.sequence(), charge)?;
++        let (receipt, _) = receipt_charged(c, key, &command, charge)?;
++        archive_exclusion::charge_private(
++            c,
++            &receipt.footprint.key,
++            &receipt.footprint.command,
++            true,
++            charge,
++        )?;
++        let footprint = footprint::read(c, &receipt)?.ok_or(Error::IntegrityFailed)?;
++        authenticate_related_original(
++            c,
++            key,
++            &self.selected,
++            &receipt.original.command_id,
++            charge,
++        )?;
++        let mut selected = vec![];
++        for write in footprint.writes {
++            if write.key == self.selected {
++                if self.latest.as_ref().map_or(0, |v| v.revision) != write.before_revision {
++                    return Err(Error::IntegrityFailed);
++                }
++                self.latest = Some(Binding {
++                    primary: receipt.original.primary_key.clone(),
++                    original: receipt.original.command_id.clone(),
++                    sequence: receipt.sequence,
++                    revision: write.after_revision,
++                    digest: write.value_digest.clone(),
++                });
++            }
++            if write.key == self.selected
++                || write.key == self.bootstrap
++                || related_write(&self.selected, &write.key)
++                || self
++                    .selected
++                    .strip_prefix("artifact.check.index.v1.")
++                    .is_some_and(|project| {
++                        receipt
++                            .original
++                            .command_id
++                            .starts_with(&format!("artifact-check:{project}:"))
++                    })
++            {
++                self.namespace_writes = self
++                    .namespace_writes
++                    .checked_add(1)
++                    .ok_or(Error::InvalidInput)?;
++                selected.push(write);
++            }
++        }
++        // Every selected routing write is bounded by the original commit
++        // footprint. Precharge serialization before allocating its bytes.
++        charge(selected.len().checked_mul(512).ok_or(Error::InvalidInput)? + 4096)?;
++        self.chain = digest(
++            "CodeSwitchOS/native-namespace-original/v1",
++            &(&self.chain, &facts, selected),
++        )?;
++        self.cursor = next;
++        charge(0)
++    }
+     pub(crate) fn advance(
+         &mut self,
+         c: &Connection,
+@@ -148,67 +216,7 @@
+         charge: &mut impl FnMut(usize) -> Result<()>,
+     ) -> Result<()> {
+         if !self.cut.complete(&self.cursor)? {
+-            let (next, facts) = read_page(c, key, &self.cut, &self.cursor, 1, charge)?;
+-            let command = command_at(c, next.sequence(), charge)?;
+-            let (receipt, _) = receipt_charged(c, key, &command, charge)?;
+-            archive_exclusion::charge_private(
+-                c,
+-                &receipt.footprint.key,
+-                &receipt.footprint.command,
+-                true,
+-                charge,
+-            )?;
+-            let footprint = footprint::read(c, &receipt)?.ok_or(Error::IntegrityFailed)?;
+-            authenticate_related_original(
+-                c,
+-                key,
+-                &self.selected,
+-                &receipt.original.command_id,
+-                charge,
+-            )?;
+-            let mut selected = vec![];
+-            for write in footprint.writes {
+-                if write.key == self.selected {
+-                    if self.latest.as_ref().map_or(0, |v| v.revision) != write.before_revision {
+-                        return Err(Error::IntegrityFailed);
+-                    }
+-                    self.latest = Some(Binding {
+-                        primary: receipt.original.primary_key.clone(),
+-                        original: receipt.original.command_id.clone(),
+-                        sequence: receipt.sequence,
+-                        revision: write.after_revision,
+-                        digest: write.value_digest.clone(),
+-                    });
+-                }
+-                if write.key == self.selected
+-                    || write.key == self.bootstrap
+-                    || related_write(&self.selected, &write.key)
+-                    || self
+-                        .selected
+-                        .strip_prefix("artifact.check.index.v1.")
+-                        .is_some_and(|project| {
+-                            receipt
+-                                .original
+-                                .command_id
+-                                .starts_with(&format!("artifact-check:{project}:"))
+-                        })
+-                {
+-                    self.namespace_writes = self
+-                        .namespace_writes
+-                        .checked_add(1)
+-                        .ok_or(Error::InvalidInput)?;
+-                    selected.push(write);
+-                }
+-            }
+-            // Every selected routing write is bounded by the original commit
+-            // footprint. Precharge serialization before allocating its bytes.
+-            charge(selected.len().checked_mul(512).ok_or(Error::InvalidInput)? + 4096)?;
+-            self.chain = digest(
+-                "CodeSwitchOS/native-namespace-original/v1",
+-                &(&self.chain, &facts, selected),
+-            )?;
+-            self.cursor = next;
+-            return charge(0);
++            return self.advance_original(c, key, charge);
+         }
+         if self.table == TABLES.len() {
+             return Err(Error::InvalidInput);
+@@ -251,6 +259,207 @@
+         charge(0)
+     }
+ }
++#[cfg(test)]
++thread_local! {
++    static PHYSICAL_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
++    static COHORT_FANOUT: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
++    static PHYSICAL_TABLES: std::cell::Cell<[usize; 8]> = const { std::cell::Cell::new([0; 8]) };
++}
++#[cfg(test)]
++pub(crate) fn cohort_counts_for_test(reset: bool) -> (usize, usize) {
++    let result = (PHYSICAL_READS.get(), COHORT_FANOUT.get());
++    if reset {
++        PHYSICAL_READS.set(0);
++        COHORT_FANOUT.set(0);
++        PHYSICAL_TABLES.set([0; 8]);
++    }
++    result
++}
++#[cfg(test)]
++pub(crate) fn cohort_tables_for_test() -> [usize; 8] {
++    PHYSICAL_TABLES.get()
++}
++/// One original native owner for a small fixed set. Each selected original pass
++/// is unchanged; only selection-independent physical authentication is shared.
++/// Callers must supply an actual transaction. No row proof escapes a page.
++pub(crate) struct Cohort {
++    members: Vec<Scan>,
++    interrupted: bool,
++}
++impl Cohort {
++    pub(crate) fn capture(
++        tx: &rusqlite::Transaction<'_>,
++        key: &[u8; 32],
++        selections: &[(String, String)],
++        charge: &mut impl FnMut(usize) -> Result<()>,
++    ) -> Result<Self> {
++        if !(2..=4).contains(&selections.len()) {
++            return Err(Error::InvalidInput);
++        }
++        for (i, (selected, bootstrap)) in selections.iter().enumerate() {
++            if selected.is_empty()
++                || selected.len() > 256
++                || bootstrap.is_empty()
++                || bootstrap.len() > 256
++                || selected == bootstrap
++                || selections[..i].iter().any(|(a, b)| {
++                    a == selected || b == bootstrap || a == bootstrap || b == selected
++                })
++            {
++                return Err(Error::InvalidInput);
++            }
++        }
++        charge(
++            selections
++                .len()
++                .checked_mul(4096)
++                .ok_or(Error::InvalidInput)?,
++        )?;
++        let mut members = Vec::with_capacity(selections.len());
++        for (selected, bootstrap) in selections {
++            let scan = Scan::capture(tx, key, selected, bootstrap, charge)?;
++            if members
++                .first()
++                .is_some_and(|first: &Scan| first.cut != scan.cut || first.maxima != scan.maxima)
++            {
++                return Err(Error::IntegrityFailed);
++            }
++            members.push(scan);
++        }
++        charge(0)?;
++        Ok(Self {
++            members,
++            interrupted: false,
++        })
++    }
++    pub(crate) fn cut(&self) -> RangeCut {
++        self.members[0].cut()
++    }
++    pub(crate) fn member(&self, index: usize) -> Result<&Scan> {
++        self.members.get(index).ok_or(Error::InvalidInput)
++    }
++    pub(crate) fn len(&self) -> usize {
++        self.members.len()
++    }
++    pub(crate) fn original_records(&self) -> u64 {
++        self.members.iter().map(Scan::originals).sum()
++    }
++    pub(crate) fn physical_rows(&self) -> u64 {
++        self.members[0].rows()
++    }
++    pub(crate) fn complete(&self) -> Result<bool> {
++        if self.interrupted {
++            return Ok(false);
++        }
++        for member in &self.members {
++            if !member.complete()? {
++                return Ok(false);
++            }
++        }
++        Ok(true)
++    }
++    pub(crate) fn advance(
++        &mut self,
++        tx: &rusqlite::Transaction<'_>,
++        key: &[u8; 32],
++        charge: &mut impl FnMut(usize) -> Result<()>,
++    ) -> Result<()> {
++        if self.interrupted || self.complete()? {
++            return Err(Error::InvalidInput);
++        }
++        self.interrupted = true;
++        self.advance_inner(tx, key, charge)?;
++        charge(0)?;
++        self.interrupted = false;
++        Ok(())
++    }
++    fn advance_inner(
++        &mut self,
++        tx: &rusqlite::Transaction<'_>,
++        key: &[u8; 32],
++        charge: &mut impl FnMut(usize) -> Result<()>,
++    ) -> Result<()> {
++        for member in &mut self.members {
++            if !member.cut.complete(&member.cursor)? {
++                return member.advance_original(tx, key, charge);
++            }
++        }
++        let mut table = self.members[0].table;
++        let mut after = self.members[0].after;
++        while table < TABLES.len() {
++            let Some(maximum) = self.members[0].maxima[table] else {
++                table += 1;
++                after = None;
++                continue;
++            };
++            charge(512)?;
++            let sql = if after.is_some() {
++                format!(
++                    "SELECT rowid FROM {} WHERE rowid>?1 AND rowid<=?2 ORDER BY rowid LIMIT 1",
++                    TABLES[table]
++                )
++            } else {
++                format!(
++                    "SELECT rowid FROM {} WHERE rowid<=?2 ORDER BY rowid LIMIT 1",
++                    TABLES[table]
++                )
++            };
++            let row: Option<i64> = tx
++                .query_row(&sql, params![after, maximum], |r| r.get(0))
++                .optional()?;
++            let Some(row) = row else {
++                table += 1;
++                after = None;
++                continue;
++            };
++            let original = physical(tx, key, &self.members[0].cut, table, row, charge)?;
++            // Retained fanout has its own conservative allocation/work charge.
++            // No duplicate physical proof is saved or carried to another call.
++            charge(
++                self.members
++                    .len()
++                    .checked_mul(128)
++                    .ok_or(Error::InvalidInput)?,
++            )?;
++            let mut next = Vec::with_capacity(self.members.len());
++            for member in &self.members {
++                let bytes = member
++                    .chain
++                    .len()
++                    .checked_add(original.0.len())
++                    .and_then(|n| n.checked_add(original.1.len()))
++                    .and_then(|n| n.checked_mul(6))
++                    .and_then(|n| n.checked_add(256))
++                    .ok_or(Error::InvalidInput)?;
++                charge(bytes)?;
++                let chain = digest(
++                    "CodeSwitchOS/native-namespace-survivor/v1",
++                    &(&member.chain, table, row, &original),
++                )?;
++                let rows = member.rows.checked_add(1).ok_or(Error::InvalidInput)?;
++                #[cfg(test)]
++                COHORT_FANOUT.set(COHORT_FANOUT.get() + 1);
++                charge(0)?;
++                next.push((chain, rows));
++            }
++            charge(0)?;
++            for (member, (chain, rows)) in self.members.iter_mut().zip(next) {
++                member.chain = chain;
++                member.rows = rows;
++                member.table = table;
++                member.after = Some(row);
++            }
++            return Ok(());
++        }
++        charge(0)?;
++        for member in &mut self.members {
++            member.table = table;
++            member.after = None;
++        }
++        Ok(())
++    }
++}
++
+ fn inventory_origin(
+     c: &Connection,
+     kind: InventoryRecordKind,
+@@ -309,6 +518,15 @@
+     row: i64,
+     charge: &mut impl FnMut(usize) -> Result<()>,
+ ) -> Result<(String, String)> {
++    #[cfg(test)]
++    {
++        PHYSICAL_READS.set(PHYSICAL_READS.get() + 1);
++        let mut counts = PHYSICAL_TABLES.get();
++        if let Some(count) = counts.get_mut(table) {
++            *count += 1;
++        }
++        PHYSICAL_TABLES.set(counts);
++    }
+     charge(512)?;
+     let (kind, id) = match table {
+         0 | 1 => (
+--- a/crates/storage/src/lib.rs
++++ b/crates/storage/src/lib.rs
+@@ -24,9 +24,10 @@
+ mod namespace_initialization;
+ mod native_check_search;
+ pub use namespace_initialization::current::{
+-    NativeDesktopSelectionInspection, NativeDesktopSelectionRead, NativeNamespaceCurrent,
+-    NativeNamespaceCurrentProgress, NativeProjectLifecycleInspection, NativeProjectLifecycleRead,
+-    NativeProjectLifecycleState,
++    NativeDesktopSelectionInspection, NativeDesktopSelectionRead, NativeDesktopSelectionTarget,
++    NativeNamespaceCurrent, NativeNamespaceCurrentProgress, NativeProjectLifecycleInspection,
++    NativeProjectLifecycleRead, NativeProjectLifecycleState, NativeProviderAdmissionCurrent,
++    NativeProviderAdmissionRead,
+ };
+ pub use namespace_initialization::memory::{
+     learning_memory_next_state, NativeMemoryCandidate, NativeMemoryControlRecord,
+--- /dev/null
++++ b/crates/storage/src/namespace_cohort.rs
+@@ -0,0 +1,440 @@
++//! Closed multi-selection currentness. Original proofs remain per selection;
++//! one actual retained cohort shares only each physical row's authentication.
++use super::*;
++use rusqlite::Transaction;
++
++pub(super) struct CohortSources {
++    selections: Vec<NativeNamespaceSelection>,
++    candidates: Vec<Option<namespace::Binding>>,
++    census: namespace::Cohort,
++    complete: bool,
++    interrupted: bool,
++}
++impl CohortSources {
++    pub(super) fn progress(&self) -> NativeNamespaceCurrentProgress {
++        NativeNamespaceCurrentProgress {
++            complete: self.complete && !self.interrupted,
++            interrupted: self.interrupted,
++            original_records: self.census.original_records(),
++            physical_rows: self.census.physical_rows(),
++        }
++    }
++    pub(super) fn cut(&self) -> RangeCut {
++        self.census.cut()
++    }
++    pub(super) fn selections(&self) -> &[NativeNamespaceSelection] {
++        &self.selections
++    }
++}
++fn closed(selections: &[NativeNamespaceSelection]) -> bool {
++    if !(2..=4).contains(&selections.len()) {
++        return false;
++    }
++    let count =
++        |f: fn(&NativeNamespaceSelection) -> bool| selections.iter().filter(|s| f(s)).count();
++    let providers = count(|s| matches!(s, NativeNamespaceSelection::ProviderConnections));
++    let admission = count(|s| matches!(s, NativeNamespaceSelection::Admission));
++    let active = count(|s| matches!(s, NativeNamespaceSelection::DesktopActiveProject));
++    let catalog = count(|s| matches!(s, NativeNamespaceSelection::DesktopProjectCatalog));
++    let archives = count(|s| matches!(s, NativeNamespaceSelection::DesktopProjectArchive { .. }));
++    let lifecycles = count(|s| matches!(s, NativeNamespaceSelection::ProjectLifecycle { .. }));
++    (selections.len() == 2 && ((providers == 1 && admission == 1) || (active == 1 && catalog == 1)))
++        || ((1..=2).contains(&archives)
++            && (1..=2).contains(&lifecycles)
++            && archives + lifecycles == selections.len())
++}
++pub(super) fn capture_cohort_in(
++    tx: &Transaction<'_>,
++    key: &[u8; 32],
++    selections: &[NativeNamespaceSelection],
++    charge: &mut impl FnMut(usize) -> Result<()>,
++) -> Result<CohortSources> {
++    if !closed(selections) {
++        return Err(Error::InvalidInput);
++    }
++    charge(
++        selections
++            .len()
++            .checked_mul(4096)
++            .ok_or(Error::InvalidInput)?,
++    )?;
++    let mut keys = Vec::with_capacity(selections.len());
++    let mut candidates = Vec::with_capacity(selections.len());
++    for selection in selections {
++        let selected = selection.selected()?;
++        let bootstrap = selection.bootstrap()?;
++        if keys.iter().any(|(known, _)| known == &selected) {
++            return Err(Error::InvalidInput);
++        }
++        candidates.push(candidate(tx, key, selection, charge)?.map(|(_, binding)| binding));
++        keys.push((selected, bootstrap));
++    }
++    let census = namespace::Cohort::capture(tx, key, &keys, charge)?;
++    charge(0)?;
++    Ok(CohortSources {
++        selections: selections.to_vec(),
++        candidates,
++        census,
++        complete: false,
++        interrupted: false,
++    })
++}
++fn validate_members(
++    tx: &Transaction<'_>,
++    key: &[u8; 32],
++    sources: &CohortSources,
++    charge: &mut impl FnMut(usize) -> Result<()>,
++) -> Result<Vec<Option<Projection>>> {
++    if !sources.census.complete()?
++        || sources.census.len() != sources.selections.len()
++        || sources.candidates.len() != sources.selections.len()
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    charge(
++        sources
++            .selections
++            .len()
++            .checked_mul(1024)
++            .ok_or(Error::InvalidInput)?,
++    )?;
++    let mut result = Vec::with_capacity(sources.selections.len());
++    for (index, selection) in sources.selections.iter().enumerate() {
++        let actual = candidate(tx, key, selection, charge)?;
++        let binding = actual.as_ref().map(|(_, binding)| binding);
++        let scan = sources.census.member(index)?;
++        if binding != sources.candidates[index].as_ref()
++            || scan.latest() != binding
++            || (actual.is_none() && scan.namespace_writes() != 0)
++        {
++            return Err(Error::IntegrityFailed);
++        }
++        result.push(actual.map(|(projection, _)| projection));
++        charge(0)?;
++    }
++    charge(0)?;
++    Ok(result)
++}
++pub(super) fn advance_cohort_in(
++    tx: &Transaction<'_>,
++    key: &[u8; 32],
++    sources: &mut CohortSources,
++    charge: &mut impl FnMut(usize) -> Result<()>,
++) -> Result<()> {
++    if sources.complete || sources.interrupted {
++        return Err(Error::InvalidInput);
++    }
++    sources.interrupted = true;
++    sources.census.advance(tx, key, charge)?;
++    let complete = sources.census.complete()?;
++    if complete {
++        validate_members(tx, key, sources, charge)?;
++    }
++    charge(0)?;
++    sources.complete = complete;
++    sources.interrupted = false;
++    Ok(())
++}
++pub(super) fn read_cohort_in(
++    tx: &Transaction<'_>,
++    key: &[u8; 32],
++    sources: &CohortSources,
++    charge: &mut impl FnMut(usize) -> Result<()>,
++) -> Result<Vec<Option<Projection>>> {
++    if !sources.progress().complete {
++        return Err(Error::RequestClaimArchiveUnavailable);
++    }
++    validate_members(tx, key, sources, charge)
++}
++impl Store {
++    /// Last fallible step after the caller's read-TX commit, stamp and guard
++    /// checks, while its actual Store connection lock remains held. This is
++    /// read-only currentness evidence, independent of later upper Stop refusal.
++    pub(super) fn publish_completed_cohort_current(
++        &self,
++        c: &Connection,
++        expected_stamp: (u64, u64),
++        sources: &CohortSources,
++        charge: &mut impl FnMut(usize) -> Result<()>,
++    ) -> Result<()> {
++        if !sources.progress().complete
++            || !sources.census.complete()?
++            || stamp(c)? != expected_stamp
++        {
++            return Err(Error::IntegrityFailed);
++        }
++        // The existing cache has at most 64 entries; account for its staged
++        // immutable copy and bounded fanout before allocating either.
++        charge(
++            (MAX_CACHED + sources.selections.len())
++                .checked_mul(4096)
++                .ok_or(Error::InvalidInput)?,
++        )?;
++        let mut cache = self
++            .namespace_current
++            .lock()
++            .map_err(|_| Error::LockPoisoned)?;
++        let cut = sources.cut();
++        let mut next = if cache.stamp == Some(expected_stamp) {
++            if cache.cut.as_ref() != Some(&cut) {
++                if cache.cut.is_some()
++                    || !cache.entries.is_empty()
++                    || !cache.lifecycle_absent.is_empty()
++                {
++                    return Err(Error::IntegrityFailed);
++                }
++                Cache::default()
++            } else {
++                Cache {
++                    stamp: cache.stamp,
++                    cut: cache.cut.clone(),
++                    entries: cache.entries.clone(),
++                    lifecycle_absent: cache.lifecycle_absent.clone(),
++                }
++            }
++        } else {
++            Cache::default()
++        };
++        let mut updates = Vec::new();
++        for (selection, candidate) in sources.selections.iter().zip(&sources.candidates) {
++            match selection {
++                NativeNamespaceSelection::Admission
++                | NativeNamespaceSelection::ProviderConnections => {
++                    if candidate.is_none() {
++                        return Err(Error::RequestClaimArchiveUnavailable);
++                    }
++                }
++                NativeNamespaceSelection::ProjectLifecycle { .. } => {}
++                _ => continue,
++            }
++            let selected = selection.selected()?;
++            let bootstrap = selection.bootstrap()?;
++            // Contradictory evidence at the same cut is never repaired by a
++            // newly prepared source or converted to absence.
++            match (
++                candidate,
++                next.entries.get(&selected),
++                next.lifecycle_absent.get(&selected),
++            ) {
++                (Some(actual), Some(known), None) if actual == known => {}
++                (None, None, Some(known)) if known == &bootstrap => {}
++                (_, None, None) => {}
++                _ => return Err(Error::IntegrityFailed),
++            }
++            updates.push((selected, bootstrap, candidate.clone()));
++        }
++        if updates.is_empty() {
++            charge(0)?;
++            return Ok(());
++        }
++        let protected: std::collections::BTreeSet<_> =
++            updates.iter().map(|(key, _, _)| key.clone()).collect();
++        for (selected, _, _) in &updates {
++            next.entries.remove(selected);
++            next.lifecycle_absent.remove(selected);
++        }
++        while next.entries.len() + next.lifecycle_absent.len() + updates.len() > MAX_CACHED {
++            if let Some(key) = next
++                .lifecycle_absent
++                .keys()
++                .find(|key| !protected.contains(*key))
++                .cloned()
++            {
++                next.lifecycle_absent.remove(&key);
++            } else {
++                let key = next
++                    .entries
++                    .keys()
++                    .find(|key| {
++                        key.as_str() != "execution.admission.v1" && !protected.contains(*key)
++                    })
++                    .or_else(|| next.entries.keys().find(|key| !protected.contains(*key)))
++                    .cloned()
++                    .ok_or(Error::RequestClaimArchiveUnavailable)?;
++                next.entries.remove(&key);
++            }
++        }
++        for (selected, bootstrap, candidate) in updates {
++            match candidate {
++                Some(binding) => {
++                    next.entries.insert(selected, binding);
++                }
++                None => {
++                    next.lifecycle_absent.insert(selected, bootstrap);
++                }
++            }
++        }
++        next.stamp = Some(expected_stamp);
++        next.cut = Some(cut);
++        if stamp(c)? != expected_stamp {
++            return Err(Error::IntegrityFailed);
++        }
++        charge(0)?;
++        *cache = next;
++        Ok(())
++    }
++}
++
++/// Actual in-memory custody for the fixed Provider + Admission pair.
++pub struct NativeProviderAdmissionCurrent {
++    instance: Uuid,
++    stamp: (u64, u64),
++    sources: CohortSources,
++    interrupted: bool,
++}
++impl NativeProviderAdmissionCurrent {
++    pub fn progress(&self) -> NativeNamespaceCurrentProgress {
++        let mut progress = self.sources.progress();
++        progress.interrupted |= self.interrupted;
++        progress.complete &= !self.interrupted;
++        progress
++    }
++}
++pub struct NativeProviderAdmissionRead {
++    pub provider_connections: Projection,
++    pub admission: Projection,
++}
++impl Store {
++    pub fn prepare_native_provider_admission_current_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++    ) -> Result<Option<NativeProviderAdmissionCurrent>> {
++        self.validate_dispatch_guard(gate)?;
++        let mut c = self.lock()?;
++        let before = stamp(&c)?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
++        let mut budget = Budget::new();
++        let sources = capture_cohort_in(
++            &tx,
++            &self.key,
++            &[
++                NativeNamespaceSelection::ProviderConnections,
++                NativeNamespaceSelection::Admission,
++            ],
++            &mut |n| budget.charge(n),
++        )?;
++        // Preserve the standalone missing-candidate corruption distinction:
++        // disappearance of an already cached selected head is not plain None.
++        {
++            let mut cache = self
++                .namespace_current
++                .lock()
++                .map_err(|_| Error::LockPoisoned)?;
++            for (selection, actual) in sources.selections.iter().zip(&sources.candidates) {
++                let selected = selection.selected()?;
++                if actual.is_none() && cache.entries.contains_key(&selected) {
++                    cache.invalidate();
++                    return Err(Error::IntegrityFailed);
++                }
++            }
++            if cache.stamp.is_some_and(|known| known != before) {
++                cache.invalidate();
++            }
++            for (selection, actual) in sources.selections.iter().zip(&sources.candidates) {
++                let selected = selection.selected()?;
++                if let Some(known) = cache.entries.get(&selected) {
++                    if cache.stamp != Some(before) || actual.as_ref() != Some(known) {
++                        cache.invalidate();
++                        return Err(Error::IntegrityFailed);
++                    }
++                }
++                if cache.lifecycle_absent.contains_key(&selected) {
++                    cache.invalidate();
++                    return Err(Error::IntegrityFailed);
++                }
++            }
++        }
++        let present = sources.candidates.iter().all(Option::is_some);
++        budget.charge(0)?;
++        tx.commit()?;
++        if stamp(&c)? != before {
++            return Err(Error::IntegrityFailed);
++        }
++        self.validate_dispatch_guard(gate)?;
++        if !present {
++            return Ok(None);
++        }
++        Ok(Some(NativeProviderAdmissionCurrent {
++            instance: self.archive_instance,
++            stamp: before,
++            sources,
++            interrupted: false,
++        }))
++    }
++    pub fn advance_native_provider_admission_current_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++        owner: &mut NativeProviderAdmissionCurrent,
++    ) -> Result<NativeNamespaceCurrentProgress> {
++        self.validate_dispatch_guard(gate)?;
++        if owner.instance != self.archive_instance
++            || owner.interrupted
++            || owner.sources.progress().complete
++        {
++            return Err(Error::InvalidInput);
++        }
++        owner.interrupted = true;
++        let mut c = self.lock()?;
++        if stamp(&c)? != owner.stamp {
++            return Err(Error::IntegrityFailed);
++        }
++        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
++        let mut budget = Budget::new();
++        advance_cohort_in(&tx, &self.key, &mut owner.sources, &mut |n| {
++            budget.charge(n)
++        })?;
++        budget.charge(0)?;
++        tx.commit()?;
++        if stamp(&c)? != owner.stamp {
++            return Err(Error::IntegrityFailed);
++        }
++        self.validate_dispatch_guard(gate)?;
++        if owner.sources.progress().complete {
++            self.publish_completed_cohort_current(&c, owner.stamp, &owner.sources, &mut |n| {
++                budget.charge(n)
++            })?;
++        }
++        owner.interrupted = false;
++        Ok(owner.progress())
++    }
++    pub fn read_native_provider_admission_current_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++        owner: &NativeProviderAdmissionCurrent,
++    ) -> Result<NativeProviderAdmissionRead> {
++        self.validate_dispatch_guard(gate)?;
++        if owner.instance != self.archive_instance || !owner.progress().complete {
++            return Err(Error::InvalidInput);
++        }
++        let mut c = self.lock()?;
++        if stamp(&c)? != owner.stamp {
++            return Err(Error::IntegrityFailed);
++        }
++        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
++        let mut budget = Budget::new();
++        let mut values = read_cohort_in(&tx, &self.key, &owner.sources, &mut |n| budget.charge(n))?;
++        // Retain the existing current-cache requirement, not just a historical
++        // matching body, while refusing to rebind this exact original owner.
++        for selection in owner.sources.selections() {
++            self.require_native_namespace_current_in(&tx, selection.clone(), &mut |n| {
++                budget.charge(n)
++            })?;
++        }
++        let admission = values.pop().flatten().ok_or(Error::IntegrityFailed)?;
++        let provider_connections = values.pop().flatten().ok_or(Error::IntegrityFailed)?;
++        budget.charge(0)?;
++        tx.commit()?;
++        if stamp(&c)? != owner.stamp {
++            return Err(Error::IntegrityFailed);
++        }
++        self.validate_dispatch_guard(gate)?;
++        Ok(NativeProviderAdmissionRead {
++            provider_connections,
++            admission,
++        })
++    }
++}
++
++#[cfg(test)]
++#[path = "namespace_cohort_tests.rs"]
++mod tests;
+--- /dev/null
++++ b/crates/storage/src/namespace_cohort_tests.rs
+@@ -0,0 +1,761 @@
++use super::*;
++use serde_json::json;
++const KEY: [u8; 32] = [239; 32];
++fn inventory(events: usize) -> CommitInventory {
++    CommitInventory {
++        primary: app(),
++        command: app(),
++        events: vec![app(); events],
++        companions: Default::default(),
++    }
++}
++fn fixture() -> (tempfile::TempDir, Store) {
++    let dir = tempfile::tempdir().unwrap();
++    let store = Store::open(dir.path().join("cohort.db"), &KEY).unwrap();
++    store
++        .commit_with_inventory(
++            CORE,
++            0,
++            "cohort-core",
++            &json!({"generation":1}),
++            &[],
++            &[],
++            &[],
++            &inventory(0),
++        )
++        .unwrap();
++    // Genuine retained provider metadata, as in the standalone provider tests;
++    // no provider runtime/account or inference authority is manufactured.
++    store
++        .commit_with_inventory(
++            "providers.connections.v1",
++            0,
++            "cohort-providers",
++            &json!({"registry":{"revision":1,"connections":[]}}),
++            &[],
++            &[],
++            &[],
++            &inventory(0),
++        )
++        .unwrap();
++    let gate = store.dispatch_guard().unwrap();
++    let mut census = store
++        .begin_native_namespace_census_with_dispatch(
++            &gate,
++            NativeNamespaceSelection::Admission,
++            Uuid::new_v4(),
++        )
++        .unwrap();
++    for _ in 0..1000 {
++        if census.progress().unwrap().complete {
++            break;
++        }
++        store
++            .advance_native_namespace_census_with_dispatch(&gate, &mut census)
++            .unwrap();
++    }
++    assert!(census.progress().unwrap().complete);
++    store
++        .initialize_empty_admission_with_dispatch(
++            &gate,
++            &mut census,
++            &[ProjectionGuard {
++                key: CORE.into(),
++                expected_revision: 1,
++            }],
++        )
++        .unwrap();
++    drop(gate);
++    let project = Uuid::new_v4().to_string();
++    let mut owned = CommitInventory::project(&project, 1);
++    owned.primary.resources.push(InventoryResource {
++        kind: InventoryResourceKind::ManagedResource,
++        identity: "cohort-logical-resource".into(),
++        bytes: None,
++    });
++    store
++        .commit_with_inventory(
++            "cohort-event-source",
++            0,
++            "cohort-event-original",
++            &json!({"event":1}),
++            &[NewEvent::new(
++                &project,
++                "cohort.changed",
++                json!({"event":1}),
++            )],
++            &[],
++            &[],
++            &owned,
++        )
++        .unwrap();
++    store.namespace_current.lock().unwrap().invalidate();
++    (dir, store)
++}
++fn finish_pair(store: &Store) -> NativeProviderAdmissionCurrent {
++    let gate = store.dispatch_guard().unwrap();
++    let mut owner = store
++        .prepare_native_provider_admission_current_with_dispatch(&gate)
++        .unwrap()
++        .unwrap();
++    for _ in 0..2000 {
++        if owner.progress().complete {
++            return owner;
++        }
++        store
++            .advance_native_provider_admission_current_with_dispatch(&gate, &mut owner)
++            .unwrap();
++    }
++    panic!("small pair fixture exceeded finite real census allowance");
++}
++fn frozen_sources(store: &Store, selections: &[NativeNamespaceSelection]) -> CohortSources {
++    let mut c = store.lock().unwrap();
++    let tx = c
++        .transaction_with_behavior(TransactionBehavior::Deferred)
++        .unwrap();
++    let sources = capture_cohort_in(&tx, &KEY, selections, &mut |_| Ok(())).unwrap();
++    tx.commit().unwrap();
++    sources
++}
++fn finish_sources(store: &Store, sources: &mut CohortSources) {
++    for _ in 0..2000 {
++        if sources.progress().complete {
++            return;
++        }
++        let mut c = store.lock().unwrap();
++        let tx = c
++            .transaction_with_behavior(TransactionBehavior::Deferred)
++            .unwrap();
++        advance_cohort_in(&tx, &KEY, sources, &mut |_| Ok(())).unwrap();
++        tx.commit().unwrap();
++    }
++    panic!("small source fixture exceeded finite real census allowance");
++}
++fn pair_selections() -> [NativeNamespaceSelection; 2] {
++    [
++        NativeNamespaceSelection::ProviderConnections,
++        NativeNamespaceSelection::Admission,
++    ]
++}
++#[test]
++fn pair_matches_independent_proofs_and_authenticates_each_physical_row_once() {
++    let (_dir, store) = fixture();
++    // Quotes, slash and Unicode exercise the physical tuple hash's JSON
++    // escaping; source bytes remain authenticated and the old digest is oracle.
++    store
++        .commit_with_inventory(
++            "cohort-\"escaped\\é",
++            0,
++            "cohort-\"command\\雪",
++            &json!({"revision":1}),
++            &[],
++            &[],
++            &[],
++            &inventory(0),
++        )
++        .unwrap();
++    let selections = pair_selections();
++    let mut sources = frozen_sources(&store, &selections);
++    let mut independent = {
++        let mut c = store.lock().unwrap();
++        let tx = c
++            .transaction_with_behavior(TransactionBehavior::Deferred)
++            .unwrap();
++        selections
++            .iter()
++            .map(|s| {
++                namespace::Scan::capture(
++                    &tx,
++                    &KEY,
++                    &s.selected().unwrap(),
++                    &s.bootstrap().unwrap(),
++                    &mut |_| Ok(()),
++                )
++                .unwrap()
++            })
++            .collect::<Vec<_>>()
++    };
++    namespace::cohort_counts_for_test(true);
++    finish_sources(&store, &mut sources);
++    assert!(namespace::cohort_tables_for_test()
++        .into_iter()
++        .all(|count| count > 0));
++    let (physical, fanout) = namespace::cohort_counts_for_test(true);
++    assert_eq!(physical as u64, sources.progress().physical_rows);
++    assert_eq!(fanout, physical * 2);
++    for (index, scan) in independent.iter_mut().enumerate() {
++        for _ in 0..2000 {
++            if scan.complete().unwrap() {
++                break;
++            }
++            let mut c = store.lock().unwrap();
++            let tx = c
++                .transaction_with_behavior(TransactionBehavior::Deferred)
++                .unwrap();
++            scan.advance(&tx, &KEY, &mut |_| Ok(())).unwrap();
++            tx.commit().unwrap();
++        }
++        assert!(scan.complete().unwrap());
++        let member = sources.census.member(index).unwrap();
++        assert_eq!(scan.cut(), sources.cut());
++        assert_eq!(scan.latest(), member.latest());
++        assert_eq!(scan.namespace_writes(), member.namespace_writes());
++        assert_eq!(scan.originals(), member.originals());
++        assert_eq!(scan.rows(), member.rows());
++        assert_eq!(scan.digest(), member.digest());
++    }
++    assert_eq!(namespace::cohort_counts_for_test(true).0, physical * 2);
++    // A fresh actual pair repeats the physical proof, not a saved row token.
++    let owner = finish_pair(&store);
++    assert_eq!(namespace::cohort_counts_for_test(false).0, physical);
++    assert_eq!(owner.progress().physical_rows, physical as u64);
++    let gate = store.dispatch_guard().unwrap();
++    let read = store
++        .read_native_provider_admission_current_with_dispatch(&gate, &owner)
++        .unwrap();
++    assert_eq!(read.provider_connections.revision, 1);
++    assert_eq!(read.admission.revision, 1);
++}
++#[test]
++fn four_members_preserve_lifecycle_absence_and_produce_real_ready_owners() {
++    let (_dir, store) = fixture();
++    let a = Uuid::new_v4();
++    let b = Uuid::new_v4();
++    let lifecycle = NativeNamespaceSelection::ProjectLifecycle { project: a };
++    store
++        .commit_with_inventory(
++            &lifecycle.selected().unwrap(),
++            0,
++            "cohort-lifecycle",
++            &json!({"schema_version":1,"project_id":a,"generation":1,"state":"active"}),
++            &[],
++            &[],
++            &[],
++            &CommitInventory::project(&a.to_string(), 0),
++        )
++        .unwrap();
++    let selections = [
++        NativeNamespaceSelection::DesktopProjectArchive { project: a },
++        lifecycle,
++        NativeNamespaceSelection::DesktopProjectArchive { project: b },
++        NativeNamespaceSelection::ProjectLifecycle { project: b },
++    ];
++    let mut sources = frozen_sources(&store, &selections);
++    finish_sources(&store, &mut sources);
++    for (index, selection) in selections.iter().enumerate() {
++        let mut scan = {
++            let mut c = store.lock().unwrap();
++            let tx = c
++                .transaction_with_behavior(TransactionBehavior::Deferred)
++                .unwrap();
++            namespace::Scan::capture(
++                &tx,
++                &KEY,
++                &selection.selected().unwrap(),
++                &selection.bootstrap().unwrap(),
++                &mut |_| Ok(()),
++            )
++            .unwrap()
++        };
++        for _ in 0..2000 {
++            if scan.complete().unwrap() {
++                break;
++            }
++            let mut c = store.lock().unwrap();
++            let tx = c
++                .transaction_with_behavior(TransactionBehavior::Deferred)
++                .unwrap();
++            scan.advance(&tx, &KEY, &mut |_| Ok(())).unwrap();
++            tx.commit().unwrap();
++        }
++        assert!(scan.complete().unwrap());
++        let member = sources.census.member(index).unwrap();
++        assert_eq!(scan.cut(), sources.cut());
++        assert_eq!(scan.latest(), member.latest());
++        assert_eq!(scan.namespace_writes(), member.namespace_writes());
++        assert_eq!(scan.originals(), member.originals());
++        assert_eq!(scan.rows(), member.rows());
++        assert_eq!(scan.digest(), member.digest());
++    }
++    let gate = store.dispatch_guard().unwrap();
++    {
++        let c = store.lock().unwrap();
++        let before = stamp(&c).unwrap();
++        store
++            .publish_completed_cohort_current(&c, before, &sources, &mut |_| Ok(()))
++            .unwrap();
++    }
++    for project in [a, b] {
++        let owner = store
++            .prepare_native_project_lifecycle_inspection_with_dispatch(&gate, project)
++            .unwrap();
++        assert!(owner.progress().complete);
++        assert_eq!(owner.progress().physical_rows, 0);
++        let read = store
++            .read_native_project_lifecycle_owner_with_dispatch(&gate, &owner)
++            .unwrap();
++        assert_eq!(read.proven_absent(), project == b);
++        assert_eq!(read.project(), project);
++    }
++    let cache = store.namespace_current.lock().unwrap();
++    assert!(!cache
++        .entries
++        .contains_key(&selections[0].selected().unwrap()));
++    assert!(!cache
++        .lifecycle_absent
++        .contains_key(&selections[2].selected().unwrap()));
++}
++#[test]
++fn late_member_hash_budget_refuses_whole_cohort_without_publication_or_resume() {
++    let (_dir, store) = fixture();
++    let mut sources = frozen_sources(&store, &pair_selections());
++    namespace::cohort_counts_for_test(true);
++    let mut refused = false;
++    for _ in 0..2000 {
++        let mut c = store.lock().unwrap();
++        let tx = c
++            .transaction_with_behavior(TransactionBehavior::Deferred)
++            .unwrap();
++        let result = advance_cohort_in(&tx, &KEY, &mut sources, &mut |_| {
++            if namespace::cohort_counts_for_test(false).1 >= 2 {
++                Err(Error::InvalidInput)
++            } else {
++                Ok(())
++            }
++        });
++        if result.is_err() {
++            assert_eq!(namespace::cohort_counts_for_test(false).1, 2);
++            assert!(sources.progress().interrupted);
++            assert!(!sources.progress().complete);
++            assert!(advance_cohort_in(&tx, &KEY, &mut sources, &mut |_| Ok(())).is_err());
++            refused = true;
++            break;
++        }
++    }
++    assert!(refused);
++    let cache = store.namespace_current.lock().unwrap();
++    assert!(cache.entries.is_empty());
++    assert!(cache.lifecycle_absent.is_empty());
++}
++#[test]
++fn final_cache_budget_has_no_prefix_publication_and_protects_both_members() {
++    let (_dir, store) = fixture();
++    let mut sources = frozen_sources(&store, &pair_selections());
++    finish_sources(&store, &mut sources);
++    let c = store.lock().unwrap();
++    let before = stamp(&c).unwrap();
++    assert!(store
++        .publish_completed_cohort_current(&c, before, &sources, &mut |n| if n == 0 {
++            Err(Error::InvalidInput)
++        } else {
++            Ok(())
++        })
++        .is_err());
++    assert!(store.namespace_current.lock().unwrap().entries.is_empty());
++    // Capacity policy unit fixture only. These deliberately unrelated cache
++    // slots are never read as proof and are not used to qualify another source.
++    {
++        let binding = sources.candidates[0].as_ref().unwrap().clone();
++        let mut cache = store.namespace_current.lock().unwrap();
++        cache.stamp = Some(before);
++        cache.cut = Some(sources.cut());
++        for index in 0..MAX_CACHED {
++            cache
++                .entries
++                .insert(format!("capacity-only:{index}"), binding.clone());
++        }
++    }
++    store
++        .publish_completed_cohort_current(&c, before, &sources, &mut |_| Ok(()))
++        .unwrap();
++    let cache = store.namespace_current.lock().unwrap();
++    assert_eq!(cache.entries.len(), MAX_CACHED);
++    for selection in pair_selections() {
++        assert!(cache.entries.contains_key(&selection.selected().unwrap()));
++    }
++}
++#[test]
++fn wrong_store_source_writes_and_reopened_owner_never_refresh_original_custody() {
++    let (_dir, store) = fixture();
++    let (_other, other) = fixture();
++    let gate = store.dispatch_guard().unwrap();
++    let mut owner = store
++        .prepare_native_provider_admission_current_with_dispatch(&gate)
++        .unwrap()
++        .unwrap();
++    let other_gate = other.dispatch_guard().unwrap();
++    assert!(other
++        .advance_native_provider_admission_current_with_dispatch(&other_gate, &mut owner)
++        .is_err());
++    drop(other_gate);
++    drop(gate);
++    store
++        .commit_with_inventory(
++            "cohort-unrelated",
++            0,
++            "cohort-write",
++            &json!({"revision":1}),
++            &[],
++            &[],
++            &[],
++            &inventory(0),
++        )
++        .unwrap();
++    let gate = store.dispatch_guard().unwrap();
++    assert!(store
++        .advance_native_provider_admission_current_with_dispatch(&gate, &mut owner)
++        .is_err());
++    assert!(owner.progress().interrupted);
++    assert!(!owner.progress().complete);
++    assert!(store
++        .advance_native_provider_admission_current_with_dispatch(&gate, &mut owner)
++        .is_err());
++}
++#[test]
++fn missing_pair_member_is_unavailable_and_invalid_members_never_capture() {
++    let dir = tempfile::tempdir().unwrap();
++    let store = Store::open(dir.path().join("missing.db"), &KEY).unwrap();
++    let gate = store.dispatch_guard().unwrap();
++    assert!(store
++        .prepare_native_provider_admission_current_with_dispatch(&gate)
++        .unwrap()
++        .is_none());
++    assert!(store
++        .namespace_current
++        .lock()
++        .unwrap()
++        .lifecycle_absent
++        .is_empty());
++    let mut c = store.lock().unwrap();
++    let tx = c
++        .transaction_with_behavior(TransactionBehavior::Deferred)
++        .unwrap();
++    assert!(capture_cohort_in(
++        &tx,
++        &KEY,
++        &[
++            NativeNamespaceSelection::Admission,
++            NativeNamespaceSelection::Admission
++        ],
++        &mut |_| Ok(())
++    )
++    .is_err());
++    assert!(
++        namespace::Cohort::capture(&tx, &KEY, &[("a".into(), "b".into())], &mut |_| Ok(()))
++            .is_err()
++    );
++    assert!(namespace::Cohort::capture(
++        &tx,
++        &KEY,
++        &[("a".into(), "b".into()), ("b".into(), "c".into())],
++        &mut |_| Ok(())
++    )
++    .is_err());
++}
++#[test]
++fn fresh_corrupt_original_never_becomes_current() {
++    let (_dir, store) = fixture();
++    let mut sources = frozen_sources(&store, &pair_selections());
++    // Actual public original corruption before a new proof; no protected
++    // witness or inventory is deleted to make the fixture appear unused.
++    {
++        let c = store.lock().unwrap();
++        assert_eq!(c.execute("UPDATE commands SET request_hash='corrupt-original' WHERE command_id='cohort-providers'",[]).unwrap(),1);
++    }
++    let mut rejected = false;
++    for _ in 0..2000 {
++        let mut c = store.lock().unwrap();
++        let tx = c
++            .transaction_with_behavior(TransactionBehavior::Deferred)
++            .unwrap();
++        if advance_cohort_in(&tx, &KEY, &mut sources, &mut |_| Ok(())).is_err() {
++            rejected = true;
++            break;
++        }
++    }
++    assert!(rejected);
++    assert!(sources.progress().interrupted);
++    let gate = store.dispatch_guard().unwrap();
++    assert!(store
++        .prepare_native_provider_admission_current_with_dispatch(&gate)
++        .is_err());
++    assert!(store.namespace_current.lock().unwrap().entries.is_empty());
++}
++#[test]
++fn cumulative_byte_and_terminal_read_budget_are_not_reset_per_member() {
++    let (_dir, store) = fixture();
++    let mut c = store.lock().unwrap();
++    let tx = c
++        .transaction_with_behavior(TransactionBehavior::Deferred)
++        .unwrap();
++    let mut costs = [0usize; 2];
++    for (index, selection) in pair_selections().iter().enumerate() {
++        candidate(&tx, &KEY, selection, &mut |n| {
++            costs[index] = costs[index].checked_add(n).ok_or(Error::InvalidInput)?;
++            Ok(())
++        })
++        .unwrap()
++        .unwrap();
++    }
++    assert!(costs.iter().all(|cost| *cost > 0));
++    let base = 2 * 4096;
++    let limit = base + *costs.iter().max().unwrap();
++    assert!(costs.iter().all(|cost| base + cost <= limit));
++    assert!(base + costs.iter().sum::<usize>() > limit);
++    let mut total = 0usize;
++    assert!(capture_cohort_in(&tx, &KEY, &pair_selections(), &mut |n| {
++        total = total.checked_add(n).ok_or(Error::InvalidInput)?;
++        if total > limit {
++            Err(Error::InvalidInput)
++        } else {
++            Ok(())
++        }
++    })
++    .is_err());
++    assert!(total > limit);
++    assert!(
++        total > base + costs[0],
++        "the first member fully fits before aggregate refusal"
++    );
++    drop(tx);
++    drop(c);
++    let mut sources = frozen_sources(&store, &pair_selections());
++    finish_sources(&store, &mut sources);
++    let mut c = store.lock().unwrap();
++    let tx = c
++        .transaction_with_behavior(TransactionBehavior::Deferred)
++        .unwrap();
++    let mut calls = 0usize;
++    read_cohort_in(&tx, &KEY, &sources, &mut |n| {
++        if n == 0 {
++            calls += 1;
++        }
++        Ok(())
++    })
++    .unwrap();
++    assert!(calls > 1);
++    let mut seen = 0usize;
++    assert!(read_cohort_in(&tx, &KEY, &sources, &mut |n| {
++        if n == 0 {
++            seen += 1;
++            if seen == calls {
++                return Err(Error::InvalidInput);
++            }
++        }
++        Ok(())
++    })
++    .is_err());
++    assert_eq!(seen, calls);
++}
++#[test]
++fn late_candidate_terminal_failure_never_publishes_earlier_member() {
++    let (_dir, store) = fixture();
++    let mut sources = frozen_sources(&store, &pair_selections());
++    // Mutate only the private frozen expected binding in this unit fixture.
++    // Actual storage remains genuine: all original/physical proof succeeds,
++    // and the final second-member equality must refuse the altered expectation.
++    sources.candidates[1].as_mut().unwrap().digest = "0".repeat(64);
++    let mut rejected = false;
++    for _ in 0..2000 {
++        let mut c = store.lock().unwrap();
++        let tx = c
++            .transaction_with_behavior(TransactionBehavior::Deferred)
++            .unwrap();
++        if advance_cohort_in(&tx, &KEY, &mut sources, &mut |_| Ok(())).is_err() {
++            rejected = true;
++            break;
++        }
++    }
++    assert!(rejected);
++    assert!(sources.progress().interrupted);
++    assert!(store.namespace_current.lock().unwrap().entries.is_empty());
++}
++#[test]
++fn each_physical_surface_still_rejects_damage_after_original_passes() {
++    let mutations = [
++        "UPDATE commands SET request_hash='corrupt-original' WHERE command_id='cohort-providers'",
++        "UPDATE data_inventory_commits SET base_request_hash=printf('%064d',0) WHERE command_id='cohort-providers'",
++        "UPDATE data_inventory_records SET content_hash=printf('%064d',0) WHERE record_kind='command' AND record_id='cohort-providers'",
++        "UPDATE projections SET value_json='{}' WHERE projection_key='providers.connections.v1'",
++        "UPDATE events SET payload_json='{}' WHERE sequence=(SELECT MIN(sequence) FROM events)",
++        "UPDATE outbox SET event_sequence=999999 WHERE rowid=(SELECT MIN(rowid) FROM outbox)",
++        "UPDATE event_search SET body='{}' WHERE rowid=(SELECT MIN(rowid) FROM event_search)",
++        "UPDATE data_inventory_references SET resource_id='cohort-wrong-resource' WHERE rowid=(SELECT MIN(rowid) FROM data_inventory_references)",
++    ];
++    for mutation in mutations {
++        let (_dir, store) = fixture();
++        let mut sources = frozen_sources(&store, &pair_selections());
++        let expected_originals = sources.cut().terminal_sequence() * 2;
++        for _ in 0..2000 {
++            if sources.progress().original_records == expected_originals {
++                break;
++            }
++            let mut c = store.lock().unwrap();
++            let tx = c
++                .transaction_with_behavior(TransactionBehavior::Deferred)
++                .unwrap();
++            advance_cohort_in(&tx, &KEY, &mut sources, &mut |_| Ok(())).unwrap();
++            tx.commit().unwrap();
++        }
++        assert_eq!(sources.progress().original_records, expected_originals);
++        assert_eq!(sources.progress().physical_rows, 0);
++        {
++            // Deliberate disposable lower-proof corruption. A real Store owner
++            // would already reject the changed stamp before another page.
++            let c = store.lock().unwrap();
++            c.pragma_update(None, "foreign_keys", false).unwrap();
++            assert_eq!(c.execute(mutation, []).unwrap(), 1, "{mutation}");
++            c.pragma_update(None, "foreign_keys", true).unwrap();
++        }
++        let mut rejected = false;
++        for _ in 0..2000 {
++            let mut c = store.lock().unwrap();
++            let tx = c
++                .transaction_with_behavior(TransactionBehavior::Deferred)
++                .unwrap();
++            if advance_cohort_in(&tx, &KEY, &mut sources, &mut |_| Ok(())).is_err() {
++                rejected = true;
++                break;
++            }
++            assert!(!sources.progress().complete, "damage passed: {mutation}");
++        }
++        assert!(rejected, "damage passed: {mutation}");
++        assert!(sources.progress().interrupted);
++        assert!(store.namespace_current.lock().unwrap().entries.is_empty());
++    }
++}
++#[test]
++fn original_local_budget_expiry_and_external_write_are_refusals() {
++    let (dir, store) = fixture();
++    let mut sources = frozen_sources(&store, &pair_selections());
++    let mut budget = Budget::new();
++    budget.at = Instant::now() - Duration::from_secs(6);
++    {
++        let mut c = store.lock().unwrap();
++        let tx = c
++            .transaction_with_behavior(TransactionBehavior::Deferred)
++            .unwrap();
++        assert!(advance_cohort_in(&tx, &KEY, &mut sources, &mut |n| budget.charge(n)).is_err());
++    }
++    assert!(sources.progress().interrupted);
++    let gate = store.dispatch_guard().unwrap();
++    let mut owner = store
++        .prepare_native_provider_admission_current_with_dispatch(&gate)
++        .unwrap()
++        .unwrap();
++    drop(gate);
++    let external = Store::open(dir.path().join("cohort.db"), &KEY).unwrap();
++    external
++        .commit_with_inventory(
++            "cohort-external",
++            0,
++            "cohort-external-original",
++            &json!({"revision":1}),
++            &[],
++            &[],
++            &[],
++            &inventory(0),
++        )
++        .unwrap();
++    let gate = store.dispatch_guard().unwrap();
++    assert!(store
++        .advance_native_provider_admission_current_with_dispatch(&gate, &mut owner)
++        .is_err());
++    assert!(owner.progress().interrupted);
++    assert!(store.namespace_current.lock().unwrap().entries.is_empty());
++}
++#[test]
++fn same_stamp_without_completed_cut_does_not_adopt_existing_entries() {
++    let (_dir, store) = fixture();
++    let mut sources = frozen_sources(&store, &pair_selections());
++    finish_sources(&store, &mut sources);
++    let c = store.lock().unwrap();
++    let before = stamp(&c).unwrap();
++    {
++        let mut cache = store.namespace_current.lock().unwrap();
++        cache.stamp = Some(before);
++        cache.cut = None;
++        cache.entries.insert(
++            "unqualified-capacity-fixture".into(),
++            sources.candidates[0].clone().unwrap(),
++        );
++    }
++    assert!(store
++        .publish_completed_cohort_current(&c, before, &sources, &mut |_| Ok(()))
++        .is_err());
++    let cache = store.namespace_current.lock().unwrap();
++    assert_eq!(cache.entries.len(), 1);
++    assert!(cache.cut.is_none());
++    assert!(!cache.entries.contains_key("providers.connections.v1"));
++}
++#[test]
++fn escaped_physical_tuple_has_precharged_fanout_and_rejects_before_hash_publication() {
++    let (_dir, store) = fixture();
++    let primary = "cohort-\"escaped\\é";
++    let original = "cohort-\"command\\雪";
++    store
++        .commit_with_inventory(
++            primary,
++            0,
++            original,
++            &json!({"revision":1}),
++            &[],
++            &[],
++            &[],
++            &inventory(0),
++        )
++        .unwrap();
++    let expected = (64 + primary.len() + original.len()) * 6 + 256;
++    let actual = serde_json::to_vec(&("0".repeat(64), 7usize, 123i64, (primary, original)))
++        .unwrap()
++        .len();
++    assert!(expected > actual);
++    let mut sources = frozen_sources(&store, &pair_selections());
++    let mut denied = false;
++    for _ in 0..2000 {
++        let mut c = store.lock().unwrap();
++        let tx = c
++            .transaction_with_behavior(TransactionBehavior::Deferred)
++            .unwrap();
++        let result = advance_cohort_in(&tx, &KEY, &mut sources, &mut |n| {
++            if n == expected {
++                denied = true;
++                Err(Error::InvalidInput)
++            } else {
++                Ok(())
++            }
++        });
++        if result.is_err() {
++            assert!(denied);
++            break;
++        }
++    }
++    assert!(denied);
++    assert!(sources.progress().interrupted);
++    assert!(!sources.progress().complete);
++    assert!(store.namespace_current.lock().unwrap().entries.is_empty());
++}
++#[test]
++fn missing_previously_cached_head_refuses_instead_of_plain_unavailable() {
++    let (_dir, store) = fixture();
++    let _owner = finish_pair(&store);
++    {
++        let c = store.lock().unwrap();
++        c.pragma_update(None, "foreign_keys", false).unwrap();
++        assert_eq!(
++            c.execute(
++                "DELETE FROM projections WHERE projection_key='providers.connections.v1'",
++                []
++            )
++            .unwrap(),
++            1
++        );
++        c.pragma_update(None, "foreign_keys", true).unwrap();
++    }
++    let gate = store.dispatch_guard().unwrap();
++    assert!(matches!(
++        store.prepare_native_provider_admission_current_with_dispatch(&gate),
++        Err(Error::IntegrityFailed)
++    ));
++    assert!(store.namespace_current.lock().unwrap().entries.is_empty());
++}
+--- a/crates/storage/src/namespace_current.rs
++++ b/crates/storage/src/namespace_current.rs
+@@ -12,7 +12,13 @@
+ };
+ #[path = "namespace_desktop_selection.rs"]
+ mod desktop_selection;
+-pub use desktop_selection::{NativeDesktopSelectionInspection, NativeDesktopSelectionRead};
++pub use desktop_selection::{
++    NativeDesktopSelectionInspection, NativeDesktopSelectionRead, NativeDesktopSelectionTarget,
++};
++#[path = "namespace_cohort.rs"]
++mod cohort;
++use cohort::{advance_cohort_in, capture_cohort_in, read_cohort_in, CohortSources};
++pub use cohort::{NativeProviderAdmissionCurrent, NativeProviderAdmissionRead};
+ const MAX_CACHED: usize = 64;
+ #[derive(Default)]
+ pub(crate) struct Cache {
+--- a/crates/storage/src/namespace_desktop_selection.rs
++++ b/crates/storage/src/namespace_desktop_selection.rs
+@@ -1,5 +1,5 @@
+-//! Actual two-source selection inspection. Missing active/catalogue heads become
+-//! observable only after both protected scans close on the same unchanged cut.
++//! Actual retained selection cohorts. Original routing remains per selected key;
++//! each closed phase shares only its physical-survivor traversal.
+ use super::*;
+ 
+ pub struct NativeDesktopSelectionRead {
+@@ -8,27 +8,31 @@
+     pub archives: BTreeMap<Uuid, Option<Projection>>,
+     pub destination: Option<Uuid>,
+ }
+-struct Source {
+-    selection: NativeNamespaceSelection,
+-    binding: Option<namespace::Binding>,
+-    scan: namespace::Scan,
++/// A closed metadata selection, never a lifecycle token or publication grant.
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub enum NativeDesktopSelectionTarget {
++    Destination { project: Uuid },
++    Remove { project: Uuid },
+ }
+ /// Native custody only: never serializable, cloneable, or a persisted grant.
+ pub struct NativeDesktopSelectionInspection {
+     instance: Uuid,
+     stamp: (u64, u64),
+-    sources: Vec<Source>,
++    heads: CohortSources,
++    targets: Option<CohortSources>,
+     destination: Option<Uuid>,
+-    next: usize,
+     interrupted: bool,
+ }
+ impl NativeDesktopSelectionInspection {
+     pub fn progress(&self) -> NativeNamespaceCurrentProgress {
++        let heads = self.heads.progress();
++        let targets = self.targets.as_ref().map(CohortSources::progress);
+         NativeNamespaceCurrentProgress {
+-            complete: self.next == self.sources.len() && !self.interrupted,
++            complete: targets.as_ref().unwrap_or(&heads).complete && !self.interrupted,
+             interrupted: self.interrupted,
+-            original_records: self.sources.iter().map(|s| s.scan.originals()).sum(),
+-            physical_rows: self.sources.iter().map(|s| s.scan.rows()).sum(),
++            original_records: heads.original_records
++                + targets.as_ref().map_or(0, |p| p.original_records),
++            physical_rows: heads.physical_rows + targets.as_ref().map_or(0, |p| p.physical_rows),
+         }
+     }
+ }
+@@ -42,27 +46,15 @@
+         let before = stamp(&c)?;
+         let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
+         let mut budget = Budget::new();
+-        let mut prepare = |selection: NativeNamespaceSelection| -> Result<Source> {
+-            let selected = selection.selected()?;
+-            let bootstrap = selection.bootstrap()?;
+-            let binding = candidate(&tx, &self.key, &selection, &mut |n| budget.charge(n))?
+-                .map(|(_, binding)| binding);
+-            let scan = namespace::Scan::capture(&tx, &self.key, &selected, &bootstrap, &mut |n| {
+-                budget.charge(n)
+-            })?;
+-            Ok(Source {
+-                selection,
+-                binding,
+-                scan,
+-            })
+-        };
+-        let sources = vec![
+-            prepare(NativeNamespaceSelection::DesktopActiveProject)?,
+-            prepare(NativeNamespaceSelection::DesktopProjectCatalog)?,
+-        ];
+-        if sources[0].scan.cut() != sources[1].scan.cut() {
+-            return Err(Error::IntegrityFailed);
+-        }
++        let heads = capture_cohort_in(
++            &tx,
++            &self.key,
++            &[
++                NativeNamespaceSelection::DesktopActiveProject,
++                NativeNamespaceSelection::DesktopProjectCatalog,
++            ],
++            &mut |n| budget.charge(n),
++        )?;
+         budget.charge(0)?;
+         tx.commit()?;
+         if stamp(&c)? != before {
+@@ -72,22 +64,38 @@
+         Ok(NativeDesktopSelectionInspection {
+             instance: self.archive_instance,
+             stamp: before,
+-            sources,
++            heads,
++            targets: None,
+             destination: None,
+-            next: 0,
+             interrupted: false,
+         })
+     }
+-    /// Explicit second phase after the caller freezes its destination. Captures
+-    /// at most two exact archive sources; their pages are advanced separately.
++    /// Compatibility entry for a destination selection. Removal uses the typed
++    /// entry below so its additional lifecycle subject cannot be omitted.
+     pub fn prepare_native_desktop_selection_archives_with_dispatch(
+         &self,
+         gate: &DispatchGuard<'_>,
+         owner: &mut NativeDesktopSelectionInspection,
+         destination: Uuid,
+     ) -> Result<()> {
+-        self.validate_dispatch_guard(gate)?;
+-        if destination.is_nil() || owner.destination.is_some() || owner.sources.len() != 2 {
++        self.prepare_native_desktop_selection_targets_with_dispatch(
++            gate,
++            owner,
++            NativeDesktopSelectionTarget::Destination {
++                project: destination,
++            },
++        )
++    }
++    /// The second phase freezes at most four exact archive/lifecycle members.
++    /// No independently prepared owner or caller-supplied namespace list enters.
++    pub fn prepare_native_desktop_selection_targets_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++        owner: &mut NativeDesktopSelectionInspection,
++        target: NativeDesktopSelectionTarget,
++    ) -> Result<()> {
++        self.validate_dispatch_guard(gate)?;
++        if owner.destination.is_some() || owner.targets.is_some() {
+             return Err(Error::InvalidInput);
+         }
+         let mut c = self.lock()?;
+@@ -96,57 +104,88 @@
+         let read =
+             self.require_native_desktop_selection_in(&tx, owner, &mut |n| budget.charge(n))?;
+         owner.interrupted = true;
+-        let mut projects = std::collections::BTreeSet::from([destination]);
+-        if let Some(active) = &read.active {
+-            let id = active
+-                .value
+-                .pointer("/snapshot/project/id")
+-                .and_then(Value::as_str)
+-                .ok_or(Error::IntegrityFailed)?;
+-            projects.insert(Uuid::parse_str(id).map_err(|_| Error::IntegrityFailed)?);
+-        }
+-        let mut sources = Vec::new();
+-        for project in projects {
+-            let selection = NativeNamespaceSelection::DesktopProjectArchive { project };
+-            let binding = candidate(&tx, &self.key, &selection, &mut |n| budget.charge(n))?
+-                .map(|(_, binding)| binding);
+-            let scan = namespace::Scan::capture(
+-                &tx,
+-                &self.key,
+-                &selection.selected()?,
+-                &selection.bootstrap()?,
+-                &mut |n| budget.charge(n),
+-            )?;
+-            if scan.cut() != owner.sources[0].scan.cut() {
+-                return Err(Error::IntegrityFailed);
+-            }
+-            sources.push(Source {
+-                selection,
+-                binding,
+-                scan,
+-            });
+-        }
+-        budget.charge(0)?;
+-        tx.commit()?;
+-        if stamp(&c)? != owner.stamp {
+-            return Err(Error::IntegrityFailed);
+-        }
+-        self.validate_dispatch_guard(gate)?;
+-        owner.sources.extend(sources);
++        // Bound the target-ID strings and closed sets before allocating them.
++        budget.charge(4096)?;
++        let active = read
++            .active
++            .as_ref()
++            .map(|active| {
++                let id = active
++                    .value
++                    .pointer("/snapshot/project/id")
++                    .and_then(Value::as_str)
++                    .ok_or(Error::IntegrityFailed)?;
++                let parsed = Uuid::parse_str(id).map_err(|_| Error::IntegrityFailed)?;
++                if parsed.is_nil() || parsed.to_string() != id {
++                    return Err(Error::IntegrityFailed);
++                }
++                Ok(parsed)
++            })
++            .transpose()?;
++        let (destination, removed) = match target {
++            NativeDesktopSelectionTarget::Destination { project } => {
++                if project.is_nil() {
++                    return Err(Error::InvalidInput);
++                }
++                (project, None)
++            }
++            NativeDesktopSelectionTarget::Remove { project } => {
++                let active = active.ok_or(Error::InvalidInput)?;
++                if project.is_nil() || project == active {
++                    return Err(Error::InvalidInput);
++                }
++                // The authenticated catalogue's removedProjects map is not
++                // current membership. A previously removed subject is refused.
++                let project_id = project.to_string();
++                let selected = read
++                    .catalog
++                    .as_ref()
++                    .and_then(|catalog| catalog.value.get("projects"))
++                    .and_then(Value::as_object)
++                    .and_then(|projects| projects.get(&project_id))
++                    .ok_or(Error::InvalidInput)?;
++                if selected.get("id").and_then(Value::as_str) != Some(project_id.as_str()) {
++                    return Err(Error::IntegrityFailed);
++                }
++                (active, Some(project))
++            }
++        };
++        let mut archives = std::collections::BTreeSet::from([destination]);
++        archives.extend(active);
++        let mut lifecycles = archives.clone();
++        lifecycles.extend(removed);
++        let selections: Vec<_> = archives
++            .into_iter()
++            .map(|project| NativeNamespaceSelection::DesktopProjectArchive { project })
++            .chain(
++                lifecycles
++                    .into_iter()
++                    .map(|project| NativeNamespaceSelection::ProjectLifecycle { project }),
++            )
++            .collect();
++        let targets = capture_cohort_in(&tx, &self.key, &selections, &mut |n| budget.charge(n))?;
++        if targets.cut() != owner.heads.cut() {
++            return Err(Error::IntegrityFailed);
++        }
++        budget.charge(0)?;
++        tx.commit()?;
++        if stamp(&c)? != owner.stamp {
++            return Err(Error::IntegrityFailed);
++        }
++        self.validate_dispatch_guard(gate)?;
++        owner.targets = Some(targets);
+         owner.destination = Some(destination);
+         owner.interrupted = false;
+         Ok(())
+     }
+-    /// Advances exactly one source page, never an implicit full scan.
++    /// One original member page or one shared physical row; never a full scan.
+     pub fn advance_native_desktop_selection_inspection_with_dispatch(
+         &self,
+         gate: &DispatchGuard<'_>,
+         owner: &mut NativeDesktopSelectionInspection,
+     ) -> Result<NativeNamespaceCurrentProgress> {
+         self.validate_dispatch_guard(gate)?;
+-        if owner.instance != self.archive_instance
+-            || owner.interrupted
+-            || owner.next >= owner.sources.len()
++        if owner.instance != self.archive_instance || owner.interrupted || owner.progress().complete
+         {
+             return Err(Error::InvalidInput);
+         }
+@@ -157,35 +196,31 @@
+         }
+         let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
+         let mut budget = Budget::new();
+-        let source = &mut owner.sources[owner.next];
+-        source
+-            .scan
+-            .advance(&tx, &self.key, &mut |n| budget.charge(n))?;
+-        if source.scan.complete()? {
+-            let actual = candidate(&tx, &self.key, &source.selection, &mut |n| budget.charge(n))?
+-                .map(|(_, binding)| binding);
+-            if actual != source.binding
+-                || source.scan.latest() != actual.as_ref()
+-                || (actual.is_none() && source.scan.namespace_writes() != 0)
+-            {
+-                return Err(Error::IntegrityFailed);
+-            }
+-            owner.next += 1;
+-        }
+-        budget.charge(0)?;
+-        tx.commit()?;
+-        if stamp(&c)? != owner.stamp {
+-            return Err(Error::IntegrityFailed);
+-        }
+-        self.validate_dispatch_guard(gate)?;
++        let publishes_lifecycles = owner.targets.is_some();
++        let sources = owner.targets.as_mut().unwrap_or(&mut owner.heads);
++        advance_cohort_in(&tx, &self.key, sources, &mut |n| budget.charge(n))?;
++        budget.charge(0)?;
++        tx.commit()?;
++        if stamp(&c)? != owner.stamp {
++            return Err(Error::IntegrityFailed);
++        }
++        self.validate_dispatch_guard(gate)?;
++        if publishes_lifecycles && sources.progress().complete {
++            // Last fallible boundary. Only genuine completed lifecycle members
++            // are cacheable here. Upper Stop/Core refusal never grants a writer,
++            // although this valid read-only currentness may remain available.
++            self.publish_completed_cohort_current(&c, owner.stamp, sources, &mut |n| {
++                budget.charge(n)
++            })?;
++        }
+         owner.interrupted = false;
+         Ok(owner.progress())
+     }
+-    /// Same transaction point read of the exact completed original sources.
++    /// Same-transaction point reads of the exact completed original phases.
+     /// Conservative: any intervening Store write requires a new inspection.
+     pub(crate) fn require_native_desktop_selection_in(
+         &self,
+-        c: &Connection,
++        c: &rusqlite::Transaction<'_>,
+         owner: &NativeDesktopSelectionInspection,
+         charge: &mut impl FnMut(usize) -> Result<()>,
+     ) -> Result<NativeDesktopSelectionRead> {
+@@ -195,25 +230,29 @@
+         if stamp(c)? != owner.stamp {
+             return Err(Error::IntegrityFailed);
+         }
+-        let mut read = |source: &Source| -> Result<Option<Projection>> {
+-            let actual = candidate(c, &self.key, &source.selection, charge)?;
+-            if actual.as_ref().map(|(_, binding)| binding) != source.binding.as_ref()
+-                || source.scan.latest() != source.binding.as_ref()
+-                || (actual.is_none() && source.scan.namespace_writes() != 0)
+-            {
++        let mut heads = read_cohort_in(c, &self.key, &owner.heads, charge)?.into_iter();
++        let active = heads.next().ok_or(Error::IntegrityFailed)?;
++        let catalog = heads.next().ok_or(Error::IntegrityFailed)?;
++        if heads.next().is_some() {
++            return Err(Error::IntegrityFailed);
++        }
++        let mut archives = BTreeMap::new();
++        if let Some(targets) = &owner.targets {
++            let reads = read_cohort_in(c, &self.key, targets, charge)?;
++            if reads.len() != targets.selections().len() {
+                 return Err(Error::IntegrityFailed);
+             }
+-            Ok(actual.map(|(projection, _)| projection))
+-        };
+-        let active = read(&owner.sources[0])?;
+-        let catalog = read(&owner.sources[1])?;
+-        let mut archives = BTreeMap::new();
+-        for source in &owner.sources[2..] {
+-            let NativeNamespaceSelection::DesktopProjectArchive { project } = source.selection
+-            else {
+-                return Err(Error::IntegrityFailed);
+-            };
+-            archives.insert(project, read(source)?);
++            for (selection, read) in targets.selections().iter().zip(reads) {
++                match selection {
++                    NativeNamespaceSelection::DesktopProjectArchive { project } => {
++                        if archives.insert(*project, read).is_some() {
++                            return Err(Error::IntegrityFailed);
++                        }
++                    }
++                    NativeNamespaceSelection::ProjectLifecycle { .. } => {}
++                    _ => return Err(Error::IntegrityFailed),
++                }
++            }
+         }
+         if stamp(c)? != owner.stamp {
+             return Err(Error::IntegrityFailed);

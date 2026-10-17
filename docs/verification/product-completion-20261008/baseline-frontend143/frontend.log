@@ -1,0 +1,26 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "test",
+    "src/ProjectHistory.test.tsx",
+    "src/OfflineBackup.test.tsx",
+    "src/IntegrationCandidates.test.tsx",
+    "src/ContextPreview.test.tsx"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+$ vitest run src/ProjectHistory.test.tsx src/OfflineBackup.test.tsx src/IntegrationCandidates.test.tsx src/ContextPreview.test.tsx
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+
+ Test Files  4 passed (4)
+      Tests  64 passed (64)
+   Start at  18:57:16
+   Duration  67.92s (transform 3.72s, setup 26.50s, import 5.54s, tests 8.14s, environment 92.22s)
+

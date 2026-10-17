@@ -19,6 +19,12 @@ pub enum NativeNamespaceSelection {
     },
     /// Current simulation metadata only; no initializer or execution grant.
     DesktopActiveProject,
+    /// Read-only catalogue source; no initializer or selection grant.
+    DesktopProjectCatalog,
+    /// Exact retained project archive; inspection only.
+    DesktopProjectArchive {
+        project: Uuid,
+    },
     /// Fixed project index and all original request publications; no empty bootstrap.
     ArtifactCheckRequests {
         project: Uuid,
@@ -75,6 +81,8 @@ impl NativeNamespaceSelection {
             Self::Admission => "admission",
             Self::ProjectLifecycle { .. } => "project-lifecycle-current",
             Self::DesktopActiveProject => "desktop-active-project-current",
+            Self::DesktopProjectCatalog => "desktop-project-catalog-current",
+            Self::DesktopProjectArchive { .. } => "desktop-project-archive-current",
             Self::ArtifactCheckRequests { .. } => "artifact-check-requests",
             Self::ProviderConnections => "provider-connections",
             Self::NativeQualification { .. } => "native-qualification-current",
@@ -100,6 +108,13 @@ impl NativeNamespaceSelection {
                 Ok(format!("project.lifecycle.v1.{project}"))
             }
             Self::DesktopActiveProject => Ok("desktop.active-project.v1".into()),
+            Self::DesktopProjectCatalog => Ok("desktop.project-catalog.v1".into()),
+            Self::DesktopProjectArchive { project } => {
+                if project.is_nil() {
+                    return Err(Error::InvalidInput);
+                }
+                Ok(format!("desktop.project-state.v1:{project}"))
+            }
             Self::ArtifactCheckRequests { project } => {
                 if project.is_nil() {
                     return Err(Error::InvalidInput);
@@ -205,6 +220,8 @@ impl NativeNamespaceSelection {
             }
             Self::ProjectLifecycle { .. }
             | Self::DesktopActiveProject
+            | Self::DesktopProjectCatalog
+            | Self::DesktopProjectArchive { .. }
             | Self::ArtifactCheckRequests { .. }
             | Self::CanonicalChatEvidence { .. }
             | Self::LearningEvaluation { .. }
@@ -223,8 +240,10 @@ impl NativeNamespaceSelection {
             Self::Admission
             | Self::ProviderConnections
             | Self::DesktopActiveProject
+            | Self::DesktopProjectCatalog
             | Self::LearningReviewScheduler => app(),
             Self::ProjectLifecycle { project }
+            | Self::DesktopProjectArchive { project }
             | Self::ArtifactCheckRequests { project }
             | Self::ExternalReadGrant { project, .. }
             | Self::GitHubPublicationGrant { project, .. }
@@ -273,6 +292,13 @@ impl Budget {
     fn charge(&mut self, n: usize) -> Result<()> {
         self.bytes = self.bytes.checked_add(n).ok_or(Error::InvalidInput)?;
         if self.bytes > 32 * 1024 * 1024 || self.at.elapsed() > Duration::from_secs(5) {
+            #[cfg(any(test, feature = "fault-injection"))]
+            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!(
+                "project selection namespace budget refused: bytes={} byte_limit_exceeded={} elapsed_micros={}\n",
+                self.bytes,
+                self.bytes > 32 * 1024 * 1024,
+                self.at.elapsed().as_micros()
+            ));
             return Err(Error::InvalidInput);
         }
         evidence_read_budget::charge(n).map_err(Into::into)
@@ -368,6 +394,8 @@ impl Store {
             selection,
             NativeNamespaceSelection::ProjectLifecycle { .. }
                 | NativeNamespaceSelection::DesktopActiveProject
+                | NativeNamespaceSelection::DesktopProjectCatalog
+                | NativeNamespaceSelection::DesktopProjectArchive { .. }
                 | NativeNamespaceSelection::CanonicalChatEvidence { .. }
                 | NativeNamespaceSelection::LearningEvaluation { .. }
                 | NativeNamespaceSelection::LearningProposal { .. }
@@ -676,6 +704,8 @@ fn valid_rights(selection: &NativeNamespaceSelection, value: Option<&Value>) -> 
         NativeNamespaceSelection::Admission
         | NativeNamespaceSelection::ProjectLifecycle { .. }
         | NativeNamespaceSelection::DesktopActiveProject
+        | NativeNamespaceSelection::DesktopProjectCatalog
+        | NativeNamespaceSelection::DesktopProjectArchive { .. }
         | NativeNamespaceSelection::ArtifactCheckRequests { .. }
         | NativeNamespaceSelection::ProviderConnections
         | NativeNamespaceSelection::LearningMemoryControl { .. }
@@ -731,6 +761,8 @@ impl Store {
             selection,
             NativeNamespaceSelection::ProjectLifecycle { .. }
                 | NativeNamespaceSelection::DesktopActiveProject
+                | NativeNamespaceSelection::DesktopProjectCatalog
+                | NativeNamespaceSelection::DesktopProjectArchive { .. }
                 | NativeNamespaceSelection::LearningMemoryControl { .. }
                 | NativeNamespaceSelection::ArtifactCheckRequests { .. }
                 | NativeNamespaceSelection::CanonicalChatEvidence { .. }

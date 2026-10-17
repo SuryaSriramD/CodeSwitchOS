@@ -1,0 +1,114 @@
+{
+  "format": 1,
+  "sourceOnly": true,
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "5dd31c5223accebb3c1b6e6adb3346607d811d0b26b8fbc81e29f32f785688f4"
+    },
+    {
+      "path": "Progress.md",
+      "sha256": "61060ae67a277864ba979de6068bae34b4fae88feb55e4c7bfd89b22d56ff731"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts.rs",
+      "sha256": "915c5fbca791f0561ae7f4300f6fbb4198756cc30351624921de0eeb700a2e84"
+    },
+    {
+      "path": "crates/storage/src/inventory.rs",
+      "sha256": "5abab2feac24377dc310eb71fc99faa9b0ddba5295d45a0a3c3a75366e6dc3c1"
+    },
+    {
+      "path": "crates/storage/src/latest_command.rs",
+      "sha256": "f80605bbdc9ebe5faf347a30c26141ce76ae9d7de2a5eebedfd58efb4b08cddd"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_archive_controls.rs",
+      "sha256": "165836efae4cef6802031ad75e80940c225991330fbe71d37dfcbbeb740b0d17"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_archive_exclusion.rs",
+      "sha256": "54ad36c2db9acf3c04b1821042d967630b6f9df41a69782b09d5b7640998d569"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_baseline.rs",
+      "sha256": "133e97206c1671742b176752a779fb73ab61db61a0bf4073e8a52361a7813a21"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_census_range.rs",
+      "sha256": "3f9a3fe64df08f28ae157b6b1bd42543d2278c7c960fee01804c374eadaf9355"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_footprint.rs",
+      "sha256": "4b27bc3e1b90e9e4fc7d6c72286add7048718e26a68ebc04b88b6fb6cc6c5359"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_observation.rs",
+      "sha256": "d82686eaedce4149823c77bc96a373cccd810b7f5602faea7b0b983a85059a39"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_original_companion.rs",
+      "sha256": "173fa09ef76a0688d3c2ee63aa0764379e08c6da8bb4ac5a6a9a7d639b9fe2c8"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_namespace_census.rs",
+      "sha256": "fec1e696788609dd4988380c82d980cd301fa35c8cff82c9a8c6d606e76cd0a4"
+    },
+    {
+      "path": "crates/storage/src/namespace_current.rs",
+      "sha256": "d09f593c19bb8c2128aab437f527b2b91625165aef08d492b06de09232b12044"
+    },
+    {
+      "path": "crates/storage/src/namespace_initialization.rs",
+      "sha256": "e598c118a0ff3ed6cb8c5be6faaa6e209dde2a29fef41900996925898ac4910b"
+    },
+    {
+      "path": "crates/storage/src/namespace_project_lifecycle.rs",
+      "sha256": "a5c43227611f965f431169145f445faa217cbb2b289169f45da47bdc21a8e8b6"
+    },
+    {
+      "path": "crates/storage/src/namespace_desktop_selection.rs",
+      "sha256": "170c9f559cec6a6207a2b5936f7ad8cfd300df992b7524749416d5814addada3"
+    },
+    {
+      "path": "crates/storage/src/namespace_provider_connections_fresh.rs",
+      "sha256": "edb28c7d391ce854265b1cc451bce38d7998edbd3a646cd0361297008c453e5e"
+    },
+    {
+      "path": "crates/storage/src/ordinary_archive_fresh_bootstrap.rs",
+      "sha256": "f12c2722905f20ee240ae7c00dd123f9c82af83e70de75a07eb10db54aab01ab"
+    },
+    {
+      "path": "crates/storage/src/ordinary_archive_domain_accounting.rs",
+      "sha256": "25b172c82bc84849cb2bfca5d1497f6997b971e0fff582aab4a5b3e556f10f26"
+    },
+    {
+      "path": "crates/storage/src/ordinary_archive_blocker_controls.rs",
+      "sha256": "27126cacc357808f777bdeaa56cff41f6edcc4a35694313a13584356f12a1c1b"
+    },
+    {
+      "path": "crates/storage/src/commit_engine.rs",
+      "sha256": "e4a133d6bed2b4f9ef839f1526971172a5bede6df69525f6384934fed8cf316d"
+    },
+    {
+      "path": "crates/storage/src/creation.rs",
+      "sha256": "41f2f3f7f92fbcdd577f4fed4181f0b284390bb82e41c167f946492c04f90341"
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "sha256": "65d8f8f9e580ad00325e40d0b6ea600bc0bf4a00ca32108da1bf2bc3ced023d7"
+    },
+    {
+      "path": "crates/storage/src/release_cohort.rs",
+      "sha256": "321ee280d2cffdf6cbe1089a4138ab04597a5102f812512d5a04228155403760"
+    },
+    {
+      "path": "crates/storage/src/evidence_read_budget.rs",
+      "sha256": "d7d7e9afde2a8e556540f164bddd41e9d4b8c2ab7d295f87ed525040cd69c7dd"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_tests.rs",
+      "sha256": "a32bc6b66aa2a3d021eda53aef99b42dc4ee15a36f34561e041b8eee581fdf27"
+    }
+  ]
+}

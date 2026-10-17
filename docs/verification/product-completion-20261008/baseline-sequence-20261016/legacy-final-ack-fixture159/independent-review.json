@@ -1,0 +1,46 @@
+{
+  "kind": "Independent source review of exact first legacy ACK settlement fixture correction",
+  "createdAtUtc": "2026-10-16T07:01:23.876936+00:00",
+  "reviewer": "/root/review_recovery",
+  "patch": {
+    "path": "changes.patch",
+    "sha256": "c42c5f7bd0f21f81360e6aea7b6a168410b2f0296a7abd8f1a9ba938b9ee823e"
+  },
+  "manifest": {
+    "path": "manifest.json",
+    "sha256": "d54f522a38bfce235919bddc513fe98abe6436c2d05f59c173da9c820e53c9dc"
+  },
+  "staticSupplement": {
+    "path": "static-verification.json",
+    "sha256": "5fb8e86ac8aefcbde2d4eb3a52dd4fb859c42856b360f7a6874f4b892aa7c45e"
+  },
+  "verdict": "Clear. One existing fixture now checks the actual first-ACK settlement transition explicitly while retaining the complete unchanged already-settled duplicate oracle. No production changes.",
+  "verified": {
+    "rootMatchesBase": true,
+    "baseAndSourceAndPatchHashesMatch": true,
+    "allThreeProductionReferenceHashesMatch": true,
+    "outsideOneTestByteIdentical": true,
+    "entireSecondAckAndChangedRequestSuffixByteIdentical": true,
+    "orderedDurationExpressionsIdentical": true,
+    "ignoreAttributesIdentical": true,
+    "strictApplyCheck": {
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  },
+  "sourceReasoning": [
+    "WorkspaceObservationService::commit518\u2013526 authenticates the saved receipt, invokes the original permit finish_observation and returns it before new workspace preflight. This exact path still runs with the original missing capture/index and cancelled options.",
+    "workspace_lifecycle.rs754\u2013787 accepts already-settled exact claim/evidence with no write; otherwise persist_phase838\u2013919 advances only this operation, removes its active aggregate entry, and emits the original protected settlement.",
+    "The test identifies exactly three mutable projections: original operation UUID key, literal lifecycle aggregate, and literal continuity head. The observed-change set must equal that exact set; observation projection keys are separately proven disjoint.",
+    "For each of those three InventoryRecordSummary values, kind/id identity, Application disposition and exact ownership stay unchanged, and only content hash differs. Every other preexisting record now compares fully, including formerly skipped unmapped rows.",
+    "Exact operation expected value permits only revision+1, Settled and the original tree digest. Exact aggregate expected value permits only revision+1 and removal of the original operation. Actual SQL projection revisions/values also match those expectations.",
+    "Original continuity revision+1 and exact settlement command/primary checks, full resources/references, inventory-commit delta, stale/orphan counts, original unmapped receipt, claim and no-writer semantics remain.",
+    "The complete second-ACK inventory equality and subsequent changed-request refusal/equality are byte-identical. This uses the original test inventory oracle, not a new raw-database no-write assertion."
+  ],
+  "limitations": [
+    "Source/static review only; no Cargo, compilation or runtime case run by reviewer",
+    "The runtime failure and first-ACK delta remain validated separately by the lead after integration",
+    "No new exclusion, timeout, runtime gate or production authorization"
+  ]
+}

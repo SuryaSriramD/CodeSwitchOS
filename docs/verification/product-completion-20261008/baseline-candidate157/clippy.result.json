@@ -1,0 +1,54 @@
+{
+  "name": "clippy",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "scope": "Strict Rust workspace lint checks",
+  "status": "passed",
+  "startedAt": "2026-10-15T19:26:59.849Z",
+  "finishedAt": "2026-10-15T19:27:27.989Z",
+  "recordedAt": "2026-10-15T19:27:27.989Z",
+  "durationMs": 28139,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "hostBefore": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      3.4951171875,
+      3.86279296875,
+      4.14794921875
+    ],
+    "freeMemoryBytes": 2040299520,
+    "totalMemoryBytes": 25769803776
+  },
+  "hostAfter": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      4.33544921875,
+      4.044921875,
+      4.20556640625
+    ],
+    "freeMemoryBytes": 2651275264,
+    "totalMemoryBytes": 25769803776
+  },
+  "evidence": [
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/clippy.log",
+      "sha256": "f4814961602bc8e7cd1917186262a414cf5974a4d70ec3226646e41aa185de09"
+    }
+  ]
+}

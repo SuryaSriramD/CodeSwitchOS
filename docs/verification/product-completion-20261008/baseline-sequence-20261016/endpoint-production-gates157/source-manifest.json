@@ -1,0 +1,171 @@
+{
+  "recordedAt": "2026-10-15T20:13:49.774760+00:00",
+  "kind": "referenced-source-files-only",
+  "entries": [
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat.rs",
+      "bytes": 117623,
+      "sha256": "a99ca2de6b9729694f9f9fa37133aca6f9f02d9faaa150e1b18bf2408e572b09"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_send.rs",
+      "bytes": 31030,
+      "sha256": "ed450bcea8024ae400d77bc59a448f8eaf5c2764571188e9af591f513edf09af"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_status.rs",
+      "bytes": 9841,
+      "sha256": "e0258e1e00f7dd948d0436cff890a364c862ce4ac4a7a5e2beced5248b63ef05"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_claude.rs",
+      "bytes": 104837,
+      "sha256": "c37d0ea03fd4b2fecd5c136ef6da7a07c1c0e99bf8b1d3d05e37a66d691ccb65"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_connection.rs",
+      "bytes": 9069,
+      "sha256": "6997c4fca0122d42aaf18430bb785543425f86c48399ff7a0dce443d55c2f443"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_preparation.rs",
+      "bytes": 15275,
+      "sha256": "cf9bd658ecc9716c58aa18090e0f08f2cac66820a67b0b1618b784a82b17ee55"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_provider.rs",
+      "bytes": 33555,
+      "sha256": "6e5441d1178b54525abb995c4af9c25907e0c8252ceed93a9bf806f98068a65f"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lib.rs",
+      "bytes": 72477,
+      "sha256": "15b84a46a3f008473c0e943403e693b57e440aa17e363fbcdff4b49c391523b9"
+    },
+    {
+      "path": "crates/orchestrator/src/conversation_admission.rs",
+      "bytes": 38284,
+      "sha256": "b328374b06fcdb249323342eb5b7c65702e6c2b1b1cecb550ea431b1800d20a3"
+    },
+    {
+      "path": "crates/orchestrator/src/conversation_runtime_profile.rs",
+      "bytes": 14494,
+      "sha256": "b92246fc839621a6e44dad60f3a9573d39585ff78f996b4c5db8e6c4e82a8411"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_egress/mod.rs",
+      "bytes": 25741,
+      "sha256": "9623a3fd06cffb980b2fdc419fbaa8062a1613850db9e77743abbab89517027a"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_egress/responses_gate.rs",
+      "bytes": 23957,
+      "sha256": "acf02c4c1235c0c0882dec4ed7637b611be10a1831d5b22d4c5ee9235817a8aa"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_send_startup.rs",
+      "bytes": 45509,
+      "sha256": "64ce6dac1c9b0efc1e91822e3f7fdc802a7cb2ac5ddf510e5b8cf8f0c7d783f1"
+    },
+    {
+      "path": "crates/orchestrator/src/runtime_policy.rs",
+      "bytes": 748,
+      "sha256": "dded4e4ecda739642f55a2b8287ad2f0745778ce9b270368cd2f001c294d4599"
+    },
+    {
+      "path": "crates/orchestrator/src/runtime_policy/storage.rs",
+      "bytes": 10902,
+      "sha256": "c4b7151e9f61effe926eebdc4ac64161b7e7479140029fd7186f3daa59041331"
+    },
+    {
+      "path": "crates/orchestrator/src/service.rs",
+      "bytes": 17568,
+      "sha256": "ee9f8a59625b36868aa4f69bf2e044190b1c93a0eff72ce3ca583bcb933b4c25"
+    },
+    {
+      "path": "crates/providers/build.rs",
+      "bytes": 2056,
+      "sha256": "3351aef3a0809b9b3013c567bafa3072e2e6337aaa06bcfc3743ac3a9d4e6ca8"
+    },
+    {
+      "path": "crates/providers/src/ordinary_coordinator_recipe.rs",
+      "bytes": 3296,
+      "sha256": "209b40abff2e5ace2a80ddb0f001bc3fa03617e366f83b338091025ec9a65afd"
+    },
+    {
+      "path": "crates/providers/src/ordinary_egress_recipe.rs",
+      "bytes": 2182,
+      "sha256": "536eeaa778870b77c4ddc67bbbb76c177940250d7977b61ee0822bf6f05b1b84"
+    },
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+      "bytes": 19723,
+      "sha256": "98fe78579724f0b8918c80ae5176e15f4891875c4fcc4d07d364ab5aa127db60"
+    },
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_probe.rs",
+      "bytes": 15862,
+      "sha256": "22c109db2857a6ce5f93e29bba3a40cd87246ebc630cfaa6bc7f0bb015263ccc"
+    },
+    {
+      "path": "crates/providers/src/ordinary_guarded_launch.rs",
+      "bytes": 18457,
+      "sha256": "09747580640257b0124f9022998e50e7fddb99d924873bd9d180d29a9b29a23c"
+    },
+    {
+      "path": "crates/providers/src/ordinary_qualification.rs",
+      "bytes": 12568,
+      "sha256": "d6d80a780010972796d4cf5b0042cf44c6e80e0472d80ccb489fa95eac56169e"
+    },
+    {
+      "path": "crates/providers/src/ordinary_runtime_owner.rs",
+      "bytes": 23076,
+      "sha256": "f5330bed1e2012d648633c5da59ddd4a886c1006fa2976b0ef9f7a929db318b7"
+    },
+    {
+      "path": "crates/providers/src/ordinary_startup.rs",
+      "bytes": 458,
+      "sha256": "1659db08fd3ba95e9215dcdaf55ad702974dd358eb26927f6f6bcb4130043789"
+    },
+    {
+      "path": "crates/runner/src/egress_canary_collector.rs",
+      "bytes": 4336,
+      "sha256": "a3a4d72e43f086829d25c408ec4641918fa84456320cf938dc5a934eb02bb9f1"
+    },
+    {
+      "path": "crates/runner/src/egress_canary_v2_collector.rs",
+      "bytes": 4989,
+      "sha256": "d4b7a7739e019acc7437dcbda5ecf1c73e70396ddbf688759fdfd957083dc372"
+    },
+    {
+      "path": "crates/runner/src/startup_canary.rs",
+      "bytes": 10763,
+      "sha256": "253628eb761a2385f354aa585b8a6453d37312f76bd92212f6f6a62795f5e5f6"
+    },
+    {
+      "path": "crates/runner/tests/egress_canary.rs",
+      "bytes": 10145,
+      "sha256": "574e104874fb453f1259273d2b19ed815d2420594a07bcbc76d6429ef523acd6"
+    },
+    {
+      "path": "crates/runner/tests/egress_canary_v2.rs",
+      "bytes": 11389,
+      "sha256": "ee34968e6bbbb735da242b92811da67906f0be1abcd077a46f9f6eec5c23c55b"
+    },
+    {
+      "path": "docs/conversation-admission-setup.md",
+      "bytes": 7192,
+      "sha256": "1e2c599e6d000ac00e290a42ab03ee6aedd8e0820a08be4e12aa6a8c7f4553c6"
+    },
+    {
+      "path": "docs/design/ordinary-endpoint-fileport-probe.md",
+      "bytes": 4639,
+      "sha256": "afbfa5941546b16369f340bf514b547b02432478c41ae4b02d0eabf9083e1d29"
+    },
+    {
+      "path": "docs/design/ordinary-endpoint-route-assessment.md",
+      "bytes": 6044,
+      "sha256": "3b5c9a2fe5a00958710bd37ba684e6d858e38ea8a020367bcb6c638747ff1e08"
+    }
+  ]
+}

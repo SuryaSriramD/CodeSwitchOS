@@ -1,0 +1,68 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "projects::selection::tests::",
+    "project_lifecycle::current::tests::",
+    "learning_review::enqueue::tests::",
+    "learning_review::tests::",
+    "native_process_evidence::tests::optional_review_preparation_is_independent_of_original_native_process_evidence",
+    "simulation_commands::tests::"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.93s
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 44s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 31 tests
+test learning_review::enqueue::tests::cold_original_publishes_one_metadata_job_and_recovery_does_not_dispatch ... ok
+test learning_review::enqueue::tests::disabled_preparation_omits_without_resolving_a_supplied_process_pin ... ok
+test learning_review::enqueue::tests::settings_change_after_collection_cannot_rebind_the_original ... ok
+test learning_review::enqueue::tests::stop_during_collection_is_sticky_and_never_creates_a_job ... ok
+test learning_review::tests::actual_reviewer_reservation_disabled_or_unqualified_does_not_spend_quota_or_create_attempt ... ok
+test learning_review::tests::authenticated_sources_deduplicate_and_cancellation_recovers_original_after_restart ... ok
+test learning_review::tests::deleted_source_or_protected_original_never_creates_a_replacement_job ... ok
+test learning_review::tests::duplicate_settings_original_does_not_change_newer_policy ... ok
+test learning_review::tests::fixed_metadata_submission_retains_store_and_can_execute_only_once ... ok
+test learning_review::tests::fresh_disabled_producer_never_reads_invalid_evidence_or_creates_a_job ... ok
+test learning_review::tests::missing_public_settings_is_unavailable_and_cannot_reset_an_enabled_project ... ok
+test learning_review::tests::original_native_terminal_observation_produces_only_an_opted_in_queue_job ... ok
+test learning_review::tests::paged_queue_exceeds_one_catalog_page_without_rehydrating_all_jobs ... ok
+test learning_review::tests::quota_clock_rollback_and_unknown_submissions_never_recycle_a_reservation ... ok
+test native_process_evidence::tests::optional_review_preparation_is_independent_of_original_native_process_evidence ... ok
+test project_lifecycle::current::tests::actual_absent_source_completes_one_page_at_a_time_and_finishes_once_without_writes ... ok
+test project_lifecycle::current::tests::changed_core_refuses_pending_and_completed_original_without_restarting_it ... ok
+test project_lifecycle::current::tests::completed_owner_cannot_publish_later_state_but_new_inspection_reports_it_without_effects ... ok
+test project_lifecycle::current::tests::finished_original_rechecks_without_reissuing_inspection_and_rejects_changed_source ... ok
+test project_lifecycle::current::tests::held_dispatch_variants_do_not_reacquire_and_reject_a_foreign_guard ... ok
+test project_lifecycle::current::tests::original_stop_or_deadline_is_sticky_before_pages_and_final_publication ... ok
+test project_lifecycle::current::tests::same_core_and_database_cannot_move_original_custody_to_another_store ... ok
+test service::projects::selection::tests::actual_lifecycle_deletion_before_selection_publisher_blocks_write ... ok
+test service::projects::selection::tests::changed_source_rejects_original_owner_without_rebuilding_it ... ok
+test service::projects::selection::tests::fresh_selection_requires_actual_source_archive_lifecycle_pages ... ok
+test service::projects::selection::tests::lost_fixed_commit_result_recovers_original_without_another_write ... ok
+test service::projects::selection::tests::original_recovery_precedes_stopped_expired_owner_checks ... ok
+test service::projects::selection::tests::stopped_selection_does_not_publish_or_reopen_same_owner ... ok
+test simulation_commands::tests::actual_core_rotation_after_scan_refuses_zero_transition ... ok
+test simulation_commands::tests::actual_prepared_transition_recovers_exact_request_and_records_project_inventory ... ok
+test simulation_commands::tests::command_digest_matches_the_native_renderer_codec ... ok
+
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 2430 filtered out; finished in 29.49s
+

@@ -156,6 +156,14 @@ pub(super) struct PositiveControlState {
     finished: bool,
 }
 impl PositiveControlState {
+    #[cfg(test)]
+    pub(super) fn reset_diagnostics_for_tests() {
+        tests::reset_diagnostics();
+    }
+    #[cfg(test)]
+    pub(super) fn diagnostics_for_tests(&self) -> String {
+        tests::diagnostics(self)
+    }
     pub(super) fn new(
         request: &ExperimentPositiveControlRequest,
         stop: &VolumeCancellation,
@@ -219,6 +227,31 @@ impl PositiveControlState {
             return Err(invalid());
         }
         Ok(saved)
+    }
+    /// Retained-owner checks over values authenticated in this live boundary.
+    pub(super) fn check_live_source(
+        &self,
+        saved: &ExperimentPositiveControlHistory,
+        intent: &ExperimentExecutionIntentHistory,
+    ) -> Result<()> {
+        if !self.finished
+            || !self.spawn_attempted
+            || self.pending.is_some()
+            || self.failure.is_some()
+            || self.client.is_none()
+            || self.terminal.is_none()
+            || self.committed.as_ref() != Some(saved)
+            || saved.record.phase != ExperimentPositiveControlPhase::Observed
+            || self.source.as_ref() != Some(intent)
+        {
+            return Err(invalid());
+        }
+        let mut retained = self.observation()?;
+        retained.postrun_seals_observed = true;
+        if saved.record.observation.as_ref() != Some(&retained) {
+            return Err(invalid());
+        }
+        Ok(())
     }
     pub(super) fn record(&self) -> Option<&ExperimentPositiveControlHistory> {
         self.committed.as_ref()
@@ -383,7 +416,11 @@ impl PositiveControlState {
             };
             #[cfg(test)]
             tests::before_spawn();
+            #[cfg(test)]
+            let gate_diagnostic = tests::diagnostic_span("dispatchGate", false);
             let gate = owner.store.dispatch_guard().map_err(storage)?;
+            #[cfg(test)]
+            drop(gate_diagnostic);
             if let Err(error) = self.current_live(owner, config, intent) {
                 drop(gate);
                 self.fence(owner, ExperimentPositiveControlFailure::AuthorityLost);
@@ -407,11 +444,17 @@ impl PositiveControlState {
                 return self.finish(owner, config, intent);
             }
             self.spawn_attempted = true;
-            let result = RunnerClient::launch_anchored(
-                &source.record.binding.measurement.helper.path,
-                launch,
-                fd,
-            );
+            let result = {
+                #[cfg(test)]
+                let _diagnostic = tests::diagnostic_span("launch", true);
+                RunnerClient::launch_anchored(
+                    &source.record.binding.measurement.helper.path,
+                    launch,
+                    fd,
+                )
+            };
+            #[cfg(test)]
+            tests::diagnostic_client_result("launch", &result);
             match result {
                 Ok(client) => self.client = Some(client),
                 Err(_) => self.fence(owner, ExperimentPositiveControlFailure::LaunchFailed),
@@ -430,12 +473,22 @@ impl PositiveControlState {
             }
         }
         if self.failure.is_none() {
+            #[cfg(test)]
+            let gate_diagnostic = tests::diagnostic_span("dispatchGate", false);
             let gate = owner.store.dispatch_guard().map_err(storage)?;
+            #[cfg(test)]
+            drop(gate_diagnostic);
             if self.current_live(owner, config, intent).is_err() {
                 drop(gate);
                 self.fence(owner, ExperimentPositiveControlFailure::AuthorityLost);
             } else {
-                let event = self.client.as_mut().ok_or_else(invalid)?.poll(POLL);
+                let event = {
+                    #[cfg(test)]
+                    let _diagnostic = tests::diagnostic_span("activePoll", true);
+                    self.client.as_mut().ok_or_else(invalid)?.poll(POLL)
+                };
+                #[cfg(test)]
+                tests::diagnostic_client_result("activePoll", &event);
                 drop(gate);
                 self.observe(owner, event);
             }
@@ -470,7 +523,14 @@ impl PositiveControlState {
         };
         if !self.cancel_attempted {
             self.cancel_attempted = true;
-            if client.cancel().is_err() {
+            let cancelled = {
+                #[cfg(test)]
+                let _diagnostic = tests::diagnostic_span("cancel", true);
+                client.cancel()
+            };
+            #[cfg(test)]
+            tests::diagnostic_client_result("cancel", &cancelled);
+            if cancelled.is_err() {
                 self.failure
                     .get_or_insert(ExperimentPositiveControlFailure::TransportFailed);
                 self.drain_deadline = Some(Instant::now());
@@ -480,7 +540,13 @@ impl PositiveControlState {
         if self.drain_deadline.is_some_and(|at| Instant::now() >= at) {
             return;
         }
-        let event = client.poll(POLL);
+        let event = {
+            #[cfg(test)]
+            let _diagnostic = tests::diagnostic_span("stoppingPoll", true);
+            client.poll(POLL)
+        };
+        #[cfg(test)]
+        tests::diagnostic_client_result("stoppingPoll", &event);
         self.observe(owner, event);
     }
     fn observe<P: Platform>(
@@ -540,6 +606,15 @@ impl PositiveControlState {
         intent: &execution_intent::ExecutionIntentState,
         measure: bool,
     ) -> Result<u64> {
+        #[cfg(test)]
+        let _diagnostic = tests::diagnostic_span(
+            if measure {
+                "prePhysical"
+            } else {
+                "postPhysical"
+            },
+            false,
+        );
         self.budget.remaining(&owner.stop).map_err(|_| invalid())?;
         config
             .verify_for_execution(owner, &self.budget)
@@ -588,15 +663,45 @@ impl PositiveControlState {
         config: &configuration::ConfigurationState,
         intent: &execution_intent::ExecutionIntentState,
     ) -> Result<()> {
-        let (reserved, _) = owner
-            .permit
-            .validate_workspace_owner(owner.store, &owner.session)?;
-        if Some(&intent.control_source(owner)?) != self.source.as_ref()
-            || read_history(owner.store, &reserved)? != self.committed
+        #[cfg(test)]
+        let _diagnostic = tests::diagnostic_span("currentLive", false);
+        let (reserved, _) = {
+            #[cfg(test)]
+            let _diagnostic = tests::diagnostic_span("sourcePermit", false);
+            let result = owner
+                .permit
+                .validate_workspace_owner(owner.store, &owner.session);
+            #[cfg(test)]
+            tests::diagnostic_local_result("sourcePermit", &result);
+            result
+        }?;
+        if Some(&{
+            #[cfg(test)]
+            let _diagnostic = tests::diagnostic_span("sourceIntent", false);
+            let result = intent.control_source(owner);
+            #[cfg(test)]
+            tests::diagnostic_local_result("sourceIntent", &result);
+            result
+        }?) != self.source.as_ref()
+            || {
+                #[cfg(test)]
+                let _diagnostic = tests::diagnostic_span("sourcePositive", false);
+                let result = read_history(owner.store, &reserved);
+                #[cfg(test)]
+                tests::diagnostic_local_result("sourcePositive", &result);
+                result
+            }? != self.committed
         {
             return Err(invalid());
         }
-        let config = config.execution_source(owner)?;
+        let config = {
+            #[cfg(test)]
+            let _diagnostic = tests::diagnostic_span("sourceConfig", false);
+            let result = config.execution_source(owner);
+            #[cfg(test)]
+            tests::diagnostic_local_result("sourceConfig", &result);
+            result
+        }?;
         if config.record.binding
             != self
                 .source
@@ -617,6 +722,8 @@ impl PositiveControlState {
         config: &configuration::ConfigurationState,
         intent: &execution_intent::ExecutionIntentState,
     ) -> Result<()> {
+        #[cfg(test)]
+        let _diagnostic = tests::diagnostic_span("finish", false);
         if self.pending.is_some() {
             return self.flush(owner, config, intent);
         }
@@ -788,6 +895,8 @@ impl PositiveControlState {
         config: &configuration::ConfigurationState,
         intent: &execution_intent::ExecutionIntentState,
     ) -> Result<()> {
+        #[cfg(test)]
+        let _diagnostic = tests::diagnostic_span("flush", false);
         let record = self.pending.as_ref().ok_or_else(invalid)?.clone();
         {
             let _gate = owner.store.dispatch_guard().map_err(storage)?;
@@ -922,7 +1031,18 @@ fn authenticate_source(
     reserved: &ExperimentReservationHistory,
     record: &ExperimentPositiveControlRecord,
 ) -> Result<ExperimentExecutionIntentHistory> {
-    let source = execution_intent::read_history(store, reserved)?.ok_or_else(invalid)?;
+    authenticate_source_in(store, reserved, record, None)
+}
+fn authenticate_source_in(
+    store: &Store,
+    reserved: &ExperimentReservationHistory,
+    record: &ExperimentPositiveControlRecord,
+    intent: Option<&ExperimentExecutionIntentHistory>,
+) -> Result<ExperimentExecutionIntentHistory> {
+    let source = match intent {
+        Some(source) => source.clone(),
+        None => execution_intent::read_history(store, reserved)?.ok_or_else(invalid)?,
+    };
     if source.record.revision != 1
         || source.record.phase != ExperimentExecutionIntentPhase::Intent
         || source.record.stop_requested
@@ -939,6 +1059,20 @@ fn authenticate_source(
 pub(super) fn read_history(
     store: &Store,
     reserved: &ExperimentReservationHistory,
+) -> Result<Option<ExperimentPositiveControlHistory>> {
+    read_history_in(store, reserved, None)
+}
+pub(super) fn read_live_history(
+    store: &Store,
+    reserved: &ExperimentReservationHistory,
+    intent: &ExperimentExecutionIntentHistory,
+) -> Result<Option<ExperimentPositiveControlHistory>> {
+    read_history_in(store, reserved, Some(intent))
+}
+fn read_history_in(
+    store: &Store,
+    reserved: &ExperimentReservationHistory,
+    intent: Option<&ExperimentExecutionIntentHistory>,
 ) -> Result<Option<ExperimentPositiveControlHistory>> {
     let id = reserved.record.identity.experiment_id;
     let commands = store
@@ -969,7 +1103,7 @@ pub(super) fn read_history(
     if record.revision == 0 || record.revision > MAX_REVISION {
         return Err(invalid());
     }
-    let source = authenticate_source(store, reserved, &record)?;
+    let source = authenticate_source_in(store, reserved, &record, intent)?;
     validate_record(&record, &source)?;
     let index = index.ok_or_else(invalid)?;
     if projection.revision != record.revision

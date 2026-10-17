@@ -1,0 +1,64 @@
+{
+  "patchSha256": "a55526fe003a2e36dfcf66720522edc582ee2f493cec3510ad8d47b7d31662ee",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/experiment_configuration.rs",
+      "before": "e102ae03c843d93367427d7e8e30df3d8f913950542ed1947b7eabc6c48de178",
+      "after": "c51102ed91c342646012a2e3e303defdc72e2da759a78d9cebfe2cac0582b95d"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_execution_intent.rs",
+      "before": "2ddd0f943db98cd44cf6ab3793fb5b1c2b2fd9815957c5aae9ee05c826c112d5",
+      "after": "0df5ca7dec8f373ad877832642ee3931dd5a40d7d140724ad14679fcd18b6114"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_positive_control.rs",
+      "before": "50da18af02be3a8a9d67641ced7576863958dfc56dce90e5579ca9f373487e35",
+      "after": "485e593ce45905eba9161f589dd75fb63d59ff2c538a4d325905764f127fafb3"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_restricted_canary.rs",
+      "before": "18600cf514cffb759138d5cc333d1e672de0249c2ada1248c247c7345881b82b",
+      "after": "2d8a88deea80d8f2200d367a10cae4d63ad4625f1f34c047b25ac6df73754fea"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_restricted_canary_tests.rs",
+      "before": "aca2431290c29a6845ad04cae104dafa8c65c7167b500d1268bcbb1186a41bd6",
+      "after": "bf7c96dba5fd8607561b6ff3c04eddde30ff3e07b2c834bf5193570e8e4da626"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_restricted_owner.rs",
+      "before": "956f14f813b6e400fb531cbd23924d995933c7da273c2bb2802ca7a8f2d6d78e",
+      "after": "c8bda9d617ccf2b14ceee649ab591b3d840d3af15b733d39a3271113c28f8eca"
+    },
+    {
+      "path": "crates/storage/src/evidence_read_budget.rs",
+      "before": "914d7d1b1e5bc56ff43892eb812865b1af048c24f63a2eec972c92342582b70c",
+      "after": "d7d7e9afde2a8e556540f164bddd41e9d4b8c2ab7d295f87ed525040cd69c7dd"
+    },
+    {
+      "path": "crates/storage/src/evidence_read_budget_tests.rs",
+      "before": "2f16a376cb8903cd9baa839f11c2aa2a3a6b34a16a8dd1129ccac78bcc6b52ad",
+      "after": "3713683db47c8449ea9e2d96f86dee11106e67259d37875bb584fef5561128e2"
+    }
+  ],
+  "cargo": "not run",
+  "timing": "native136 measured currentLive max1.570073833s; activePoll max70.291us; transport gap total2.975674542s/max1.570332292s; no new timing yet",
+  "staticUpperReadCountsBefore": {
+    "permit": 5,
+    "workspace": 12,
+    "configuration": 6,
+    "intent": 5,
+    "positive": 2,
+    "restricted": 1
+  },
+  "staticUpperReadCountsAfter": {
+    "permit": 1,
+    "workspace": 1,
+    "configuration": 1,
+    "intent": 1,
+    "positive": 1,
+    "restricted": 1
+  },
+  "countsScope": "Successful active current_live call, upper history entrypoints only; lower protected readers still recursively authenticate originals and are unchanged."
+}

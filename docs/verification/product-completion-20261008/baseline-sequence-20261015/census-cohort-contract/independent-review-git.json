@@ -1,0 +1,108 @@
+{
+  "format": 1,
+  "reviewer": "git_recovery",
+  "workItem": "BASE-03 / active Step 1 only",
+  "status": "Design/source review clear for the selected isolated physical-only implementation. No runtime or performance acceptance.",
+  "inputs": [
+    {
+      "path": "target/completion153/census-cohort-contract/contract-v2.json",
+      "sha256": "47eec94b3adce60f00e3ce7475e82665151724aa98c5743e11e0697fa4d90bad"
+    },
+    {
+      "path": "target/completion153/census-cohort-contract/source-manifest-v2.json",
+      "sha256": "a363b61f385576f91d0f316b6c7d1afb8e78745e37671041c5ff76e4924ee720"
+    },
+    {
+      "path": "target/completion153/project-profile-review/cohort-consumer-design-v2.json",
+      "sha256": "3edd6104290cffa6a16ebc3db710a118bad812de0a5861d3f45d429cd40e67e6"
+    },
+    {
+      "path": "target/completion153/independent-review/profile-review-v2.json",
+      "sha256": "fc7ba5ddf29da81627fab30b88d360dfa1cf980b5765fd37303ed3b53bc6b072"
+    }
+  ],
+  "sourceChecks": [
+    {
+      "path": "crates/storage/src/execution_receipts_namespace_census.rs",
+      "sha256": "fec1e696788609dd4988380c82d980cd301fa35c8cff82c9a8c6d606e76cd0a4",
+      "matches": true
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_census_range.rs",
+      "sha256": "3f9a3fe64df08f28ae157b6b1bd42543d2278c7c960fee01804c374eadaf9355",
+      "matches": true
+    },
+    {
+      "path": "crates/storage/src/namespace_initialization.rs",
+      "sha256": "e598c118a0ff3ed6cb8c5be6faaa6e209dde2a29fef41900996925898ac4910b",
+      "matches": true
+    },
+    {
+      "path": "crates/storage/src/namespace_current.rs",
+      "sha256": "d09f593c19bb8c2128aab437f527b2b91625165aef08d492b06de09232b12044",
+      "matches": true
+    },
+    {
+      "path": "crates/storage/src/namespace_desktop_selection.rs",
+      "sha256": "170c9f559cec6a6207a2b5936f7ad8cfd300df992b7524749416d5814addada3",
+      "matches": true
+    },
+    {
+      "path": "crates/storage/src/namespace_project_lifecycle.rs",
+      "sha256": "a5c43227611f965f431169145f445faa217cbb2b289169f45da47bdc21a8e8b6",
+      "matches": true
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+      "sha256": "ca46df5b0533262da69a73510baeccfa266fb1036872a9283dfa1ca2828c12f9",
+      "matches": true
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection.rs",
+      "sha256": "ae64bcd1f039d703cdf65f09bddf922350e6858a8ca1acb32c6a90b281650f9a",
+      "matches": true
+    },
+    {
+      "path": "crates/orchestrator/src/project_lifecycle_current.rs",
+      "sha256": "d386e0b0aeb76dce827b4a7a8b5dfadf9d068d16d8b1134ae61f4d83c276a30e",
+      "matches": true
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/census_allowance.rs",
+      "sha256": "44702ca2ab6a0d790639e76bae7f79f151091cde46e64a7144613b0783a05d3e",
+      "matches": true
+    },
+    {
+      "path": "target/completion153/storage-profile-review/analysis.json",
+      "sha256": "44c4ba161a8eee9e6f2554f6204e4e11ee3c44b4b7c202de985b5ec653f34708",
+      "matches": true
+    },
+    {
+      "path": "target/completion153/project-profile-review/cohort-consumer-design.json",
+      "sha256": "582bf14540342e21720d8493992bb63b0917845900c5019e9ad7ca029c8a2a29",
+      "matches": true
+    }
+  ],
+  "verdict": {
+    "blockingFindings": [],
+    "scope": "Closed desktop heads, typed resolved archive/lifecycle set and fixed provider/admission pair only, maximum four members; standalone APIs and general publishers unchanged.",
+    "resolvedBoundary": "Lower successful all-member cache publication is authenticated read-only source evidence. A later upper Stop/Core failure must leave the exact upper owner sticky and unable to publish a selection/result; it need not erase independently valid lower evidence. Lower source/candidate/budget/stamp/guard failures before publication must publish no new member proof. V2 records this distinction; no staged upper finalize is required."
+  },
+  "reviewedObligations": [
+    "One actual capture Transaction fixes every exact candidate, selected/bootstrap key, member order, source cut/maxima and Store identity/stamp. No imported owners, added targets after capture or cross-page physical tuple reuse.",
+    "Every member retains unchanged complete original-record proof and related routing. Physical authentication is selected-independent in the existing implementation; the exact tuple may fan out only inside the same actual page Transaction into at most four separate existing hash chains.",
+    "Use one unchanged aggregate page/time/evidence budget. Precharge retained fanout and staged-cache allocations; preserve per-member and final checks. Existing enclosing original Stop/deadline/Core checks remain, with no new deadline or authority from progress.",
+    "All members must close against frozen and actual candidates/latest, with zero routed writes for absence. Lifecycle absent Active0 is scoped and authenticated; missing provider/admission is only unavailable.",
+    "A fresh phase2 cohort begins from the same unchanged cut/stamp after completed phase1 revalidation. Typed Remove derives destination from active and checks live projects membership, not the union with removedProjects.",
+    "All fallible work precedes atomic bounded-cache assignment; reserve all new target keys against eviction, validate exact source and current guard/stamp, then complete owner through infallible assignments. No failed lower prefix publication.",
+    "Lifecycle adoption uses real existing prepare/finish owners through the actual completed cache, retaining Core/Stop/current checks and original enclosing deadline. Actual Immediate publisher retains original-first replay, exact source/lifecycle-set/current-state checks and recipe guards.",
+    "Fixed pair helper reports real aggregate work only. Existing standalone helper and its three tests remain; production pair/caller compilation is pending."
+  ],
+  "regressionReview": "New meaningful coverage should target cohort-vs-existing-Scan cut/latest/count/hash equivalence, physical once versus per-member originals, late member/final charge failure without prefix cache publication, exact source/guard/Store/sticky custody, full cache reservation, typed Remove membership, and missing pair non-authority. Existing unchanged proof regressions may discharge retained old predicates; duplicate mirror tests are not required. Original 20-second navigation and 3-second source-control assertions remain mandatory.",
+  "limits": [
+    "No source implementation package was qualified by this design review. Review completed isolated packages before integration.",
+    "No Cargo, compiler, runtime test, probe, network or host change performed.",
+    "Profile weights support choosing the scope, not elapsed savings or sufficient deadline headroom.",
+    "Only review artifacts written; parent records outcome in Progress.md and owns one integration/test lane."
+  ]
+}

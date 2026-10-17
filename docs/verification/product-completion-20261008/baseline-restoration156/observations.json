@@ -1,0 +1,25 @@
+{
+  "kind": "restoration-observations",
+  "observedAt": "2026-10-15T19:11:48.788363+00:00",
+  "volume": {
+    "source": "diskutil info -plist /Volumes/HD-B1, read-only escalated command",
+    "volumeUUID": "CE5BFF78-EF7E-32D7-B8D1-DB78D61CD8BF",
+    "deviceIdentifier": "disk4s1",
+    "mountPoint": "/Volumes/HD-B1",
+    "filesystem": "ExFAT",
+    "writable": true,
+    "matchesPreIncidentUUID": true
+  },
+  "processObservation": {
+    "method": "ps -axo pid=,ppid=,stat=,command= filtered for qualification-run, native156, reviewed cargo cache and cargo/rustc bin paths",
+    "matchingProcesses": [],
+    "limitation": "Targeted path/name observation before native156, not a complete native descendant settlement proof."
+  },
+  "native156": {
+    "launched": true,
+    "cargoTargetDirectory": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f",
+    "offline": true,
+    "execution": "caffeinate -i node target/completion156/lead/native156.mjs integrated-native-attempt156",
+    "status": "running; final result not yet available"
+  }
+}

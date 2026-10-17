@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-15T14:01:01.866066+00:00",
+  "reviewer": "review_recovery",
+  "scope": "BASE-03 pure-FD differential source review only",
+  "manifest": "manifest.json",
+  "manifestSha256": "a4f62e35939cbf7a3b66793b6783d9208017548c421f03bbc80e0582537e34e2",
+  "verdict": "source clear for bounded diagnostic execution by lead; no runtime or production qualification",
+  "blockers": [],
+  "verified": [
+    "Every manifest file/input SHA matches, including current original fixture/probe and installed SDK headers. Independently reran the source-only verifier successfully.",
+    "Controlled replacement uses proc_pidfdinfo(getpid(), original received FD, PROC_PIDFDSOCKETINFO) and exact struct size; original socket family/type/protocol/LISTEN, wildcard port, nonzero socket/PCB/generation, absent reuse options and before/after identity checks remain.",
+    "No new C translation unit contains fileport or Mach-port APIs. Exact received FD remains held across original helper reap and all occupied controls; checked single close precedes release controls, and failed close is never retried against its numeric descriptor.",
+    "Original child listener creation, exact audit-authenticated SCM_RIGHTS transfer/validation, one-peer bounds, original-child kill/reap and private-directory cleanup are unchanged except names.",
+    "Occupied and released matrix code is byte-identical; original fail-fast/short-circuit behavior is retained. Early failure cannot establish unexecuted matrix cases.",
+    "Outer original-process ownership, WNOWAIT/ECHILD, process-group cleanup, primary/cleanup error composition, empty environment, CLOEXEC flags and three-/nine-second bounds remain unchanged.",
+    "Modes0/2 are the only accepted modes at all entry points. The launcher fixes the executable at compile time, performs each mode once, and retains failure without retry.",
+    "Documentation separates pure-FD differential evidence from original fileport qualification, keeps cleanup41 separate, and does not infer universal platform impossibility from one outcome."
+  ],
+  "limits": [
+    "No C compilation, native execution, socket probe, Cargo, host-network modification or root source edit was performed by reviewer.",
+    "Original five endpoint failures remain open. This package neither repairs nor replaces either enabled fileport test.",
+    "Existing original failure cleanup and matrix semantics were preserved for the comparison; source equivalence alone does not certify native cleanup or socket capability."
+  ]
+}

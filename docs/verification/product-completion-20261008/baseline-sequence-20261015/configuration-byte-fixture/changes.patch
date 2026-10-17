@@ -1,0 +1,20 @@
+--- a/crates/storage/src/execution_receipts_experiment_configuration_recipe_tests.rs
++++ b/crates/storage/src/execution_receipts_experiment_configuration_recipe_tests.rs
+@@ -375,12 +375,15 @@
+         assert_eq!(counts, [1, 4]);
+     }
+     // A later corruption must fail the next full read before any recipe can
+-    // supply evidence. Deliberately oversized public bytes are never decoded.
++    // supply evidence. Keep SQLite's JSON constraint valid while exceeding the
++    // production byte preflight by exactly one byte; these bytes are not decoded.
++    let oversized = serde_json::to_string(&" ".repeat(CONFIGURATION_BYTES - 1)).unwrap();
++    assert_eq!(oversized.len(), CONFIGURATION_BYTES + 1);
+     f.corrupt(|c| {
+         assert_eq!(
+             c.execute(
+                 "UPDATE commands SET projection_json=?1 WHERE command_id=?2",
+-                params![" ".repeat(CONFIGURATION_BYTES + 1), f.command(1)]
++                params![oversized, f.command(1)]
+             )
+             .unwrap(),
+             1

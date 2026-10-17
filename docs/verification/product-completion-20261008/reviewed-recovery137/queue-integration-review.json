@@ -1,0 +1,28 @@
+{
+  "date": "2026-10-15T11:28:19.916835+00:00",
+  "reviews": [
+    "Storage reviewed fixed queue/lifecycle owner; parent checked actual Immediate transaction guards and original-receipt ordering.",
+    "Git reviewed registry v2 asynchronous join, exact source/control binding and TLS teardown test. Parent inspected fixed publication/acknowledgment and cancellation ordering."
+  ],
+  "patches": [
+    {
+      "path": "reconstructed-review137/fixed-queue-and-owner.patch",
+      "sha256": "eb9a5351aef7d6d096b4661801529bede7292d41ceacbb5eceedeabd94b8a1e6"
+    },
+    {
+      "path": "reconstructed-review137/retained-metadata-registry-v2.patch",
+      "sha256": "63301b0ee6495738552b17370d78d43da2ce6ae739725f13a34be9adeca0be05"
+    }
+  ],
+  "application": "git apply --check then git apply each succeeded",
+  "notRun": [
+    "Cargo compilation",
+    "native runtime tests",
+    "UI controls",
+    "installed acceptance"
+  ],
+  "limits": [
+    "Optional metadata only; no reviewer inference or execution qualification.",
+    "Uncertain original workers remain retained; missing metadata is not parent process settlement."
+  ]
+}

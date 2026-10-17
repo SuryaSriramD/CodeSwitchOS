@@ -1,0 +1,44 @@
+{
+  "at": "2026-10-17T06:54:09.025790+00:00",
+  "actualOuterSession": 67857,
+  "launchChunk": "9d62a5",
+  "artifacts": [
+    {
+      "original": "target/completion170/runner/native170-retry1.mjs",
+      "preserved": "native170-retry1.mjs",
+      "sha256": "02868d5ae2a0f68c058d39ed62e251c505ac4282b2f63a3247d30b628ba949c0"
+    },
+    {
+      "original": "target/completion170/runner/configuration-active.json",
+      "preserved": "configuration-active.json",
+      "sha256": "de05c616c8faf0f2c95667668ed4c5734497c5b7b102ecb3825f48100a764a92"
+    },
+    {
+      "original": "target/completion170/runner/retry1-activation.json",
+      "preserved": "retry1-activation.json",
+      "sha256": "18451e58064d28cee3a3e23bcd35cc16d1d4f74ca1e793d0a288bfea6e20376d"
+    },
+    {
+      "original": "target/completion170/runner/independent-runner-review-v1.json",
+      "preserved": "independent-runner-review-v1.json",
+      "sha256": "b05ee89e68a59bf43ddb918c8dc23cdb3e668d52b68397c0a86de831a2787225"
+    },
+    {
+      "original": "target/completion170/profile-diagnostics/manifest-v2.json",
+      "preserved": "manifest-v2.json",
+      "sha256": "d652187bdf0c3421ac5184c3fdc573d0d52c825703ea20e7eceacf3d29dfa8a4"
+    },
+    {
+      "original": "target/completion170/profile-diagnostics/profile-diagnostics-v2.patch",
+      "preserved": "profile-diagnostics-v2.patch",
+      "sha256": "dbef6d687339b9eb2058708e07ebcc4e815720c0c9d631adff730801aff68c9e"
+    },
+    {
+      "original": "target/completion170/profile-diagnostics/independent-review-v2.json",
+      "preserved": "independent-review-v2.json",
+      "sha256": "69b196e848a5867b15170f2fbc67ab2426ede1e1fc3f0e584cb74a531d232812"
+    }
+  ],
+  "ordinaryExistingCacheAccess": true,
+  "macOSAdministratorPrompt": false
+}

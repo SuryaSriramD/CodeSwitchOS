@@ -98,12 +98,20 @@ pub(crate) mod simulation_command;
 #[path = "native_activity_provider_connections.rs"]
 pub(crate) mod provider_connections;
 
+#[path = "native_activity_direct_chat_preparation.rs"]
+pub(crate) mod direct_chat_preparation;
+
+#[path = "native_activity_project_selection.rs"]
+pub(crate) mod project_selection;
+
 const LIMIT: usize = 4096;
 const UNAVAILABLE: &str = "Original native activity is unavailable; recovery is required";
 type Result<T> = std::result::Result<T, String>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Family {
+    ProjectSelection,
+    DirectChatPreparation,
     SimulationCommand,
     LearningEvaluationPrepare,
     ProviderConnections,
@@ -170,6 +178,10 @@ pub(crate) struct Entry {
 }
 
 struct Inner {
+    project_selections: BTreeMap<Uuid, Arc<project_selection::Task>>,
+    project_selections_retired: BTreeMap<Uuid, (String, Uuid)>,
+    direct_chat_preparations: BTreeMap<Uuid, Arc<direct_chat_preparation::Task>>,
+    direct_chat_preparations_retired: BTreeMap<Uuid, (String, Uuid)>,
     simulation_tasks: BTreeMap<Uuid, Arc<simulation_command::Task>>,
     learning_evaluation_preparations: BTreeMap<Uuid, Arc<learning_evaluation_prepare::Task>>,
     provider_connection_tasks: BTreeMap<Uuid, Arc<provider_connections::Task>>,
@@ -217,6 +229,9 @@ struct Inner {
 /// Created once by native app setup, before startup and independent auth brokers.
 /// This is not a global path map and has no serialized or restart constructor.
 pub(crate) struct NativeActivity {
+    project_selection_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
+    direct_chat_preparation_session: Uuid,
+    direct_chat_preparation_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
     simulation_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
     learning_evaluation_prepare_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
     provider_connection_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
@@ -275,6 +290,9 @@ pub(crate) struct Observation {
 impl NativeActivity {
     pub(crate) fn new() -> Arc<Self> {
         Arc::new(Self {
+            project_selection_controls: Mutex::new(BTreeMap::new()),
+            direct_chat_preparation_session: Uuid::new_v4(),
+            direct_chat_preparation_controls: Mutex::new(BTreeMap::new()),
             simulation_controls: Mutex::new(BTreeMap::new()),
             provider_connection_controls: Mutex::new(BTreeMap::new()),
             learning_review_controls: Mutex::new(BTreeMap::new()),
@@ -291,6 +309,10 @@ impl NativeActivity {
             external_credential_controls: Mutex::new(BTreeMap::new()),
             github_publication_credential_controls: Mutex::new(BTreeMap::new()),
             inner: Mutex::new(Inner {
+                project_selections: BTreeMap::new(),
+                project_selections_retired: BTreeMap::new(),
+                direct_chat_preparations: BTreeMap::new(),
+                direct_chat_preparations_retired: BTreeMap::new(),
                 simulation_tasks: BTreeMap::new(),
                 provider_connection_tasks: BTreeMap::new(),
                 learning_review_tasks: BTreeMap::new(),

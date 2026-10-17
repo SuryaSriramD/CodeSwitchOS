@@ -1,0 +1,616 @@
+{
+  "schema": 1,
+  "observedAt": "2026-10-17T10:16:34.706757+00:00",
+  "workItem": "BASE-03",
+  "kind": "Completed172 orchestrator target only; original workspace run continues",
+  "accountingComplete": true,
+  "explicitTargetPassed": true,
+  "qualificationAccepted": false,
+  "finalSourceOrOwnerSettlementVerified": false,
+  "sourceLog": {
+    "path": "docs/verification/product-completion-20261008/baseline-candidate172/native.log",
+    "startLine": 1593,
+    "endLine": 4350,
+    "startByteOffset": 188824,
+    "endByteOffsetExclusive": 526766,
+    "prefixBytes": 526766,
+    "prefixSha256": "7e7750c36cf8a6a07456cf679cfa6363a76f5cff8c50c9aad643b6586266c31d",
+    "prefixRecheckedUnchanged": true,
+    "fullNativeCommandTerminalKnown": false
+  },
+  "header": "     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-215471f29cbe98bd)",
+  "announcement": {
+    "line": 1595,
+    "text": "running 2469 tests",
+    "count": 2469
+  },
+  "summary": {
+    "line": 4350,
+    "text": "test result: ok. 2466 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 8221.25s",
+    "measured": 0,
+    "filtered": 0
+  },
+  "counts": {
+    "passed": 2466,
+    "failed": 0,
+    "ignored": 3
+  },
+  "uniqueNamedOutcomes": 2469,
+  "ignored": [
+    {
+      "name": "file_operations::crash_campaign::file_entry_crash_child",
+      "startLine": 2548,
+      "sectionStartLine": 956,
+      "diagnosticLines": [],
+      "status": "ignored",
+      "statusLine": 2548,
+      "sectionStatusLine": 956,
+      "ignoredReason": "Private original child entry; invoke through the seeded file-entry campaign"
+    },
+    {
+      "name": "file_operations::crash_campaign::seeded_file_entry_crash_campaign",
+      "startLine": 2549,
+      "sectionStartLine": 957,
+      "diagnosticLines": [],
+      "status": "ignored",
+      "statusLine": 2549,
+      "sectionStatusLine": 957,
+      "ignoredReason": "Opt-in seeded Explorer SIGKILL campaign; retains all disposable original fixtures"
+    },
+    {
+      "name": "native_qualification_experiment::tests::experiment_crash_child",
+      "startLine": 2882,
+      "sectionStartLine": 1290,
+      "diagnosticLines": [],
+      "status": "ignored",
+      "statusLine": 2882,
+      "sectionStatusLine": 1290,
+      "ignoredReason": "child-process entry point used by the bounded crash test"
+    }
+  ],
+  "knownDiagnosticLines": 284,
+  "interleavedCases": [
+    {
+      "name": "admission::supervisor_read_tools::tests::stop_core_restart_replacement_and_policy_or_profile_changes_fence_reads",
+      "startLine": 1696,
+      "sectionStartLine": 104,
+      "diagnosticLines": [
+        1696
+      ],
+      "status": "ok",
+      "statusLine": 1697,
+      "sectionStatusLine": 105
+    },
+    {
+      "name": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers",
+      "startLine": 1725,
+      "sectionStartLine": 133,
+      "diagnosticLines": [
+        1725,
+        1726,
+        1727,
+        1728,
+        1729,
+        1730,
+        1731,
+        1732,
+        1733,
+        1734,
+        1735,
+        1736,
+        1737,
+        1738,
+        1739,
+        1740,
+        1741,
+        1742,
+        1743,
+        1744,
+        1745,
+        1746,
+        1747,
+        1748,
+        1749,
+        1750,
+        1751,
+        1752,
+        1753,
+        1754,
+        1755,
+        1756,
+        1757,
+        1758,
+        1759,
+        1760,
+        1761,
+        1762,
+        1763,
+        1764,
+        1765,
+        1766,
+        1767,
+        1768,
+        1769,
+        1770,
+        1771,
+        1772,
+        1773,
+        1774,
+        1775,
+        1776,
+        1777,
+        1778,
+        1779,
+        1780,
+        1781,
+        1782,
+        1783,
+        1784,
+        1785,
+        1786,
+        1787,
+        1788,
+        1789,
+        1790,
+        1791,
+        1792,
+        1793,
+        1794,
+        1795,
+        1796,
+        1797,
+        1798,
+        1799,
+        1800,
+        1801,
+        1802,
+        1803,
+        1804,
+        1805,
+        1806,
+        1807,
+        1808,
+        1809,
+        1810,
+        1811,
+        1812,
+        1813,
+        1814,
+        1815,
+        1816,
+        1817,
+        1818,
+        1819,
+        1820,
+        1821,
+        1822,
+        1823,
+        1824,
+        1825,
+        1826,
+        1827,
+        1828,
+        1829,
+        1830,
+        1831,
+        1832,
+        1833,
+        1834,
+        1835,
+        1836,
+        1837,
+        1838,
+        1839,
+        1840,
+        1841,
+        1842,
+        1843,
+        1844,
+        1845,
+        1846,
+        1847,
+        1848,
+        1849,
+        1850,
+        1851,
+        1852,
+        1853,
+        1854,
+        1855,
+        1856,
+        1857,
+        1858,
+        1859,
+        1860,
+        1861,
+        1862,
+        1863,
+        1864,
+        1865,
+        1866,
+        1867,
+        1868,
+        1869,
+        1870,
+        1871,
+        1872,
+        1873,
+        1874,
+        1875,
+        1876,
+        1877,
+        1878,
+        1879,
+        1880,
+        1881,
+        1882,
+        1883,
+        1884,
+        1885,
+        1886,
+        1887,
+        1888,
+        1889,
+        1890,
+        1891,
+        1892,
+        1893,
+        1894,
+        1895,
+        1896,
+        1897,
+        1898,
+        1899,
+        1900,
+        1901,
+        1902,
+        1903,
+        1904,
+        1905,
+        1906,
+        1907,
+        1908,
+        1909,
+        1910,
+        1911,
+        1912,
+        1913,
+        1914,
+        1915,
+        1916,
+        1917,
+        1918,
+        1919,
+        1920,
+        1921,
+        1922,
+        1923,
+        1924,
+        1925,
+        1926,
+        1927,
+        1928,
+        1929,
+        1930,
+        1931,
+        1932,
+        1933,
+        1934,
+        1935,
+        1936,
+        1937,
+        1938,
+        1939,
+        1940,
+        1941,
+        1942,
+        1943,
+        1944,
+        1945,
+        1946,
+        1947,
+        1948,
+        1949,
+        1950,
+        1951,
+        1952,
+        1953,
+        1954,
+        1955,
+        1956,
+        1957,
+        1958,
+        1959,
+        1960,
+        1961,
+        1962,
+        1963,
+        1964,
+        1965,
+        1966,
+        1967,
+        1968,
+        1969,
+        1970,
+        1971,
+        1972,
+        1973,
+        1974,
+        1975,
+        1976,
+        1977,
+        1978,
+        1979,
+        1980,
+        1981
+      ],
+      "status": "ok",
+      "statusLine": 1982,
+      "sectionStatusLine": 390
+    },
+    {
+      "name": "native_supervisor::read_router::tests::observe_only_receipt_wait_rechecks_stop_revocation_core_and_original_deadline",
+      "startLine": 2892,
+      "sectionStartLine": 1300,
+      "diagnosticLines": [
+        2892
+      ],
+      "status": "ok",
+      "statusLine": 2893,
+      "sectionStatusLine": 1301
+    },
+    {
+      "name": "service::projects::selection::tests::actual_lifecycle_deletion_before_selection_publisher_blocks_write",
+      "startLine": 3532,
+      "sectionStartLine": 1940,
+      "diagnosticLines": [
+        3532
+      ],
+      "status": "ok",
+      "statusLine": 3533,
+      "sectionStatusLine": 1941
+    },
+    {
+      "name": "service::projects::selection::tests::changed_source_rejects_original_owner_without_rebuilding_it",
+      "startLine": 3534,
+      "sectionStartLine": 1942,
+      "diagnosticLines": [
+        3534
+      ],
+      "status": "ok",
+      "statusLine": 3535,
+      "sectionStatusLine": 1943
+    },
+    {
+      "name": "service::projects::tests::an_intact_older_archive_cannot_replace_newer_authenticated_project_history",
+      "startLine": 3543,
+      "sectionStartLine": 1951,
+      "diagnosticLines": [
+        3543,
+        3544
+      ],
+      "status": "ok",
+      "statusLine": 3545,
+      "sectionStatusLine": 1953
+    },
+    {
+      "name": "service::projects::tests::changed_archived_metadata_is_not_restored_from_an_unauthenticated_projection",
+      "startLine": 3547,
+      "sectionStartLine": 1955,
+      "diagnosticLines": [
+        3547,
+        3548
+      ],
+      "status": "ok",
+      "statusLine": 3549,
+      "sectionStatusLine": 1957
+    },
+    {
+      "name": "service::projects::tests::concurrent_commands_with_one_revision_commit_only_one_selection",
+      "startLine": 3550,
+      "sectionStartLine": 1958,
+      "diagnosticLines": [
+        3550,
+        3551
+      ],
+      "status": "ok",
+      "statusLine": 3552,
+      "sectionStatusLine": 1960
+    },
+    {
+      "name": "service::projects::tests::current_core_selection_and_catalog_revisions_fence_mutation",
+      "startLine": 3553,
+      "sectionStartLine": 1961,
+      "diagnosticLines": [
+        3553,
+        3554,
+        3555,
+        3556
+      ],
+      "status": "ok",
+      "statusLine": 3557,
+      "sectionStatusLine": 1965
+    },
+    {
+      "name": "service::projects::tests::external_worker_ownership_is_bound_to_its_project_even_after_the_team_stops",
+      "startLine": 3560,
+      "sectionStartLine": 1968,
+      "diagnosticLines": [
+        3560
+      ],
+      "status": "ok",
+      "statusLine": 3561,
+      "sectionStatusLine": 1969
+    },
+    {
+      "name": "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+      "startLine": 3564,
+      "sectionStartLine": 1972,
+      "diagnosticLines": [
+        3564
+      ],
+      "status": "ok",
+      "statusLine": 3565,
+      "sectionStatusLine": 1973
+    },
+    {
+      "name": "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+      "startLine": 3566,
+      "sectionStartLine": 1974,
+      "diagnosticLines": [
+        3566,
+        3567
+      ],
+      "status": "ok",
+      "statusLine": 3568,
+      "sectionStatusLine": 1976
+    },
+    {
+      "name": "service::projects::tests::removal_of_missing_folder_is_allowed_but_current_or_stale_removal_is_rejected",
+      "startLine": 3569,
+      "sectionStartLine": 1977,
+      "diagnosticLines": [
+        3569,
+        3570
+      ],
+      "status": "ok",
+      "statusLine": 3571,
+      "sectionStatusLine": 1979
+    },
+    {
+      "name": "service::projects::tests::removal_preserves_files_history_and_restores_identity_when_folder_reopens",
+      "startLine": 3572,
+      "sectionStartLine": 1980,
+      "diagnosticLines": [
+        3572
+      ],
+      "status": "ok",
+      "statusLine": 3573,
+      "sectionStatusLine": 1981
+    },
+    {
+      "name": "service::projects::tests::removal_requires_background_terminal_or_agent_writer_to_release_ownership",
+      "startLine": 3574,
+      "sectionStartLine": 1982,
+      "diagnosticLines": [
+        3574
+      ],
+      "status": "ok",
+      "statusLine": 3575,
+      "sectionStatusLine": 1983
+    },
+    {
+      "name": "service::projects::tests::saved_command_reconciliation_never_reselects_or_rereads_an_old_directory",
+      "startLine": 3576,
+      "sectionStartLine": 1984,
+      "diagnosticLines": [
+        3576
+      ],
+      "status": "ok",
+      "statusLine": 3577,
+      "sectionStatusLine": 1985
+    },
+    {
+      "name": "supervisor_triggers::tests::plan_account_policy_profile_core_and_store_changes_block_admission_without_trigger_claim",
+      "startLine": 3833,
+      "sectionStartLine": 2241,
+      "diagnosticLines": [
+        3833
+      ],
+      "status": "ok",
+      "statusLine": 3834,
+      "sectionStatusLine": 2242
+    },
+    {
+      "name": "worker_artifact::tests::artifact_consumption::initialization_completion_after_expired_guard_cannot_publish_ready",
+      "startLine": 3965,
+      "sectionStartLine": 2373,
+      "diagnosticLines": [
+        3965
+      ],
+      "status": "ok",
+      "statusLine": 3966,
+      "sectionStatusLine": 2374
+    },
+    {
+      "name": "worker_artifact::tests::artifact_consumption::initialization_deadline_crossing_fresh_guard_prevents_write",
+      "startLine": 3967,
+      "sectionStartLine": 2375,
+      "diagnosticLines": [
+        3967
+      ],
+      "status": "ok",
+      "statusLine": 3968,
+      "sectionStatusLine": 2376
+    },
+    {
+      "name": "worker_artifact::tests::artifact_consumption::initialization_deadline_crossing_observation_prevents_new_guard_or_write",
+      "startLine": 3969,
+      "sectionStartLine": 2377,
+      "diagnosticLines": [
+        3969
+      ],
+      "status": "ok",
+      "statusLine": 3970,
+      "sectionStatusLine": 2378
+    }
+  ],
+  "membershipComparedWithOriginal167": {
+    "originalCount": 2467,
+    "missing": [],
+    "additional": [
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::current_batch_reuses_one_journal_read_and_reauthenticates_each_guard",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::prepared_journal_rejects_foreign_store_and_guard_before_batch_lookup"
+    ]
+  },
+  "artifacts": [
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate172/orchestrator-target-section.log",
+      "bytes": 337942,
+      "sha256": "65d1001ca57657658fb325a6cfe1e6eee6367a88a26365b730168b66c4527635"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate172/orchestrator-target-outcomes.json",
+      "bytes": 719375,
+      "sha256": "fb96521772841eee0b509bf1faf3fb8e2b457ce47805e16ee3e2b871994d7291"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate172/orchestrator-target-diagnostics.json",
+      "bytes": 105772,
+      "sha256": "1924007e52fe52e5f4e0238d4ec6605506190bcb4001b6f91a1e39454140be7b"
+    }
+  ],
+  "issues": [],
+  "sourceAndPriorEvidencePins": {
+    "docs/verification/product-completion-20261008/integrated-native-attempt167/selected-tests.json": {
+      "bytes": 289824,
+      "sha256": "782b77f9d1182db34ce09d1df3c3826109be11950c5792863c617e08ea5bb62b"
+    },
+    "docs/verification/product-completion-20261008/integrated-native-attempt167/settlement.json": {
+      "bytes": 5316,
+      "sha256": "41fe5de6afdf408d4e8f22f8910a823c03a6d59e1f391a54c7b27e418c021ef9"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/original167-controls-observation.json": {
+      "bytes": 8227,
+      "sha256": "19a4cd51ef5d2c21cbfcfec99b8d1cc8d24501f5fbd965c88b520cc5b2b8c630"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/original167-controls-observation-v2.json": {
+      "bytes": 4157,
+      "sha256": "4de79fc72e51731c9a4596e2f2e209bc4ce2039f8bcbab4f78f99aa3861645c6"
+    },
+    "docs/verification/product-completion-20261008/baseline-candidate172/original167-controls-observation-v3.json": {
+      "bytes": 4388,
+      "sha256": "e44bc3b07756b44b9dc049fbe605778d08a07220fcc2be094e361af504acfebe"
+    },
+    "target/completion172/final-accounting/final-native-accounting-v1.mjs": {
+      "bytes": 24977,
+      "sha256": "9d673e635b395f20ce015bc8484db1a8409d19f0a32678ed92879f0e99c78838"
+    }
+  },
+  "limitations": [
+    "Only the completed orchestrator unit target is accounted. The native workspace command, later suites, final source and descendants are not settled by this observation.",
+    "No final172 accounting module or prior helper was executed. Strict fixed grammar was applied only to the preserved target section; unknown lines are explicit issues.",
+    "Ignored cases remain unqualified. Individual prior-failure passes do not diagnose original167 failure causes or accept the full candidate.",
+    "No compiler/test/process/host action, source/Progress edit or additional native lane."
+  ]
+}

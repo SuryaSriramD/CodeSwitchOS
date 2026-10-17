@@ -1,0 +1,13 @@
+{
+  "kind": "loopback166 preparation prerequisites",
+  "at": "2026-10-16T13:53:33.745Z",
+  "native165AcceptedAndSettled": true,
+  "soleNativeLane": true,
+  "sourceFrozen": true,
+  "noConcurrentHeavyFrontend": true,
+  "matchingNativeProcesses": [],
+  "prepareOriginalSha256": "cc4d573b0fc2848f53eaf249e27b5f1b52274dcefcf99a4d1914857250bb224c",
+  "activatedSha256": "1afa7955c70a932392bad4ba5a28b6b3d84361e6d265652e9a6a41af272ddced",
+  "activation": "exact prepareEnabled false to true; inverse and syntax verified",
+  "hostMutations": false
+}

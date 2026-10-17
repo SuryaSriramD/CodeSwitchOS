@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-17T11:10:55.595694+00:00",
+  "workItem": "BASE-03",
+  "reviewer": "startup_recovery",
+  "verdict": "No material source-review finding. The frozen v2 adds only strict recognition of the observed two-line inherited Git sequence for its exact pending workspace test, plus tighter original input pins. It preserves the prior evidence and explicit-outcome acceptance gates.",
+  "reviewedInputs": [
+    {
+      "path": "target/completion172/final-accounting/final-native-accounting-v2.mjs",
+      "sha256": "06dbc77f482a24c368bd9a0555f059359987ada9fb0c654d0239c65834bc2e19",
+      "bytes": 26705
+    },
+    {
+      "path": "target/completion172/final-accounting/final-native-accounting-v1-to-v2.diff",
+      "sha256": "8b7bc3e2bfd9c02bf113e65bd7b4dd1130c9ee3a57ec08c556900810c066c1aa",
+      "bytes": 6410
+    },
+    {
+      "path": "target/completion172/final-accounting/final-native-accounting-v1.mjs",
+      "sha256": "9d673e635b395f20ce015bc8484db1a8409d19f0a32678ed92879f0e99c78838",
+      "bytes": 24977
+    },
+    {
+      "path": "target/completion172/native-terminal-review/review-v1.json",
+      "sha256": "95d3a6ccab561a18a6a86492aba6f9f19de40634a12ce40a511106d52a929c75",
+      "bytes": 49014
+    },
+    {
+      "path": "crates/workspace/src/agent_copy.rs",
+      "sha256": "6cbf7aa0a5ce1361a74c69db0f366201a39e853788e507a5d5d345799fb32a35",
+      "bytes": 10547
+    },
+    {
+      "path": "target/completion172/final-accounting/preparation-v2.json",
+      "sha256": "f90dbe7ede653e694d1820c5123e0c1e3b80caf0cefd45c6b5e5e0890ace3d42",
+      "bytes": 3945
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate172/native.log",
+      "sha256": "e5d2742593a4d26ad106570d8fbbba5adcd601fe70edbed8b17ba68007e4c476",
+      "bytes": 806490
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate172/native.result.json",
+      "sha256": "5c645bf73a3d187c2a35bb71d33bd05aaa1ae5970f4b128b4e2d896cf81faf25",
+      "bytes": 1493
+    }
+  ],
+  "checks": [
+    {
+      "name": "script exact identity",
+      "passed": true
+    },
+    {
+      "name": "diff exact identity",
+      "passed": true
+    },
+    {
+      "name": "preservedV1 exact identity",
+      "passed": true
+    },
+    {
+      "name": "nativeTerminalAudit exact identity",
+      "passed": true
+    },
+    {
+      "name": "sourceProducer exact identity",
+      "passed": true
+    },
+    {
+      "name": "six-hunk diff exactly reproduces frozen versions",
+      "passed": true
+    },
+    {
+      "name": "target catalogue, regexes and general diagnostics unchanged",
+      "passed": true
+    },
+    {
+      "name": "original accounting setup unchanged",
+      "passed": true
+    },
+    {
+      "name": "original accounting completion/count/summary gates unchanged",
+      "passed": true
+    },
+    {
+      "name": "target-header parser unchanged",
+      "passed": true
+    },
+    {
+      "name": "parseBlock only adds exact target key",
+      "passed": true
+    },
+    {
+      "name": "entire final evidence/report tail unchanged except three tighter pins",
+      "passed": true
+    },
+    {
+      "name": "exact original6484\u20136486 sequence",
+      "passed": true
+    },
+    {
+      "name": "exact completed native log pin",
+      "passed": true
+    },
+    {
+      "name": "exact original native terminal pin",
+      "passed": true
+    },
+    {
+      "name": "Git producer matches original172 captured source",
+      "passed": true
+    },
+    {
+      "name": "two messages only in scoped branch",
+      "passed": true
+    },
+    {
+      "name": "stage1 only accepts exact next message",
+      "passed": true
+    },
+    {
+      "name": "stage2 requires explicit status",
+      "passed": true
+    },
+    {
+      "name": "all scoped mismatch issues sticky",
+      "passed": true
+    }
+  ],
+  "checkCount": 20,
+  "scopedEvidence": {
+    "path": "docs/verification/product-completion-20261008/baseline-candidate172/native.log",
+    "lineStart": 6484,
+    "lineEnd": 6486,
+    "bytes": 171,
+    "sha256": "d9956b8c9a27b8c1794ca21ae7d82ec48d1b7c87a933ed27cd276f852266be9d",
+    "text": "test agent_copy::tests::packed_linked_worktree_capture_and_existing_destination_are_safe ... Preparing worktree (detached HEAD 9589138)\nHEAD is now at 9589138 baseline\nok\n",
+    "source": "crates/workspace/src/agent_copy.rs:180\u2013192 uses Command.status without stdout/stderr override; fixture194\u2013211 creates baseline commit; selected test251\u2013264 executes git worktree add --detach HEAD. This supports the inherited messages; they are not test outcomes."
+  },
+  "reasoning": [
+    "Only exact target unit:codeswitch_workspace:src/lib.rs, exact selected test and exact first start suffix enter stage1. The generic diagnostic patterns are byte-identical. Wrong target/test or either changed message records an issue.",
+    "Stage1 requires the exact second message on the next parsed line. Stage2 requires an explicit terminal status on the next parsed line. Duplicates, reordering, blank/extra lines and missing status record sticky issues; a later matching line cannot clear refusal. A new test while pending is separately rejected by the unchanged guard.",
+    "Both messages are retained as attributed diagnostics and never count as pass evidence. The explicit original ok is separately recorded. Existing duplicate-membership, one announcement/summary, exact individual counts, zero filters/measured, failure blocks/footer/trailers and command-exit reconciliation remain unchanged.",
+    "The entire final evidence/report tail is byte-identical after reversing only the new native.result/native.log/source-producer pins. Final original result/checks/before/after/outer prerequisites still precede log parsing, snapshot validation/equality remains, and final byte rereads remain. qualificationAccepted and ownerSettlementVerified remain false."
+  ],
+  "limitations": [
+    "Source and bounded retained-file review only; no Node/parser/verifier execution, native/compiler/tests, sourceSnapshot, host/process commands, application-source or Progress edits. Parent owns pure-parser controls and syntax validation.",
+    "An initial read used the abbreviated requested v1-to-v2.diff name and failed before reading anything; exact final-native-accounting-v1-to-v2.diff was then located and verified. No artifact or evidence was altered.",
+    "Full172 final candidate/source/outer artifacts and owner settlement remain pending while frontend qualification continues. This review does not execute or accept the final accounting, imply a clean candidate, or diagnose its seven native failures.",
+    "The literal abbreviated commit and messages are intentionally bound to original172 only. Future logs require separate evidence review; no generic Git-output allowance is introduced."
+  ]
+}

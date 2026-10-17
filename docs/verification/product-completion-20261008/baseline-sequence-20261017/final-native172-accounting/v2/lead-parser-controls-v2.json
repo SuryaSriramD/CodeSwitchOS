@@ -1,0 +1,170 @@
+{
+  "at": "2026-10-17T11:12:10.855Z",
+  "kind": "Lead pure-parser controls only",
+  "scriptSha256": "06dbc77f482a24c368bd9a0555f059359987ada9fb0c654d0239c65834bc2e19",
+  "logSha256": "e5d2742593a4d26ad106570d8fbbba5adcd601fe70edbed8b17ba68007e4c476",
+  "nodeSyntax": {
+    "exitCode": 0
+  },
+  "controls": [
+    {
+      "name": "exact-ordered-block",
+      "expectedAccepted": true,
+      "actualAccepted": true,
+      "issues": []
+    },
+    {
+      "name": "wrong-target",
+      "expectedAccepted": false,
+      "actualAccepted": false,
+      "issues": [
+        "Unrecognized test-start suffix at line 2.",
+        "Unrecognized or ambiguous pending-test output at line 3.",
+        "Unrecognized or ambiguous pending-test output at line 4.",
+        "Unrecognized or ambiguous pending-test output at line 5.",
+        "Missing terminal status for agent_copy::tests::packed_linked_worktree_capture_and_existing_destination_are_safe.",
+        "Incomplete exact individual membership.",
+        "Summary does not match explicit individual outcomes."
+      ]
+    },
+    {
+      "name": "wrong-test",
+      "expectedAccepted": false,
+      "actualAccepted": false,
+      "issues": [
+        "Unrecognized test-start suffix at line 2.",
+        "Unrecognized or ambiguous pending-test output at line 3.",
+        "Unrecognized or ambiguous pending-test output at line 4.",
+        "Unrecognized or ambiguous pending-test output at line 5.",
+        "Missing terminal status for other::test.",
+        "Incomplete exact individual membership.",
+        "Summary does not match explicit individual outcomes."
+      ]
+    },
+    {
+      "name": "reversed-messages",
+      "expectedAccepted": false,
+      "actualAccepted": false,
+      "issues": [
+        "Unrecognized test-start suffix at line 2.",
+        "Unrecognized or ambiguous pending-test output at line 3.",
+        "Unrecognized or ambiguous pending-test output at line 4.",
+        "Unrecognized or ambiguous pending-test output at line 5.",
+        "Missing terminal status for agent_copy::tests::packed_linked_worktree_capture_and_existing_destination_are_safe.",
+        "Incomplete exact individual membership.",
+        "Summary does not match explicit individual outcomes."
+      ]
+    },
+    {
+      "name": "duplicate-first",
+      "expectedAccepted": false,
+      "actualAccepted": false,
+      "issues": [
+        "Missing or reordered exact Git continuation at line 3."
+      ]
+    },
+    {
+      "name": "duplicate-second",
+      "expectedAccepted": false,
+      "actualAccepted": false,
+      "issues": [
+        "Missing explicit status immediately after exact Git continuation at line 4."
+      ]
+    },
+    {
+      "name": "missing-second",
+      "expectedAccepted": false,
+      "actualAccepted": false,
+      "issues": [
+        "Missing or reordered exact Git continuation at line 3.",
+        "Missing or reordered exact Git continuation at line 4.",
+        "Missing terminal status for agent_copy::tests::packed_linked_worktree_capture_and_existing_destination_are_safe.",
+        "Incomplete exact individual membership.",
+        "Summary does not match explicit individual outcomes."
+      ]
+    },
+    {
+      "name": "missing-status",
+      "expectedAccepted": false,
+      "actualAccepted": false,
+      "issues": [
+        "Missing explicit status immediately after exact Git continuation at line 4.",
+        "Missing terminal status for agent_copy::tests::packed_linked_worktree_capture_and_existing_destination_are_safe.",
+        "Incomplete exact individual membership.",
+        "Summary does not match explicit individual outcomes."
+      ]
+    },
+    {
+      "name": "extra-before-status",
+      "expectedAccepted": false,
+      "actualAccepted": false,
+      "issues": [
+        "Missing explicit status immediately after exact Git continuation at line 4."
+      ]
+    },
+    {
+      "name": "changed-commit",
+      "expectedAccepted": false,
+      "actualAccepted": false,
+      "issues": [
+        "Unrecognized test-start suffix at line 2.",
+        "Unrecognized or ambiguous pending-test output at line 3.",
+        "Unrecognized or ambiguous pending-test output at line 4.",
+        "Unrecognized or ambiguous pending-test output at line 5.",
+        "Missing terminal status for agent_copy::tests::packed_linked_worktree_capture_and_existing_destination_are_safe.",
+        "Incomplete exact individual membership.",
+        "Summary does not match explicit individual outcomes."
+      ]
+    },
+    {
+      "name": "unattributed-before-target",
+      "expectedAccepted": false,
+      "actualAccepted": false,
+      "issues": [
+        "Unknown output before target announcement."
+      ]
+    },
+    {
+      "name": "mismatched-summary",
+      "expectedAccepted": false,
+      "actualAccepted": false,
+      "issues": [
+        "Summary does not match explicit individual outcomes."
+      ]
+    },
+    {
+      "name": "duplicate-test",
+      "expectedAccepted": false,
+      "actualAccepted": false,
+      "issues": [
+        "Unexpected or duplicate test name at line 6.",
+        "Incomplete exact individual membership.",
+        "Summary does not match explicit individual outcomes."
+      ]
+    }
+  ],
+  "actualWorkspace": {
+    "count": 403,
+    "counts": {
+      "passed": 401,
+      "failed": 0,
+      "ignored": 2
+    },
+    "summary": [
+      {
+        "line": 409,
+        "outcome": "ok",
+        "passed": 401,
+        "failed": 0,
+        "ignored": 2,
+        "measured": 0,
+        "filtered": 0,
+        "duration": "228.89s"
+      }
+    ],
+    "accountingComplete": true
+  },
+  "fullVerifierExecuted": false,
+  "nativeExecuted": false,
+  "qualificationAccepted": false
+}

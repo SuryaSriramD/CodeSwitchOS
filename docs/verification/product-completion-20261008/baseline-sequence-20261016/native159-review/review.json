@@ -1,0 +1,348 @@
+{
+  "assertionScope": [
+    "Only cold Store opens/current-source inspections moved before worker creation.",
+    "The two concurrent record_decision calls, Barrier(2), joins, exact result equality and single-event assertion remain byte-identical.",
+    "All other tests/helper bytes are unchanged, including four additional focused regression bodies.",
+    "The earlier157 vanished-worker cause is not inferred from this pass. The independently captured158 Store::open DispatchBusy reproduction remains separate evidence."
+  ],
+  "commands": [
+    {
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "durationMs": 31382,
+      "exitCode": 0,
+      "finishedAt": "2026-10-16T10:36:01.293Z",
+      "interrupted": false,
+      "logBytes": 175,
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+      "name": "format",
+      "signal": null,
+      "sourceStable": true,
+      "startedAt": "2026-10-16T10:35:29.909Z",
+      "status": "passed"
+    },
+    {
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--keep-going",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "durationMs": 57089,
+      "exitCode": 0,
+      "finishedAt": "2026-10-16T10:36:58.415Z",
+      "interrupted": false,
+      "logBytes": 770,
+      "logSha256": "00bb4361342aea8b57a6c02e5d428decc84e5b2a0c4bbb637d395808386915ef",
+      "name": "clippy",
+      "signal": null,
+      "sourceStable": true,
+      "startedAt": "2026-10-16T10:36:01.326Z",
+      "status": "passed"
+    },
+    {
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "+1.88.0",
+        "check",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked"
+      ],
+      "durationMs": 69426,
+      "exitCode": 0,
+      "finishedAt": "2026-10-16T10:38:11.418Z",
+      "interrupted": false,
+      "logBytes": 728,
+      "logSha256": "8e2eedf656c3161611cc70544c4d696c5774d6e346ceed76bf05722ea154ac60",
+      "name": "minimum-rust",
+      "signal": null,
+      "sourceStable": true,
+      "startedAt": "2026-10-16T10:37:01.991Z",
+      "status": "passed"
+    },
+    {
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "durationMs": 93053,
+      "exitCode": 0,
+      "finishedAt": "2026-10-16T10:39:44.484Z",
+      "interrupted": false,
+      "logBytes": 1107,
+      "logSha256": "db9c34bbddba1751289f0d04eb2c88f648e836906530504488b04f454dc74392",
+      "name": "supervisor-1",
+      "signal": null,
+      "sourceStable": true,
+      "startedAt": "2026-10-16T10:38:11.445Z",
+      "status": "passed",
+      "test": {
+        "failed": 0,
+        "filteredOut": 2465,
+        "ignored": 0,
+        "measured": 0,
+        "name": "supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record",
+        "passed": 1,
+        "testDurationSeconds": 14.04
+      }
+    },
+    {
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "supervisor_instructions::tests::exact_retry_preserves_original_receipt_and_successful_action_is_single_use",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "durationMs": 5043,
+      "exitCode": 0,
+      "finishedAt": "2026-10-16T10:39:49.587Z",
+      "interrupted": false,
+      "logBytes": 1025,
+      "logSha256": "eb41925200580bf747dfa8cb674e039de69f0a310e4a125d2394cea790bed144",
+      "name": "supervisor-2",
+      "signal": null,
+      "sourceStable": true,
+      "startedAt": "2026-10-16T10:39:44.543Z",
+      "status": "passed",
+      "test": {
+        "failed": 0,
+        "filteredOut": 2465,
+        "ignored": 0,
+        "measured": 0,
+        "name": "supervisor_instructions::tests::exact_retry_preserves_original_receipt_and_successful_action_is_single_use",
+        "passed": 1,
+        "testDurationSeconds": 2.21
+      }
+    },
+    {
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "supervisor_instructions::tests::changing_account_or_policy_after_review_fences_new_proposals",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "durationMs": 10132,
+      "exitCode": 0,
+      "finishedAt": "2026-10-16T10:39:59.725Z",
+      "interrupted": false,
+      "logBytes": 997,
+      "logSha256": "3cf74548112142fb65645ea8d59e0cc8ca39861f902dca075d03342918e21b7b",
+      "name": "supervisor-3",
+      "signal": null,
+      "sourceStable": true,
+      "startedAt": "2026-10-16T10:39:49.592Z",
+      "status": "passed",
+      "test": {
+        "failed": 0,
+        "filteredOut": 2465,
+        "ignored": 0,
+        "measured": 0,
+        "name": "supervisor_instructions::tests::changing_account_or_policy_after_review_fences_new_proposals",
+        "passed": 1,
+        "testDurationSeconds": 9.6
+      }
+    },
+    {
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "supervisor_instructions::tests::encrypted_reopen_keeps_history_but_new_core_cannot_reuse_source_authority",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "durationMs": 2767,
+      "exitCode": 0,
+      "finishedAt": "2026-10-16T10:40:02.498Z",
+      "interrupted": false,
+      "logBytes": 1023,
+      "logSha256": "5178554110eb37bd5835a53eabe8313cf881af9ebc6f1280962770a9a716abe5",
+      "name": "supervisor-4",
+      "signal": null,
+      "sourceStable": true,
+      "startedAt": "2026-10-16T10:39:59.730Z",
+      "status": "passed",
+      "test": {
+        "failed": 0,
+        "filteredOut": 2465,
+        "ignored": 0,
+        "measured": 0,
+        "name": "supervisor_instructions::tests::encrypted_reopen_keeps_history_but_new_core_cannot_reuse_source_authority",
+        "passed": 1,
+        "testDurationSeconds": 2.26
+      }
+    },
+    {
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "supervisor_instructions::tests::overwritten_decision_instruction_and_progress_projections_fail_authentication",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "durationMs": 7314,
+      "exitCode": 0,
+      "finishedAt": "2026-10-16T10:40:09.822Z",
+      "interrupted": false,
+      "logBytes": 1031,
+      "logSha256": "6da049c9cc516bf60c5e3d8c5d9b91e43443e2749fbb2ffdfa5bc0acae65adaf",
+      "name": "supervisor-5",
+      "signal": null,
+      "sourceStable": true,
+      "startedAt": "2026-10-16T10:40:02.508Z",
+      "status": "passed",
+      "test": {
+        "failed": 0,
+        "filteredOut": 2465,
+        "ignored": 0,
+        "measured": 0,
+        "name": "supervisor_instructions::tests::overwritten_decision_instruction_and_progress_projections_fail_authentication",
+        "passed": 1,
+        "testDurationSeconds": 6.52
+      }
+    }
+  ],
+  "createdAt": "2026-10-16T10:43:40.571415+00:00",
+  "evidenceManifest": {
+    "entries": 32,
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/native159-review/evidence-manifest.json",
+    "sha256": "f2164e76d360aa749336e5d1c227f34c290ff73500aabdd20a4e93b7fbe343f7"
+  },
+  "finalResult": {
+    "notRun": [],
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt159/result.json",
+    "sha256": "f2cdd0f67867f14171d9c018de3e83a93dd9eb9e7225f98504413aa391764c1f",
+    "status": "passed"
+  },
+  "harnessSha256": "ff57fb94ad15b73660ff76504ac5b1ca464b1966a47a58db44c1802552a9066d",
+  "kind": "Independent completed native159 evidence audit",
+  "limits": [
+    "This audit reads final stored results and logs; it runs no Cargo/tests or source snapshot commands.",
+    "Eight command passes and five exact test passes validate this increment only; endpoint, project capacity/legacy, first-ACK, browser, full candidate and installed acceptance remain separate.",
+    "The actual Rust1.88 claim is supported by the completed +1.88.0 command and its retained log; the general captured toolchain is Rust1.98.1.",
+    "No live-provider or installed acceptance is inferred."
+  ],
+  "progressEdit": false,
+  "rootSourceEdits": false,
+  "schemaVersion": 1,
+  "source": {
+    "beforeAfterEqualExceptCaptureTimestamp": true,
+    "branch": "codex/core-beta",
+    "dependenciesUnchangedFrom158": true,
+    "entries": 2308,
+    "gitDirtyDifference": [
+      {
+        "after": {
+          "index": " ",
+          "path": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+          "worktree": "M"
+        },
+        "before": null,
+        "path": "crates/orchestrator/src/supervisor_instructions_tests.rs"
+      }
+    ],
+    "head": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+    "identitySha256": "593119b855a33f2185683aff55e24e36f7b40e1712908729d1ec0d28b99ef17a",
+    "onlyChangeFrom158": [
+      {
+        "after": {
+          "bytes": 68227,
+          "kind": "file",
+          "mode": 448,
+          "path": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+          "sha256": "f8d68d507626e218177ae92023470ee4062bc48486e8cca330c0b150041dac3c"
+        },
+        "before": {
+          "bytes": 68004,
+          "kind": "file",
+          "mode": 448,
+          "path": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+          "sha256": "ec3239b3e9a14bb73d82b030fa048fecf832e27ecdbeff942c4a2f506591f153"
+        },
+        "path": "crates/orchestrator/src/supervisor_instructions_tests.rs"
+      }
+    ],
+    "sha256": "cf9651e5a89e7d3fb849a6403acd181166eddd8c606b6c585e546ab0ec4d6a05",
+    "sourceAndProvenanceDigestsIndependentlyRecomputed": true,
+    "toolchainUnchangedFrom158": true
+  },
+  "totals": {
+    "commandsFailed": 0,
+    "commandsNotRun": 0,
+    "commandsPassed": 8,
+    "emptyTestFilters": 0,
+    "exactTestsFailed": 0,
+    "exactTestsIgnored": 0,
+    "exactTestsPassed": 5
+  },
+  "verdict": "All8 focused commands pass on unchanged source; concurrency fixture increment validated in declared scope",
+  "workItem": "BASE-03"
+}

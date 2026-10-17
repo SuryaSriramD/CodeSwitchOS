@@ -1,0 +1,89 @@
+{
+  "kind": "BASE-03 isolated failure-only diagnostic overlay; not integrated or executed",
+  "createdAtUtc": "2026-10-16T10:21:56.243471+00:00",
+  "paths": [
+    {
+      "path": "crates/orchestrator/src/projects.rs",
+      "baseBytes": 29551,
+      "baseSha256": "9e0a13fa299daeb7db1938c2b7ff63bb5cbb3bd9d20ae08c26b78a65f2435229",
+      "proposedBytes": 32499,
+      "proposedSha256": "cc2d5538f895e958103716da6812a13f29b6c7b64d83d47c00c02b62890237f0",
+      "rootStillEqualsBase": true
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection.rs",
+      "baseBytes": 26182,
+      "baseSha256": "9a060e5209af014c8883323eca16690730dcc93df578a6691b8b846f2b4cba78",
+      "proposedBytes": 28035,
+      "proposedSha256": "26de97003aa212f9bab641c72664bc3bd7d107f2ca5c9febc47cd2c487ba70d5",
+      "rootStillEqualsBase": true
+    },
+    {
+      "path": "crates/orchestrator/src/projects_tests.rs",
+      "baseBytes": 29293,
+      "baseSha256": "ded0f187b3af6bd0bbd5c849d9689758d619b1849b11e021f7bec09006c344f6",
+      "proposedBytes": 29548,
+      "proposedSha256": "654c7990a7828640733a193b29d0786d8799ddc8377ff3b19b6eb323b76f2ba7",
+      "rootStillEqualsBase": true
+    },
+    {
+      "path": "crates/storage/src/namespace_initialization.rs",
+      "baseBytes": 37021,
+      "baseSha256": "e598c118a0ff3ed6cb8c5be6faaa6e209dde2a29fef41900996925898ac4910b",
+      "proposedBytes": 37416,
+      "proposedSha256": "0cf35b328c4fcb58cea6ab3b2de75d855e61e554c488f301dbb67417e02ed49a",
+      "rootStillEqualsBase": true
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_project.rs",
+      "baseBytes": 24722,
+      "baseSha256": "0deed00d0824f735f13616b4b00ced6109ce9df1b87c5777e8abddc9aabb7c4d",
+      "proposedBytes": 25120,
+      "proposedSha256": "c50e7036e86948ac8b347a13f880dd29585f17636a475799e4a3730ce3642aee",
+      "rootStillEqualsBase": true
+    },
+    {
+      "path": "crates/storage/src/inventory.rs",
+      "baseBytes": 50101,
+      "baseSha256": "5abab2feac24377dc310eb71fc99faa9b0ddba5295d45a0a3c3a75366e6dc3c1",
+      "proposedBytes": 50505,
+      "proposedSha256": "701a5f32f615d731bafcfc9193d6699417793c7139c484a1238e7940224654cd",
+      "rootStillEqualsBase": true
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+      "baseBytes": 23127,
+      "baseSha256": "ca46df5b0533262da69a73510baeccfa266fb1036872a9283dfa1ca2828c12f9",
+      "proposedBytes": 23494,
+      "proposedSha256": "63134c431f0d9314af672f3c6ed6420142d9cc6dd2ae4505efbbaca2bcdb1d48",
+      "rootStillEqualsBase": true
+    }
+  ],
+  "patchSha256": "bc944ec9e915e4dfe3f43312cf075175ea02907aa3612f849a3a84df6a7e96c2",
+  "patchBytes": 14682,
+  "formattingCompileRuntimeChecks": "Copied-file rustfmt succeeded. rustfmt --check/git apply --check separately recorded in v4-checks.json when complete. No Cargo/native tests/whole-crate compilation or Clippy.",
+  "storageDiagnosticGate": "Existing fault-injection dev dependency in crates/orchestrator/Cargo.toml; no new feature/dependency",
+  "productionDefaults": "Storage diagnostics compile only test/fault-injection; cfg(not(test)) track_caller forwarding wrapper returns original persist(error); fixture diagnostics are cfg(test).",
+  "limits": "No deadline, bound, assertion, retry, source authentication or mutation recipe changed; output only after an existing error. Numeric elapsed values are recorded after refusal, not a timing acceptance result.",
+  "priorVersionPreserved": [
+    "diagnostic.patch",
+    "diagnostic-manifest.json",
+    "diagnostic-v2.patch",
+    "diagnostic-v2-manifest.json",
+    "source-v2",
+    "diagnostic-v3.patch",
+    "diagnostic-v3-manifest.json",
+    "source-v3"
+  ],
+  "additionalBranch": "Final native publication Stop/original deadline refusal. Additional values are sampled after the unchanged refusal predicate, so no claim of atomic stop/time snapshot.",
+  "sourceDirectory": "source-v4",
+  "v2SourceDirectory": "source-v2",
+  "reviewerRequestedCorrections": [
+    "Replace non-test function alias with track_caller forwarding wrapper so diagnostic closure call sites remain lint-correct under both configurations.",
+    "All12 diagnostic output calls use best-effort Write::write_fmt with ignored I/O result, preventing stderr I/O failure from replacing the original storage/fixture result.",
+    "Run rustfmt only on the seven copied source-v3 files with skip_children=true."
+  ],
+  "scope": "Same seven files, locations/fields/predicates/limits/assertions/returned errors as v2. Default forwarding shape, formatting and best-effort diagnostic output only.",
+  "recoveryRecordClarification": "Original harness result was missing after drive loss; root subsequently added an explicit incomplete recovery record at project-capacity.result.json. Original exit/signal/completion time remain unknown. Historical findings.json is preserved unchanged.",
+  "v4Correction": "Restore trailing newline in all12 format literals, preserving original eprintln output framing while retaining best-effort output and unchanged error results."
+}

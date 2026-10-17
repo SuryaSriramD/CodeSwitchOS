@@ -1,0 +1,211 @@
+{
+  "schema": 1,
+  "kind": "bounded-source-triage",
+  "date": "2026-10-17",
+  "scope": "BASE-03; three supervisor_instructions failures in original live native167; no cause attribution before final panic evidence",
+  "sourceInputs": [
+    {
+      "path": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "sha256": "f8d68d507626e218177ae92023470ee4062bc48486e8cca330c0b150041dac3c",
+      "matches167Before": true,
+      "matches159Before": true
+    },
+    {
+      "path": "crates/orchestrator/src/supervisor_instructions.rs",
+      "sha256": "382060b75972af5eaa113241b5b3c1d66bf5cd81a1a3c191f0144b3d12338144",
+      "matches167Before": true,
+      "matches159Before": true
+    },
+    {
+      "path": "crates/orchestrator/src/admission.rs",
+      "sha256": "16c2ef02572d0c5678618e966d7a7b9fc7f59dfee7ce3627eb98b34ec713d09c",
+      "matches167Before": true,
+      "matches159Before": true
+    },
+    {
+      "path": "crates/orchestrator/src/admission_initialization.rs",
+      "sha256": "860adb20433db01eb7f65ed3e217154039003ba578bbff1aeeaca918ce531707",
+      "matches167Before": true,
+      "matches159Before": true
+    },
+    {
+      "path": "crates/orchestrator/src/connections.rs",
+      "sha256": "699e45fb4c3b3f225662206e33edcad768146e96e7b7cdcdf385243391220195",
+      "matches167Before": true,
+      "matches159Before": true
+    },
+    {
+      "path": "crates/orchestrator/src/team_context.rs",
+      "sha256": "d480843a9f33ece441e91c9acc6dc98a702089e85a21c8b4979ae2274067b354",
+      "matches167Before": true,
+      "matches159Before": true
+    },
+    {
+      "path": "crates/orchestrator/src/supervisor_team_context.rs",
+      "sha256": "4eecc21475c392bbe734a6605f083c3c30e4d82bcc3ea47f6356eb05124bb828",
+      "matches167Before": true,
+      "matches159Before": true
+    },
+    {
+      "path": "crates/storage/src/namespace_current.rs",
+      "sha256": "a706a1ffbeb9b41efbb5a9a84dc8af6e9d5bc3f5fc3c89af79e57448ef86fd1b",
+      "matches167Before": true,
+      "matches159Before": true
+    },
+    {
+      "path": "crates/storage/src/namespace_provider_connections.rs",
+      "sha256": "d2a27bf8c015cdd375cd072e00ed780e49522b8ce7b63885e40cfa1ea8ac48a5",
+      "matches167Before": true,
+      "matches159Before": true
+    },
+    {
+      "path": "crates/storage/src/namespace_initialization.rs",
+      "sha256": "0cf35b328c4fcb58cea6ab3b2de75d855e61e554c488f301dbb67417e02ed49a",
+      "matches167Before": true,
+      "matches159Before": false
+    }
+  ],
+  "observedOutcomes": {
+    "native167": [
+      "accepted_failed_review_is_explicitly_reselected_after_delivery_and_decided_once: FAILED",
+      "exact_retry_preserves_original_receipt_and_successful_action_is_single_use: FAILED",
+      "large_decided_backlog_advances_in_bounded_bookkeeping_without_model_decisions: FAILED",
+      "concurrent_exact_decision_commands_commit_one_original_record: ok"
+    ],
+    "native159": {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt159/supervisor-2.result.json",
+      "case": "exact_retry_preserves_original_receipt_and_successful_action_is_single_use",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 5043,
+      "sourceStable": true,
+      "limitation": "Focused earlier-source pass, not acceptance of current assembled failures."
+    }
+  },
+  "sourceComparison": {
+    "basis": "Retained159 and167 before-source inventories plus exact current file hashes; not a new source snapshot",
+    "sameRelevantFiles": [
+      "crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "crates/orchestrator/src/supervisor_instructions.rs",
+      "crates/orchestrator/src/admission.rs",
+      "crates/orchestrator/src/admission_initialization.rs",
+      "crates/orchestrator/src/connections.rs",
+      "crates/orchestrator/src/team_context.rs",
+      "crates/orchestrator/src/supervisor_team_context.rs",
+      "crates/storage/src/namespace_current.rs",
+      "crates/storage/src/namespace_provider_connections.rs"
+    ],
+    "changedBetweenInventories": [
+      "crates/orchestrator/src/projects.rs",
+      "crates/orchestrator/src/projects_history_tests.rs",
+      "crates/orchestrator/src/projects_selection.rs",
+      "crates/orchestrator/src/projects_tests.rs",
+      "crates/orchestrator/tests/workspace_observation/inventory.rs",
+      "crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+      "crates/providers/src/ordinary_endpoint_fileport_probe.c",
+      "crates/providers/src/ordinary_endpoint_fileport_probe.rs",
+      "crates/storage/src/execution_receipts_desktop_project.rs",
+      "crates/storage/src/execution_receipts_desktop_selection.rs",
+      "crates/storage/src/execution_receipts_desktop_selection_history.rs",
+      "crates/storage/src/execution_receipts_desktop_selection_history_tests.rs",
+      "crates/storage/src/execution_receipts_desktop_selection_tests.rs",
+      "crates/storage/src/inventory.rs",
+      "crates/storage/src/lib.rs",
+      "crates/storage/src/namespace_initialization.rs",
+      "package.json",
+      "scripts/editor-browser-deadline.cjs",
+      "scripts/editor-browser-deadline.test.cjs",
+      "scripts/editor-browser-owner.cjs",
+      "scripts/editor-browser-smoke.cjs",
+      "scripts/qualification-run.mjs",
+      "scripts/qualification-run.test.mjs"
+    ],
+    "limitation": "The entire source trees differ. Equality of these supervisor/fixture/admission files rules out a direct edit to them between these inventories, not effects from other changed storage or fixture code."
+  },
+  "sharedFixture": [
+    {
+      "source": "supervisor_instructions_tests.rs:55-197",
+      "fact": "Every target creates a fresh TempDir, encrypted Store, retained application owner, core session and random project/team/run identifiers. Synthetic profiles expire now()+600000ms at construction. Whole-suite elapsed time does not establish profile expiry inside a later fresh fixture."
+    },
+    {
+      "source": "supervisor_instructions_tests.rs:611-631",
+      "fact": "Initial current Admission and ProviderConnections selections are explicitly advanced at most1000 pages and must report complete; incomplete preparation panics rather than grants authority."
+    },
+    {
+      "source": "supervisor_instructions_tests.rs:837-1012",
+      "fact": "review_selection compiles context, admits at851, claims/submits at858, creates Included and ProviderAccepted receipts, records a synthetic result, then builds a decision command from exact snapshot entries. A setup panic can fail any target before its named assertions."
+    },
+    {
+      "source": "supervisor_instructions_tests.rs:1483-1526,1795-1815",
+      "fact": "The passing concurrency case additionally inspects current decision sources on each reopened Store before its barrier. Ordinary exact_retry does not perform that separate per-Store preparation. This distinction is evidence to retain, not proof that cache readiness caused the failures."
+    }
+  ],
+  "caseMap": [
+    {
+      "case": "exact_retry_preserves_original_receipt_and_successful_action_is_single_use",
+      "source": "supervisor_instructions_tests.rs:1238-1280",
+      "discriminators": [
+        "Fixture/review failure at or before1240 differs from initial record_decision unwrap1244.",
+        "Retry record_decision unwrap1253 differs from duplicate assertion1254, exact original receipt equality1255 and unchanged event count1259.",
+        "Changed payload rejection1268 and new identity/same original action rejection1276 cover different immutable/single-use fences."
+      ],
+      "contract": "record_once authenticates exact replay and same core before returning the original receipt at298-324. A new decision must satisfy source/current-plan/admission/account/action guards and source action single-use link."
+    },
+    {
+      "case": "accepted_failed_review_is_explicitly_reselected_after_delivery_and_decided_once",
+      "source": "supervisor_instructions_tests.rs:1629-1740",
+      "discriminators": [
+        "Failed review setup1631; delivery reconciliation1638-1641; failed action must be refused1642 with decision progress0.",
+        "Fresh successful review of explicitly selected entry1 at1658; original source/selection continuity and queued2/pending1 assertions1665-1675.",
+        "New successful decision unwrap1679 and decided_through1 at1680; exact duplicate1683-1685.",
+        "After reconciliation, trying to select already-decided entry1 must fail1725 and must not persist a new snapshot1735."
+      ],
+      "contract": "Delivery inclusion/acceptance is distinct from decision authority. Failed result cannot decide; fresh run/action must explicitly select unresolved evidence. Current plan/core/account/policy and successful result remain required."
+    },
+    {
+      "case": "large_decided_backlog_advances_in_bounded_bookkeeping_without_model_decisions",
+      "source": "supervisor_instructions_tests.rs:1529-1627",
+      "discriminators": [
+        "75 initial evidence records; five review loops have record_decision unwrap1541, progress0 assertion1542 and close_review1544.",
+        "Sixth review explicitly decides entry1: unwrap1553, prefix64/has_more1554-1555.",
+        "Intentional fault after seal1559 requires compile error1560, retained sealed snapshot1567 and no delivery1568.",
+        "Bookkeeping reconcile unwrap1576 must produce attributed projection/event, prefix75/no-more1596-1597 and unchanged ExecutionAuthority1598.",
+        "Exact reconcile retry1604 and sealed-context compile retry1617 must preserve the original provider input and unchanged execution snapshot."
+      ],
+      "contract": "MAX_EVIDENCE16 and PREFIX_SCAN64 at supervisor_instructions.rs:28-30; no broad model decision or new admission is allowed during reconcile_progress. Fault flag is thread-local and consumed with replace(false), team_context.rs:1045-1052."
+    }
+  ],
+  "fenceMap": [
+    {
+      "source": "supervisor_instructions.rs:998-1144",
+      "fact": "Exact source proof authenticates context bytes/bindings, Included and ProviderAccepted, Reserved original admission, Claimed receipt and ordered event sequences, then exact successful result/run/action/evidence identity. Generic invalid provenance message does not name the failed clause."
+    },
+    {
+      "source": "supervisor_instructions.rs:298-433,579-648",
+      "fact": "Current core/run/action, approved plan, recipient, current admission attempt/policy, connected account/runtime generation, decision revision and source single-use state are checked; final commit guards bind plan/execution/admission/connection/context revisions."
+    },
+    {
+      "source": "admission_initialization.rs:48-54; connections.rs:132-137; namespace_current.rs:468-530",
+      "fact": "Current Admission and ProviderConnections reads require completed native per-Store proof at the exact current database stamp. Missing/stale cache refuses with RequestClaimArchiveUnavailable; it does not reconstruct authority from visible history."
+    },
+    {
+      "source": "namespace_current.rs:788-847; namespace_initialization.rs:281-308",
+      "fact": "Protected current cache advances only after a verified native commit; failed maintenance invalidates it while the committed write remains real. Namespace Budget retains32MiB and5sec plus aggregate evidence-read charging. A budget error or invalidation is a candidate branch only, not an observed cause."
+    },
+    {
+      "source": "supervisor_instructions.rs:818-904",
+      "fact": "reconcile_progress scans at most64 next entries, authenticates the original prefix receipt for exact retry, and guards current execution/plan at publication. It creates bookkeeping evidence, no model admission."
+    }
+  ],
+  "neededFinalEvidence": [
+    "For all three exact names, preserve original libtest stdout/stderr failure blocks with panic source path:line:column, exact Error variant and message or assertion left/right values; retain preceding captured budget/current-owner diagnostics without reclassifying them.",
+    "An unwrap in shared fixture preparation, admit851, submit858 or close_review1036 must be distinguished from direct decision unwrapping1244/1253,1679/1684,1541/1553 and reconcile1576/final compile1617.",
+    "If error is RequestClaimArchiveUnavailable/IntegrityFailed/Persistence, source location and existing diagnostics are needed to separate unavailable current proof, rejected native cache advancement, storage budget or source receipt failure. A generic provenance Permission message cannot identify its many clauses.",
+    "Retain original command terminal status, final summary and before/after-source evidence separately through lead verification; final failure footer is necessary before selecting one bounded repair or diagnostic."
+  ],
+  "limits": [
+    "No Cargo/test/process/host command, source mutation, Progress edit, database read, retry, signal or deadline/assertion change.",
+    "No inference from the overnight observation gap. No current hang claim.",
+    "No repair prepared. Two desktop failures belong to startup_recovery and rawstderr accounting belongs to the separate verifier owner."
+  ]
+}

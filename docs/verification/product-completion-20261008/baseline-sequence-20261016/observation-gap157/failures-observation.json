@@ -1,0 +1,42 @@
+{
+  "observedAt": "2026-10-16T06:11:44.165078+00:00",
+  "log": "docs/verification/product-completion-20261008/baseline-candidate157/native.log",
+  "prefixBytes": 415545,
+  "prefixSha256": "74ab350a4df8d9439c9412b5b373bf6d9d12dd6ae9e16a5cdcf787b4987de6aa",
+  "passedIndividualLines": 3371,
+  "failedIndividualLines": [
+    "test ordinary_history::append::send_origin::startup::tests::output_tests::genuine_native_batch_publishes_format_two_and_lost_ack_never_releases_or_recreates_it ... FAILED",
+    "test ordinary_history::append::send_origin::startup::tests::output_tests::native_frame_source_freezes_exact_input_and_rejects_crossed_original_receipts_without_release ... FAILED",
+    "test ordinary_history::append::send_origin::startup::tests::output_tests::only_the_same_live_batch_can_prepare_original_bookkeeping ... FAILED",
+    "test ordinary_history::append::send_origin::startup::tests::responses_tests::original_stop_closes_retained_local_tls_and_foreign_control_cannot_substitute ... FAILED",
+    "test ordinary_history::append::send_origin::startup::tests::responses_tests::responses_input_revocation_or_replaced_transmission_cannot_reuse_armed_listener ... FAILED",
+    "test ordinary_history::append::send_origin::startup::tests::retained_cleanup_tests::successful_negative_cleanup_keeps_original_after_account_or_core_revocation ... FAILED",
+    "test ordinary_history::append::send_origin::startup::tests::same_process_account_or_configuration_drift_retains_stage_and_sends_no_frame ... FAILED",
+    "test service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows ... FAILED",
+    "test service::projects::tests::registration_validates_directory_and_capacity_without_creating_files ... FAILED"
+  ],
+  "targetSummaries": [
+    "test result: ok. 1506 passed; 0 failed; 10 ignored; 0 measured; 0 filtered out; finished in 1630.78s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+  ],
+  "lastLines": [
+    "test source_control::tests::scope_and_state_are_rechecked_at_launch_before_mutation ... ok",
+    "test source_control::tests::stale_click_has_durable_failed_receipt_and_no_reservation ... ok",
+    "test source_control::tests::tampered_operation_projection_cannot_release_an_owner ... ok",
+    "test source_control::tests::worktree_read_tests::exact_selected_linked_binding_and_foreign_or_stale_scope_are_distinct ... ok",
+    "test source_control::tests::worktree_read_tests::native_linked_catalog_preserves_wire_and_skips_workdir_status ... ok",
+    "test source_control::tests::worktree_read_tests::queued_catalog_refuses_core_deletion_aba_or_actual_copy_changes ... ok",
+    "test source_control::tests::worktree_read_tests::same_thread_launcher_contamination_never_mints_worktree_read_proof ... ok",
+    "test startup_recovery::inventory_tests::actual_startup_saga_and_exact_replay_keep_shared_application_ownership ... ok",
+    "test startup_recovery::inventory_tests::exact_legacy_startup_receipt_stays_read_only_and_is_not_retroactively_owned ... ok",
+    "test supervisor_instructions::tests::accepted_failed_review_is_explicitly_reselected_after_delivery_and_decided_once ... ok",
+    "test supervisor_instructions::tests::changing_account_or_policy_after_review_fences_new_proposals ... ok",
+    "test supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record ... "
+  ],
+  "completedRecords": [
+    "clippy.result.json",
+    "format.result.json",
+    "msrv.result.json"
+  ],
+  "limits": "Live prefix observation only; no completed native result inferred."
+}

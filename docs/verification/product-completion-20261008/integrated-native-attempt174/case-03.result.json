@@ -1,0 +1,27 @@
+{
+  "name": "case-03",
+  "test": "native_activity::github_publication_workflow::tests::original_preparation_retry_and_stop_cannot_manufacture_qualification",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::github_publication_workflow::tests::original_preparation_retry_and_stop_cannot_manufacture_qualification",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T11:50:20.022Z",
+  "finishedAt": "2026-10-17T11:50:21.267Z",
+  "durationMs": 1244,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 2196,
+  "logSha256": "462e9e6c69f59675c17d6a92b84828abda53d3610fc699ce4e0a31ecd28be744"
+}

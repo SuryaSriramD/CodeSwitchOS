@@ -1,0 +1,116 @@
+{
+  "checks": {
+    "allBytesOutsideChangedTestIdentical": true,
+    "allFiveFocusedNamesExistExactlyOnce": true,
+    "allFourReferencedProductionFilesUnchanged": true,
+    "inspectionHelperUnchanged": true,
+    "orderedDurationExpressionsIdentical": true,
+    "originalDecisionRaceFromBarrierWaitThroughAssertionsByteIdentical": true,
+    "reviewedPatchAndManifestHashesVerified": true,
+    "rootMatchesBaseBeforeAndAfter": true,
+    "singleSetupRelocationReconstructsEntireCandidate": true,
+    "storedBaseAndNewHashesVerified": true
+  },
+  "createdAt": "2026-10-16T07:58:54.657595+00:00",
+  "kind": "Post-restoration concurrency fixture preintegration check",
+  "leadPrerequisites": [
+    "Finish original-binary diagnostic158 and record fixture/native child settlement.",
+    "Verify fresh source baseline immediately before integrating this one reviewed patch.",
+    "Freeze the integrated source through focused native159 formatting, strict Clippy, actual Rust1.88 and five exact cases."
+  ],
+  "limits": [
+    "This read-only check establishes exact package applicability; it does not establish a test pass.",
+    "The original vanished-worker cause remains unknown; setup relocation prevents this class of pre-barrier setup panic from orphaning a waiting peer without diagnosing that historical error.",
+    "The prepared native159 runner still relies on lead-owned sequencing and patch identity prerequisites."
+  ],
+  "manifest": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion158/supervisor-concurrency-fixture/manifest.json",
+    "sha256": "bbc0a77d9abd0ad18647a1078c669d93d3cc453cadd8c6a10b553b39280401df"
+  },
+  "notPerformed": [
+    "root source edits",
+    "Progress.md edits",
+    "Cargo invocation",
+    "compilation",
+    "runtime tests",
+    "Node runner execution",
+    "browser launch",
+    "host setting changes"
+  ],
+  "patch": {
+    "bytes": 1345,
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion158/supervisor-concurrency-fixture/changes.patch",
+    "sha256": "1fbd85447f0872bec985a2956123eda417f33abd57de51f356053e3f157c9b91"
+  },
+  "preparedFile": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion158/supervisor-concurrency-fixture/source/crates/orchestrator/src/supervisor_instructions_tests.rs",
+    "sha256": "f8d68d507626e218177ae92023470ee4062bc48486e8cca330c0b150041dac3c"
+  },
+  "preparedRunner": {
+    "matchesReviewedHash": true,
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion159/lead/native159.mjs",
+    "reviewPath": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion159/lead/native159-independent-review.json",
+    "reviewSha256": "16cbb89f55c6708cc6886e719db4188b26e4580bc455aaf0480d429b0f874e84",
+    "sha256": "ff57fb94ad15b73660ff76504ac5b1ca464b1966a47a58db44c1802552a9066d",
+    "testCount": 5,
+    "tests": [
+      "supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record",
+      "supervisor_instructions::tests::exact_retry_preserves_original_receipt_and_successful_action_is_single_use",
+      "supervisor_instructions::tests::changing_account_or_policy_after_review_fences_new_proposals",
+      "supervisor_instructions::tests::encrypted_reopen_keeps_history_but_new_core_cannot_reuse_source_authority",
+      "supervisor_instructions::tests::overwritten_decision_instruction_and_progress_projections_fail_authentication"
+    ]
+  },
+  "preservedBehavior": [
+    "Both actual Store owners are opened before either inspection, then each exact owner receives the existing current-source inspection.",
+    "The unchanged guarded inspection helper retains 1000 advances and completion assertion.",
+    "Actual record_decision calls still race after Barrier(2); original joins, exact-result equality and single-event assertion are byte-identical.",
+    "No production currentness/identity mechanism, assertion, deadline, test exclusion or accepted failure is changed."
+  ],
+  "priorIndependentReview": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion158/supervisor-concurrency-fixture/independent-review.json",
+    "sha256": "3d4b856f9af33441589cf840e4016568189e3b6396993023590ee4638d623961"
+  },
+  "productionSourceEvidence": [
+    {
+      "path": "crates/storage/src/lib.rs",
+      "sha256": "17189ba4a255b5ebf0ea86f0aa393e90c6e606b8c12b694fafbb9a1aaff69de4",
+      "unchanged": true
+    },
+    {
+      "path": "crates/storage/src/dispatch_gate.rs",
+      "sha256": "45fe8063a7f38262ec1f46cb6ebabc4759138bfab3eedc212614eaf8f350b153",
+      "unchanged": true
+    },
+    {
+      "path": "crates/storage/src/evidence_read_budget.rs",
+      "sha256": "d7d7e9afde2a8e556540f164bddd41e9d4b8c2ab7d295f87ed525040cd69c7dd",
+      "unchanged": true
+    },
+    {
+      "path": "crates/storage/src/namespace_current.rs",
+      "sha256": "a706a1ffbeb9b41efbb5a9a84dc8af6e9d5bc3f5fc3c89af79e57448ef86fd1b",
+      "unchanged": true
+    }
+  ],
+  "rootFile": {
+    "matchesFrozenBase": true,
+    "path": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+    "sha256": "ec3239b3e9a14bb73d82b030fa048fecf832e27ecdbeff942c4a2f506591f153"
+  },
+  "schemaVersion": 1,
+  "strictApplyCheck": {
+    "command": [
+      "git",
+      "apply",
+      "--check",
+      "--whitespace=error-all",
+      "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion158/supervisor-concurrency-fixture/changes.patch"
+    ],
+    "exitCode": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "verdict": "ready for lead-owned integration after diagnostic158 completion and settlement; not integrated",
+  "workItem": "BASE-03"
+}

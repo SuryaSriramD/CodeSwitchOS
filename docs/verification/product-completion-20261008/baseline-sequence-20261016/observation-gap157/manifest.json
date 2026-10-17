@@ -1,0 +1,75 @@
+{
+  "createdAt": "2026-10-16T06:14:27.201966+00:00",
+  "entries": [
+    {
+      "path": "failures-observation.json",
+      "source": "target/completion157/failures-after-observation-gap.json",
+      "bytes": 3625,
+      "sha256": "9eb2b50e137f070d11ec26891b36604301b519bb7b4fa2658d63469b826906b7"
+    },
+    {
+      "path": "source-verification.json",
+      "source": "target/completion157/source-gap-verification.json",
+      "bytes": 339,
+      "sha256": "0b078971f35f05ee414948ad42e5efade589bb0b85a62ac6bd2d9f49303e5967"
+    },
+    {
+      "path": "source-after-gap.json",
+      "source": "target/completion157/source-after-observation-gap.json",
+      "bytes": 545965,
+      "sha256": "73262772be571362506daefbf129f1cd6f3e3bac7a2f44fb28fa64c8b475dca2"
+    },
+    {
+      "path": "startup-source-map.json",
+      "source": "target/completion157/orchestrator-failure-triage/source-map-v1.json",
+      "bytes": 18016,
+      "sha256": "4b8f5d2345d53a840de5c5077e9a07e201eb45a03d4b9e8835a2f9dc88eca5ff"
+    },
+    {
+      "path": "startup-source-manifest.json",
+      "source": "target/completion157/orchestrator-failure-triage/source-manifest.json",
+      "bytes": 3750,
+      "sha256": "bad7e037e38db0c7ed9179797d7ab099884fcaab4d2daaefff9a6da4e33690fe"
+    },
+    {
+      "path": "project-source-map.json",
+      "source": "target/completion157/project-failure-triage/provisional-source-map.json",
+      "bytes": 9782,
+      "sha256": "c247e286b4b83c71f767ae6e0a65711ad1c28deb585b966cda05f42f7b012b2c"
+    },
+    {
+      "path": "power-assessment.json",
+      "source": "target/completion157/qualification-time-gap/assessment.json",
+      "bytes": 5015,
+      "sha256": "9c38d1f22724e7da3ea466ab760614ba8bc899a25fe11edb772f747cd2d2dcf6"
+    },
+    {
+      "path": "power-events.json",
+      "source": "target/completion157/qualification-time-gap/pmset-observation-v2.json",
+      "bytes": 40951,
+      "sha256": "1ce4f7f65cf38f41659df72963aa7616ed86be8dfb597892799b7b6d0d011843"
+    },
+    {
+      "path": "orchestrator-stack-sample.txt",
+      "source": "/private/tmp/codeswitch-qualification157-orchestrator-sample.txt",
+      "bytes": 108809,
+      "sha256": "37e3df0cc9c9da0d389ba95f4fce897f2e658305638c4c2397543fca97c89b96"
+    },
+    {
+      "path": "native-prefix-before-recovery.log",
+      "source": "docs/verification/product-completion-20261008/baseline-candidate157/native.log",
+      "bytes": 415545,
+      "sha256": "74ab350a4df8d9439c9412b5b373bf6d9d12dd6ae9e16a5cdcf787b4987de6aa"
+    }
+  ],
+  "findings": {
+    "sourceStableAtObservation": true,
+    "observedFailures": 9,
+    "lastNativeLogWriteUtc": "2026-10-16T04:56:11.020000+00:00",
+    "sampleThreads": 3,
+    "stalledTest": "supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record",
+    "sampleState": "libtest waits for completion; test joins worker; one worker waits on two-party barrier; second worker absent",
+    "limits": "Other worker exit cause and prior9 panic details not emitted. Source final check and native result pending. Power events do not attribute failures."
+  },
+  "recoveryPerformed": false
+}

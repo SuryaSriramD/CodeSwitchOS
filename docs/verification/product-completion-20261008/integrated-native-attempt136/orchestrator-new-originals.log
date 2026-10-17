@@ -1,0 +1,174 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "project_lifecycle::current::tests::",
+    "learning_review::tests::",
+    "native_process_evidence::tests::unavailable_current_opt_in_never_undoes_original_native_process_evidence",
+    "experiment_workspace::tests::",
+    "experiment_workspace::native::configuration::tests::",
+    "experiment_workspace::native::execution_intent::tests::",
+    "experiment_workspace::native::positive_control::tests::",
+    "experiment_workspace::native::restricted_canary::tests::",
+    "experiment_workspace::native::metadata::tests::",
+    "simulation_commands::tests::",
+    "worker_artifact::tests::artifact_check_requests::",
+    "worker_artifact::tests::validation_workspace::",
+    "worker_artifact::tests::artifact_consumption::",
+    "worker_artifact::tests::integration_candidate::integration_workspace::"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.49s
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 00s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 371 tests
+test experiment_workspace::native::configuration::tests::actual_configuration_inventory_and_historical_guards_survive_workspace_stop ... 
+thread 'experiment_workspace::native::configuration::tests::actual_configuration_inventory_and_historical_guards_survive_workspace_stop' (7836127) panicked at crates/orchestrator/src/experiment_configuration_tests.rs:516:10:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test experiment_workspace::native::configuration::tests::actual_configuration_owner_recovers_legacy_original_before_staging_or_new_inventory ... ok
+test experiment_workspace::native::configuration::tests::caught_panic_after_files_preserves_observation_and_descriptors_for_reconciliation ... 
+thread 'experiment_workspace::native::configuration::tests::caught_panic_after_files_preserves_observation_and_descriptors_for_reconciliation' (7836153) panicked at crates/orchestrator/src/experiment_configuration_tests.rs:376:5:
+Synthetic staging panic after held files
+ok
+test experiment_workspace::native::configuration::tests::configuration_has_its_own_deadline_but_uses_the_same_sticky_stop_token ... ok
+test experiment_workspace::native::configuration::tests::core_replacement_fences_pending_publication_without_reconstructing_or_repeating_effects ... ok
+test experiment_workspace::native::configuration::tests::erased_configuration_inventory_blocks_actual_staging_without_resource_reconstruction ... ok
+test experiment_workspace::native::configuration::tests::existing_configuration_child_or_corrupted_fixture_retains_resources_and_requires_reconciliation ... ok
+test experiment_workspace::native::configuration::tests::later_original_workspace_stop_preserves_configuration_history_but_blocks_new_effects ... ok
+test experiment_workspace::native::configuration::tests::lost_observed_ack_retains_exact_pending_record_then_stop_appends_revision_four ... ok
+test experiment_workspace::native::configuration::tests::missing_projection_with_receipts_and_changed_binding_projection_fail_closed ... ok
+test experiment_workspace::native::configuration::tests::orphan_event_without_a_head_and_later_event_beyond_an_authentic_head_are_rejected ... ok
+test experiment_workspace::native::configuration::tests::precommit_failure_after_files_exist_retries_only_identical_pending_receipt ... ok
+test experiment_workspace::native::configuration::tests::restart_reads_original_history_and_never_returns_an_owner_or_fresh_reservation ... ok
+test experiment_workspace::native::configuration::tests::staging_has_separate_receipts_and_never_changes_original_workspace_bytes_or_native_calls ... ok
+test experiment_workspace::native::configuration::tests::stopped_intent_and_lost_started_ack_never_perform_the_effect ... ok
+test experiment_workspace::native::configuration::tests::unknown_revision_receipt_and_intact_rolled_back_projection_cannot_hide_later_evidence ... ok
+test experiment_workspace::native::configuration::tests::wrong_recipe_preparation_or_changed_candidate_never_creates_configuration_intent ... ok
+test experiment_workspace::native::execution_intent::tests::actual_intent_original_index_inventory_and_stop_remain_metadata_only ... 
+thread 'experiment_workspace::native::execution_intent::tests::actual_intent_original_index_inventory_and_stop_remain_metadata_only' (7836480) panicked at crates/orchestrator/src/experiment_execution_intent_tests.rs:858:10:
+called `Option::unwrap()` on a `None` value
+FAILED
+test experiment_workspace::native::execution_intent::tests::actual_intent_owner_recovers_legacy_original_and_index_before_stopped_retry ... ok
+test experiment_workspace::native::execution_intent::tests::actual_intent_owner_refuses_erased_declared_inventory_without_effect_or_new_receipt ... ok
+test experiment_workspace::native::execution_intent::tests::already_committed_lost_ack_remains_historical_even_after_physical_drift ... ok
+test experiment_workspace::native::execution_intent::tests::authority_preimage_and_final_launch_bytes_have_independent_cycle_free_hashes ... ok
+test experiment_workspace::native::execution_intent::tests::before_commit_failure_then_stop_or_physical_drift_cannot_publish_a_fresh_intent ... ok
+test experiment_workspace::native::execution_intent::tests::changed_helper_config_or_fixture_denies_intent_without_new_effects ... ok
+test experiment_workspace::native::execution_intent::tests::every_fixed_source_and_frame_participates_in_immutable_binding ... ok
+test experiment_workspace::native::execution_intent::tests::exact_original_owner_intent_keeps_prior_receipts_capacity_and_effect_counters_unchanged ... ok
+test experiment_workspace::native::execution_intent::tests::failed_commit_retains_exact_measurement_requests_and_anchor_for_ack_retry ... ok
+test experiment_workspace::native::execution_intent::tests::fixed_three_frame_bytes_and_distinct_stage_identities_match_pinned_schema ... ok
+test experiment_workspace::native::execution_intent::tests::fresh_core_fences_pending_owner_while_original_history_remains_readable ... ok
+test experiment_workspace::native::execution_intent::tests::independent_deadline_and_caught_read_panic_cancel_same_original_token ... 
+thread 'experiment_workspace::native::execution_intent::tests::independent_deadline_and_caught_read_panic_cancel_same_original_token' (7837794) panicked at crates/orchestrator/src/experiment_execution_intent_tests.rs:455:62:
+synthetic after reads
+ok
+test experiment_workspace::native::execution_intent::tests::lost_ack_then_stop_recovers_original_intent_before_single_stopped_receipt ... ok
+test experiment_workspace::native::execution_intent::tests::missing_all_public_intent_locators_never_recreates_original_over_protected_witnesses ... ok
+test experiment_workspace::native::execution_intent::tests::missing_head_rollback_orphan_events_and_unknown_receipts_fail_closed ... ok
+test experiment_workspace::native::execution_intent::tests::no_implicit_intent_from_reservation_preparation_or_staging_and_request_fields_are_narrow ... ok
+test experiment_workspace::native::execution_intent::tests::other_request_ids_cannot_reprepare_or_replace_original_intent ... ok
+test experiment_workspace::native::execution_intent::tests::preparation_budget_is_fresh_but_pending_retry_never_resets_its_deadline ... ok
+test experiment_workspace::native::execution_intent::tests::recheck_after_reads_rejects_core_change_without_publishing_intent ... ok
+test experiment_workspace::native::execution_intent::tests::restart_returns_only_history_and_preserves_original_physical_effects ... ok
+test experiment_workspace::native::execution_intent::tests::stop_after_measurement_before_commit_does_not_create_intent_or_reset_prior_journals ... ok
+test experiment_workspace::native::execution_intent::tests::stopped_owner_wrong_binding_and_reused_original_request_do_not_prepare ... ok
+test experiment_workspace::native::execution_intent::tests::tampered_index_or_primary_projection_cannot_relabel_original_receipts ... ok
+test experiment_workspace::native::metadata::tests::actual_metadata_claim_inventory_index_and_stopped_cold_history_never_restore_effects ... 
+thread 'experiment_workspace::native::metadata::tests::actual_metadata_claim_inventory_index_and_stopped_cold_history_never_restore_effects' (7838680) panicked at crates/orchestrator/src/experiment_metadata_tests.rs:347:10:
+called `Option::unwrap()` on a `None` value
+FAILED
+test experiment_workspace::native::metadata::tests::actual_metadata_pending_owner_recovers_legacy_claim_before_stopped_physical_drift ... ok
+test experiment_workspace::native::metadata::tests::changed_request_source_or_duplicate_identifiers_are_rejected_before_journal ... ok
+test experiment_workspace::native::metadata::tests::claim_has_no_staging_launch_or_grant_and_history_cannot_create_an_owner ... ok
+test experiment_workspace::native::metadata::tests::erased_metadata_inventory_or_public_locators_never_stage_or_replace_original ... ok
+test experiment_workspace::native::metadata::tests::exact_metadata_write_receipt_cannot_be_reconstructed_after_claim_or_replayed ... ok
+test experiment_workspace::native::metadata::tests::lost_launch_batch_ack_retains_original_stager_listener_and_unconsumed_launches ... ok
+test experiment_workspace::native::metadata::tests::lost_staging_claim_ack_returns_only_exact_prior_record_without_effects ... ok
+test experiment_workspace::native::metadata::tests::missing_head_with_original_index_or_receipt_never_becomes_fresh ... ok
+test experiment_workspace::native::metadata::tests::stopped_original_owner_records_failure_before_any_staging ... ok
+test experiment_workspace::native::positive_control::tests::actual_positive_claim_inventory_and_stopped_history_keep_original_source_and_no_release ... 
+thread 'experiment_workspace::native::positive_control::tests::actual_positive_claim_inventory_and_stopped_history_keep_original_source_and_no_release' (7839221) panicked at crates/orchestrator/src/experiment_positive_control_tests.rs:853:10:
+called `Option::unwrap()` on a `None` value
+FAILED
+test experiment_workspace::native::positive_control::tests::actual_positive_owner_refuses_erased_inventory_before_spawn_or_new_receipt ... ok
+test experiment_workspace::native::positive_control::tests::actual_positive_pending_owner_recovers_legacy_claim_before_stop_and_physical_drift ... ok
+test experiment_workspace::native::positive_control::tests::anchor_handoff_stop_or_substitution_is_one_shot_and_cannot_be_restored_for_retry ... ok
+test experiment_workspace::native::positive_control::tests::changed_helper_config_fixture_or_stop_after_claim_denies_spawn ... ok
+test experiment_workspace::native::positive_control::tests::claim_before_commit_retry_preserves_bytes_budget_and_has_no_spawn ... ok
+test experiment_workspace::native::positive_control::tests::configuration_change_during_file_measurement_is_rechecked_before_native_launch ... ok
+test experiment_workspace::native::positive_control::tests::core_loss_permits_only_cancel_drain_and_never_publishes_new_success ... ok
+test experiment_workspace::native::positive_control::tests::corrupted_index_and_head_do_not_relabel_authentic_claims ... ok
+test experiment_workspace::native::positive_control::tests::deadline_uses_original_sticky_token_and_cannot_be_reset_by_claim_ack_retry ... ok
+test experiment_workspace::native::positive_control::tests::final_commit_failures_keep_exact_native_evidence_and_do_not_reexecute ... ok
+test experiment_workspace::native::positive_control::tests::fixed_real_runner_control_has_exact_full_native_stream_and_no_input_or_authority_changes ... ok
+test experiment_workspace::native::positive_control::tests::hidden_positive_claim_still_fences_earlier_intent_and_cannot_create_new_owner ... ok
+test experiment_workspace::native::positive_control::tests::lost_claim_ack_stop_recovers_only_original_receipt_then_stops_without_launch ... ok
+test experiment_workspace::native::positive_control::tests::malformed_extra_stderr_and_oversize_streams_are_rejected_without_raw_diagnostics_in_history ... ok
+test experiment_workspace::native::positive_control::tests::missing_head_rollback_orphans_and_unknown_receipts_fail_closed ... ok
+test experiment_workspace::native::positive_control::tests::new_ids_and_restart_history_cannot_recreate_live_launch_eligibility ... ok
+test experiment_workspace::native::positive_control::tests::no_implicit_effect_and_request_shape_cannot_supply_a_launch_or_actor ... ok
+test experiment_workspace::native::positive_control::tests::nonzero_helper_and_failed_spawn_never_become_success_or_relaunch ... ok
+test experiment_workspace::native::positive_control::tests::orphan_events_without_claim_or_after_a_head_are_never_read_as_clean_history ... ok
+test experiment_workspace::native::positive_control::tests::post_read_stop_and_file_substitution_are_rechecked_before_spawn ... ok
+test experiment_workspace::native::positive_control::tests::post_terminal_physical_change_prevents_observed_and_preserves_full_transcript_coverage ... ok
+test experiment_workspace::native::positive_control::tests::prior_journal_reconciliation_after_observed_does_not_erase_original_control_history ... ok
+test experiment_workspace::native::positive_control::tests::stop_while_running_uses_cancel_drain_and_retains_original_resources ... ok
+test experiment_workspace::native::positive_control::tests::stopped_claim_never_spawns_and_old_before_launch_mutation_is_fenced ... ok
+test experiment_workspace::native::positive_control::tests::valid_canary_line_without_terminal_and_eof_does_not_become_an_observation ... ok
+test experiment_workspace::native::restricted_canary::tests::actual_restricted_claim_inventory_stopped_cold_history_and_index_remain_metadata_only ... 
+thread 'experiment_workspace::native::restricted_canary::tests::actual_restricted_claim_inventory_stopped_cold_history_and_index_remain_metadata_only' (7845836) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:1096:10:
+called `Option::unwrap()` on a `None` value
+FAILED
+test experiment_workspace::native::restricted_canary::tests::actual_restricted_pending_owner_recovers_legacy_claim_before_stop_without_repeating_effects ... ok
+test experiment_workspace::native::restricted_canary::tests::actual_runner_mirror_can_truncate_while_full_duplex_parser_coverage_is_complete ... 
+thread 'experiment_workspace::native::restricted_canary::tests::actual_runner_mirror_can_truncate_while_full_duplex_parser_coverage_is_complete' (7846658) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:444:5:
+assertion `left == right` failed: timings=[("dispatchGate", DiagnosticTiming { calls: 3, total: 520.793µs, max: 222.584µs }), ("currentLive", DiagnosticTiming { calls: 3, total: 4.386818541s, max: 1.570073833s }), ("launch", DiagnosticTiming { calls: 1, total: 2.157542ms, max: 2.157542ms }), ("activePoll", DiagnosticTiming { calls: 1, total: 70.291µs, max: 70.291µs }), ("writeInput", DiagnosticTiming { calls: 1, total: 1.542µs, max: 1.542µs }), ("cancel", DiagnosticTiming { calls: 1, total: 1.042µs, max: 1.042µs }), ("stoppingPoll", DiagnosticTiming { calls: 1, total: 10.041µs, max: 10.041µs })], transport_gap=DiagnosticTiming { calls: 4, total: 2.975674542s, max: 1.570332292s }, errors=[("writeInput", Some(InvalidInput))], error_count=1, failure=Some(TransportFailed), spawn_attempted=true, process_started=true, finished=true, pending=false, last_sequence=0, stdout_bytes=0, stderr_bytes=0, input_attempted=1, input_written_events=0, input_written_bytes=0, input_closed_events=0, eof_attempted=false, eof_received=false, terminal=Some((HeartbeatExpired, None, Some(15)))
+  left: ReconciliationRequired
+ right: Observed
+FAILED
+test experiment_workspace::native::restricted_canary::tests::before_commit_claim_retry_preserves_exact_bytes_and_original_budget ... ok
+test experiment_workspace::native::restricted_canary::tests::bounded_runtime_scratch_observed_without_weakening_pristine_prelaunch_config ... 
+thread 'experiment_workspace::native::restricted_canary::tests::bounded_runtime_scratch_observed_without_weakening_pristine_prelaunch_config' (7847579) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:412:5:
+assertion `left == right` failed
+  left: ReconciliationRequired
+ right: Observed
+FAILED
+test experiment_workspace::native::restricted_canary::tests::configuration_drift_after_protocol_prevents_observed_and_retains_resources ... 
+thread 'experiment_workspace::native::restricted_canary::tests::configuration_drift_after_protocol_prevents_observed_and_retains_resources' (7848024) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:649:5:
+assertion `left == right` failed
+  left: Some(TransportFailed)
+ right: Some(PhysicalChanged)
+FAILED
+test experiment_workspace::native::restricted_canary::tests::deterministic_chunks_preserve_raw_utf8_bytes_and_enforce_four_per_frame ... ok
+test experiment_workspace::native::restricted_canary::tests::duplicate_private_state_and_new_request_cannot_recreate_launch_authority ... ok
+test experiment_workspace::native::restricted_canary::tests::erased_restricted_inventory_or_public_locators_cannot_spawn_or_replace_original ... ok
+test experiment_workspace::native::restricted_canary::tests::expired_original_stage_budget_never_spawns_or_rearms ... ok
+test experiment_workspace::native::restricted_canary::tests::final_receipt_before_commit_or_lost_ack_reuses_exact_evidence_without_io ... 
+thread 'experiment_workspace::native::restricted_canary::tests::final_receipt_before_commit_or_lost_ack_reuses_exact_evidence_without_io' (7849358) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:708:68:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+FAILED
+test experiment_workspace::native::restricted_canary::tests::historical_final_receipt_survives_prior_journal_reconciliation_and_restart ... ok
+test experiment_workspace::native::restricted_canary::tests::lost_claim_ack_after_stop_recovers_exact_receipt_without_effects ... ok
+test experiment_workspace::native::restricted_canary::tests::malformed_server_requests_stderr_extra_output_bad_matrix_and_exit_are_uncertain ... ok
+test experiment_workspace::native::restricted_canary::tests::original_owner_fixed_sequence_has_actual_pipe_receipts_eof_and_outer_terminal_only ... 

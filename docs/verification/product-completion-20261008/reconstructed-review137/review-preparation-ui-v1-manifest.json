@@ -1,0 +1,52 @@
+{
+  "patch": "review-preparation-ui-v1.patch",
+  "sha256": "19b0361a5c340d932f0f6a31d86db3f4eb99cd7d5c2f5906c044990a6b2605ed",
+  "files": [
+    {
+      "path": "apps/desktop/src/LearningReviewQueue.tsx",
+      "beforeSha256": "86c1661ea64609106f76ebb8503ef388d92cce1777bf18f371135c93933eabf3",
+      "afterSha256": "287eb9ffbb5571b6c7660f65f7c64e73614a991facedafbef8071df3e7904be3"
+    },
+    {
+      "path": "apps/desktop/src/ReviewEnqueueMetadata.tsx",
+      "beforeSha256": null,
+      "afterSha256": "64fcd05eb5996d1a086124616daf10d3f3dda875af143455c9ed78f404e90a3b"
+    },
+    {
+      "path": "apps/desktop/src/learning-api.ts",
+      "beforeSha256": "7f30bd22c89a353716ec1a362bd9c66c41c5b9e6e2d5342ab1bd17d9fc35cec2",
+      "afterSha256": "b317f3699016669d082d4070a35ee2ad40a672c220f3a10a364773ccd3ca5bbe"
+    },
+    {
+      "path": "apps/desktop/src/learning-owner.ts",
+      "beforeSha256": "9c60d52f07d19d7ee72c01dc0166a7522ad2643ab1d8cba69bc8fddc412fec30",
+      "afterSha256": "341ba938a7d13ad4cd202fd21c84aba1ac2d3878c425874ec44de991f78d55ff"
+    },
+    {
+      "path": "apps/desktop/src/review-enqueue-api.ts",
+      "beforeSha256": null,
+      "afterSha256": "6d54a49af6c492dacd290fd926a1a0512d24d3da34ac7337f1de425ed1b00838"
+    },
+    {
+      "path": "apps/desktop/src/review-enqueue-owner.ts",
+      "beforeSha256": null,
+      "afterSha256": "91a6927783838ca465a9caaa7281e4a5ab46c0fde6dc5fac9e07b2032eb76a30"
+    },
+    {
+      "path": "apps/desktop/src/review-enqueue-validation.ts",
+      "beforeSha256": null,
+      "afterSha256": "9efdb3564a0a3c91f1b887345e05578fc3d080291327d0eb54cdde54047b2906"
+    },
+    {
+      "path": "apps/desktop/src/review-enqueue.test.tsx",
+      "beforeSha256": null,
+      "afterSha256": "1d9f49778370aeaad819574361bc5ffd11dd3c4f9e71d9e5289f22962ced8d4e"
+    }
+  ],
+  "checks": {
+    "native": "not run; parent owns Cargo",
+    "frontend": "initial isolated forks workers failed to start; zero tests; TypeScript still pending",
+    "rustfmt": "not applicable"
+  },
+  "scope": "Metadata discovery and original negative Stop/manual exact ACK only; no review inference, new trigger categories or process-writer release."
+}

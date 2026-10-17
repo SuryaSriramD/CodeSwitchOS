@@ -1,0 +1,58 @@
+{
+  "createdAt": "2026-10-17T08:14:35.839616+00:00",
+  "scope": "BASE-03 disabled173 runner preservation; no execution",
+  "sourceDirectory": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion173/runner",
+  "files": [
+    {
+      "path": "configuration-v1.json",
+      "sha256": "78394c913c02d762c1e6623ce53696891c0aa22578cbe92dc899087546c43a81",
+      "bytes": 1428,
+      "mode": "0o700"
+    },
+    {
+      "path": "independent-review-v1.json",
+      "sha256": "6f6fbfa1dc71336857675d7778d0f896f1c9caa2303db44b8bfff79015fcb92a",
+      "bytes": 7087,
+      "mode": "0o700"
+    },
+    {
+      "path": "native171-to-native173-v1.diff",
+      "sha256": "311935e41cb9eef4a3f6552677adbe00955f927f54762dcf3f2770a71a0b12f9",
+      "bytes": 19794,
+      "mode": "0o700"
+    },
+    {
+      "path": "native173-v1.mjs",
+      "sha256": "087e4ad711e43b189c269a35e3bd58a805332502ea848bd52d6224ae91f4cc4b",
+      "bytes": 19507,
+      "mode": "0o700"
+    },
+    {
+      "path": "preparation-v1.json",
+      "sha256": "c147c899dcee2897107e7773d22824180ccce771bce2af46a355aa9196ca1c9e",
+      "bytes": 5217,
+      "mode": "0o700"
+    },
+    {
+      "path": "syntax-v1.json",
+      "sha256": "2ea728bb568c7399ff5dc66180a686cb3c949c0383461b0ce9b9693eee61f7c8",
+      "bytes": 402,
+      "mode": "0o700"
+    }
+  ],
+  "leadChecks": {
+    "allReviewPinsVerified": true,
+    "singleCaseParserIdenticalTo171": true,
+    "all11ExactCasesMatch172Membership": true,
+    "configurationDisabled": true,
+    "allSixRequired172PinsUnfilled": true,
+    "bothRootFixtureFilesStillAtReviewedBase": true,
+    "helperSourcePinsMatch": true,
+    "copiedBytesAndModesVerified": true
+  },
+  "limitations": [
+    "Syntax-only evidence and source review are not runtime acceptance.",
+    "Actual final172 result/source/outer/descendant settlement must be inspected and bound into a fresh activation configuration.",
+    "Original172 session71041 remains live; no source integration or additional native lane."
+  ]
+}

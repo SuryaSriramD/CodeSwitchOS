@@ -584,7 +584,7 @@ fn pending_observation_retains_original_project_after_actual_navigation() {
         fs::create_dir(&next).unwrap();
         let selected = f
             .service
-            .open_project(
+            .open_project_fixture(
                 &f.session,
                 &crate::service::projects::OpenProjectRequest {
                     command_id: "check-inventory-navigation".into(),

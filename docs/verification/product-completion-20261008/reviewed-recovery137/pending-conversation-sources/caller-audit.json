@@ -1,0 +1,37 @@
+{
+  "date": "2026-10-15",
+  "mode": "static source/caller audit, no runtime checks",
+  "rootSourceRevision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac plus concurrent integrated changes",
+  "productionConsumers": [
+    {
+      "file": "crates/orchestrator/src/ordinary_history_send_startup.rs",
+      "method": "admit_ordinary_history_startup",
+      "calls": [
+        "admit_conversation",
+        "claim_conversation"
+      ],
+      "custody": "Original NativeOrdinarySend retains source inspection, writer, run, Fresh, startup process and transmission; no historical reconstruction."
+    },
+    {
+      "file": "apps/desktop/src-tauri/src/direct_chat_archive_worker.rs",
+      "method": "run_archive_worker",
+      "sourceDriver": "Original worker explicitly prepares then advances one source page, with original worker Stop/deadline and locks released between calls."
+    },
+    {
+      "file": "apps/desktop/src-tauri/src/admission_startup.rs",
+      "method": "initialize_admission_original",
+      "sourceDriver": "Existing original startup worker performs AdmissionCurrentInspection or explicit proven-empty initialization before service publication."
+    }
+  ],
+  "nonConsumers": "Active legacy desktop chats/helpers/evaluations do not invoke conversation Reserve/Claim; accepting qualified startup producer and spending activation remain unavailable. Other call sites are conversation admission fixtures.",
+  "adapters": [
+    "apps/desktop/src-tauri/src/direct_chat_archive_execution.rs::PendingPublications",
+    "apps/desktop/src-tauri/src/direct_chat_archive_send.rs::SendPublication"
+  ],
+  "remainingBoundaries": [
+    "Does not activate archive cutover, provider startup qualification or legacy ordinary spending",
+    "Does not change generic project lifecycle reader or complete all producer fences",
+    "Negative controls before Reserve/Claim are upper-boundary checks; actual lower TX joins protected admission/lifecycle only"
+  ],
+  "patchSha256": "4c9fc481dc2270cd90ef4678d9aa233abbda66cf0e366341f664bf3b41bcf894"
+}

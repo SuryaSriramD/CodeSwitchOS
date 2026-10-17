@@ -1,0 +1,226 @@
+{
+  "format": 1,
+  "reviewer": "git_recovery",
+  "scope": "BASE-03 source-only feasibility and bounded caller-plumbing review; no implementation selection",
+  "artifacts": {
+    "proposal.json": "cd7d3ae00d8d68863af8ee64deee64637307d609695eb31abe15815cf5cd8e7d",
+    "direct-callers.json": "4dc0e62b229224a910d9b458c0c8258702a6a5a3c9fb42d1e198abfd79a05646",
+    "source-manifest.json": "c24776f54ca4979894b57965568a9014146da56d8cffbf28cab3bbccb50c9b52",
+    "timing-addendum.json": "55bcba09f68cccc34ca9ac188bdc48d405a7da493f4e5dca51f88774743af4bb",
+    "navigation-excerpt.log": "e5851f46879945587964019d26f9c07f2dde7f2659e213fbf9efc1942e3163ac"
+  },
+  "verdict": "algorithm-feasible-under-stated-custody-and-budget-constraints; narrow-adoption-required",
+  "verified": [
+    "All 15 non-test fixed() direct sites in execution_receipts modules match the inventory. Three direct test sites are separate. This is not a claim that every transitive caller is transaction-qualified.",
+    "Current-schema verification and creation/fresh-bootstrap reads genuinely use bare Connection/Store mutex paths. Publishing and migration also reach fixed(). Existing general fixed()/inventory APIs cannot acquire a global transaction assumption.",
+    "A/B each read and hash their exact current command row, authenticate saved ownership/origin, decode projection/result, and finish a separate ReadBudget. C rereads revision and saved projection attribution before creating its own ReadBudget, hashes actual projection data and validates raw binding. These checks must remain.",
+    "Normal same-origin inventory proof work can reduce from three to one within a single actual Transaction invocation. The private proof moves only after the preceding stage succeeds; changing origins requires full fresh authentication. No proof, stage budget or stamp may survive the invocation or authorize a different read.",
+    "Each skipped inventory SQL fetch has six separate bounded_text evidence charges before its two local ReadBudget.add charges. Replay lengths in original order and preserve the original rusqlite error conversion, individual-row cap, conservative per-use local charges and final checks; summed-byte equivalence alone is insufficient.",
+    "The same-origin optimization authenticates inventory fingerprint/bindings only. Protected receipt/original/anchor/footprint/content, all physical resource relations, exact current candidates, guards, original Stop/deadline and final owner checks remain independent.",
+    "The timing excerpt is byte-contained in the native152 source log; all four measured interval calculations match. Four completed refresh owners each used N+P+1 genuine lower advances, without interruption. No stage-level timing establishes the inner inventory proof share.",
+    "Project open alone measured 25.489971 seconds and returned with original wall remaining time zero. The original 20-second approval refusal is retained; refresh-only repairs cannot account for this already-expired state. No final native152 batch or stability result is inferred."
+  ],
+  "boundedPlumbingRecommendation": {
+    "smallestAdoption": [
+      "Require &rusqlite::Transaction explicitly at namespace::Scan.advance. Its four inspected production callers already pass actual Deferred transactions: namespace_current, namespace_initialization, namespace_project_lifecycle and namespace_desktop_selection. Check direct fixture callers separately before implementation.",
+      "Add one closed inventory-side fixed continuity-record entry requiring that actual Transaction and owning stages A/B/C privately. Keep the existing fixed() and general standalone inventory readers behaviorally unchanged. Exact reserved selectors/size classes must be derived internally; no caller proof, skip flag, callback-provided authentication or Connection/autocommit inference.",
+      "Add a transaction-only footprint read wrapper, reusing a pure post-read validation function if needed so format/reference/receipt/write/primary/execution invariants remain identical. Start by routing only Scan.advance\u2019s immediate selected-original footprint read to it; general read_page/capture/append_batch and all other wrappers remain on their original paths."
+    ],
+    "boundedPhysicalExtensionIfSeparatelySelected": [
+      "An explicit namespace physical original() path can retain the actual Transaction and call a private typed authenticate_original variant for the ordinary-original branch. This keeps original_preflight, full original row/digest, charge_private, whole footprint, optional snapshot content or exact absent-content witnesses, RangeFact and final charge in original order.",
+      "Keep private controls, event_relations, original_companion, selected candidate authentication, capture and append_batch unchanged initially. They can accept the Transaction through ordinary coercion while retaining old complete authentication. A typed variant may read the same evidence independently; it must not import a caller-supplied prior proof.",
+      "This is an explicit partial adoption, not optimization of every physical chain. Review any duplicated orchestration against the original and differential corruption/budget tests; do not hide it behind a generic executor/read-context mode."
+    ],
+    "whyNotBroadWiring": "Full census coverage would also require changing or duplicating shared anchor/range/control/event/companion/baseline paths. Those paths serve historical readers and publishing. That larger sweep is not justified as a minimal first patch without measured results and a separately frozen caller map.",
+    "limits": "The smallest footprint-only adoption affects one fixed read per original page; the physical extension affects only its ordinary-original branch. No elapsed-time saving or sufficient deadline repair follows from static counts. Parent selection and implementation review remain required."
+  },
+  "requiredImplementationChecks": [
+    "Differential original/new outcomes and error ordering for absent, partial, corrupt and normal private records; expected/latest mismatch; distinct projection attribution origin; exact content size classes.",
+    "Actual counters show both command record hashes and all projection hash/binding checks retained, inventory work 3-to-1 only for same-origin, and fresh work on next invocation/page/transaction.",
+    "Independent A/B/C byte/deadline failures at original creation/check boundaries; ordered six evidence charges and original error conversion; active-scope sticky interruption and final callback refusal.",
+    "No uncharged retained clone or temporary canonical representation, no proof escape or cross-page cache, all outer preflight/namespace byte/final callbacks unchanged.",
+    "Actual Transaction-only production adoption and full old-wrapper behavior confirmed from callers; preserve original approval and selection deadlines; rerun unchanged navigation diagnostic after independently reviewed integration."
+  ],
+  "manifestValidation": {
+    "entries": 27,
+    "matchingNonProgressEntries": 26,
+    "drift": "Only parent-owned Progress.md changed since the immutable snapshot.",
+    "files": [
+      {
+        "path": "AGENTS.md",
+        "manifestSha256": "5dd31c5223accebb3c1b6e6adb3346607d811d0b26b8fbc81e29f32f785688f4",
+        "observedSha256": "5dd31c5223accebb3c1b6e6adb3346607d811d0b26b8fbc81e29f32f785688f4",
+        "matches": true
+      },
+      {
+        "path": "Progress.md",
+        "manifestSha256": "61060ae67a277864ba979de6068bae34b4fae88feb55e4c7bfd89b22d56ff731",
+        "observedSha256": "e33db0604cc9c418bcb4ca64362c43dba6154b2eb3dac097978d2ae58b8d2f8e",
+        "matches": false
+      },
+      {
+        "path": "crates/storage/src/execution_receipts.rs",
+        "manifestSha256": "915c5fbca791f0561ae7f4300f6fbb4198756cc30351624921de0eeb700a2e84",
+        "observedSha256": "915c5fbca791f0561ae7f4300f6fbb4198756cc30351624921de0eeb700a2e84",
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/inventory.rs",
+        "manifestSha256": "5abab2feac24377dc310eb71fc99faa9b0ddba5295d45a0a3c3a75366e6dc3c1",
+        "observedSha256": "5abab2feac24377dc310eb71fc99faa9b0ddba5295d45a0a3c3a75366e6dc3c1",
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/latest_command.rs",
+        "manifestSha256": "f80605bbdc9ebe5faf347a30c26141ce76ae9d7de2a5eebedfd58efb4b08cddd",
+        "observedSha256": "f80605bbdc9ebe5faf347a30c26141ce76ae9d7de2a5eebedfd58efb4b08cddd",
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/execution_receipts_archive_controls.rs",
+        "manifestSha256": "165836efae4cef6802031ad75e80940c225991330fbe71d37dfcbbeb740b0d17",
+        "observedSha256": "165836efae4cef6802031ad75e80940c225991330fbe71d37dfcbbeb740b0d17",
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/execution_receipts_archive_exclusion.rs",
+        "manifestSha256": "54ad36c2db9acf3c04b1821042d967630b6f9df41a69782b09d5b7640998d569",
+        "observedSha256": "54ad36c2db9acf3c04b1821042d967630b6f9df41a69782b09d5b7640998d569",
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/execution_receipts_baseline.rs",
+        "manifestSha256": "133e97206c1671742b176752a779fb73ab61db61a0bf4073e8a52361a7813a21",
+        "observedSha256": "133e97206c1671742b176752a779fb73ab61db61a0bf4073e8a52361a7813a21",
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/execution_receipts_census_range.rs",
+        "manifestSha256": "3f9a3fe64df08f28ae157b6b1bd42543d2278c7c960fee01804c374eadaf9355",
+        "observedSha256": "3f9a3fe64df08f28ae157b6b1bd42543d2278c7c960fee01804c374eadaf9355",
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/execution_receipts_footprint.rs",
+        "manifestSha256": "4b27bc3e1b90e9e4fc7d6c72286add7048718e26a68ebc04b88b6fb6cc6c5359",
+        "observedSha256": "4b27bc3e1b90e9e4fc7d6c72286add7048718e26a68ebc04b88b6fb6cc6c5359",
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/execution_receipts_observation.rs",
+        "manifestSha256": "d82686eaedce4149823c77bc96a373cccd810b7f5602faea7b0b983a85059a39",
+        "observedSha256": "d82686eaedce4149823c77bc96a373cccd810b7f5602faea7b0b983a85059a39",
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/execution_receipts_original_companion.rs",
+        "manifestSha256": "173fa09ef76a0688d3c2ee63aa0764379e08c6da8bb4ac5a6a9a7d639b9fe2c8",
+        "observedSha256": "173fa09ef76a0688d3c2ee63aa0764379e08c6da8bb4ac5a6a9a7d639b9fe2c8",
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/execution_receipts_namespace_census.rs",
+        "manifestSha256": "fec1e696788609dd4988380c82d980cd301fa35c8cff82c9a8c6d606e76cd0a4",
+        "observedSha256": "fec1e696788609dd4988380c82d980cd301fa35c8cff82c9a8c6d606e76cd0a4",
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/namespace_current.rs",
+        "manifestSha256": "d09f593c19bb8c2128aab437f527b2b91625165aef08d492b06de09232b12044",
+        "observedSha256": "d09f593c19bb8c2128aab437f527b2b91625165aef08d492b06de09232b12044",
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/namespace_initialization.rs",
+        "manifestSha256": "e598c118a0ff3ed6cb8c5be6faaa6e209dde2a29fef41900996925898ac4910b",
+        "observedSha256": "e598c118a0ff3ed6cb8c5be6faaa6e209dde2a29fef41900996925898ac4910b",
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/namespace_project_lifecycle.rs",
+        "manifestSha256": "a5c43227611f965f431169145f445faa217cbb2b289169f45da47bdc21a8e8b6",
+        "observedSha256": "a5c43227611f965f431169145f445faa217cbb2b289169f45da47bdc21a8e8b6",
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/namespace_desktop_selection.rs",
+        "manifestSha256": "170c9f559cec6a6207a2b5936f7ad8cfd300df992b7524749416d5814addada3",
+        "observedSha256": "170c9f559cec6a6207a2b5936f7ad8cfd300df992b7524749416d5814addada3",
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/namespace_provider_connections_fresh.rs",
+        "manifestSha256": "edb28c7d391ce854265b1cc451bce38d7998edbd3a646cd0361297008c453e5e",
+        "observedSha256": "edb28c7d391ce854265b1cc451bce38d7998edbd3a646cd0361297008c453e5e",
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/ordinary_archive_fresh_bootstrap.rs",
+        "manifestSha256": "f12c2722905f20ee240ae7c00dd123f9c82af83e70de75a07eb10db54aab01ab",
+        "observedSha256": "f12c2722905f20ee240ae7c00dd123f9c82af83e70de75a07eb10db54aab01ab",
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/ordinary_archive_domain_accounting.rs",
+        "manifestSha256": "25b172c82bc84849cb2bfca5d1497f6997b971e0fff582aab4a5b3e556f10f26",
+        "observedSha256": "25b172c82bc84849cb2bfca5d1497f6997b971e0fff582aab4a5b3e556f10f26",
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/ordinary_archive_blocker_controls.rs",
+        "manifestSha256": "27126cacc357808f777bdeaa56cff41f6edcc4a35694313a13584356f12a1c1b",
+        "observedSha256": "27126cacc357808f777bdeaa56cff41f6edcc4a35694313a13584356f12a1c1b",
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/commit_engine.rs",
+        "manifestSha256": "e4a133d6bed2b4f9ef839f1526971172a5bede6df69525f6384934fed8cf316d",
+        "observedSha256": "e4a133d6bed2b4f9ef839f1526971172a5bede6df69525f6384934fed8cf316d",
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/creation.rs",
+        "manifestSha256": "41f2f3f7f92fbcdd577f4fed4181f0b284390bb82e41c167f946492c04f90341",
+        "observedSha256": "41f2f3f7f92fbcdd577f4fed4181f0b284390bb82e41c167f946492c04f90341",
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/lib.rs",
+        "manifestSha256": "65d8f8f9e580ad00325e40d0b6ea600bc0bf4a00ca32108da1bf2bc3ced023d7",
+        "observedSha256": "65d8f8f9e580ad00325e40d0b6ea600bc0bf4a00ca32108da1bf2bc3ced023d7",
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/release_cohort.rs",
+        "manifestSha256": "321ee280d2cffdf6cbe1089a4138ab04597a5102f812512d5a04228155403760",
+        "observedSha256": "321ee280d2cffdf6cbe1089a4138ab04597a5102f812512d5a04228155403760",
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/evidence_read_budget.rs",
+        "manifestSha256": "d7d7e9afde2a8e556540f164bddd41e9d4b8c2ab7d295f87ed525040cd69c7dd",
+        "observedSha256": "d7d7e9afde2a8e556540f164bddd41e9d4b8c2ab7d295f87ed525040cd69c7dd",
+        "matches": true
+      },
+      {
+        "path": "crates/storage/src/execution_receipts_tests.rs",
+        "manifestSha256": "a32bc6b66aa2a3d021eda53aef99b42dc4ee15a36f34561e041b8eee581fdf27",
+        "observedSha256": "a32bc6b66aa2a3d021eda53aef99b42dc4ee15a36f34561e041b8eee581fdf27",
+        "matches": true
+      }
+    ]
+  },
+  "timingArithmeticUs": {
+    "first_refresh": 5717639,
+    "project_open": 25489971,
+    "second_refresh": 8680164,
+    "second_availability_from_inspect_start": 40056310
+  },
+  "notPerformed": [
+    "Cargo/compiler/tests",
+    "root source or Progress.md changes",
+    "runtime/network/host probes",
+    "implementation or proof-cache activation"
+  ],
+  "acceptance": "No speedup, deadline repair, full candidate, endpoint, installed or BASE exit is established."
+}

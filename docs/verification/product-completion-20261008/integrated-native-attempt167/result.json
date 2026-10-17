@@ -1,0 +1,59 @@
+{
+  "at": "2026-10-17T05:22:02.964Z",
+  "status": "failed-or-incomplete",
+  "sourceStable": true,
+  "interrupted": false,
+  "completeSelection": false,
+  "outcomes": [
+    {
+      "name": "list",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "--offline",
+        "--locked",
+        "--",
+        "--list"
+      ],
+      "startedAt": "2026-10-16T16:03:20.869Z",
+      "finishedAt": "2026-10-16T16:04:36.124Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "logBytes": 293248,
+      "logSha256": "806df77fdb670f0f5c78ab295a895929ef19860d53a2a2613b4226a0d6863bc5"
+    },
+    {
+      "name": "orchestrator",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1"
+      ],
+      "startedAt": "2026-10-16T16:04:36.546Z",
+      "finishedAt": "2026-10-17T05:21:26.289Z",
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "logBytes": 349114,
+      "logSha256": "f3c7fb166b2b4e72bede8ad31123acb973d55ca9c2ff80a42b8164006add6eb8"
+    }
+  ],
+  "fatalError": "Missing, duplicate or unexpected test outcomes.",
+  "remainingCommands": [],
+  "activityFenceRetained": true,
+  "limits": "Separate actual outer exit, independent source/log/outcome verification and native-owner settlement required. Ignored cases, complete workspace, endpoint, provider and installed acceptance remain separate."
+}

@@ -1,0 +1,23 @@
+{
+  "at": "2026-10-16T12:54:30.598266+00:00",
+  "kind": "lead exact matrix verification and separate owner settlement",
+  "status": "passed-single-process-feasibility",
+  "outerExitCode": 0,
+  "ownerPid": 85831,
+  "childPid": 85833,
+  "matchingProcesses": [],
+  "observation": "Separate approved ps query for both exact PIDs after outer completion returned no rows/status1",
+  "signalsSent": [],
+  "knownInterruptions": [],
+  "resultSha256": "4e626c9f20ec866885415608b88ceb33f408827544e1d82702e1b864d3f99c83",
+  "inputAndBinaryStable": true,
+  "occupiedPassed": 6,
+  "releasedPassed": 6,
+  "observations": 213,
+  "observedOptionValues": [
+    0,
+    4
+  ],
+  "optionSize": 4,
+  "limits": "This run establishes only fixed one-process reservation for chosen assigned IPv4 and loopback. Original163 raw value stays unknown; fileport/death custody, all interfaces/churn/IPv6 and V1/V2 egress remain unqualified."
+}

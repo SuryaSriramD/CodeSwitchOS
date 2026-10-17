@@ -1,0 +1,9 @@
+{
+  "status": "failed",
+  "scope": "Isolated UI overlay, two selected Vitest files",
+  "testsExecuted": 0,
+  "errors": 2,
+  "reason": "Both forks workers failed to start within original default timeout. No assertion or deadline changed.",
+  "typescript": "running; result not included",
+  "next": "Parent will run integrated focused UI after native batch; no scratch retry during Cargo."
+}

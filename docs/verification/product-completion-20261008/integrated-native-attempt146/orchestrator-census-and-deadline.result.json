@@ -1,0 +1,44 @@
+{
+  "name": "orchestrator-census-and-deadline",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease",
+    "experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof",
+    "experiment_workspace::native::restricted_canary::tests::live_source_"
+  ],
+  "startedAt": "2026-10-15T14:28:39.415Z",
+  "finishedAt": "2026-10-15T14:30:18.031Z",
+  "durationMs": 98616,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "7398883dbc7624fc3c9d20cec2c8955cb1c10bd6c03f81b71d4617d44cbdf6cb",
+  "filterCoverage": [
+    {
+      "filter": "worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease",
+      "selected": 1
+    },
+    {
+      "filter": "experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof",
+      "selected": 1
+    },
+    {
+      "filter": "experiment_workspace::native::restricted_canary::tests::live_source_",
+      "selected": 3
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

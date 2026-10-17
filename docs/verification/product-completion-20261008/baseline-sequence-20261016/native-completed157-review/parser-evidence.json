@@ -1,0 +1,33 @@
+{
+  "kind": "Offline evidence-parser execution record",
+  "files": [
+    {
+      "path": "verify.py",
+      "sha256": "d39c1c9fb4fa89d0809e59df5d4515ca12cc4747d3c2b24e2476fa6a793229b4"
+    },
+    {
+      "path": "verify-v2.py",
+      "sha256": "3af97135bc83bb331466e3d3c70ba02232a851172d3623229d55cebb6adf68d6"
+    },
+    {
+      "path": "review.json",
+      "sha256": "f4055f20dc0486dd5ecbd6f8f17df3b78ce83edc7581a0429c5e8e0e27ad8476"
+    }
+  ],
+  "runs": [
+    {
+      "script": "verify.py",
+      "exitCode": 1,
+      "reason": "Conservative same-line parser refused a genuine Git-output-interleaved workspace test before writing any review."
+    },
+    {
+      "script": "verify-v2.py",
+      "exitCode": 0,
+      "reason": "Binds standalone outcome to exactly one pending serial test start, rejects overlapping starts, and records the split line evidence."
+    }
+  ],
+  "splitCase": "agent_copy::tests::packed_linked_worktree_capture_and_existing_destination_are_safe",
+  "splitStartLine": 5576,
+  "splitOutcomeLine": 5578,
+  "limits": "Offline parsing only. No test command, runtime probe or original evidence mutation."
+}

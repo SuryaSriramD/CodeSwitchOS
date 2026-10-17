@@ -1,0 +1,24 @@
+{
+  "scope": "BASE-03 current artifact at native152 logged admission path sampled to locate navigation CPU/blocked stacks; diagnostic only, no acceptance or improvement claim",
+  "startedAt": "2026-10-15T15:58:37.264Z",
+  "finishedAt": "2026-10-15T16:00:19.513Z",
+  "test": {
+    "exitCode": 101,
+    "signal": null
+  },
+  "sample": {
+    "exitCode": 0,
+    "signal": null
+  },
+  "sourceStable": true,
+  "binaryHash": "d666a06f35a3166198752c0cf1dd619c13291e8b217bace1ac96d0fb6c02d0f9",
+  "finalBinaryHash": "d666a06f35a3166198752c0cf1dd619c13291e8b217bace1ac96d0fb6c02d0f9",
+  "binaryStable": true,
+  "helperPath": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/aarch64-apple-darwin/debug/codeswitch-runner",
+  "helperHash": "7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b",
+  "finalHelperHash": "7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b",
+  "testLogSha256": "ed54c59ef62dedbd2eb88ae22e842cdf3f1b26d71216adf21672d136b260d420",
+  "samplerLogSha256": "cc6e7ad0aeea99ceed66b38de4bd0953913036579ed57a483a013069c551657f",
+  "helperStable": true,
+  "sampleSha256": "cb1a2e99150f597033d9f987146ccadd4db31309b5e70ebd2c571232942afaa7"
+}

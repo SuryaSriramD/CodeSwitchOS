@@ -1,0 +1,141 @@
+{
+  "kind": "diagnostic158 runner preparation; not executed",
+  "createdAtUtc": "2026-10-16T06:31:18.953938+00:00",
+  "sourceManifest": [
+    {
+      "path": "target/completion158/diagnostic158-preparation/native158-v4.mjs",
+      "bytes": 19964,
+      "sha256": "d1e31250c349e00588f5446f26de8ac597734f447488b3be7b7d8b049a91bd0e"
+    },
+    {
+      "path": "target/completion158/diagnostic158-preparation/launch-record.example.json",
+      "bytes": 847,
+      "sha256": "9ef740b7990262e938262d8a6b58f14f9f91621618d77e420470772e9372f828"
+    },
+    {
+      "path": "target/completion156/lead/native156.mjs",
+      "bytes": 4881,
+      "sha256": "218c9aba016f0582b37b8d2c2f667658a04bd80912ebd41776918b39485157bd"
+    },
+    {
+      "path": "scripts/qualification-run.mjs",
+      "bytes": 12146,
+      "sha256": "b2af19d7630ab26d14e3b268b4aa43e0016127092291711189ae4ccb33fb8ba4"
+    },
+    {
+      "path": "scripts/release-evidence.mjs",
+      "bytes": 19798,
+      "sha256": "b5b2372b0c3069a37cf2dc02000176903f66f90557f2fe1b4b3483dcd1c3c959"
+    },
+    {
+      "path": "scripts/native.mjs",
+      "bytes": 2347,
+      "sha256": "f05e938c6fa93f4d908987d0abfc3de79f24529ce630168ea2dd94bb9fe2cae3"
+    },
+    {
+      "path": "scripts/native-environment.mjs",
+      "bytes": 1183,
+      "sha256": "15944216f19c9630eaaeef4715ac65dcf42821259d1ee7fd2f58e11c27dc8eae"
+    },
+    {
+      "path": "scripts/runner-packaging.mjs",
+      "bytes": 10206,
+      "sha256": "0e8ad629cc4f2026fabcacfdbdb5d6aee9e1b9169464f42fb8ce7f32b43d1266"
+    },
+    {
+      "path": "crates/orchestrator/src/projects_tests.rs",
+      "bytes": 29293,
+      "sha256": "ded0f187b3af6bd0bbd5c849d9689758d619b1849b11e021f7bec09006c344f6"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_send_startup_tests.rs",
+      "bytes": 32161,
+      "sha256": "26228951ef9193def0be3013fe9d9d575b74debf980f2283c3e9c2f809e56559"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_send_output_tests.rs",
+      "bytes": 39237,
+      "sha256": "4018948b9cd359be3063f52a49b3f7317a2ac4987ddfb44be51358a01aa45398"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_send_responses_tests.rs",
+      "bytes": 9955,
+      "sha256": "99fe8880ce825e0e403b44483db35fe6a3ab0e7af330e5792f4396907a7473d3"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_send_retained_cleanup_tests.rs",
+      "bytes": 4915,
+      "sha256": "ffa775bf02b2720a570a5043ca00aaff10411d54a55d35edfc7e14bcdd2431ec"
+    },
+    {
+      "path": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "bytes": 68004,
+      "sha256": "ec3239b3e9a14bb73d82b030fa048fecf832e27ecdbeff942c4a2f506591f153"
+    },
+    {
+      "path": "crates/providers/src/runner.rs",
+      "bytes": 33681,
+      "sha256": "bd2ede163be0310646245293c63e9210269a64893ebc1dce6306eeff62537ab0"
+    },
+    {
+      "path": "crates/providers/src/runner_original_cleanup.rs",
+      "bytes": 2679,
+      "sha256": "cc32ca7674ba6c61609dffdb9d03707678f7c13a4366f8a341f69cf199e99478"
+    }
+  ],
+  "commands": [
+    "node <frozen-native158-v4.mjs> init <lead-launch-record.json>",
+    "node <frozen-native158-v4.mjs> case <one exact planned ID>",
+    "node <frozen-native158-v4.mjs> finish"
+  ],
+  "caseOrder": [
+    "project-legacy",
+    "project-capacity",
+    "startup-batch",
+    "startup-frame",
+    "startup-bookkeeping",
+    "startup-stop",
+    "startup-revocation",
+    "startup-cleanup",
+    "startup-drift",
+    "decision-concurrency"
+  ],
+  "sourceIdentity": "Original frozen157; no supervisor fixture correction or other source integration before diagnostics.",
+  "executionPreconditions": [
+    "Full157 has ended with final result and unchanged source-after; lead confirms only native lane and prior children settled.",
+    "Lead supplies actual expected existing binary/helper SHA256 and reviewed PATH/runtime environment; template intentionally cannot execute.",
+    "Init captures source and hashes binary/helper once. Each case performs an exact sourceSnapshot/unchanged check and executable metadata identity check before any child/test deadline starts. Finish repeats full source/binary/helper verification.",
+    "No Cargo/rebuild/prepareRunner is invoked. Snapshot helper itself reads Git/source and observes existing toolchain versions, as in prior evidence runners."
+  ],
+  "ownership": [
+    "Each CLI case launches exactly one test and exits without launching another.",
+    "Timeout SIGTERM and5second escalation SIGKILL affect only the exact owned child object; another10seconds without close remains unknown. No broad group/process kill.",
+    "Normal direct child close plus process-group absence are recorded only; separately grouped provider helpers are not certified settled.",
+    "Native provider helper launch uses its own group (runner.rs); cleanup can retain uncertainty (runner_original_cleanup.rs). Failed startup cases keep an activity fence.",
+    "Timeout, signal, unconfirmed close, spawn/evidence error, missing exact summary or surviving/unknown process group retains the activity fence.",
+    "Root must preserve actual targeted settlement evidence before removing a retained activity fence and independently invoking another case. There is no user approval or polling loop."
+  ],
+  "limits": [
+    "All original in-test assertions/deadlines remain unchanged; external600s ceiling,1800s capacity, is operational recovery only. Timeout is incomplete.",
+    "Each exact-case result is diagnostic, not full target/candidate acceptance.",
+    "Runtime Cargo manifest variables are supplied with the known crate path. Selected fixture sources contain no direct runtime Cargo environment read; broader inherited environment parity is not established.",
+    "Native wrapper PATH, explicit internal target/offline settings and exact runtime runner-helper path are required. Any missing launch record/hash/environment input blocks init.",
+    "Raw test output can contain disposable fixture paths; no credentials are read or serialized by this runner."
+  ],
+  "notPerformed": [
+    "No init/case/finish invocation",
+    "No Cargo or tests",
+    "No sourceSnapshot",
+    "No executable/helper hash or runtime process access",
+    "No source or Progress edit",
+    "No parser/syntax command; independent static review pending"
+  ],
+  "supersedesDraft": {
+    "path": "target/completion158/diagnostic158-preparation/native158-v3.mjs",
+    "sha256": "7e85278a173f4c8d51bfede4ec2c608e2f29955806ee91268981570dd0c5b587"
+  },
+  "parser": "Retains all libtest summaries; permits zero-test helper summaries, requires exactly one nonempty one-test summary plus exact named selection and exit0 for pass. No same-line ok/FAILED requirement. Timeout/signal/incomplete remain incomplete.",
+  "launchEnvironmentLimit": "Original inherited Cargo environment was not captured; reviewed wrapper-required PATH/target/offline/deployment/helper and crate Cargo manifest variables are supplied. This difference stays explicit. No required missing launch input is silently defaulted.",
+  "finalLogGuard": "Finish re-reads each observed log, compares exact bytes/digest to the original case observation, saves separate final-case-evidence and refuses overall passed if unstable/unavailable. Original case records remain unchanged.",
+  "immutablePlanGuard": "Each invocation checks exact constant case/source identities and the saved launch-record digest before using its runtime environment; no mutable launch settings between cases."
+}

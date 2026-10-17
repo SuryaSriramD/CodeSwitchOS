@@ -1,0 +1,33 @@
+{
+  "startedAt": "2026-10-16T07:26:27.386197+00:00",
+  "command": [
+    "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/cli.js",
+    "install",
+    "webkit"
+  ],
+  "environment": {
+    "PLAYWRIGHT_BROWSERS_PATH": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright",
+    "PLAYWRIGHT_SKIP_BROWSER_GC": "1"
+  },
+  "browserCacheBefore": [],
+  "freeDiskBytes": 12124160000,
+  "inputs": [
+    {
+      "path": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/cli.js",
+      "sha256": "5e79302a6aad7d835d92d5ae6b4244c91cf61b28e94d7917279090e6c231f7a1",
+      "bytes": 698
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/package.json",
+      "sha256": "ca170ec143a88ed3043ac953eb3b2377b2b97304104f4e1e23316684ce2c35af",
+      "bytes": 1416
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/browsers.json",
+      "sha256": "f306eed529599b1eaf2f8a85db9de2b23e1a3fe36c2b66434b7c9434fb627a99",
+      "bytes": 1780
+    }
+  ],
+  "concurrency": "Project-capacity diagnostic158 is live. Only browser dependency download/install is allowed concurrently; no browser test, frontend build or source change. Native timing is diagnostic only."
+}

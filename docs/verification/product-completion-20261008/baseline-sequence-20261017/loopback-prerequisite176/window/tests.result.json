@@ -1,0 +1,32 @@
+{
+  "at": "2026-10-17T11:31:09.050Z",
+  "operationId": "db9caf09-037c-49a5-bd13-68213bd3d513",
+  "attempted": true,
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-runner",
+    "--test",
+    "egress_canary",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "outcome": {
+    "exitCode": 101,
+    "signal": null,
+    "interrupted": false
+  },
+  "signals": [],
+  "interrupted": false,
+  "knownTerminalOutcome": true,
+  "cleanupRequired": true,
+  "activityFenceRetained": true,
+  "limitation": "Parent must independently settle original test descendants before exact owned cleanup. A failed test does not cancel cleanup; never replay this attempted test window.",
+  "logSha256": "62772087405553eae6a97f26298cf36386a853ca5e9411d65df50ae10f67c319"
+}

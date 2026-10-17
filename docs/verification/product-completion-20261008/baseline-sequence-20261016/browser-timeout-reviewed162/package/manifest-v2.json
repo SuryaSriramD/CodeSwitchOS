@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-10-16T12:05:49.304715+00:00",
+  "workItem": "BASE-03",
+  "scope": "Seven-file isolated browser timeout/ownership patch, revision2; v1 preserved and no root source edits.",
+  "files": [
+    {
+      "file": "package.json",
+      "base": {
+        "path": "target/completion162/browser-timeout/base/package.json",
+        "bytes": 1569,
+        "sha256": "72c9acc556760e542798affe813a2c5e0dfb1a41f684262244947fafd1a41571"
+      },
+      "after": {
+        "path": "target/completion162/browser-timeout/source-v2/package.json",
+        "bytes": 1610,
+        "sha256": "816e8a4b7177087824a7640f3dcb58abd56139eb266fb1ee635d461f6a7bfca4"
+      }
+    },
+    {
+      "file": "scripts/editor-browser-deadline.cjs",
+      "base": null,
+      "after": {
+        "path": "target/completion162/browser-timeout/source-v2/scripts/editor-browser-deadline.cjs",
+        "bytes": 6497,
+        "sha256": "6cce4c0511417aa76764f52ad92a4ee1f6f2876bffab4ddbebd3ccc968495101"
+      }
+    },
+    {
+      "file": "scripts/editor-browser-deadline.test.cjs",
+      "base": null,
+      "after": {
+        "path": "target/completion162/browser-timeout/source-v2/scripts/editor-browser-deadline.test.cjs",
+        "bytes": 16959,
+        "sha256": "d5d21b1ddc665d22a78ce5066ba941325d4a7ddd0104bf7635ac8b20f5dcee89"
+      }
+    },
+    {
+      "file": "scripts/editor-browser-owner.cjs",
+      "base": null,
+      "after": {
+        "path": "target/completion162/browser-timeout/source-v2/scripts/editor-browser-owner.cjs",
+        "bytes": 7122,
+        "sha256": "7d357cd3152275ac37faaa1a18831d60336118503a9e30c930c84d1071933c12"
+      }
+    },
+    {
+      "file": "scripts/editor-browser-smoke.cjs",
+      "base": {
+        "path": "target/completion162/browser-timeout/base/scripts/editor-browser-smoke.cjs",
+        "bytes": 24607,
+        "sha256": "09099268e2243e73704423807fbc775adbd7241daccb8e2fb212ae5e4a6eb946"
+      },
+      "after": {
+        "path": "target/completion162/browser-timeout/source-v2/scripts/editor-browser-smoke.cjs",
+        "bytes": 29335,
+        "sha256": "cb3c5bed24c6694826cc8009f1bb177e44075b36b1a03a085ade6baa546fc70a"
+      }
+    },
+    {
+      "file": "scripts/qualification-run.mjs",
+      "base": {
+        "path": "target/completion162/browser-timeout/base/scripts/qualification-run.mjs",
+        "bytes": 12146,
+        "sha256": "b2af19d7630ab26d14e3b268b4aa43e0016127092291711189ae4ccb33fb8ba4"
+      },
+      "after": {
+        "path": "target/completion162/browser-timeout/source-v2/scripts/qualification-run.mjs",
+        "bytes": 12699,
+        "sha256": "ccaa0b6364a01d386d8b5d1cd4f2542104f9b27466a8831e78cacfa08a276563"
+      }
+    },
+    {
+      "file": "scripts/qualification-run.test.mjs",
+      "base": {
+        "path": "target/completion162/browser-timeout/base/scripts/qualification-run.test.mjs",
+        "bytes": 10698,
+        "sha256": "3f182f69862f2e91db02d02fe0cac122912e96d26d180aa966735c1b4ffdd790"
+      },
+      "after": {
+        "path": "target/completion162/browser-timeout/source-v2/scripts/qualification-run.test.mjs",
+        "bytes": 12621,
+        "sha256": "59145905a77b63479519d39ec1ffec9235cb7ce624bfdaaef0069260cb735fd1"
+      }
+    }
+  ],
+  "patch": {
+    "path": "target/completion162/browser-timeout/browser-timeout-v2.patch",
+    "bytes": 67429,
+    "sha256": "c159f71546c1349233479cdbc2adbc91a7e87c2ad8b3e47e9dd4d486401a5962"
+  },
+  "previous": {
+    "path": "target/completion162/browser-timeout/manifest-v1.json",
+    "bytes": 4731,
+    "sha256": "9bd218f7a310c0843983b037a8e7227713f4e320c3dcc3fc8575cd829fbfaab8"
+  },
+  "delta": {
+    "path": "target/completion162/browser-timeout/v1-to-v2.diff",
+    "bytes": 16298,
+    "sha256": "0b9aa28b902e32bb1fe3403c72bccb7f8e51974a9461eaeb9694b00e8e715259"
+  },
+  "design": {
+    "path": "target/completion162/browser-timeout/design-v2.json",
+    "bytes": 5924,
+    "sha256": "2e07a7cfc41a88f1259c07a04b9ce751039dea8774966503cfec1f527a380611"
+  },
+  "checks": [
+    {
+      "path": "target/completion162/browser-timeout/validation-v2-final-results.json",
+      "bytes": 2246,
+      "sha256": "9f77476f1a9e2b57c03470b56628303781eda7c0c56524e490783e4b1b32d73c"
+    },
+    {
+      "path": "target/completion162/browser-timeout/assertion-preservation-v2.json",
+      "bytes": 620,
+      "sha256": "df5278b94bdab67e30aefaf52220503337bdce3082aef2a4476f51c09a92d827"
+    },
+    {
+      "path": "target/completion162/browser-timeout/patch-checks-v2.json",
+      "bytes": 946,
+      "sha256": "f631026c024e9a08ea89b64709afdd1ee4338cff15e495138e1eb23fa3ff7aa4"
+    }
+  ],
+  "unchangedTestSupport": {
+    "path": "target/completion162/browser-timeout/source-v2/scripts/release-evidence.mjs",
+    "bytes": 19798,
+    "sha256": "b5b2372b0c3069a37cf2dc02000176903f66f90557f2fe1b4b3483dcd1c3c959"
+  },
+  "reviewRequired": true,
+  "runtimeBrowserAcceptance": "Not run; no scenario pass or underlying performance diagnosis inferred."
+}

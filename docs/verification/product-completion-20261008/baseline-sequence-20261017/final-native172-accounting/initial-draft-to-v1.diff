@@ -1,0 +1,65 @@
+--- initial-draft.mjs.txt
++++ final-native-accounting-v1.mjs
+@@ -28,7 +28,7 @@
+   /^project selection storage failure: site=[A-Za-z0-9_./-]+\.rs:\d+ variant=[A-Za-z][A-Za-z0-9]*$/,
+   /^project selection database code: (?:None|Some\([A-Za-z][A-Za-z0-9]*\))$/,
+   /^project selection I\/O code: kind=[A-Za-z][A-Za-z0-9]* os=(?:None|Some\(-?\d+\))$/,
+-new RegExp(`^admission profile rejection: stage=1 clock_compared=${boolean} compared_now_ms=${number} expires_at_ms=${number} nil_id=${boolean} revoked=${boolean} invalid_hash=${boolean} expired=${boolean} nil_evidence=${boolean} duplicate_id=${boolean}$`),
++  new RegExp(`^admission profile rejection: stage=1 clock_compared=${boolean} compared_now_ms=${number} expires_at_ms=${number} nil_id=${boolean} revoked=${boolean} invalid_hash=${boolean} expired=${boolean} nil_evidence=${boolean} duplicate_id=${boolean}$`),
+   new RegExp(`^admission profile rejection: stage=2 clock_compared=${boolean} compared_now_ms=${number} expires_at_ms=${number} revoked=${boolean} expired=${boolean} connection_mismatch=${boolean} role_mismatch=${boolean}$`),
+   new RegExp(`^supervisor fixture failure: stage=[123] started_at_ms=${number} observed_at_ms=${number} fixture_elapsed_ms=${number} stage_elapsed_ms=${number}$`),
+   new RegExp(`^native initialization timeout: phase=[0-3] checkpoint=[123] elapsed_us=${number} iterations=${number} write_calls=${number} control_sent=${number} frame_written=${number} written=${boolean} response=${boolean} poll_total_us=${number} poll_max_us=${number} hook_total_us=${number} hook_max_us=${number} guard_total_us=${number} guard_max_us=${number}$`),
+@@ -42,7 +42,7 @@
+   const expected = new Set(selected);
+   const announcements = lines.flatMap((line, index) => /^running (\d+) tests?$/.test(line) ? [{ line: index + 1, count: +line.match(/\d+/)[0] }] : []);
+   const summaries = lines.flatMap((line, index) => { const m = line.match(summaryPattern); return m ? [{ line: index + 1, outcome: m[1], passed: +m[2], failed: +m[3], ignored: +m[4], measured: +m[5], filtered: +m[6], duration: m[7] }] : []; });
+-  if (expected.size !== selected.length) issues.push('Expected membership is empty or duplicated.');
++  if (expected.size !== selected.length) issues.push('Expected membership is duplicated.');
+   if (announcements.length !== 1 || announcements[0]?.count !== selected.length) issues.push('Missing or inconsistent announcement.');
+   if (summaries.length !== 1) issues.push('Missing or duplicate final summary.');
+   let pending = null, footer = false;
+@@ -53,6 +53,7 @@
+   };
+   const begin = announcements[0]?.line ?? lines.length;
+   const end = summaries[0] ? summaries[0].line - 1 : lines.length;
++  if (lines.slice(0, Math.max(0, begin - 1)).some(line => line !== '')) issues.push('Unknown output before target announcement.');
+   if ([...lines.slice(0, Math.max(0, begin - 1)), ...lines.slice(end + 1)]
+     .some(line => /^test (?!result:)/.test(line) || terminal.test(line))) issues.push('Test outcome token outside the single announced target.');
+   for (let at = begin; at < end; at++) {
+@@ -94,7 +95,7 @@
+ const json = path => JSON.parse(read(path));
+ const pinned = (path, sha) => { const bytes = read(path); assert(digest(bytes) === sha, `Changed pinned source: ${path}`); return bytes; };
+ function targetHeader(line) {
+-  let m = /^     Running (unittests )?(S+) (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/([^/]+)-[a-f0-9]+)$/.exec(line);
++  let m = /^     Running (unittests )?(\S+) \(\/Users\/suryasriramduvvuri\/Library\/Caches\/CodeSwitchOS\/cargo-targets\/bb476ba44205babd5604df5f\/debug\/deps\/([^/]+)-[a-f0-9]+\)$/.exec(line);
+   if (m) return { key: `${m[1] ? 'unit' : 'integration'}:${m[3]}:${m[2]}`, isDoc: false, raw: line };
+   m = /^   Doc-tests ([A-Za-z0-9_]+)$/.exec(line);
+   return m ? { key: `doc:${m[1]}`, isDoc: true, raw: line } : null;
+@@ -102,7 +103,7 @@
+ function parseBlock(block) {
+   const lines = block.lines, starts = block.isDoc ? docStart : unitStart;
+   const selected = lines.flatMap(line => { const m = starts.exec(line); return m ? [m[1]] : []; });
+-  const accounting = accountCapturedTarget(Buffer.from(lines.join('\n').replaceAll('\\n', '\n')), selected, block.isDoc);
++  const accounting = accountCapturedTarget(Buffer.from(lines.join('\n')), selected, block.isDoc);
+   const summaries = lines.flatMap((line, i) => summaryPattern.test(line) ? [i] : []);
+   const end = summaries[0] ?? lines.length;
+   const markers = lines.slice(0, end).flatMap((line, i) => line === 'failures:' ? [i] : []);
+@@ -165,7 +166,7 @@
+     }
+     if (rerunCount !== Number(a.counts.failed > 0)) a.issues.push('Missing or duplicate per-target Cargo failure trailer.');
+     a.accountingComplete = a.issues.length === 0;
+-    const announced = a.announcements.length === 1 ? a.announcements[0].count : null;
++    const announced = a.announcements.length === 1 && Number.isSafeInteger(a.announcements[0].count) ? a.announcements[0].count : null;
+     report.targets.push({ key: block.key, header: block.raw, startLineAfterPrelude: block.startLine, status: a.accountingComplete ? a.counts.failed ? 'failed' : 'passed' : 'incomplete', counts: { ...a.counts, incomplete: announced === null ? null : Math.max(0, announced - a.observations.length) }, observations: a.observations, diagnostics: a.diagnostics, summary: a.summaries, issues: a.issues });
+   }
+   const failedTargets = report.targets.filter(t => t.counts.failed > 0).map(t => expectedTargets.find(e => e.key === t.key)?.rerun).sort();
+@@ -173,7 +174,8 @@
+   if (command.exitCode !== (aggregate.failed ? 101 : 0) || command.status !== (aggregate.failed ? 'failed' : 'passed')) report.issues.push('Native command exit/status differs from explicit outcomes.');
+   const nativeResults = { ...aggregate, valid: aggregate.summaries > 0 && aggregate.passed > 0 && aggregate.failed === 0 && aggregate.failedSummaries === 0 };
+   if (!equal(command.nativeResults, nativeResults)) report.issues.push('Original aggregate disagrees with independently explicit outcomes.');
+-  report.counts = { passed: aggregate.passed, failed: aggregate.failed, ignored: aggregate.ignored, incomplete: report.targets.reduce((n, t) => n + (t.counts.incomplete ?? 0), 0) };
++  const membershipKnown = expectedTargets.every(t => keys.includes(t.key)) && report.targets.every(t => t.counts.incomplete !== null);
++  report.counts = { passed: aggregate.passed, failed: aggregate.failed, ignored: aggregate.ignored, incomplete: membershipKnown ? report.targets.reduce((n, t) => n + t.counts.incomplete, 0) : null };
+   report.targetCounts = { passed: report.targets.filter(t => t.status === 'passed').length, failed: report.targets.filter(t => t.status === 'failed').length, incomplete: report.targets.filter(t => t.status === 'incomplete').length + expectedTargets.filter(t => !keys.includes(t.key)).length };
+   report.command = { exitCode: command.exitCode, signal: command.signal, status: command.status, logBytes: bytes.length, logSha256: digest(bytes) };
+   report.source = { sha256: before.sha256, identitySha256: before.identitySha256, entries: before.inputs.length, unchanged: true };

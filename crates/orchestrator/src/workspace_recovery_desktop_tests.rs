@@ -458,7 +458,7 @@ fn old_scope_cannot_use_historical_fast_path_and_fresh_core_can_inspect() {
     let snapshot = f.service.snapshot().unwrap();
     crate::simulation_commands::tests::execute_fixture(
         &f.service,
-        &f.session,
+        &current,
         Command {
             command_id: Uuid::new_v4().to_string(),
             expected_revision: snapshot.revision,

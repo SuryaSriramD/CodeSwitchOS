@@ -1,0 +1,18 @@
+{
+  "at": "2026-10-16T12:52:35.684922+00:00",
+  "workItem": "BASE-03",
+  "scope": "one fixed corrected diagnostic; not automatic retry or production qualification",
+  "logicReview": "Original independently reviewed owner logic is byte-identical after reversing five exact constant substitutions; lead verifies adaptation and source diff",
+  "sourceReviewSha256": "98f3d875546322c839b1c0d7e2b341b4feb507c62edfe1a9ad78fb053b86cb0f",
+  "ownerSha256": "ff97c7401980919e6e4f518ec62f954f02c9e3b8be390f6da9e25e4d1ab70113",
+  "adaptationSha256": "06e7ae05e9202d846e9a4cd5b3925d6905fa6cc7edf73a992ad808d7ffd41ee9",
+  "configSha256": "d66d4dec62e7b8c1d9f6de53c17bcb86b02a76a87f4b08faa1ad9d4f45ee3aaa",
+  "browser163Settled": true,
+  "soleRuntimeLane": true,
+  "limitsMs": [
+    5000,
+    1000,
+    1000
+  ],
+  "limits": "original163missingrawvalue remains unknown; exact native flag masks and6+6 predicates unchanged; originalfailedrecords retained"
+}

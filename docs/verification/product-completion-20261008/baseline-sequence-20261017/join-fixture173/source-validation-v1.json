@@ -1,0 +1,71 @@
+{
+  "kind": "source-only exact-byte validation",
+  "checks": [
+    {
+      "name": "apps/desktop/src-tauri/src/native_activity_external_grant.rs preserved root base bytes",
+      "passed": true
+    },
+    {
+      "name": "apps/desktop/src-tauri/src/native_activity_external_grant.rs root/candidate modes unchanged",
+      "passed": true
+    },
+    {
+      "name": "one helper insertion only",
+      "passed": true
+    },
+    {
+      "name": "cfg(test) helper delegates only retain and view",
+      "passed": true
+    },
+    {
+      "name": "apps/desktop/src-tauri/src/native_activity_external_broker_join_tests.rs preserved root base bytes",
+      "passed": true
+    },
+    {
+      "name": "apps/desktop/src-tauri/src/native_activity_external_broker_join_tests.rs root/candidate modes unchanged",
+      "passed": true
+    },
+    {
+      "name": "negative fixture changes only one call",
+      "passed": true
+    },
+    {
+      "name": "all three complete test bodies unchanged",
+      "passed": true
+    },
+    {
+      "name": "await_join and destructor fixtures unchanged",
+      "passed": true
+    },
+    {
+      "name": "earlier clone bytes/mode preserved: crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "passed": true
+    },
+    {
+      "name": "earlier clone bytes/mode preserved: crates/orchestrator/src/native_worker.rs",
+      "passed": true
+    },
+    {
+      "name": "other clone Git path/status entries unchanged",
+      "passed": true
+    },
+    {
+      "name": "credential prepare does not start/spawn worker",
+      "passed": true
+    },
+    {
+      "name": "credential prepare installs empty native handle and unset worker flags",
+      "passed": true
+    },
+    {
+      "name": "credential native allocation new/bind adds no worker",
+      "passed": true
+    }
+  ],
+  "checksPassed": 15,
+  "runtimeExecuted": false,
+  "formattingExecuted": false,
+  "compilationExecuted": false,
+  "testsExecuted": false,
+  "preparationOnlyError": "Initial Python packaging script refused its source encoding before execution; the same script with explicit UTF-8 encoding ran. No candidate/native code was executed."
+}

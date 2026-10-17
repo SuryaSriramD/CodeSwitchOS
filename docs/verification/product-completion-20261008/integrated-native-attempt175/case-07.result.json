@@ -1,0 +1,27 @@
+{
+  "name": "case-07",
+  "test": "native_activity::learning_review::tests::original_tls_cleanup_keeps_status_list_stop_responsive_and_blocks_retirement",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::learning_review::tests::original_tls_cleanup_keeps_status_list_stop_responsive_and_blocks_retirement",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T12:30:56.234Z",
+  "finishedAt": "2026-10-17T12:30:57.244Z",
+  "durationMs": 1010,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 1399,
+  "logSha256": "04b94f2c3f688d96508a6f6eb8d6e88356c2afaa4182e912028abdf6a818d342"
+}

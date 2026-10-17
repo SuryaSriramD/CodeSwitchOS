@@ -1,0 +1,265 @@
+{
+  "createdAt": "2026-10-17T08:39:51.338971+00:00",
+  "workItem": "BASE-01",
+  "scope": "Preserve exact two parked conversation packages and bounded verified source-image recovery; no integration",
+  "archive": {
+    "repositoryPath": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint-parked-preservation172/parked-conversation-payloads.tar.gz",
+    "additionalTemporaryInternalCopy": "/private/tmp/codeswitch-parked172-dhud6gg9/parked-conversation-payloads.tar.gz",
+    "bytes": 156806,
+    "sha256": "7aa57b71bd1485585c071f48e8a0cfeb3eac6af169388ea7ce9e0df75e19461c",
+    "memberCount": 37,
+    "verifiedAllMemberBytesSizesModes": true
+  },
+  "files": [
+    {
+      "path": "target/completion173/checkpoint-package-review/parked-package-mappings-v1.json",
+      "bytes": 21391,
+      "sha256": "eb969815e051241ec4992dad83a76e9696cc3fb95f305c4c9ad5662a141cadbc",
+      "mode": 448
+    },
+    {
+      "path": "target/completion173/checkpoint-package-review/recovered-images-v1/recovery-manifest-v1.json",
+      "bytes": 29884,
+      "sha256": "c1223e25c5274261684df48c1ee2099b64d6a1631c644ab4b6d61d71aaf843e8",
+      "mode": 448
+    },
+    {
+      "path": "target/completion173/checkpoint-package-review/recovered-lib-v1/recovery-addendum-v1.json",
+      "bytes": 5833,
+      "sha256": "3869d6537ac48cc8302c24c0cc2c82e76caa7cf7e724a824f2f56797eaee253f",
+      "mode": 448
+    },
+    {
+      "path": "target/completion173/checkpoint-package-review/recovered-lib-v2/recovery-addendum-v2.json",
+      "bytes": 8407,
+      "sha256": "9fc4424c3822c812871a17d4f9bbdbb08159e3e64bd6430add6e1586bfafcbad",
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/changes.patch",
+      "bytes": 33214,
+      "sha256": "d178f1bcb2a440563f42adfa0dbc7b3855569990605f9b3c5aac385305208d34",
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/manifest.json",
+      "bytes": 2686,
+      "sha256": "a1f2fd86a7cce20757ba8b50253a8d20949735d3b88e7b514fb9766f57017d15",
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/._changes.patch",
+      "bytes": 4096,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/._manifest.json",
+      "bytes": 4096,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/caller-audit.json",
+      "bytes": 2041,
+      "sha256": "1986277eec6f540f242b119d7eaad56ede80bad4788028537831058fa3a64361",
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/changes.patch",
+      "bytes": 27660,
+      "sha256": "4c9fc481dc2270cd90ef4678d9aa233abbda66cf0e366341f664bf3b41bcf894",
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/manifest.json",
+      "bytes": 3519,
+      "sha256": "0a390a48ba1a0977f977103e5171ecb02f5eb756201ab19039916a01fd75065e",
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/peer-review-final.json",
+      "bytes": 2420,
+      "sha256": "eeaabcb6a7924532897b0b42d7ce3bc3c58947c63882055b7289ac582d30019d",
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/._caller-audit.json",
+      "bytes": 4096,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/._changes.patch",
+      "bytes": 4096,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/._manifest.json",
+      "bytes": 4096,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/._peer-review-final.json",
+      "bytes": 4096,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "mode": 448
+    },
+    {
+      "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-lifecycle/base/crates/orchestrator/src/conversation_admission.rs",
+      "bytes": 38284,
+      "sha256": "b328374b06fcdb249323342eb5b7c65702e6c2b1b1cecb550ea431b1800d20a3",
+      "mode": 448
+    },
+    {
+      "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-lifecycle/after/crates/orchestrator/src/conversation_admission.rs",
+      "bytes": 39353,
+      "sha256": "8d64cff1c913d28c21e2b94726384d63f0e1ec34dbd513120ce8f1514d9eff2f",
+      "mode": 448
+    },
+    {
+      "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-lifecycle/base/crates/orchestrator/src/conversation_admission_tests.rs",
+      "bytes": 66637,
+      "sha256": "89abc76eabf3bfd2e0add095590de9746dcd8e857ad12111f17f973461e40417",
+      "mode": 448
+    },
+    {
+      "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-lifecycle/after/crates/orchestrator/src/conversation_admission_tests.rs",
+      "bytes": 67315,
+      "sha256": "ea20c2b684dce159f201d2c19f13e1156c3073c9c4cb6409725edbbca5594cf8",
+      "mode": 448
+    },
+    {
+      "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-lifecycle/base/crates/storage/src/execution_receipts.rs",
+      "bytes": 43024,
+      "sha256": "d6763fec73d7e6de4d2e9b01b737cc4a040d3ce4cf0df12a81994e2906e27bfd",
+      "mode": 448
+    },
+    {
+      "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-lifecycle/after/crates/storage/src/execution_receipts.rs",
+      "bytes": 43100,
+      "sha256": "e859f28143cb6c5db2edbdcd1a6bda4c8d1792dfdb931f285732928432939b82",
+      "mode": 448
+    },
+    {
+      "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-lifecycle/after/crates/storage/src/execution_receipts_conversation.rs",
+      "bytes": 11466,
+      "sha256": "93848987330ac0c6545c60ffc229a4422759b07cc86d9c7d3414973e5f7309fb",
+      "mode": 448
+    },
+    {
+      "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-lifecycle/after/crates/storage/src/execution_receipts_conversation_tests.rs",
+      "bytes": 14237,
+      "sha256": "ad8dd8fa2121daa46827935caa9b45d74b079c24789ea35f600c713d1228f779",
+      "mode": 448
+    },
+    {
+      "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-sources/base/apps/desktop/src-tauri/src/direct_chat_archive_execution.rs",
+      "bytes": 7760,
+      "sha256": "b61ffa717866a95a5c7ab200352d49329debbab74803636aba4fef27f7e15cc5",
+      "mode": 448
+    },
+    {
+      "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-sources/after/apps/desktop/src-tauri/src/direct_chat_archive_execution.rs",
+      "bytes": 8882,
+      "sha256": "98e375ac22af540f4d9e8cb201d36ed5c77c26df034391e4232bfe50e7238660",
+      "mode": 448
+    },
+    {
+      "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-sources/base/apps/desktop/src-tauri/src/direct_chat_archive_send.rs",
+      "bytes": 31030,
+      "sha256": "ed450bcea8024ae400d77bc59a448f8eaf5c2764571188e9af591f513edf09af",
+      "mode": 448
+    },
+    {
+      "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-sources/after/apps/desktop/src-tauri/src/direct_chat_archive_send.rs",
+      "bytes": 31782,
+      "sha256": "c6c4726b44ed003383874786828f692e4a4494c5a187e5f320cba9e7c7d57e06",
+      "mode": 448
+    },
+    {
+      "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-sources/base/apps/desktop/src-tauri/src/direct_chat_archive_worker.rs",
+      "bytes": 23010,
+      "sha256": "b9fd136974cb5f51c3c9ca8ae562dbcc0c5d87c1c347dcbcc2c4577e11c0d4e3",
+      "mode": 448
+    },
+    {
+      "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-sources/after/apps/desktop/src-tauri/src/direct_chat_archive_worker.rs",
+      "bytes": 23745,
+      "sha256": "28904a1ac1a785331c2d03364a35cf02790e2170b4457ca48c2d005486684f0f",
+      "mode": 448
+    },
+    {
+      "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-sources/after/crates/orchestrator/src/ordinary_history_send_admission_sources.rs",
+      "bytes": 9818,
+      "sha256": "ce51f6560a20442e2485d7447c76d6ff9e83e7396ac0de20150dbe95c447ac56",
+      "mode": 448
+    },
+    {
+      "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-sources/base/crates/orchestrator/src/ordinary_history_send_origin.rs",
+      "bytes": 25992,
+      "sha256": "8755f4caa1502c7eb91054c3ab99ac0f8afdee59ea3e630293e1dfc0479331e4",
+      "mode": 448
+    },
+    {
+      "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-sources/after/crates/orchestrator/src/ordinary_history_send_origin.rs",
+      "bytes": 26382,
+      "sha256": "16cf0b64e225466d9575ee0eacba5833e7181676faf00d455d3dcfabe7ff8b1c",
+      "mode": 448
+    },
+    {
+      "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-sources/base/crates/orchestrator/src/ordinary_history_send_startup.rs",
+      "bytes": 45509,
+      "sha256": "64ce6dac1c9b0efc1e91822e3f7fdc802a7cb2ac5ddf510e5b8cf8f0c7d783f1",
+      "mode": 448
+    },
+    {
+      "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-sources/after/crates/orchestrator/src/ordinary_history_send_startup.rs",
+      "bytes": 46114,
+      "sha256": "2dcefb3707e5b94ac3f35c4e7605eaca03d49f2cbd0e70a949904d1c27ae821d",
+      "mode": 448
+    },
+    {
+      "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-sources/base/crates/orchestrator/src/ordinary_history_send_startup_tests.rs",
+      "bytes": 32161,
+      "sha256": "26228951ef9193def0be3013fe9d9d575b74debf980f2283c3e9c2f809e56559",
+      "mode": 448
+    },
+    {
+      "path": "target/completion173/checkpoint-package-review/recovered-images-v1/pending-conversation-sources/after/crates/orchestrator/src/ordinary_history_send_startup_tests.rs",
+      "bytes": 39568,
+      "sha256": "bb3129e86811d7ed30e41024b3d32c68ea55fad1d8259d5cb7dd6cb16c486e95",
+      "mode": 448
+    }
+  ],
+  "recovery": {
+    "declaredAfterImages": 13,
+    "verifiedRecoveredAfterImages": 12,
+    "verifiedRecoveredBaseImages": 9,
+    "newFilesWithNoBase": 3,
+    "missingPair": {
+      "repositoryPath": "crates/storage/src/lib.rs",
+      "declaredBaseSha256": "65d8f8f9e580ad00325e40d0b6ea600bc0bf4a00ca32108da1bf2bc3ced023d7",
+      "declaredAfterSha256": "ea3ccdf0989cf4eff5ce855bcc92a198485e930080ba7795521f5999b44da355"
+    },
+    "boundedWholeHunkSubsets": 8,
+    "boundedWholeEditBlockSubsets": 16,
+    "uniqueMissingBaseMatches": 0
+  },
+  "checks": {
+    "originalPinsUnchanged": true,
+    "allArchiveMembersVerified": true,
+    "repositoryAndTemporaryCopiesIdentical": true,
+    "metadataCopiesVerified": true
+  },
+  "limitations": [
+    "The historical lib.rs base/after pair remains unresolved; its original patch and declared digests are preserved. No plausible replacement is treated as recovered source.",
+    "This recovers only named payloads, not complete project history or all ignored target files.",
+    "Source-image recovery is not feature integration, current applicability, semantic approval or runtime acceptance.",
+    "Original timestamps/xattrs beyond raw sidecar files are not retained; the internal copy is temporary.",
+    "Root source, index and original172 processes are unchanged. Later feature work remains parked."
+  ],
+  "qualificationAccepted": false
+}

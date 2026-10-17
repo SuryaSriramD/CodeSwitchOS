@@ -1,0 +1,1736 @@
+{
+  "schema": 2,
+  "started": "2026-10-16T12:43:33.468Z",
+  "engine": "webkit",
+  "runtime": {
+    "node": "v25.5.0",
+    "platform": "darwin",
+    "architecture": "arm64",
+    "playwright": {
+      "module": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright",
+      "version": "1.62.1"
+    },
+    "browserVersion": "26.5"
+  },
+  "console": [
+    {
+      "type": "debug",
+      "text": "[vite] connecting...",
+      "location": {
+        "url": "http://127.0.0.1:63375/@vite/client",
+        "line": 882,
+        "column": 13,
+        "lineNumber": 882,
+        "columnNumber": 13
+      }
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connected.",
+      "location": {
+        "url": "http://127.0.0.1:63375/@vite/client",
+        "line": 995,
+        "column": 16,
+        "lineNumber": 995,
+        "columnNumber": 16
+      }
+    },
+    {
+      "type": "trace",
+      "text": "'addEventListener' has been blocked",
+      "location": {
+        "url": "",
+        "line": 27477,
+        "column": 55,
+        "lineNumber": 27477,
+        "columnNumber": 55
+      }
+    },
+    {
+      "type": "trace",
+      "text": "'addEventListener' has been blocked",
+      "location": {
+        "url": "",
+        "line": 27477,
+        "column": 55,
+        "lineNumber": 27477,
+        "columnNumber": 55
+      }
+    },
+    {
+      "type": "trace",
+      "text": "'addEventListener' has been blocked",
+      "location": {
+        "url": "",
+        "line": 27477,
+        "column": 55,
+        "lineNumber": 27477,
+        "columnNumber": 55
+      }
+    },
+    {
+      "type": "error",
+      "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' appears in neither the style-src directive nor the default-src directive of the Content Security Policy.",
+      "location": {
+        "url": "http://127.0.0.1:63375/editor-extension-host.html?parentOrigin=http%3A%2F%2F127.0.0.1%3A63375&vscodeWebWorkerExtHostId=e91eebd1-86cf-45c7-a919-16862bf301ce",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    },
+    {
+      "type": "error",
+      "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' appears in neither the style-src directive nor the default-src directive of the Content Security Policy.",
+      "location": {
+        "url": "http://127.0.0.1:63375/editor-extension-host.html?parentOrigin=http%3A%2F%2F127.0.0.1%3A63375&vscodeWebWorkerExtHostId=e91eebd1-86cf-45c7-a919-16862bf301ce",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    }
+  ],
+  "pageErrors": [],
+  "requests": [],
+  "cancelledWorkerRequests": [],
+  "workers": [
+    "blob:http://127.0.0.1:63375/7e4b987f-598f-4e46-8804-d298115111aa",
+    "blob:http://127.0.0.1:63375/51f6cc87-4e2a-45f2-bb1e-350e5202a66a",
+    "blob:http://127.0.0.1:63375/1e57491e-5a06-4130-aa13-7fb1c00d4aaf",
+    "blob:http://127.0.0.1:63375/74a2de11-138a-4e7d-8181-430192999919",
+    "blob:http://127.0.0.1:63375/3a58779e-c615-44c3-8961-2c7205958524",
+    "blob:http://127.0.0.1:63375/dd684e56-5d1f-4a3a-95fa-ae607ca67be9",
+    "blob:http://127.0.0.1:63375/9724cc4b-0dc0-42ac-a1ee-f6e6dbf5bfb5",
+    "blob:http://127.0.0.1:63375/ef640532-8fd2-4017-a692-e9a53c1c0051"
+  ],
+  "phases": [
+    {
+      "phase": "initial",
+      "ok": true
+    },
+    {
+      "phase": "bind_json",
+      "ok": true,
+      "content": "{\"value\": }",
+      "language": "json",
+      "extensions": [
+        "vscode.json",
+        "vscode.css",
+        "vscode.html",
+        "vscode.json-language-features",
+        "vscode.css-language-features",
+        "vscode.html-language-features",
+        "vscode.theme-defaults",
+        "vscode.typescript",
+        "vscode.rust"
+      ]
+    },
+    {
+      "phase": "json_diagnostics",
+      "markers": [
+        {
+          "message": "Value expected",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "phase": "register_packages",
+      "ok": true,
+      "status": {
+        "vscode.json": {
+          "id": {
+            "value": "vscode.json",
+            "_lower": "vscode.json"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.css": {
+          "id": {
+            "value": "vscode.css",
+            "_lower": "vscode.css"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.html": {
+          "id": {
+            "value": "vscode.html",
+            "_lower": "vscode.html"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.json-language-features": {
+          "id": {
+            "value": "vscode.json-language-features",
+            "_lower": "vscode.json-language-features"
+          },
+          "messages": [],
+          "activationStarted": true,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.css-language-features": {
+          "id": {
+            "value": "vscode.css-language-features",
+            "_lower": "vscode.css-language-features"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.html-language-features": {
+          "id": {
+            "value": "vscode.html-language-features",
+            "_lower": "vscode.html-language-features"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.theme-defaults": {
+          "id": {
+            "value": "vscode.theme-defaults",
+            "_lower": "vscode.theme-defaults"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.typescript": {
+          "id": {
+            "value": "vscode.typescript",
+            "_lower": "vscode.typescript"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.rust": {
+          "id": {
+            "value": "vscode.rust",
+            "_lower": "vscode.rust"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "esbenp.prettier-vscode": {
+          "id": {
+            "value": "esbenp.prettier-vscode",
+            "_lower": "esbenp.prettier-vscode"
+          },
+          "messages": [],
+          "activationStarted": true,
+          "activationTimes": {
+            "codeLoadingTime": 48,
+            "activateCallTime": 2,
+            "activateResolvedTime": 2,
+            "activationReason": {
+              "startup": false,
+              "extensionId": {
+                "value": "esbenp.prettier-vscode",
+                "_lower": "esbenp.prettier-vscode"
+              },
+              "activationEvent": "onStartupFinished"
+            }
+          },
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "redhat.vscode-yaml": {
+          "id": {
+            "value": "redhat.vscode-yaml",
+            "_lower": "redhat.vscode-yaml"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "codeswitchos.yaml-workspace-schemas": {
+          "id": {
+            "value": "codeswitchos.yaml-workspace-schemas",
+            "_lower": "codeswitchos.yaml-workspace-schemas"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        }
+      }
+    },
+    {
+      "phase": "prettier_format",
+      "ok": true,
+      "before": "const answer={value:1}",
+      "after": "const answer = { value: 1 };\n",
+      "changed": true
+    },
+    {
+      "phase": "yaml_activate",
+      "ok": true,
+      "status": {
+        "vscode.json": {
+          "id": {
+            "value": "vscode.json",
+            "_lower": "vscode.json"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.css": {
+          "id": {
+            "value": "vscode.css",
+            "_lower": "vscode.css"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.html": {
+          "id": {
+            "value": "vscode.html",
+            "_lower": "vscode.html"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.json-language-features": {
+          "id": {
+            "value": "vscode.json-language-features",
+            "_lower": "vscode.json-language-features"
+          },
+          "messages": [],
+          "activationStarted": true,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.css-language-features": {
+          "id": {
+            "value": "vscode.css-language-features",
+            "_lower": "vscode.css-language-features"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.html-language-features": {
+          "id": {
+            "value": "vscode.html-language-features",
+            "_lower": "vscode.html-language-features"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.theme-defaults": {
+          "id": {
+            "value": "vscode.theme-defaults",
+            "_lower": "vscode.theme-defaults"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.typescript": {
+          "id": {
+            "value": "vscode.typescript",
+            "_lower": "vscode.typescript"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.rust": {
+          "id": {
+            "value": "vscode.rust",
+            "_lower": "vscode.rust"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "esbenp.prettier-vscode": {
+          "id": {
+            "value": "esbenp.prettier-vscode",
+            "_lower": "esbenp.prettier-vscode"
+          },
+          "messages": [],
+          "activationStarted": true,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "redhat.vscode-yaml": {
+          "id": {
+            "value": "redhat.vscode-yaml",
+            "_lower": "redhat.vscode-yaml"
+          },
+          "messages": [],
+          "activationStarted": true,
+          "activationTimes": {
+            "codeLoadingTime": 11,
+            "activateCallTime": 1,
+            "activateResolvedTime": 5,
+            "activationReason": {
+              "startup": false,
+              "extensionId": {
+                "value": "redhat.vscode-yaml",
+                "_lower": "redhat.vscode-yaml"
+              },
+              "activationEvent": "onLanguage:yaml"
+            }
+          },
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "codeswitchos.yaml-workspace-schemas": {
+          "id": {
+            "value": "codeswitchos.yaml-workspace-schemas",
+            "_lower": "codeswitchos.yaml-workspace-schemas"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        }
+      }
+    },
+    {
+      "phase": "yaml_diagnostics",
+      "markers": [
+        {
+          "message": "Incorrect type. Expected \"integer\".",
+          "source": "yaml-schema: codeswitchos://project/browser-smoke/schema.json",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "phase": "schema_refresh",
+      "changed": true,
+      "cleared": true
+    },
+    {
+      "phase": "stop_restart",
+      "ok": true
+    }
+  ],
+  "qualification": "Headless browser fixture with actual pinned archives and read-only fixture IPC. This does not qualify installed Tauri/Wry, native asset admission, Keychain, or provider accounts.",
+  "bootstrap": [
+    {
+      "stage": "source_capture_started",
+      "elapsedMs": 5
+    },
+    {
+      "stage": "source_capture_completed",
+      "elapsedMs": 42402
+    },
+    {
+      "stage": "fixture_extraction_started",
+      "elapsedMs": 42569
+    },
+    {
+      "stage": "fixture_extraction_completed",
+      "elapsedMs": 42669
+    },
+    {
+      "stage": "vite_listening",
+      "elapsedMs": 45741
+    },
+    {
+      "stage": "browser_launched",
+      "elapsedMs": 46394
+    },
+    {
+      "stage": "module_preparation_started",
+      "elapsedMs": 47123
+    },
+    {
+      "stage": "dependency_optimization_started",
+      "elapsedMs": 57850
+    },
+    {
+      "stage": "dependency_optimization_completed",
+      "elapsedMs": 122549
+    },
+    {
+      "stage": "module_preparation_completed",
+      "elapsedMs": 122550
+    },
+    {
+      "stage": "navigation_started",
+      "elapsedMs": 122946
+    },
+    {
+      "stage": "navigation_completed",
+      "elapsedMs": 127540
+    },
+    {
+      "stage": "module_ready",
+      "elapsedMs": 127551
+    },
+    {
+      "stage": "json_binding_started",
+      "elapsedMs": 127585
+    },
+    {
+      "stage": "json_binding_completed",
+      "elapsedMs": 137123
+    }
+  ],
+  "source": {
+    "before": "source-before.json",
+    "beforeRecorded": true,
+    "sha256": "c56487ac36b598d1487b579175f789210589d6bbf482ff4d991cf61d364182a6",
+    "identitySha256": "8206f53ac1f83e17926b0bd4faaf4d0cfeeb5188dfcd148c47f6a12355095048",
+    "git": {
+      "commit": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+      "branch": "codex/core-beta",
+      "dirty": [
+        {
+          "path": "apps/desktop/README.md",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/direct_chat.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/direct_chat_archive_service.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/direct_chat_claude.rs.orig",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/direct_chat_preparation.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/direct_chat_tests.rs.orig",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/ide_review_enqueue.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/ide_review_enqueue_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/ide_service_owner.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/ide_services.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/ide_task_evidence.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/ide_terminal_evidence.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/ide_workspace.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/ide_workspace_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/learning_hub_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/lib.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/lib.rs.orig",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/native_activity.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/native_activity_consent_join.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/native_activity_direct_chat_preparation.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/native_activity_direct_chat_preparation_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/native_activity_project_selection.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/native_activity_project_selection_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/native_activity_resources.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/native_activity_simulation_command_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/project_capture.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/projects.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/release_cohort_startup_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/skills_hub_directory_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/DirectConversation.tsx",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/LearningReviewQueue.tsx",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/ProjectNavigation.tsx",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/Projects.tsx",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/ReviewEnqueueMetadata.tsx",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src/api.ts",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/direct-chat-api.ts",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/direct-chat-owner.ts",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/direct-chat-preparation-api.test.ts",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/direct-chat-preparation.ts",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src/direct-chat-retained-preparation.test.ts",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src/learning-api.ts",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/learning-owner.ts",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/project-selection-owner.test.ts",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src/project-selection-owner.ts",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src/projects-api.test.ts",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/review-enqueue-api.ts",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src/review-enqueue-owner.ts",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src/review-enqueue-retention.test.ts",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src/review-enqueue-validation.ts",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src/review-enqueue.test.tsx",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/orchestrator/examples/mixed_project_performance.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/artifact_check_requests_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/artifact_consumption_census_diagnostic.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/orchestrator/src/artifact_consumption_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/artifact_dependencies_inventory_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/orchestrator/src/artifact_dependencies_ledger.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/chat_evidence_query_scope_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/conversations_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/development_orchestration_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/experiment_configuration.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/experiment_configuration_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/experiment_execution_intent.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/experiment_execution_intent_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/experiment_metadata_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/experiment_positive_control.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/experiment_positive_control_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/experiment_restricted_canary.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/experiment_restricted_canary_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/experiment_restricted_owner.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/experiment_workspace_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/external_connections_grant_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/external_connections_publication_grant_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/external_connections_publication_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/file_operations_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/integration_application_review_history_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/integration_application_review_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/integration_candidate_inventory_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/integration_check_inventory_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/learning_evaluation_context_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/learning_review.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/learning_review_enqueue.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/orchestrator/src/learning_review_enqueue_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/orchestrator/src/learning_review_journal.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/learning_review_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/learning_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/native_dispatch_inventory_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/native_process_evidence.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/native_process_evidence_scope_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/native_process_evidence_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/ordinary_history_append_blob_intent_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/project_checks_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/project_history_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/project_lifecycle_current.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/project_lifecycle_current_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/projects.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/projects_history_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/orchestrator/src/projects_selection.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/orchestrator/src/projects_selection_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/orchestrator/src/projects_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/simulation_commands_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/skills_directory_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/skills_export_history_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/skills_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/supervisor_review_selection_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/worker_artifact/inventory_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/src/worker_input_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/tests/admission.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/tests/admission/census_allowance.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/orchestrator/tests/admission/tool_approvals.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/tests/capture_archive.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/tests/capture_archive/inventory.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/tests/support/project_selection.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/orchestrator/tests/support/provider_current.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/tests/workspace_observation.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/orchestrator/tests/workspace_observation/inventory.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/providers/src/ordinary_runtime_owner.rs.orig",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/evidence_read_budget.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/evidence_read_budget_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_desktop_project.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_desktop_selection_history.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_desktop_selection_history_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_desktop_selection_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_experiment.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_configuration_recipe.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_configuration_recipe_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_configuration_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_dependency_reuse_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_intent.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_intent_pair_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_intent_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_positive.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_q_reuse_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_restricted.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_restricted_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_namespace_census.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_original_companion.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/execution_receipts_q_read_counts.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/inventory.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/lib.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/namespace_cohort.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/namespace_cohort_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/namespace_current.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/namespace_desktop_selection.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/storage/src/namespace_initialization.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/request_claim_reviewer_import_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/request_claim_reviewer_queue.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/request_claim_reviewer_queue_settings_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/storage/src/request_claims.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "package.json",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "packages/shared/src/index.ts",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "packages/shared/src/projects.ts",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "scripts/editor-browser-deadline.cjs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "scripts/editor-browser-deadline.test.cjs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "scripts/editor-browser-owner.cjs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "scripts/editor-browser-smoke.cjs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "scripts/progress.mjs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "scripts/qualification-run.mjs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "scripts/qualification-run.test.mjs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "scripts/release-evidence.test.mjs",
+          "index": " ",
+          "worktree": "M"
+        }
+      ]
+    },
+    "unchanged": true,
+    "after": "source-after.json",
+    "afterSha256": "c56487ac36b598d1487b579175f789210589d6bbf482ff4d991cf61d364182a6",
+    "afterIdentitySha256": "8206f53ac1f83e17926b0bd4faaf4d0cfeeb5188dfcd148c47f6a12355095048"
+  },
+  "browserExecutable": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright/webkit-2336/pw_run.sh",
+  "fixtures": [
+    {
+      "path": "extension-fixtures/upstream/prettier-vscode-12.4.0.vsix",
+      "bytes": 3643663,
+      "sha256": "fb730ea4306d09cdc0a3aaa9e9baae28058cc97a4fbfce8b056b377a0639a9fe"
+    },
+    {
+      "path": "extension-fixtures/upstream/vscode-yaml-1.24.0-298.vsix",
+      "bytes": 1052814,
+      "sha256": "0668758312a7fa6beda259ca5a6849d90c5d519df6415edbe246c135e06d7168"
+    }
+  ],
+  "workerBoundarySha256": "8918430aad90db61851b3c5b68e82f1e662d833b2085d7ce242351fdf133eb31",
+  "packages": [
+    {
+      "id": "esbenp.prettier-vscode",
+      "version": "12.4.0",
+      "hash": "fb730ea4306d09cdc0a3aaa9e9baae28058cc97a4fbfce8b056b377a0639a9fe",
+      "browserEntry": "dist/web-extension.cjs",
+      "files": 88
+    },
+    {
+      "id": "redhat.vscode-yaml",
+      "version": "1.24.0",
+      "hash": "0668758312a7fa6beda259ca5a6849d90c5d519df6415edbe246c135e06d7168",
+      "browserEntry": "dist/extension-web.js",
+      "files": 40
+    }
+  ],
+  "optimizer": {
+    "scanCompleted": true,
+    "discoveredCount": 40,
+    "processingPromiseCount": 40
+  },
+  "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' blob: ipc: http://ipc.localhost; font-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-src 'self'",
+  "startedScenarios": [
+    "initial",
+    "bind_json",
+    "json_diagnostics",
+    "register_packages",
+    "prettier_format",
+    "yaml_activate",
+    "yaml_diagnostics",
+    "schema_refresh",
+    "stop_restart"
+  ],
+  "fsCalls": [
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/sample.json",
+      "bytes": 11
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/sample.ts",
+      "bytes": 22
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/sample.yaml",
+      "bytes": 13
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/schema.json",
+      "bytes": 86
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/number.json",
+      "bytes": 18
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/schema.json",
+      "bytes": 86
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/number.json",
+      "bytes": 17
+    }
+  ],
+  "pendingRequests": [],
+  "failedChecks": [],
+  "cleanup": {
+    "outcome": "settled",
+    "resources": [
+      {
+        "name": "vite_server",
+        "status": "closed"
+      },
+      {
+        "name": "browser",
+        "status": "closed"
+      }
+    ],
+    "pendingOperations": 0
+  },
+  "finished": "2026-10-16T12:46:57.467Z",
+  "passed": true,
+  "status": "passed",
+  "phaseErrors": [],
+  "incomplete": false
+}

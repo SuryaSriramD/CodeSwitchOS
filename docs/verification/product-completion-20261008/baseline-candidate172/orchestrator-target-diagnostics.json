@@ -1,0 +1,2292 @@
+{
+  "grammarPatterns": [
+    "^inventory ReadBudget bytes refused: prior_bytes=\\d+ requested_bytes=\\d+ byte_limit=\\d+$",
+    "^inventory ReadBudget expired: bytes=\\d+ byte_limit_reached=(?:true|false) deadline_overrun=\\d+(?:\\.\\d+)?(?:ns|\u00b5s|ms|s)$",
+    "^project selection (?:receipt|namespace) budget refused: bytes=\\d+ byte_limit_exceeded=(?:true|false) elapsed_micros=\\d+$",
+    "^project selection final live check refused: stopped_now=(?:true|false) deadline_elapsed_now=(?:true|false)$",
+    "^project selection fixture failed: stage=(?:prepare|commit)$",
+    "^project selection fixture failed: stage=advance target_phase=(?:true|false) originals=\\d+ physical_rows=\\d+ complete=(?:true|false) interrupted=(?:true|false) deadline_elapsed=(?:true|false)$",
+    "^project capacity fixture failed: zero_based_ordinal=\\d+$",
+    "^project selection storage failure: site=[A-Za-z0-9_./-]+\\.rs:\\d+ variant=[A-Za-z][A-Za-z0-9]*$",
+    "^project selection database code: (?:None|Some\\([A-Za-z][A-Za-z0-9]*\\))$",
+    "^project selection I/O code: kind=[A-Za-z][A-Za-z0-9]* os=(?:None|Some\\(-?\\d+\\))$",
+    "^admission profile rejection: stage=1 clock_compared=(?:true|false) compared_now_ms=[0-9]+ expires_at_ms=[0-9]+ nil_id=(?:true|false) revoked=(?:true|false) invalid_hash=(?:true|false) expired=(?:true|false) nil_evidence=(?:true|false) duplicate_id=(?:true|false)$",
+    "^admission profile rejection: stage=2 clock_compared=(?:true|false) compared_now_ms=[0-9]+ expires_at_ms=[0-9]+ revoked=(?:true|false) expired=(?:true|false) connection_mismatch=(?:true|false) role_mismatch=(?:true|false)$",
+    "^supervisor fixture failure: stage=[123] started_at_ms=[0-9]+ observed_at_ms=[0-9]+ fixture_elapsed_ms=[0-9]+ stage_elapsed_ms=[0-9]+$",
+    "^native initialization timeout: phase=[0-3] checkpoint=[123] elapsed_us=[0-9]+ iterations=[0-9]+ write_calls=[0-9]+ control_sent=[0-9]+ frame_written=[0-9]+ written=(?:true|false) response=(?:true|false) poll_total_us=[0-9]+ poll_max_us=[0-9]+ hook_total_us=[0-9]+ hook_max_us=[0-9]+ guard_total_us=[0-9]+ guard_max_us=[0-9]+$"
+  ],
+  "diagnostics": [
+    {
+      "line": 1696,
+      "sectionLine": 104,
+      "format": 12,
+      "text": "admission profile rejection: stage=2 clock_compared=false compared_now_ms=0 expires_at_ms=1792224279214 revoked=true expired=false connection_mismatch=false role_mismatch=false",
+      "afterTestStart": true,
+      "test": "admission::supervisor_read_tools::tests::stop_core_restart_replacement_and_policy_or_profile_changes_fence_reads"
+    },
+    {
+      "line": 1725,
+      "sectionLine": 133,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=32154307 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": true,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1726,
+      "sectionLine": 134,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1727,
+      "sectionLine": 135,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1728,
+      "sectionLine": 136,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1729,
+      "sectionLine": 137,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1730,
+      "sectionLine": 138,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1731,
+      "sectionLine": 139,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1732,
+      "sectionLine": 140,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1733,
+      "sectionLine": 141,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1734,
+      "sectionLine": 142,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1735,
+      "sectionLine": 143,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1736,
+      "sectionLine": 144,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1737,
+      "sectionLine": 145,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1738,
+      "sectionLine": 146,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1739,
+      "sectionLine": 147,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1740,
+      "sectionLine": 148,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1741,
+      "sectionLine": 149,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1742,
+      "sectionLine": 150,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1743,
+      "sectionLine": 151,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1744,
+      "sectionLine": 152,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1745,
+      "sectionLine": 153,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1746,
+      "sectionLine": 154,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1747,
+      "sectionLine": 155,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1748,
+      "sectionLine": 156,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1749,
+      "sectionLine": 157,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1750,
+      "sectionLine": 158,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1751,
+      "sectionLine": 159,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1752,
+      "sectionLine": 160,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1753,
+      "sectionLine": 161,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1754,
+      "sectionLine": 162,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1755,
+      "sectionLine": 163,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1756,
+      "sectionLine": 164,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1757,
+      "sectionLine": 165,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1758,
+      "sectionLine": 166,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1759,
+      "sectionLine": 167,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1760,
+      "sectionLine": 168,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1761,
+      "sectionLine": 169,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1762,
+      "sectionLine": 170,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1763,
+      "sectionLine": 171,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1764,
+      "sectionLine": 172,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1765,
+      "sectionLine": 173,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1766,
+      "sectionLine": 174,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1767,
+      "sectionLine": 175,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1768,
+      "sectionLine": 176,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1769,
+      "sectionLine": 177,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1770,
+      "sectionLine": 178,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1771,
+      "sectionLine": 179,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1772,
+      "sectionLine": 180,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1773,
+      "sectionLine": 181,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1774,
+      "sectionLine": 182,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1775,
+      "sectionLine": 183,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1776,
+      "sectionLine": 184,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1777,
+      "sectionLine": 185,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1778,
+      "sectionLine": 186,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1779,
+      "sectionLine": 187,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1780,
+      "sectionLine": 188,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1781,
+      "sectionLine": 189,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1782,
+      "sectionLine": 190,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1783,
+      "sectionLine": 191,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1784,
+      "sectionLine": 192,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1785,
+      "sectionLine": 193,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1786,
+      "sectionLine": 194,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1787,
+      "sectionLine": 195,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1788,
+      "sectionLine": 196,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1789,
+      "sectionLine": 197,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1790,
+      "sectionLine": 198,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1791,
+      "sectionLine": 199,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1792,
+      "sectionLine": 200,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1793,
+      "sectionLine": 201,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1794,
+      "sectionLine": 202,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1795,
+      "sectionLine": 203,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1796,
+      "sectionLine": 204,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1797,
+      "sectionLine": 205,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1798,
+      "sectionLine": 206,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1799,
+      "sectionLine": 207,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1800,
+      "sectionLine": 208,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1801,
+      "sectionLine": 209,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1802,
+      "sectionLine": 210,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1803,
+      "sectionLine": 211,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1804,
+      "sectionLine": 212,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1805,
+      "sectionLine": 213,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1806,
+      "sectionLine": 214,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1807,
+      "sectionLine": 215,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1808,
+      "sectionLine": 216,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1809,
+      "sectionLine": 217,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1810,
+      "sectionLine": 218,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1811,
+      "sectionLine": 219,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1812,
+      "sectionLine": 220,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1813,
+      "sectionLine": 221,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1814,
+      "sectionLine": 222,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1815,
+      "sectionLine": 223,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1816,
+      "sectionLine": 224,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1817,
+      "sectionLine": 225,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1818,
+      "sectionLine": 226,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1819,
+      "sectionLine": 227,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1820,
+      "sectionLine": 228,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1821,
+      "sectionLine": 229,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1822,
+      "sectionLine": 230,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1823,
+      "sectionLine": 231,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1824,
+      "sectionLine": 232,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1825,
+      "sectionLine": 233,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1826,
+      "sectionLine": 234,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1827,
+      "sectionLine": 235,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1828,
+      "sectionLine": 236,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1829,
+      "sectionLine": 237,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1830,
+      "sectionLine": 238,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1831,
+      "sectionLine": 239,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1832,
+      "sectionLine": 240,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1833,
+      "sectionLine": 241,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1834,
+      "sectionLine": 242,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1835,
+      "sectionLine": 243,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1836,
+      "sectionLine": 244,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1837,
+      "sectionLine": 245,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1838,
+      "sectionLine": 246,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1839,
+      "sectionLine": 247,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1840,
+      "sectionLine": 248,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1841,
+      "sectionLine": 249,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1842,
+      "sectionLine": 250,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1843,
+      "sectionLine": 251,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1844,
+      "sectionLine": 252,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1845,
+      "sectionLine": 253,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1846,
+      "sectionLine": 254,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1847,
+      "sectionLine": 255,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1848,
+      "sectionLine": 256,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1849,
+      "sectionLine": 257,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1850,
+      "sectionLine": 258,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1851,
+      "sectionLine": 259,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1852,
+      "sectionLine": 260,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1853,
+      "sectionLine": 261,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1854,
+      "sectionLine": 262,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1855,
+      "sectionLine": 263,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1856,
+      "sectionLine": 264,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1857,
+      "sectionLine": 265,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1858,
+      "sectionLine": 266,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1859,
+      "sectionLine": 267,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1860,
+      "sectionLine": 268,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1861,
+      "sectionLine": 269,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1862,
+      "sectionLine": 270,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1863,
+      "sectionLine": 271,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1864,
+      "sectionLine": 272,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1865,
+      "sectionLine": 273,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1866,
+      "sectionLine": 274,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1867,
+      "sectionLine": 275,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1868,
+      "sectionLine": 276,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1869,
+      "sectionLine": 277,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1870,
+      "sectionLine": 278,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1871,
+      "sectionLine": 279,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1872,
+      "sectionLine": 280,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1873,
+      "sectionLine": 281,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1874,
+      "sectionLine": 282,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1875,
+      "sectionLine": 283,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1876,
+      "sectionLine": 284,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1877,
+      "sectionLine": 285,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1878,
+      "sectionLine": 286,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1879,
+      "sectionLine": 287,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1880,
+      "sectionLine": 288,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1881,
+      "sectionLine": 289,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1882,
+      "sectionLine": 290,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1883,
+      "sectionLine": 291,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1884,
+      "sectionLine": 292,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1885,
+      "sectionLine": 293,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1886,
+      "sectionLine": 294,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1887,
+      "sectionLine": 295,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1888,
+      "sectionLine": 296,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1889,
+      "sectionLine": 297,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1890,
+      "sectionLine": 298,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1891,
+      "sectionLine": 299,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1892,
+      "sectionLine": 300,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1893,
+      "sectionLine": 301,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1894,
+      "sectionLine": 302,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1895,
+      "sectionLine": 303,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1896,
+      "sectionLine": 304,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1897,
+      "sectionLine": 305,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1898,
+      "sectionLine": 306,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1899,
+      "sectionLine": 307,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1900,
+      "sectionLine": 308,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1901,
+      "sectionLine": 309,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1902,
+      "sectionLine": 310,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1903,
+      "sectionLine": 311,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1904,
+      "sectionLine": 312,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1905,
+      "sectionLine": 313,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1906,
+      "sectionLine": 314,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1907,
+      "sectionLine": 315,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1908,
+      "sectionLine": 316,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1909,
+      "sectionLine": 317,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1910,
+      "sectionLine": 318,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1911,
+      "sectionLine": 319,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1912,
+      "sectionLine": 320,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1913,
+      "sectionLine": 321,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1914,
+      "sectionLine": 322,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1915,
+      "sectionLine": 323,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1916,
+      "sectionLine": 324,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1917,
+      "sectionLine": 325,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1918,
+      "sectionLine": 326,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1919,
+      "sectionLine": 327,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1920,
+      "sectionLine": 328,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1921,
+      "sectionLine": 329,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1922,
+      "sectionLine": 330,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1923,
+      "sectionLine": 331,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1924,
+      "sectionLine": 332,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1925,
+      "sectionLine": 333,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1926,
+      "sectionLine": 334,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1927,
+      "sectionLine": 335,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1928,
+      "sectionLine": 336,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1929,
+      "sectionLine": 337,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1930,
+      "sectionLine": 338,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1931,
+      "sectionLine": 339,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1932,
+      "sectionLine": 340,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1933,
+      "sectionLine": 341,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1934,
+      "sectionLine": 342,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1935,
+      "sectionLine": 343,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1936,
+      "sectionLine": 344,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1937,
+      "sectionLine": 345,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1938,
+      "sectionLine": 346,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1939,
+      "sectionLine": 347,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1940,
+      "sectionLine": 348,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1941,
+      "sectionLine": 349,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1942,
+      "sectionLine": 350,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1943,
+      "sectionLine": 351,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618293 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1944,
+      "sectionLine": 352,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618278 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1945,
+      "sectionLine": 353,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1946,
+      "sectionLine": 354,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1947,
+      "sectionLine": 355,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1948,
+      "sectionLine": 356,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1949,
+      "sectionLine": 357,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1950,
+      "sectionLine": 358,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1951,
+      "sectionLine": 359,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1952,
+      "sectionLine": 360,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1953,
+      "sectionLine": 361,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1954,
+      "sectionLine": 362,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1955,
+      "sectionLine": 363,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1956,
+      "sectionLine": 364,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1957,
+      "sectionLine": 365,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1958,
+      "sectionLine": 366,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1959,
+      "sectionLine": 367,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1960,
+      "sectionLine": 368,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1961,
+      "sectionLine": 369,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1962,
+      "sectionLine": 370,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1963,
+      "sectionLine": 371,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1964,
+      "sectionLine": 372,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1965,
+      "sectionLine": 373,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1966,
+      "sectionLine": 374,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1967,
+      "sectionLine": 375,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1968,
+      "sectionLine": 376,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1969,
+      "sectionLine": 377,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1970,
+      "sectionLine": 378,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1971,
+      "sectionLine": 379,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1972,
+      "sectionLine": 380,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1973,
+      "sectionLine": 381,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1974,
+      "sectionLine": 382,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1975,
+      "sectionLine": 383,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1976,
+      "sectionLine": 384,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1977,
+      "sectionLine": 385,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1978,
+      "sectionLine": 386,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1979,
+      "sectionLine": 387,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1980,
+      "sectionLine": 388,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 1981,
+      "sectionLine": 389,
+      "format": 1,
+      "text": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+      "afterTestStart": false,
+      "test": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers"
+    },
+    {
+      "line": 2892,
+      "sectionLine": 1300,
+      "format": 12,
+      "text": "admission profile rejection: stage=2 clock_compared=false compared_now_ms=0 expires_at_ms=1792226836679 revoked=true expired=false connection_mismatch=false role_mismatch=false",
+      "afterTestStart": true,
+      "test": "native_supervisor::read_router::tests::observe_only_receipt_wait_rechecks_stop_revocation_core_and_original_deadline"
+    },
+    {
+      "line": 3532,
+      "sectionLine": 1940,
+      "format": 8,
+      "text": "project selection storage failure: site=crates/orchestrator/src/projects_selection.rs:347 variant=IntegrityFailed",
+      "afterTestStart": true,
+      "test": "service::projects::selection::tests::actual_lifecycle_deletion_before_selection_publisher_blocks_write"
+    },
+    {
+      "line": 3534,
+      "sectionLine": 1942,
+      "format": 8,
+      "text": "project selection storage failure: site=crates/orchestrator/src/projects_selection.rs:347 variant=IntegrityFailed",
+      "afterTestStart": true,
+      "test": "service::projects::selection::tests::changed_source_rejects_original_owner_without_rebuilding_it"
+    },
+    {
+      "line": 3543,
+      "sectionLine": 1951,
+      "format": 8,
+      "text": "project selection storage failure: site=crates/orchestrator/src/projects_selection.rs:198 variant=IntegrityFailed",
+      "afterTestStart": true,
+      "test": "service::projects::tests::an_intact_older_archive_cannot_replace_newer_authenticated_project_history"
+    },
+    {
+      "line": 3544,
+      "sectionLine": 1952,
+      "format": 6,
+      "text": "project selection fixture failed: stage=advance target_phase=false originals=16 physical_rows=23 complete=false interrupted=true deadline_elapsed=false",
+      "afterTestStart": false,
+      "test": "service::projects::tests::an_intact_older_archive_cannot_replace_newer_authenticated_project_history"
+    },
+    {
+      "line": 3547,
+      "sectionLine": 1955,
+      "format": 8,
+      "text": "project selection storage failure: site=crates/orchestrator/src/projects_selection.rs:198 variant=IntegrityFailed",
+      "afterTestStart": true,
+      "test": "service::projects::tests::changed_archived_metadata_is_not_restored_from_an_unauthenticated_projection"
+    },
+    {
+      "line": 3548,
+      "sectionLine": 1956,
+      "format": 6,
+      "text": "project selection fixture failed: stage=advance target_phase=false originals=8 physical_rows=11 complete=false interrupted=true deadline_elapsed=false",
+      "afterTestStart": false,
+      "test": "service::projects::tests::changed_archived_metadata_is_not_restored_from_an_unauthenticated_projection"
+    },
+    {
+      "line": 3550,
+      "sectionLine": 1958,
+      "format": 8,
+      "text": "project selection storage failure: site=crates/orchestrator/src/projects_selection.rs:198 variant=IntegrityFailed",
+      "afterTestStart": true,
+      "test": "service::projects::tests::concurrent_commands_with_one_revision_commit_only_one_selection"
+    },
+    {
+      "line": 3551,
+      "sectionLine": 1959,
+      "format": 6,
+      "text": "project selection fixture failed: stage=advance target_phase=false originals=2 physical_rows=17 complete=false interrupted=true deadline_elapsed=false",
+      "afterTestStart": false,
+      "test": "service::projects::tests::concurrent_commands_with_one_revision_commit_only_one_selection"
+    },
+    {
+      "line": 3553,
+      "sectionLine": 1961,
+      "format": 6,
+      "text": "project selection fixture failed: stage=advance target_phase=false originals=4 physical_rows=60 complete=true interrupted=false deadline_elapsed=false",
+      "afterTestStart": true,
+      "test": "service::projects::tests::current_core_selection_and_catalog_revisions_fence_mutation"
+    },
+    {
+      "line": 3554,
+      "sectionLine": 1962,
+      "format": 6,
+      "text": "project selection fixture failed: stage=advance target_phase=false originals=4 physical_rows=60 complete=true interrupted=false deadline_elapsed=false",
+      "afterTestStart": false,
+      "test": "service::projects::tests::current_core_selection_and_catalog_revisions_fence_mutation"
+    },
+    {
+      "line": 3555,
+      "sectionLine": 1963,
+      "format": 6,
+      "text": "project selection fixture failed: stage=advance target_phase=false originals=4 physical_rows=60 complete=true interrupted=false deadline_elapsed=false",
+      "afterTestStart": false,
+      "test": "service::projects::tests::current_core_selection_and_catalog_revisions_fence_mutation"
+    },
+    {
+      "line": 3556,
+      "sectionLine": 1964,
+      "format": 5,
+      "text": "project selection fixture failed: stage=prepare",
+      "afterTestStart": false,
+      "test": "service::projects::tests::current_core_selection_and_catalog_revisions_fence_mutation"
+    },
+    {
+      "line": 3560,
+      "sectionLine": 1968,
+      "format": 6,
+      "text": "project selection fixture failed: stage=advance target_phase=false originals=60 physical_rows=502 complete=true interrupted=false deadline_elapsed=false",
+      "afterTestStart": true,
+      "test": "service::projects::tests::external_worker_ownership_is_bound_to_its_project_even_after_the_team_stops"
+    },
+    {
+      "line": 3564,
+      "sectionLine": 1972,
+      "format": 5,
+      "text": "project selection fixture failed: stage=prepare",
+      "afterTestStart": true,
+      "test": "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows"
+    },
+    {
+      "line": 3566,
+      "sectionLine": 1974,
+      "format": 6,
+      "text": "project selection fixture failed: stage=advance target_phase=false originals=2 physical_rows=29 complete=true interrupted=false deadline_elapsed=false",
+      "afterTestStart": true,
+      "test": "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files"
+    },
+    {
+      "line": 3567,
+      "sectionLine": 1975,
+      "format": 6,
+      "text": "project selection fixture failed: stage=advance target_phase=false originals=130 physical_rows=3903 complete=true interrupted=false deadline_elapsed=false",
+      "afterTestStart": false,
+      "test": "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files"
+    },
+    {
+      "line": 3569,
+      "sectionLine": 1977,
+      "format": 6,
+      "text": "project selection fixture failed: stage=advance target_phase=false originals=4 physical_rows=60 complete=true interrupted=false deadline_elapsed=false",
+      "afterTestStart": true,
+      "test": "service::projects::tests::removal_of_missing_folder_is_allowed_but_current_or_stale_removal_is_rejected"
+    },
+    {
+      "line": 3570,
+      "sectionLine": 1978,
+      "format": 6,
+      "text": "project selection fixture failed: stage=advance target_phase=false originals=8 physical_rows=108 complete=true interrupted=false deadline_elapsed=false",
+      "afterTestStart": false,
+      "test": "service::projects::tests::removal_of_missing_folder_is_allowed_but_current_or_stale_removal_is_rejected"
+    },
+    {
+      "line": 3572,
+      "sectionLine": 1980,
+      "format": 6,
+      "text": "project selection fixture failed: stage=advance target_phase=false originals=10 physical_rows=125 complete=true interrupted=false deadline_elapsed=false",
+      "afterTestStart": true,
+      "test": "service::projects::tests::removal_preserves_files_history_and_restores_identity_when_folder_reopens"
+    },
+    {
+      "line": 3574,
+      "sectionLine": 1982,
+      "format": 6,
+      "text": "project selection fixture failed: stage=advance target_phase=false originals=20 physical_rows=224 complete=true interrupted=false deadline_elapsed=false",
+      "afterTestStart": true,
+      "test": "service::projects::tests::removal_requires_background_terminal_or_agent_writer_to_release_ownership"
+    },
+    {
+      "line": 3576,
+      "sectionLine": 1984,
+      "format": 5,
+      "text": "project selection fixture failed: stage=prepare",
+      "afterTestStart": true,
+      "test": "service::projects::tests::saved_command_reconciliation_never_reselects_or_rereads_an_old_directory"
+    },
+    {
+      "line": 3833,
+      "sectionLine": 2241,
+      "format": 12,
+      "text": "admission profile rejection: stage=2 clock_compared=false compared_now_ms=0 expires_at_ms=1792229484876 revoked=true expired=false connection_mismatch=false role_mismatch=false",
+      "afterTestStart": true,
+      "test": "supervisor_triggers::tests::plan_account_policy_profile_core_and_store_changes_block_admission_without_trigger_claim"
+    },
+    {
+      "line": 3965,
+      "sectionLine": 2373,
+      "format": 14,
+      "text": "native initialization timeout: phase=1 checkpoint=3 elapsed_us=3669486 iterations=2 write_calls=1 control_sent=1 frame_written=1 written=true response=true poll_total_us=50328 poll_max_us=25265 hook_total_us=3130737 hook_max_us=3130035 guard_total_us=482056 guard_max_us=243718",
+      "afterTestStart": true,
+      "test": "worker_artifact::tests::artifact_consumption::initialization_completion_after_expired_guard_cannot_publish_ready"
+    },
+    {
+      "line": 3967,
+      "sectionLine": 2375,
+      "format": 14,
+      "text": "native initialization timeout: phase=1 checkpoint=3 elapsed_us=392852 iterations=1 write_calls=0 control_sent=0 frame_written=0 written=false response=false poll_total_us=25021 poll_max_us=25021 hook_total_us=130355 hook_max_us=130017 guard_total_us=237422 guard_max_us=237422",
+      "afterTestStart": true,
+      "test": "worker_artifact::tests::artifact_consumption::initialization_deadline_crossing_fresh_guard_prevents_write"
+    },
+    {
+      "line": 3969,
+      "sectionLine": 2377,
+      "format": 14,
+      "text": "native initialization timeout: phase=1 checkpoint=2 elapsed_us=155546 iterations=1 write_calls=0 control_sent=0 frame_written=0 written=false response=false poll_total_us=25137 poll_max_us=25137 hook_total_us=130353 hook_max_us=130194 guard_total_us=0 guard_max_us=0",
+      "afterTestStart": true,
+      "test": "worker_artifact::tests::artifact_consumption::initialization_deadline_crossing_observation_prevents_new_guard_or_write"
+    }
+  ]
+}

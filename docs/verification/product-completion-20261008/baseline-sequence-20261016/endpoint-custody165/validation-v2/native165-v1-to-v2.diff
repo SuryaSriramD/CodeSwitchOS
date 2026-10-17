@@ -1,0 +1,68 @@
+--- disabled/native165-v1.mjs
++++ disabled/native165-v2.mjs
+@@ -10,7 +10,7 @@
+ const config = {
+   "scope": "Step1 BASE-03 fixed three-resource disposable fileport custody fixture only. Formatting, strict Clippy, actual Rust1.88 and the complete exact14-case module once; no production or egress qualification.",
+   "launchEnabled": false,
+-  "packageReviewComplete": false,
++  "packageReviewComplete": true,
+   "previousDirectory": "baseline-browser163",
+   "previousSourceSha256": "c56487ac36b598d1487b579175f789210589d6bbf482ff4d991cf61d364182a6",
+   "previousSourceIdentitySha256": "8206f53ac1f83e17926b0bd4faaf4d0cfeeb5188dfcd148c47f6a12355095048",
+@@ -31,33 +31,37 @@
+     "sha256": "c53513978f7d8f2e5b28311e5aeb6360839cc76830774bc8039c77cd764bf450"
+   },
+   "packagePins": {
+-    "manifest-v1.json": "879078665f6a8977d4e3d2623cad0f74e4bfe5cc2c65a1018847c138288ce908",
+-    "resource-set-v1.patch": "594d2522cac2b6b4e034fcfced69d65e124d53dff6cee062387c7c891bb02eee"
+-  },
+-  "independentCodeReview": null,
++    "manifest-v4.json": "0c6ab3cf17911fb703979847ac3d707db56e2e1b77dd79ffa77090a586de6e74",
++    "resource-set-v4.patch": "eb1aa2e66d21404e4a5a421b96fb09ceec60da9b6301224915a6c48fb7615ff8"
++  },
++  "independentCodeReview": {
++    "path": "target/completion165/endpoint-resource-set/independent-implementation-review-v4.json",
++    "bytes": 11184,
++    "sha256": "544cfeb27b31a798597775a17f06afb431f482a8618a43149e478cadff85e7c5"
++  },
+   "increments": [
+     {
+       "path": "crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+       "baseSha256": "98fe78579724f0b8918c80ae5176e15f4891875c4fcc4d07d364ab5aa127db60",
+       "baseBytes": 19723,
+-      "newSha256": "6011a97855e91af449c427c0fc612d0fa0c5bba216ec5c926406127d318c6325",
+-      "newBytes": 25180,
++      "newSha256": "7cbc1a2bc9487c480a1b737d3465724f7958a09d1f466dd38d3e76c5a3cc7fc5",
++      "newBytes": 28210,
+       "mode": 448
+     },
+     {
+       "path": "crates/providers/src/ordinary_endpoint_fileport_probe.c",
+       "baseSha256": "8c515049cdcb06dd5a507e76ba03691c6d30b9226a717dc05de7e8605e9b5f65",
+       "baseBytes": 5353,
+-      "newSha256": "e97b3f1603fa297966dc45f9cfa9f21c50a2eeea42be128e2bc37b2868ddb575",
+-      "newBytes": 5353,
++      "newSha256": "e66d2926c59b17dcb4dff9111022638b642e15beb9bf074dc8aa825f41d05fc0",
++      "newBytes": 5609,
+       "mode": 448
+     },
+     {
+       "path": "crates/providers/src/ordinary_endpoint_fileport_probe.rs",
+       "baseSha256": "22c109db2857a6ce5f93e29bba3a40cd87246ebc630cfaa6bc7f0bb015263ccc",
+       "baseBytes": 15862,
+-      "newSha256": "e67bf6b1a9427717552d550b37d91131a1022baef6c8b23c6d0699813c04ef6f",
+-      "newBytes": 18238,
++      "newSha256": "a743fd4fbfecec1307fceee10fd6ac678bdec97721caa2d55d9bd44ab22e40df",
++      "newBytes": 18234,
+       "mode": 448
+     }
+   ],
+@@ -77,7 +81,7 @@
+     "ordinary_runtime_owner::endpoint_fileport_probe::tests::wrong_resource_role_cannot_supply_custody",
+     "ordinary_runtime_owner::endpoint_fileport_probe::tests::changed_assigned_resource_address_cannot_supply_custody"
+   ],
+-  "packageLimit": "Provisional v1 input; independent code review and final formatting/after-images are pending. Finalize a new disabled copy before activation."
++  "packageLimit": "Final v4 package has independent source review; compilation/runtime/installed acceptance remain unproven. Launch remains disabled until lead integration, runner review and actual settled prerequisites."
+ };
+ const directory = process.argv[2];
+ if (directory !== 'integrated-native-attempt165' || !process.argv[3] || process.argv.length !== 4) {

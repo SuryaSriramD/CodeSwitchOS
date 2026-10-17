@@ -1,0 +1,54 @@
+{
+  "at": "2026-10-17T07:57:00.542972+00:00",
+  "scope": "BASE-03 source triage after complete172 desktop footer",
+  "sourceFiles": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_external_broker_join_tests.rs",
+      "sha256": "f2584fd933cce5bf7c63c8fd9fb1037c3ad081c550a150d7ebbb02ad35085c8e"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_external_broker.rs",
+      "sha256": "0b460b1e6cfff6a05a140e298694fd263700a018c6fd3781544581f98e560fda"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_external_grant.rs",
+      "sha256": "66f46a260376288cd32067ad6a3127810dfe7785375ecffc01646681dc1ccd2b"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+      "sha256": "b21800d8b388330aacbdb3d2a29172d90da8bb967d8dc2a6aa8a7d111702b9cf"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_github_publication_workflow.rs",
+      "sha256": "8a2e6e1c6dcca1527820efe6f60779d75c1db1317a7e0964d4f83c76834765fb"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs",
+      "sha256": "7b0bdd618888b8c7b8c6ddce1fe63cf86c7cc8ba441285f956553b8b154abc10"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_learning_review.rs",
+      "sha256": "569ec96ba0b292e82cd91d61a2308a08c889e67b0ba91fcdebfc259165f27d84"
+    }
+  ],
+  "reviewers": [
+    "/root/startup_recovery",
+    "/root/browser_recovery",
+    "/root/capacity_recovery"
+  ],
+  "established": [
+    "Join cases fail on status errors at163 and237, before join-state/Stop assertions; panic225 is deliberate.",
+    "Workflow case fails worker admission at133, before its hook/Stop checks.",
+    "Learning case fails runtime.try_lock assertion239 before Stop. Reply-slot contention alone does not prove worker runtime ownership because observer/completion also lock the slot."
+  ],
+  "supportedPaths": [
+    "Join negative fixture calls external_grant::prepare, which starts an unrelated preview worker. It can hold activity.inner while broker status uses try_lock and returns the observed unavailable error.",
+    "GitHub fixture also starts a grant-preview worker that can contend with activity during one-shot workflow start. Generic error does not identify the exact refusal branch."
+  ],
+  "limits": [
+    "Old precise contention event/slot holder is not recorded; no production cancellation or timing defect established.",
+    "Original fullworkspace run remains active; no source integration or runtime retry."
+  ],
+  "firstSelectedIncrement": "Two-file test-only retained-but-unstarted grant helper plus join negative fixture call; preserve all three join test bodies/deadlines byte-for-byte. Prepare in isolated clone only, review before integration after172 settlement.",
+  "laterRepairs": "GitHub and learning readiness fixes stay queued behind first increment."
+}

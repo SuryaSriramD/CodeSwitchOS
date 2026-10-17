@@ -1,0 +1,186 @@
+{
+  "format": 1,
+  "scope": "BASE-03 native154 completed storage acceptance coverage and unchanged original deadline-test source only",
+  "verdict": "PASS for this bounded audit; full native154 outcome remains lead-owned and pending",
+  "inputs": {
+    "storageLog": {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt154/storage-census-and-authentication.log",
+      "sha256": "07f0aa322870cf7e8e87cfbdfa7899c277116f17c6afd76ceeb5c23611d646e9"
+    },
+    "storageResultAtRead": {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt154/storage-census-and-authentication.result.json",
+      "sha256": "e1f01a2f357fe2a728fe5c002db0669994ef481dcd585032b253e25e4c3d1710",
+      "sourceStable": null
+    },
+    "baseline152FinalSnapshot": {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt152/source-after.json",
+      "sha256": "a6e002ff5cece4dbb29d420d180f0f8153d97dc340049fbf5338c887ccfab150"
+    },
+    "native154InitialSnapshot": {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt154/source-before.json",
+      "sha256": "64389c189efce22c7598fe5e00d661e55739eacee055adeba38946a395abaa7d"
+    },
+    "integrationManifest": {
+      "path": "target/completion154/lead/integration-manifest.json",
+      "sha256": "a715131da060e147eeb6bbb8b162fe2bd8cdb9dcad4d73d56f68465e8d254129"
+    }
+  },
+  "completedStorage": {
+    "exitCode": 0,
+    "summary": {
+      "passed": 269,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filteredOut": 852
+    },
+    "newCohortSelectedPassed": 14,
+    "appendedDesktopStorageSelectedPassed": 3,
+    "allRequestedSelectedExactlyOnce": true,
+    "tests": [
+      {
+        "group": "cohort",
+        "test": "namespace_initialization::current::cohort::tests::pair_matches_independent_proofs_and_authenticates_each_physical_row_once",
+        "result": "ok",
+        "logLine": 227
+      },
+      {
+        "group": "cohort",
+        "test": "namespace_initialization::current::cohort::tests::four_members_preserve_lifecycle_absence_and_produce_real_ready_owners",
+        "result": "ok",
+        "logLine": 220
+      },
+      {
+        "group": "cohort",
+        "test": "namespace_initialization::current::cohort::tests::late_member_hash_budget_refuses_whole_cohort_without_publication_or_resume",
+        "result": "ok",
+        "logLine": 223
+      },
+      {
+        "group": "cohort",
+        "test": "namespace_initialization::current::cohort::tests::final_cache_budget_has_no_prefix_publication_and_protects_both_members",
+        "result": "ok",
+        "logLine": 219
+      },
+      {
+        "group": "cohort",
+        "test": "namespace_initialization::current::cohort::tests::wrong_store_source_writes_and_reopened_owner_never_refresh_original_custody",
+        "result": "ok",
+        "logLine": 229
+      },
+      {
+        "group": "cohort",
+        "test": "namespace_initialization::current::cohort::tests::missing_pair_member_is_unavailable_and_invalid_members_never_capture",
+        "result": "ok",
+        "logLine": 224
+      },
+      {
+        "group": "cohort",
+        "test": "namespace_initialization::current::cohort::tests::fresh_corrupt_original_never_becomes_current",
+        "result": "ok",
+        "logLine": 221
+      },
+      {
+        "group": "cohort",
+        "test": "namespace_initialization::current::cohort::tests::cumulative_byte_and_terminal_read_budget_are_not_reset_per_member",
+        "result": "ok",
+        "logLine": 216
+      },
+      {
+        "group": "cohort",
+        "test": "namespace_initialization::current::cohort::tests::late_candidate_terminal_failure_never_publishes_earlier_member",
+        "result": "ok",
+        "logLine": 222
+      },
+      {
+        "group": "cohort",
+        "test": "namespace_initialization::current::cohort::tests::each_physical_surface_still_rejects_damage_after_original_passes",
+        "result": "ok",
+        "logLine": 217
+      },
+      {
+        "group": "cohort",
+        "test": "namespace_initialization::current::cohort::tests::original_local_budget_expiry_and_external_write_are_refusals",
+        "result": "ok",
+        "logLine": 226
+      },
+      {
+        "group": "cohort",
+        "test": "namespace_initialization::current::cohort::tests::same_stamp_without_completed_cut_does_not_adopt_existing_entries",
+        "result": "ok",
+        "logLine": 228
+      },
+      {
+        "group": "cohort",
+        "test": "namespace_initialization::current::cohort::tests::escaped_physical_tuple_has_precharged_fanout_and_rejects_before_hash_publication",
+        "result": "ok",
+        "logLine": 218
+      },
+      {
+        "group": "cohort",
+        "test": "namespace_initialization::current::cohort::tests::missing_previously_cached_head_refuses_instead_of_plain_unavailable",
+        "result": "ok",
+        "logLine": 225
+      },
+      {
+        "group": "appended-desktop-storage",
+        "test": "commit_engine::execution_receipts::desktop_project::selection::tests::desktop_cohorts_share_physical_coverage_and_publish_only_completed_lifecycle",
+        "result": "ok",
+        "logLine": 53
+      },
+      {
+        "group": "appended-desktop-storage",
+        "test": "commit_engine::execution_receipts::desktop_project::selection::tests::invalid_removal_cannot_retarget_the_original_desktop_cohort",
+        "result": "ok",
+        "logLine": 58
+      },
+      {
+        "group": "appended-desktop-storage",
+        "test": "commit_engine::execution_receipts::desktop_project::selection::tests::foreign_and_changed_store_cannot_complete_or_publish_desktop_target_members",
+        "result": "ok",
+        "logLine": 57
+      }
+    ]
+  },
+  "sourceInvariance": [
+    {
+      "test": "desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+      "path": "crates/orchestrator/tests/admission/tool_approvals.rs",
+      "currentFileSha256": "d50372b0ec7a27502aab293b6ecc9fa23ad2cbc787ec5515e3a5a0e4ca48cef2",
+      "packageBasePath": "target/completion154/admission-pair/base/crates/orchestrator/tests/admission/tool_approvals.rs",
+      "packageBaseFileSha256": "901d12f912e3be7d666a960b8a37907538c21260d6750762f46315db419eb5f3",
+      "testBlockSha256": "71da301e9f0fc0391b86b92ac9e7667a01446e0faa772349be2877f8e661ae67",
+      "testBlockBytes": 6602,
+      "comparison": "Complete #[test] attribute/function block is byte-identical to the frozen admission-pair base; base whole-file hash also equals native152 final snapshot. Current whole file equals native154 initial snapshot.",
+      "originalDeadlineSeconds": 20,
+      "assertionsPreserved": [
+        "first post-rename approval remains available",
+        "second post-project-open approval remains available",
+        "ApproveOnce decision succeeds using original live approval",
+        "prepare_response succeeds",
+        "original plan Stop makes approval unavailable"
+      ]
+    },
+    {
+      "test": "reported_command_success_does_not_replace_missing_outer_eof",
+      "path": "crates/orchestrator/src/experiment_restricted_canary_tests.rs",
+      "currentFileSha256": "9e1397f26ecf94293a8a1bee731a3c8e86c1029a92bc56c064a575e02a286335",
+      "testBlockSha256": "8a7d291a03afda5382aff376169c987a2bcf5a5d9097f94d0a8465b736e00c93",
+      "testBlockBytes": 807,
+      "comparison": "Entire file hash equals the pre-increment native152 final snapshot and native154 initial snapshot; file is absent from the integrated patch. The native152 navigation file independently matches the copied package base, tying this untouched file to that baseline.",
+      "originalDeadlineSeconds": 3,
+      "assertionsPreserved": [
+        "EOF receipt becomes present before original three-second deadline",
+        "outer terminal remains absent",
+        "phase remains SequenceClaimed before Stop",
+        "original Stop plus drain leaves ReconciliationRequired"
+      ]
+    }
+  ],
+  "boundaries": [
+    "Read only completed storage log/result; did not poll running suites.",
+    "Did not run Cargo, tests or probes and made no root source or Progress edits.",
+    "The storage result sourceStable field was null at read; final before/after source stability and overall/upper results remain lead-owned.",
+    "This artifact does not claim the original navigation or EOF test runtime outcome, full baseline completion, or any installed or endpoint acceptance."
+  ]
+}

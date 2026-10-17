@@ -1,0 +1,63 @@
+{
+  "scope": "Active step1 BASE-03: test-only valid oversized JSON repair. All eight configuration recipe regression groups; original production source and deadlines unchanged from native150. Native150 separately passed all nine source controls. No release-candidate qualification inferred.",
+  "status": "passed",
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-15T15:35:22.830Z",
+      "finishedAt": "2026-10-15T15:35:26.497Z",
+      "durationMs": 3667,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "configuration-recipe-regressions",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture",
+        "execution_receipts::experiment::configuration_tests::recipe_tests::"
+      ],
+      "startedAt": "2026-10-15T15:35:26.502Z",
+      "finishedAt": "2026-10-15T15:35:51.556Z",
+      "durationMs": 25053,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "d809efb9f53115b36d375f5fb8154ab3737322424534f9728d909dbcea88db2a",
+      "filterCoverage": [
+        {
+          "filter": "execution_receipts::experiment::configuration_tests::recipe_tests::",
+          "selected": 8
+        }
+      ],
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    }
+  ],
+  "notRun": []
+}

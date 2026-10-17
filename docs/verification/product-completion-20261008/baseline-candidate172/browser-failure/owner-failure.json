@@ -1,0 +1,9 @@
+{
+  "status": "failed",
+  "incomplete": true,
+  "reason": "Fixture reported failure; bounded recovery pending",
+  "lastStage": "source_before_write",
+  "childPid": 62667,
+  "cleanup": "pending",
+  "descendants": "unverified"
+}

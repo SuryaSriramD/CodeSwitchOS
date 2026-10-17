@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-17T11:31:45.370Z",
+  "pid": 72258,
+  "ppid": 2003,
+  "operationId": "db9caf09-037c-49a5-bd13-68213bd3d513",
+  "command": [
+    "/usr/bin/osascript",
+    "-l",
+    "AppleScript",
+    "-s",
+    "e",
+    "-e",
+    "do shell script \"/sbin/ifconfig lo0 inet 127.0.0.2 -alias\" with administrator privileges with prompt \"CodeSwitchOS: remove only the temporary 127.0.0.2 test address added by this operation.\""
+  ]
+}

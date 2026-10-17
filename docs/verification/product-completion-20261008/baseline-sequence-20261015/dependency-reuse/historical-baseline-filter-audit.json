@@ -1,0 +1,614 @@
+{
+  "kind": "immutable baseline execution-filter audit",
+  "date": "2026-10-15",
+  "activeScope": "Step 1 / BASE-01\u201304 only",
+  "basis": [
+    "target/completion141/review-baseline/historical-failure-observations.json",
+    "Progress.md current baseline and native142 entry"
+  ],
+  "runtimeExecutedByReviewer": false,
+  "sourceEditsByReviewer": false,
+  "remainingNative134Count": 30,
+  "excludedNowPassedNative136Count": 4,
+  "rules": [
+    "One serial Cargo lane owned by the integration lead; no heavy frontend concurrently.",
+    "Retain each exact test name and check selected count; zero selected is not a pass.",
+    "No --ignored, skip list, deadline adjustment or changed assertion.",
+    "These are existing enabled regression tests, not authorization to implement or activate later-phase features.",
+    "These focused results do not replace the subsequent complete frozen-source candidate command."
+  ],
+  "recommendedGroups": [
+    {
+      "name": "desktop-original-owner-regressions",
+      "condition": "After the current no-EOF repair has passed its focused checks; existing enabled tests only.",
+      "environment": {
+        "CARGO_BUILD_JOBS": "1"
+      },
+      "argv": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--locked",
+        "--offline",
+        "--",
+        "--exact",
+        "--test-threads=1",
+        "--nocapture",
+        "direct_chat::archive_codec::pending::activity::tests::reviewer_priority_holds_exact_idle_metadata_container_without_claiming_it_settled",
+        "direct_chat::archive_codec::pending::activity::tests::reviewer_priority_refuses_pending_contention_original_link_replacement_and_lost_owner",
+        "direct_chat::archive_codec::pending::activity::tests::reviewer_priority_refuses_unfinished_native_startup_and_missing_original_container",
+        "direct_chat::tests::connection_tests::saved_disconnect_blocks_both_native_evaluation_arms_before_claiming_their_grants"
+      ],
+      "expectedExactTests": 4,
+      "filters": [
+        "direct_chat::archive_codec::pending::activity::tests::reviewer_priority_holds_exact_idle_metadata_container_without_claiming_it_settled",
+        "direct_chat::archive_codec::pending::activity::tests::reviewer_priority_refuses_pending_contention_original_link_replacement_and_lost_owner",
+        "direct_chat::archive_codec::pending::activity::tests::reviewer_priority_refuses_unfinished_native_startup_and_missing_original_container",
+        "direct_chat::tests::connection_tests::saved_disconnect_blocks_both_native_evaluation_arms_before_claiming_their_grants"
+      ]
+    },
+    {
+      "name": "orchestrator-original-evidence-regressions",
+      "condition": "Existing enabled tests; retain failure evidence and repair by cause before broad validation.",
+      "environment": {
+        "CARGO_BUILD_JOBS": "1"
+      },
+      "argv": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "--locked",
+        "--offline",
+        "--",
+        "--exact",
+        "--test-threads=1",
+        "--nocapture",
+        "supervisor_review_selection::tests::supervisor_reader_accepts_reselected_migrated_legacy_with_unchanged_trigger_history",
+        "recall::tests::missing_public_recall_cannot_be_downgraded_to_none_by_original_or_reconstructed_binding",
+        "external_connections::publication_workflow::http::tests::bounded_complete_original_http_body_and_peer_are_required",
+        "external_connections::publication_workflow::http::tests::lost_handoff_reply_keeps_exact_child_and_second_start_is_rejected",
+        "worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease"
+      ],
+      "expectedExactTests": 5,
+      "filters": [
+        "supervisor_review_selection::tests::supervisor_reader_accepts_reselected_migrated_legacy_with_unchanged_trigger_history",
+        "recall::tests::missing_public_recall_cannot_be_downgraded_to_none_by_original_or_reconstructed_binding",
+        "external_connections::publication_workflow::http::tests::bounded_complete_original_http_body_and_peer_are_required",
+        "external_connections::publication_workflow::http::tests::lost_handoff_reply_keeps_exact_child_and_second_start_is_rejected",
+        "worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease"
+      ]
+    },
+    {
+      "name": "volume-ownership-regression",
+      "condition": "Existing enabled test; no physical-cleanup or lifecycle activation.",
+      "environment": {
+        "CARGO_BUILD_JOBS": "1"
+      },
+      "argv": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--test",
+        "workspace_storage",
+        "--locked",
+        "--offline",
+        "--",
+        "--exact",
+        "--test-threads=1",
+        "--nocapture",
+        "all_volume_originals_are_application_owned_without_claiming_physical_cleanup"
+      ],
+      "expectedExactTests": 1,
+      "filters": [
+        "all_volume_originals_are_application_owned_without_claiming_physical_cleanup"
+      ]
+    },
+    {
+      "name": "admission-cold-store-prerequisite",
+      "condition": "Run this one representative before paying for the other 19 tests sharing the native134 fixture failure.",
+      "environment": {
+        "CARGO_BUILD_JOBS": "1"
+      },
+      "argv": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--test",
+        "admission",
+        "--locked",
+        "--offline",
+        "--",
+        "--exact",
+        "--test-threads=1",
+        "--nocapture",
+        "tool_approvals::user_approve_once_requires_existing_exact_ceiling_and_commits_one_decision_outbox_receipt"
+      ],
+      "expectedExactTests": 1,
+      "filters": [
+        "tool_approvals::user_approve_once_requires_existing_exact_ceiling_and_commits_one_decision_outbox_receipt"
+      ]
+    },
+    {
+      "name": "admission-remaining-historical-regressions",
+      "condition": "Only after the representative passes on this source; if it fails, diagnose the shared fixture before running this cohort.",
+      "environment": {
+        "CARGO_BUILD_JOBS": "1"
+      },
+      "argv": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--test",
+        "admission",
+        "--locked",
+        "--offline",
+        "--",
+        "--exact",
+        "--test-threads=1",
+        "--nocapture",
+        "native_worker::bridge_routes_approve_deny_and_stop_through_actual_helper_without_releasing_unknown_effects",
+        "tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts",
+        "tool_approvals::capability_enrollment_requires_complete_containment_and_monotonic_explicit_prior_scope",
+        "tool_approvals::capability_limits_scope_evidence_expiry_and_replacement_block_positive_decision_or_reply",
+        "tool_approvals::concurrent_conflicting_user_decisions_commit_at_most_one_outbox_intent",
+        "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+        "tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision",
+        "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+        "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+        "tool_approvals::newly_proposed_file_changes_require_exact_user_approval_and_reject_unsafe_forms",
+        "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+        "tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once",
+        "tool_approvals::qualified_policy_revocation_after_queue_blocks_actual_reply_write_and_preserves_uncertainty",
+        "tool_approvals::qualified_workspace_commands_cover_new_text_with_one_exact_user_decision_and_no_prefix_parser",
+        "tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect",
+        "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+        "tool_approvals::user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply",
+        "tool_approvals::user_scope_revocation_blocks_actual_write_and_preserves_unknown_reply",
+        "worker_turn_desktop::confirming_the_frame_does_not_approve_a_subsequent_native_tool_request"
+      ],
+      "expectedExactTests": 19,
+      "filters": [
+        "native_worker::bridge_routes_approve_deny_and_stop_through_actual_helper_without_releasing_unknown_effects",
+        "tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts",
+        "tool_approvals::capability_enrollment_requires_complete_containment_and_monotonic_explicit_prior_scope",
+        "tool_approvals::capability_limits_scope_evidence_expiry_and_replacement_block_positive_decision_or_reply",
+        "tool_approvals::concurrent_conflicting_user_decisions_commit_at_most_one_outbox_intent",
+        "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+        "tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision",
+        "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+        "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+        "tool_approvals::newly_proposed_file_changes_require_exact_user_approval_and_reject_unsafe_forms",
+        "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+        "tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once",
+        "tool_approvals::qualified_policy_revocation_after_queue_blocks_actual_reply_write_and_preserves_uncertainty",
+        "tool_approvals::qualified_workspace_commands_cover_new_text_with_one_exact_user_decision_and_no_prefix_parser",
+        "tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect",
+        "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+        "tool_approvals::user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply",
+        "tool_approvals::user_scope_revocation_blocks_actual_write_and_preserves_unknown_reply",
+        "worker_turn_desktop::confirming_the_frame_does_not_approve_a_subsequent_native_tool_request"
+      ]
+    }
+  ],
+  "separateKnownEndpointGroups": [
+    {
+      "name": "provider-endpoint-capability-controls",
+      "condition": "Run once endpoint source diagnosis is ready, separately from 30 native134 cases.",
+      "environment": {
+        "CARGO_BUILD_JOBS": "1"
+      },
+      "argv": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-providers",
+        "--lib",
+        "--locked",
+        "--offline",
+        "--",
+        "--exact",
+        "--test-threads=1",
+        "--nocapture",
+        "ordinary_runtime_owner::endpoint_fileport_probe::tests::helper_exit_keeps_original_port_reserved_without_desktop_descriptor",
+        "ordinary_runtime_owner::endpoint_fileport_probe::tests::ordinary_fileport_is_socket_capability_not_inert_provider_custody"
+      ],
+      "expectedExactTests": 2,
+      "filters": [
+        "ordinary_runtime_owner::endpoint_fileport_probe::tests::helper_exit_keeps_original_port_reserved_without_desktop_descriptor",
+        "ordinary_runtime_owner::endpoint_fileport_probe::tests::ordinary_fileport_is_socket_capability_not_inert_provider_custody"
+      ]
+    },
+    {
+      "name": "runner-egress-controls",
+      "condition": "These need genuine successful local route controls; unavailable flags do not turn assertion failures into passes.",
+      "environment": {
+        "CARGO_BUILD_JOBS": "1"
+      },
+      "argv": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-runner",
+        "--test",
+        "egress_canary",
+        "--locked",
+        "--offline",
+        "--",
+        "--exact",
+        "--test-threads=1",
+        "--nocapture",
+        "distinct_loopback_guard_requires_successful_positive_controls_before_route_denials",
+        "genuine_local_positive_controls_repeat_every_route_after_self_exec"
+      ],
+      "expectedExactTests": 2,
+      "filters": [
+        "distinct_loopback_guard_requires_successful_positive_controls_before_route_denials",
+        "genuine_local_positive_controls_repeat_every_route_after_self_exec"
+      ]
+    },
+    {
+      "name": "runner-egress-v2-control",
+      "condition": "Same original controls and bounds; no capability expansion or route exclusion.",
+      "environment": {
+        "CARGO_BUILD_JOBS": "1"
+      },
+      "argv": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-runner",
+        "--test",
+        "egress_canary_v2",
+        "--locked",
+        "--offline",
+        "--",
+        "--exact",
+        "--test-threads=1",
+        "--nocapture",
+        "coordinator_guard_requires_reachable_same_port_ipv4_before_restricting_every_epoch"
+      ],
+      "expectedExactTests": 1,
+      "filters": [
+        "coordinator_guard_requires_reachable_same_port_ipv4_before_restricting_every_epoch"
+      ]
+    }
+  ],
+  "failureClassification": {
+    "native134": "Unexplained until current-source execution. Most admission failures share an actual second-Store archived-request cutover prerequisite; later source corrections are not runtime proof.",
+    "endpointControls": "Genuine enabled failures in native131, separate from expected refusal tests. Successful positive controls are mandatory.",
+    "expectedUnavailable": "A test expecting Error, zero submissions/reservations, executionAvailable=false, or retained uncertainty is a pass only when its original assertions pass. An unavailable capability is not a waiver of a failing positive-control assertion."
+  },
+  "remainingCasesWithSourceDeclarations": [
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/desktop-recovery.log",
+      "name": "direct_chat::archive_codec::pending::activity::tests::reviewer_priority_holds_exact_idle_metadata_container_without_claiming_it_settled",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "apps/desktop/src-tauri/src/direct_chat_archive_activity_tests.rs:429:fn reviewer_priority_holds_exact_idle_metadata_container_without_claiming_it_settled() {"
+      ],
+      "originalFailureExcerpt": "thread 'direct_chat::archive_codec::pending::activity::tests::reviewer_priority_holds_exact_idle_metadata_container_without_claiming_it_settled' (7653983) panicked at apps/desktop/src-tauri/src/direct_chat_archive_activity_tests.rs:435:5:\nassertion failed: priority(&f, &activity).is_ok()\nFAILED"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/desktop-recovery.log",
+      "name": "direct_chat::archive_codec::pending::activity::tests::reviewer_priority_refuses_pending_contention_original_link_replacement_and_lost_owner",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "apps/desktop/src-tauri/src/direct_chat_archive_activity_tests.rs:443:fn reviewer_priority_refuses_pending_contention_original_link_replacement_and_lost_owner() {"
+      ],
+      "originalFailureExcerpt": "thread 'direct_chat::archive_codec::pending::activity::tests::reviewer_priority_refuses_pending_contention_original_link_replacement_and_lost_owner' (7653990) panicked at apps/desktop/src-tauri/src/direct_chat_archive_activity_tests.rs:463:5:\nassertion failed: priority(&f, &activity).is_ok()\nFAILED"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/desktop-recovery.log",
+      "name": "direct_chat::archive_codec::pending::activity::tests::reviewer_priority_refuses_unfinished_native_startup_and_missing_original_container",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "apps/desktop/src-tauri/src/direct_chat_archive_activity_tests.rs:470:fn reviewer_priority_refuses_unfinished_native_startup_and_missing_original_container() {"
+      ],
+      "originalFailureExcerpt": "thread 'direct_chat::archive_codec::pending::activity::tests::reviewer_priority_refuses_unfinished_native_startup_and_missing_original_container' (7654012) panicked at apps/desktop/src-tauri/src/direct_chat_archive_activity_tests.rs:477:5:\nassertion failed: priority(&f, &activity).is_ok()\nFAILED"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/desktop-transport.log",
+      "name": "direct_chat::tests::connection_tests::saved_disconnect_blocks_both_native_evaluation_arms_before_claiming_their_grants",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "apps/desktop/src-tauri/src/direct_chat_connection_tests.rs:292:fn saved_disconnect_blocks_both_native_evaluation_arms_before_claiming_their_grants() {"
+      ],
+      "originalFailureExcerpt": "thread 'direct_chat::tests::connection_tests::saved_disconnect_blocks_both_native_evaluation_arms_before_claiming_their_grants' (7640380) panicked at apps/desktop/src-tauri/src/direct_chat_tests.rs:1844:9:\nSome(\"Original native activity is unavailable; recovery is required\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "native_worker::bridge_routes_approve_deny_and_stop_through_actual_helper_without_releasing_unknown_effects",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "crates/orchestrator/tests/admission/native_worker.rs:538:fn bridge_routes_approve_deny_and_stop_through_actual_helper_without_releasing_unknown_effects() {"
+      ],
+      "originalFailureExcerpt": "thread 'native_worker::bridge_routes_approve_deny_and_stop_through_actual_helper_without_releasing_unknown_effects' (7712796) panicked at crates/orchestrator/tests/admission/tool_approvals.rs:1697:10:\ncalled `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "crates/orchestrator/tests/admission/tool_approvals.rs:1159:fn actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts() {"
+      ],
+      "originalFailureExcerpt": "thread 'tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts' (7716200) panicked at crates/orchestrator/tests/admission/tool_approvals.rs:1697:10:\ncalled `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")\nFAILED"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::capability_enrollment_requires_complete_containment_and_monotonic_explicit_prior_scope",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "crates/orchestrator/tests/admission/tool_approvals.rs:272:fn capability_enrollment_requires_complete_containment_and_monotonic_explicit_prior_scope() {"
+      ],
+      "originalFailureExcerpt": "thread 'tool_approvals::capability_enrollment_requires_complete_containment_and_monotonic_explicit_prior_scope' (7717020) panicked at crates/orchestrator/tests/admission/tool_approvals.rs:1697:10:\ncalled `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")\nFAILED"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::capability_limits_scope_evidence_expiry_and_replacement_block_positive_decision_or_reply",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "crates/orchestrator/tests/admission/tool_approvals.rs:387:fn capability_limits_scope_evidence_expiry_and_replacement_block_positive_decision_or_reply() {"
+      ],
+      "originalFailureExcerpt": "thread 'tool_approvals::capability_limits_scope_evidence_expiry_and_replacement_block_positive_decision_or_reply' (7717090) panicked at crates/orchestrator/tests/admission/tool_approvals.rs:1697:10:\ncalled `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")\nFAILED"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::concurrent_conflicting_user_decisions_commit_at_most_one_outbox_intent",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "crates/orchestrator/tests/admission/tool_approvals.rs:883:fn concurrent_conflicting_user_decisions_commit_at_most_one_outbox_intent() {"
+      ],
+      "originalFailureExcerpt": "thread 'tool_approvals::concurrent_conflicting_user_decisions_commit_at_most_one_outbox_intent' (7717377) panicked at crates/orchestrator/tests/admission/tool_approvals.rs:1697:10:\ncalled `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")\nFAILED"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "crates/orchestrator/tests/admission/tool_approvals.rs:1954:fn desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope() {"
+      ],
+      "originalFailureExcerpt": "thread 'tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope' (7717655) panicked at crates/orchestrator/tests/admission/tool_approvals.rs:1697:10:\ncalled `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")\nFAILED"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "crates/orchestrator/tests/admission/tool_approvals.rs:2411:fn later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision() {"
+      ],
+      "originalFailureExcerpt": "thread 'tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision' (7717907) panicked at crates/orchestrator/tests/admission/tool_approvals.rs:1697:10:\ncalled `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")\nFAILED"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "crates/orchestrator/tests/admission/tool_approvals.rs:2407:fn mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority() {"
+      ],
+      "originalFailureExcerpt": "thread 'tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority' (7718119) panicked at crates/orchestrator/tests/admission/tool_approvals.rs:1697:10:\ncalled `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")\nFAILED"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "crates/orchestrator/tests/admission/tool_approvals.rs:2403:fn missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority() {"
+      ],
+      "originalFailureExcerpt": "thread 'tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority' (7718199) panicked at crates/orchestrator/tests/admission/tool_approvals.rs:1697:10:\ncalled `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")\nFAILED"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::newly_proposed_file_changes_require_exact_user_approval_and_reject_unsafe_forms",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "crates/orchestrator/tests/admission/tool_approvals.rs:610:fn newly_proposed_file_changes_require_exact_user_approval_and_reject_unsafe_forms() {"
+      ],
+      "originalFailureExcerpt": "thread 'tool_approvals::newly_proposed_file_changes_require_exact_user_approval_and_reject_unsafe_forms' (7718421) panicked at crates/orchestrator/tests/admission/tool_approvals.rs:1697:10:\ncalled `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")\nFAILED"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "crates/orchestrator/tests/admission/tool_approvals.rs:982:fn policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims() {"
+      ],
+      "originalFailureExcerpt": "thread 'tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims' (7718638) panicked at crates/orchestrator/tests/admission/tool_approvals.rs:1697:10:\ncalled `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")\nFAILED"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "crates/orchestrator/tests/admission/tool_approvals.rs:1810:fn qualified_exact_effect_without_real_user_scope_cannot_approve_once() {"
+      ],
+      "originalFailureExcerpt": "thread 'tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once' (7718759) panicked at crates/orchestrator/tests/admission/tool_approvals.rs:1697:10:\ncalled `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")\nFAILED"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::qualified_policy_revocation_after_queue_blocks_actual_reply_write_and_preserves_uncertainty",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "crates/orchestrator/tests/admission/tool_approvals.rs:1418:fn qualified_policy_revocation_after_queue_blocks_actual_reply_write_and_preserves_uncertainty() {"
+      ],
+      "originalFailureExcerpt": "thread 'tool_approvals::qualified_policy_revocation_after_queue_blocks_actual_reply_write_and_preserves_uncertainty' (7718979) panicked at crates/orchestrator/tests/admission/tool_approvals.rs:1697:10:\ncalled `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")\nFAILED"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::qualified_workspace_commands_cover_new_text_with_one_exact_user_decision_and_no_prefix_parser",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "crates/orchestrator/tests/admission/tool_approvals.rs:215:fn qualified_workspace_commands_cover_new_text_with_one_exact_user_decision_and_no_prefix_parser() {"
+      ],
+      "originalFailureExcerpt": "thread 'tool_approvals::qualified_workspace_commands_cover_new_text_with_one_exact_user_decision_and_no_prefix_parser' (7719106) panicked at crates/orchestrator/tests/admission/tool_approvals.rs:1697:10:\ncalled `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")\nFAILED"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "crates/orchestrator/tests/admission/tool_approvals.rs:2232:fn real_user_rule_bound_intersects_even_a_qualified_exact_effect() {"
+      ],
+      "originalFailureExcerpt": "thread 'tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect' (7719199) panicked at crates/orchestrator/tests/admission/tool_approvals.rs:1697:10:\ncalled `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")\nFAILED"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "crates/orchestrator/tests/admission/tool_approvals.rs:1865:fn replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent() {"
+      ],
+      "originalFailureExcerpt": "thread 'tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent' (7719379) panicked at crates/orchestrator/tests/admission/tool_approvals.rs:1697:10:\ncalled `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")\nFAILED"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::user_approve_once_requires_existing_exact_ceiling_and_commits_one_decision_outbox_receipt",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "crates/orchestrator/tests/admission/tool_approvals.rs:726:fn user_approve_once_requires_existing_exact_ceiling_and_commits_one_decision_outbox_receipt() {"
+      ],
+      "originalFailureExcerpt": "thread 'tool_approvals::user_approve_once_requires_existing_exact_ceiling_and_commits_one_decision_outbox_receipt' (7719610) panicked at crates/orchestrator/tests/admission/tool_approvals.rs:1697:10:\ncalled `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")\nFAILED"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "crates/orchestrator/tests/admission/tool_approvals.rs:2036:fn user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply() {"
+      ],
+      "originalFailureExcerpt": "thread 'tool_approvals::user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply' (7719783) panicked at crates/orchestrator/tests/admission/tool_approvals.rs:1697:10:\ncalled `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")\nFAILED"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "tool_approvals::user_scope_revocation_blocks_actual_write_and_preserves_unknown_reply",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "crates/orchestrator/tests/admission/tool_approvals.rs:2130:fn user_scope_revocation_blocks_actual_write_and_preserves_unknown_reply() {"
+      ],
+      "originalFailureExcerpt": "thread 'tool_approvals::user_scope_revocation_blocks_actual_write_and_preserves_unknown_reply' (7719872) panicked at crates/orchestrator/tests/admission/tool_approvals.rs:1697:10:\ncalled `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")\nFAILED"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-admission.log",
+      "name": "worker_turn_desktop::confirming_the_frame_does_not_approve_a_subsequent_native_tool_request",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "crates/orchestrator/tests/admission/worker_turn_desktop.rs:70:fn confirming_the_frame_does_not_approve_a_subsequent_native_tool_request() {"
+      ],
+      "originalFailureExcerpt": "thread 'worker_turn_desktop::confirming_the_frame_does_not_approve_a_subsequent_native_tool_request' (7721972) panicked at crates/orchestrator/tests/admission/tool_approvals.rs:1697:10:\ncalled `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")\nFAILED"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/integration-storage-volumes.log",
+      "name": "all_volume_originals_are_application_owned_without_claiming_physical_cleanup",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "crates/orchestrator/tests/workspace_storage.rs:720:fn all_volume_originals_are_application_owned_without_claiming_physical_cleanup() {"
+      ],
+      "originalFailureExcerpt": "thread 'all_volume_originals_are_application_owned_without_claiming_physical_cleanup' (7722995) panicked at crates/orchestrator/tests/workspace_storage.rs:760:10:\ncalled `Option::unwrap()` on a `None` value\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/orchestrator-admission.log",
+      "name": "supervisor_review_selection::tests::supervisor_reader_accepts_reselected_migrated_legacy_with_unchanged_trigger_history",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "crates/orchestrator/src/supervisor_review_selection_tests.rs:804:fn supervisor_reader_accepts_reselected_migrated_legacy_with_unchanged_trigger_history() {"
+      ],
+      "originalFailureExcerpt": "thread 'supervisor_review_selection::tests::supervisor_reader_accepts_reselected_migrated_legacy_with_unchanged_trigger_history' (7662742) panicked at crates/orchestrator/src/supervisor_instructions_tests.rs:563:37:\ncalled `Result::unwrap()` on an `Err` value: Persistence(\"ordinary-request archive has not completed its authenticated cutover\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/orchestrator-evaluation.log",
+      "name": "recall::tests::missing_public_recall_cannot_be_downgraded_to_none_by_original_or_reconstructed_binding",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "crates/orchestrator/src/recall_tests.rs:381:fn missing_public_recall_cannot_be_downgraded_to_none_by_original_or_reconstructed_binding() {"
+      ],
+      "originalFailureExcerpt": "thread 'recall::tests::missing_public_recall_cannot_be_downgraded_to_none_by_original_or_reconstructed_binding' (7693602) panicked at crates/orchestrator/src/recall_tests.rs:127:14:\ncalled `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/orchestrator-originals.log",
+      "name": "external_connections::publication_workflow::http::tests::bounded_complete_original_http_body_and_peer_are_required",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "crates/orchestrator/src/external_connections_publication_http_tests.rs:225:fn bounded_complete_original_http_body_and_peer_are_required() {"
+      ],
+      "originalFailureExcerpt": "thread 'external_connections::publication_workflow::http::tests::bounded_complete_original_http_body_and_peer_are_required' (7702328) panicked at crates/orchestrator/src/external_connections_publication_http_tests.rs:234:18:\ncalled `Result::unwrap()` on an `Err` value: Any { .. }\nFAILED"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/orchestrator-originals.log",
+      "name": "external_connections::publication_workflow::http::tests::lost_handoff_reply_keeps_exact_child_and_second_start_is_rejected",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "crates/orchestrator/src/external_connections_publication_http_tests.rs:268:fn lost_handoff_reply_keeps_exact_child_and_second_start_is_rejected() {"
+      ],
+      "originalFailureExcerpt": "thread 'external_connections::publication_workflow::http::tests::lost_handoff_reply_keeps_exact_child_and_second_start_is_rejected' (7702350) panicked at crates/orchestrator/src/external_connections_publication_http_tests.rs:309:14:\ncalled `Result::unwrap()` on an `Err` value: Any { .. }\nFAILED"
+    },
+    {
+      "originalAttempt": 134,
+      "log": "docs/verification/product-completion-20261008/integrated-native-attempt134/orchestrator-workers.log",
+      "name": "worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease",
+      "laterObserved": [],
+      "currentSourceDeclarations": [
+        "crates/orchestrator/src/artifact_consumption_tests.rs:1458:fn initialization_reply_invalidation_prevents_next_write_without_poll_lease() {"
+      ],
+      "originalFailureExcerpt": "thread 'worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease' (7698533) panicked at crates/orchestrator/src/worker_artifact/../artifact_consumption_tests.rs:1421:6:\ncalled `Result::unwrap()` on an `Err` value: Persistence(\"ordinary-request archive has not completed its authenticated cutover\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    }
+  ],
+  "fullCandidateAfterFocusedRepair": [
+    "pnpm",
+    "qualify",
+    "--output",
+    "docs/verification/product-completion-20261008/baseline-candidate-<fresh-id>",
+    "--suites",
+    "format,clippy,msrv,native,packaging,typecheck,frontend,ide-services,editor-browser,build"
+  ]
+}

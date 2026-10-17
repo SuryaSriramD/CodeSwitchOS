@@ -1,0 +1,34 @@
+{
+  "kind": "native165 fileport-custody launch prerequisites",
+  "recordedAt": "2026-10-16T13:37:24.402382+00:00",
+  "browser163Settled": true,
+  "shadow164Settled": true,
+  "soleNativeLane": true,
+  "noConcurrentSourceWrites": true,
+  "noConcurrentHeavyFrontend": true,
+  "custodyFixtureOnlyIntegrated": true,
+  "freshCustodyAttemptNeverStarted": true,
+  "settlementEvidence": "docs/verification/product-completion-20261008/baseline-browser163/settlement.json",
+  "settlementEvidenceSha256": "94e82a3e0aba55de89549a493be87df28900ce3c3aefe7c6ceed4238069fe790",
+  "processObservation": {
+    "exitCode": 0,
+    "matchingProcesses": [],
+    "excludedObservationAncestorPids": [
+      1,
+      1930,
+      2003,
+      10732
+    ]
+  },
+  "integrationSha256": "eda7e632603a2cb9d8cbf46fb445eca689e750978eb8f470a4c22d1a1fc7c88d",
+  "disabledRunnerSha256": "04b299daf5f04a862b3cfc42e1628a4b315f2a4ade6d046aa55ff4b3f4b95917",
+  "enabledRunnerSha256": "59e12d302fbb58fa4efcbb59ccfc09449c161da302b0a285f1d6662ead531c01",
+  "runnerReviewSha256": "6985d2526e7dc7075bf58d3f4f14e15d224d07cb8349fe2462734c4978cd902a",
+  "activation": "Only launchEnabled false to true; exact byte inverse verified",
+  "syntax": {
+    "exitCode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "hostMutationPerformed": false
+}

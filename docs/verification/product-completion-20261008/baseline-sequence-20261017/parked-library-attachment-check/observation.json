@@ -1,0 +1,181 @@
+{
+  "schema": 1,
+  "kind": "bounded-parked-library-attached-worktree-observation",
+  "workItem": "BASE-01",
+  "recordedAt": "2026-10-17T10:47:41.922699+00:00",
+  "reviewer": "browser_recovery",
+  "scope": {
+    "candidateCount": 7,
+    "repositoryPath": "crates/storage/src/lib.rs",
+    "additionalCandidates": false,
+    "gitHistoryOrFilesystemSearch": false,
+    "sourceCopyOrPatchApplication": false,
+    "sourceWorktreeIndexEdits": false,
+    "testsCompilerRuntimeHostActions": false
+  },
+  "progressInput": {
+    "path": "Progress.md",
+    "sha256": "d2f2758d3683195b407b34dcdb086442eacd8c55e4cc5fa8f99c46322c156e4c"
+  },
+  "previousPreservation": {
+    "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint-parked-preservation172/preservation.json",
+    "bytes": 12803,
+    "sha256": "66eaa49de2c6021cae64aa41d568010905430359b10e1d99a465cc8ce6cf2526",
+    "metadataRecordsChecked": [
+      {
+        "path": "target/completion173/checkpoint-package-review/parked-package-mappings-v1.json",
+        "bytes": 21391,
+        "sha256": "eb969815e051241ec4992dad83a76e9696cc3fb95f305c4c9ad5662a141cadbc",
+        "referencesToNamedWorktreeRoots": []
+      },
+      {
+        "path": "target/completion173/checkpoint-package-review/recovered-images-v1/recovery-manifest-v1.json",
+        "bytes": 29884,
+        "sha256": "c1223e25c5274261684df48c1ee2099b64d6a1631c644ab4b6d61d71aaf843e8",
+        "referencesToNamedWorktreeRoots": []
+      },
+      {
+        "path": "target/completion173/checkpoint-package-review/recovered-lib-v1/recovery-addendum-v1.json",
+        "bytes": 5833,
+        "sha256": "3869d6537ac48cc8302c24c0cc2c82e76caa7cf7e724a824f2f56797eaee253f",
+        "referencesToNamedWorktreeRoots": []
+      },
+      {
+        "path": "target/completion173/checkpoint-package-review/recovered-lib-v2/recovery-addendum-v2.json",
+        "bytes": 8407,
+        "sha256": "9fc4424c3822c812871a17d4f9bbdbb08159e3e64bd6430add6e1586bfafcbad",
+        "referencesToNamedWorktreeRoots": []
+      },
+      {
+        "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/manifest.json",
+        "bytes": 2686,
+        "sha256": "a1f2fd86a7cce20757ba8b50253a8d20949735d3b88e7b514fb9766f57017d15",
+        "referencesToNamedWorktreeRoots": []
+      },
+      {
+        "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/caller-audit.json",
+        "bytes": 2041,
+        "sha256": "1986277eec6f540f242b119d7eaad56ede80bad4788028537831058fa3a64361",
+        "referencesToNamedWorktreeRoots": []
+      },
+      {
+        "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/manifest.json",
+        "bytes": 3519,
+        "sha256": "0a390a48ba1a0977f977103e5171ecb02f5eb756201ab19039916a01fd75065e",
+        "referencesToNamedWorktreeRoots": []
+      },
+      {
+        "path": "docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/peer-review-final.json",
+        "bytes": 2420,
+        "sha256": "eeaabcb6a7924532897b0b42d7ce3bc3c58947c63882055b7289ac582d30019d",
+        "referencesToNamedWorktreeRoots": []
+      }
+    ],
+    "finding": "None of the eight directly named JSON preservation/recovery records names these seven worktree roots; no existing per-candidate hash could be reused from that bounded evidence."
+  },
+  "expected": {
+    "baseSha256": "65d8f8f9e580ad00325e40d0b6ea600bc0bf4a00ca32108da1bf2bc3ced023d7",
+    "afterSha256": "ea3ccdf0989cf4eff5ce855bcc92a198485e930080ba7795521f5999b44da355"
+  },
+  "observations": [
+    {
+      "sourcePath": "/Users/suryasriramduvvuri/.codex/worktrees/completion-file-recovery/CodeSwitchOS/crates/storage/src/lib.rs",
+      "worktreeRoot": "/Users/suryasriramduvvuri/.codex/worktrees/completion-file-recovery/CodeSwitchOS",
+      "priorNamedEvidence": null,
+      "exists": true,
+      "bytes": 40549,
+      "mode": "0644",
+      "type": "regular-file",
+      "sha256": "068a42f28e13f6e6a0a3a7eaae5badb229e280ac09d5aa5b3859a8b345bd5b44",
+      "readStable": true,
+      "matchesDeclaredBase": false,
+      "matchesDeclaredAfter": false
+    },
+    {
+      "sourcePath": "/Users/suryasriramduvvuri/.codex/worktrees/completion-admission/CodeSwitchOS/crates/storage/src/lib.rs",
+      "worktreeRoot": "/Users/suryasriramduvvuri/.codex/worktrees/completion-admission/CodeSwitchOS",
+      "priorNamedEvidence": null,
+      "exists": true,
+      "bytes": 48239,
+      "mode": "0644",
+      "type": "regular-file",
+      "sha256": "f4a48244a47efd453a22c7922241b6ea0395ceca85f6b4abba2dc5b233b8291f",
+      "readStable": true,
+      "matchesDeclaredBase": false,
+      "matchesDeclaredAfter": false
+    },
+    {
+      "sourcePath": "/Users/suryasriramduvvuri/.codex/worktrees/completion-archive/CodeSwitchOS/crates/storage/src/lib.rs",
+      "worktreeRoot": "/Users/suryasriramduvvuri/.codex/worktrees/completion-archive/CodeSwitchOS",
+      "priorNamedEvidence": null,
+      "exists": true,
+      "bytes": 43609,
+      "mode": "0644",
+      "type": "regular-file",
+      "sha256": "a33fbc8567001db0743a455c4fa6a28bac45375c40df58d057e7e8a3a834ed4d",
+      "readStable": true,
+      "matchesDeclaredBase": false,
+      "matchesDeclaredAfter": false
+    },
+    {
+      "sourcePath": "/Users/suryasriramduvvuri/.codex/worktrees/completion-connections-oct11/CodeSwitchOS/crates/storage/src/lib.rs",
+      "worktreeRoot": "/Users/suryasriramduvvuri/.codex/worktrees/completion-connections-oct11/CodeSwitchOS",
+      "priorNamedEvidence": null,
+      "exists": true,
+      "bytes": 46496,
+      "mode": "0644",
+      "type": "regular-file",
+      "sha256": "96205f9c2fb3d45d28eff05eec5f088da42564a6ae1c15a6dbb440fe4a0fcb2b",
+      "readStable": true,
+      "matchesDeclaredBase": false,
+      "matchesDeclaredAfter": false
+    },
+    {
+      "sourcePath": "/Users/suryasriramduvvuri/.codex/worktrees/completion-storage-oct11/CodeSwitchOS/crates/storage/src/lib.rs",
+      "worktreeRoot": "/Users/suryasriramduvvuri/.codex/worktrees/completion-storage-oct11/CodeSwitchOS",
+      "priorNamedEvidence": null,
+      "exists": true,
+      "bytes": 47527,
+      "mode": "0644",
+      "type": "regular-file",
+      "sha256": "d4c63bf917764fc514b61b1c49d302004871739939ebce00f1cde1c0cb9c502d",
+      "readStable": true,
+      "matchesDeclaredBase": false,
+      "matchesDeclaredAfter": false
+    },
+    {
+      "sourcePath": "/Users/suryasriramduvvuri/.codex/worktrees/completion-git-oct11/CodeSwitchOS/crates/storage/src/lib.rs",
+      "worktreeRoot": "/Users/suryasriramduvvuri/.codex/worktrees/completion-git-oct11/CodeSwitchOS",
+      "priorNamedEvidence": null,
+      "exists": true,
+      "bytes": 46496,
+      "mode": "0644",
+      "type": "regular-file",
+      "sha256": "96205f9c2fb3d45d28eff05eec5f088da42564a6ae1c15a6dbb440fe4a0fcb2b",
+      "readStable": true,
+      "matchesDeclaredBase": false,
+      "matchesDeclaredAfter": false
+    },
+    {
+      "sourcePath": "/Users/suryasriramduvvuri/.codex/worktrees/completion-learning-oct11/CodeSwitchOS/crates/storage/src/lib.rs",
+      "worktreeRoot": "/Users/suryasriramduvvuri/.codex/worktrees/completion-learning-oct11/CodeSwitchOS",
+      "priorNamedEvidence": null,
+      "exists": true,
+      "bytes": 48057,
+      "mode": "0644",
+      "type": "regular-file",
+      "sha256": "b343c34a5e6b4934118ecd2a956c67a342427ed8bd63f700c248c85b67d27ff3",
+      "readStable": true,
+      "matchesDeclaredBase": false,
+      "matchesDeclaredAfter": false
+    }
+  ],
+  "matches": [],
+  "outcome": "no-exact-match-missing-pair-remains-unresolved",
+  "limitations": [
+    "Only the seven explicitly supplied current library paths were checked. No alternate path, history, branch or other file was searched.",
+    "An unreferenced prior observation could exist outside the named preservation records; no global absence is claimed.",
+    "The result is byte-preservation evidence only, not implementation, feature approval or integration.",
+    "Prior failed bounded derivations remain unchanged. No further derivation or repair is attempted."
+  ]
+}

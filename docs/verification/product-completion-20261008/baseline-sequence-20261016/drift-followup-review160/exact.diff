@@ -1,0 +1,28 @@
+--- /Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/diagnostic-native-attempt158/harness.mjs
++++ /Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/drift-followup.mjs
+@@ -10,7 +10,7 @@
+ 
+ const root = '/Volumes/HD-B1/HD-Projects/CodeSwitchOS';
+ const reference = `${root}/docs/verification/product-completion-20261008/baseline-candidate157`;
+-const output = `${root}/docs/verification/product-completion-20261008/diagnostic-native-attempt158`;
++const output = `${root}/docs/verification/product-completion-20261008/diagnostic-native-attempt158-drift-followup1`;
+ const target = '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f';
+ const binary = `${target}/debug/deps/codeswitch_orchestrator-215471f29cbe98bd`;
+ const helper = `${target}/aarch64-apple-darwin/debug/codeswitch-runner`;
+@@ -29,7 +29,7 @@
+   ['startup-cleanup', `${startup}retained_cleanup_tests::successful_negative_cleanup_keeps_original_after_account_or_core_revocation`, 600],
+   ['startup-drift', `${startup}same_process_account_or_configuration_drift_retains_stage_and_sends_no_frame`, 600],
+   ['decision-concurrency', 'supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record', 600],
+-].map(([id, name, seconds]) => ({ id, name, externalCeilingMs: seconds * 1000 }));
++].map(([id, name, seconds]) => ({ id, name, externalCeilingMs: seconds * 1000 })).filter(test => test.id === 'startup-drift');
+ const json = value => `${JSON.stringify(value, null, 2)}\n`;
+ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+ const writeNew = (path, value) => writeFile(path, json(value), { flag: 'wx', mode: 0o600 });
+@@ -175,6 +175,7 @@
+     const current = { binary: await identity(binary), helper: await identity(helper) };
+     for (const key of ['binary', 'helper']) if (!equal(current[key], plan.executables[key].identity)) throw Error('Executable identity drift before launch');
+     const source = await sourceSnapshot(root);
++    await writeNew(`${output}/${id}.source-prelaunch.json`, source);
+     unchanged(await readJson(`${output}/source-before.json`), source);
+     // Source/toolchain work finishes before the test or its operational timer starts.
+     await writeNew(`${output}/${id}.prelaunch.json`, { verifiedAt: now(), sourceSha256: source.sha256, sourceIdentitySha256: source.identitySha256, executableIdentities: current, testStarted: false });

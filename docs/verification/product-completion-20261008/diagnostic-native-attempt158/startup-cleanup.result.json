@@ -1,0 +1,44 @@
+{
+  "id": "startup-cleanup",
+  "name": "ordinary_history::append::send_origin::startup::tests::retained_cleanup_tests::successful_negative_cleanup_keeps_original_after_account_or_core_revocation",
+  "externalCeilingMs": 600000,
+  "startedAt": "2026-10-16T08:02:17.350Z",
+  "finishedAt": "2026-10-16T08:03:05.652Z",
+  "exitCode": 0,
+  "signal": null,
+  "directChildClosed": true,
+  "pid": 14206,
+  "timedOut": false,
+  "parentInterrupted": false,
+  "spawnError": null,
+  "childEvidenceError": null,
+  "signalAttempts": [],
+  "durationMs": 13422,
+  "processGroup": {
+    "state": "absent"
+  },
+  "status": "passed",
+  "completeExact": true,
+  "summaries": [
+    {
+      "result": "ok",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0
+    }
+  ],
+  "primarySummary": {
+    "result": "ok",
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0
+  },
+  "zeroTestSummaries": 0,
+  "exactNamedCaseSeen": true,
+  "logSha256": "4d679d33e7139249925c508ba5079a2142b84bdb6b1ae27e336aa1c6a9ea6e6a",
+  "logBytes": 3241,
+  "logFinal": false,
+  "logDigestMeaning": "Observed bytes at direct-child return; separately grouped child/descriptor settlement is lead-owned.",
+  "descendantsSettled": "not-established-by-this-runner",
+  "furtherCase": "No automatic continuation; root must verify prior owned-child settlement before invoking another case."
+}

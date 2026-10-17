@@ -1,0 +1,27 @@
+{
+  "name": "case-11",
+  "test": "native_activity::github_publication_grant::tests::unregistered_setup_refuses_consent_but_retains_original_for_status_and_stop",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::github_publication_grant::tests::unregistered_setup_refuses_consent_but_retains_original_for_status_and_stop",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T12:19:58.860Z",
+  "finishedAt": "2026-10-17T12:19:59.850Z",
+  "durationMs": 990,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 1415,
+  "logSha256": "8d2a8054829c60f761efe038dd36270cf154011ade7daa4a362df31f34a7d24a"
+}

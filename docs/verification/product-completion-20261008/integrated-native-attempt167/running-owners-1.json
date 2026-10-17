@@ -1,0 +1,45 @@
+{
+  "at": "2026-10-16T16:03:49.520Z",
+  "owners": [
+    {
+      "pid": 84272,
+      "ppid": 2003,
+      "pgid": 84272,
+      "started": "Fri Oct 16 21:31:44 2026",
+      "state": "Ss",
+      "command": "node target/completion167/orchestrator167-active.mjs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion167/launch.json"
+    },
+    {
+      "pid": 84273,
+      "ppid": 84272,
+      "pgid": 84272,
+      "started": "Fri Oct 16 21:31:44 2026",
+      "state": "S",
+      "command": "/usr/bin/caffeinate -i node target/completion167/orchestrator167-active.mjs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion167/launch.json"
+    },
+    {
+      "pid": 85134,
+      "ppid": 84272,
+      "pgid": 84272,
+      "started": "Fri Oct 16 21:33:20 2026",
+      "state": "S",
+      "command": "node scripts/native.mjs cargo test -p codeswitch-orchestrator --lib --offline --locked -- --list"
+    },
+    {
+      "pid": 85139,
+      "ppid": 85134,
+      "pgid": 84272,
+      "started": "Fri Oct 16 21:33:21 2026",
+      "state": "S",
+      "command": "/Users/suryasriramduvvuri/.rustup/toolchains/stable-aarch64-apple-darwin/bin/cargo test -p codeswitch-orchestrator --lib --offline --locked -- --list"
+    },
+    {
+      "pid": 85623,
+      "ppid": 85139,
+      "pgid": 84272,
+      "started": "Fri Oct 16 21:33:32 2026",
+      "state": "U",
+      "command": "/Users/suryasriramduvvuri/.rustup/toolchains/stable-aarch64-apple-darwin/bin/rustc --crate-name codeswitch_orchestrator --edition=2021 crates/orchestrator/src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --emit=dep-info,link -C embed-bitcode=no -C debuginfo=1 -C split-debuginfo=unpacked --test --check-cfg cfg(docsrs,test) --check-cfg cfg(feature, values(\"fixture-dispatch\", \"outer-sandbox-fixture\")) -C metadata=780b9579ba2c72d5 -C extra-filename=-469a8458d0e1f89b --out-dir /Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps -C incremental=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/incremental -L dependency=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps --extern base64=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/libbase64-6c936072d8104fa8.rlib --extern chrono=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/libchrono-50caa4d53afff8b1.rlib --extern codeswitch_providers=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/libcodeswitch_providers-23f279b523ea15da.rlib --extern codeswitch_runner=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/libcodeswitch_runner-84b9e679b818695a.rlib --extern codeswitch_storage=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/libcodeswitch_storage-a3bb491f91a28075.rlib --extern codeswitch_workspace=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/libcodeswitch_workspace-5281d1991915f2aa.rlib --extern ed25519_dalek=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/libed25519_dalek-32e0339a7d7bc68a.rlib --extern flate2=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/libflate2-dc70f2c14f2bdf9b.rlib --extern git2=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/libgit2-bc57e8f18595bc15.rlib --extern libc=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/liblibc-ba4808c76efc4f85.rlib --extern reqwest=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/libreqwest-d1ec5565945e7fa6.rlib --extern rmcp=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/librmcp-49b108f0a2432a7c.rlib --extern rusqlite=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/librusqlite-8d67b2d6615b010d.rlib --extern rustls=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/librustls-628a575bf5a5a056.rlib --extern serde=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/libserde-19ae50d7e5073d6a.rlib --extern serde_json=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/libserde_json-a6aac635785fec02.rlib --extern sha2=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/libsha2-d9ca250654570dff.rlib --extern tar=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/libtar-868be74124e0693f.rlib --extern tempfile=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/libtempfile-0d31b7bf763840b5.rlib --extern thiserror=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/libthiserror-abc84fd717ae86fd.rlib --extern tokio=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/libtokio-6f1ec59c35d5c249.rlib --extern toml=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/libtoml-16fb6c37643ea30a.rlib --extern tracing=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/libtracing-3afe6ef93d462e35.rlib --extern uuid=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/libuuid-19f85e39ffcfeca1.rlib --extern webpki_roots=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/libwebpki_roots-26b3a828c4a84845.rlib --extern zeroize=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/libzeroize-706538e00cf350ce.rlib -L native=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/build/codeswitch-providers-f6b37e3e465ae0c8/out -L native=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/build/codeswitch-providers-f6b37e3e465ae0c8/out -L native=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/build/libsqlite3-sys-a41455b3c629e3c1/out -L native=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/build/openssl-sys-24445251ebe8579c/out/openssl-build/install/lib -L native=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/build/libgit2-sys-0bfcc6f4a2f49f92/out/build -L native=/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/build/ring-76fcaaad939902dd/out"
+    }
+  ]
+}

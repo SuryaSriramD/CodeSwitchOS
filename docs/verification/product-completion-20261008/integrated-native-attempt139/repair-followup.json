@@ -1,0 +1,32 @@
+{
+  "failedScope": "strict workspace/all-target compilation",
+  "sourceStable": true,
+  "repairs": [
+    {
+      "file": "crates/orchestrator/src/experiment_restricted_owner.rs",
+      "change": "Pass None at remaining flush authentication call; preserves full original source reads outside live-boundary reuse.",
+      "sourceReview": "Git specialist and integration lead agree."
+    },
+    {
+      "file": "crates/orchestrator/src/projects_selection_tests.rs",
+      "change": "Borrow project string for existing CommitInventory::project(&str) API; fixture assertions unchanged."
+    }
+  ],
+  "after": [
+    {
+      "path": "crates/orchestrator/src/experiment_restricted_owner.rs",
+      "sha256": "66bfabab78560c389e4f65bdc206f72f02750bab2fd319f992d1fc5540b31c55"
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection_tests.rs",
+      "sha256": "755952c24bb5d2d2789ff10e819cfdb5cb5afee6f6a33353293c4b9a8665d0bd"
+    }
+  ],
+  "formatting": "passed",
+  "notRun": [
+    "minimum Rust",
+    "four native runtime groups",
+    "full workspace",
+    "installed/provider"
+  ]
+}

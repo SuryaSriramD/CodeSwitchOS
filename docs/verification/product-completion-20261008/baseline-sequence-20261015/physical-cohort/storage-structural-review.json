@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "scope": "Exact final v2 source hash and unchanged original-census structural verification",
+  "patchSha256": "539ac03c86dacfd43a2c82ceaad53c1386f9fe2a0d907ac5daa68c0c62cd7ef8",
+  "manifestSha256": "2ae85a6e9a42e0ae69d1f04f4df712f20573f02e9e1889bf658269fa1bc0829a",
+  "files": [
+    {
+      "path": "crates/storage/src/execution_receipts_namespace_census.rs",
+      "baseSha256": "fec1e696788609dd4988380c82d980cd301fa35c8cff82c9a8c6d606e76cd0a4",
+      "sourceSha256": "82de073ca1cacc24bb3a01931a86d371f33d9356fd5d72059501dfd78d3df7d9",
+      "verified": true
+    },
+    {
+      "path": "crates/storage/src/namespace_current.rs",
+      "baseSha256": "d09f593c19bb8c2128aab437f527b2b91625165aef08d492b06de09232b12044",
+      "sourceSha256": "1a037460cdf6b3a66ff0a3dc83b5938c34c77655a5cc23d1c9a2dc728be2018a",
+      "verified": true
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "baseSha256": "65d8f8f9e580ad00325e40d0b6ea600bc0bf4a00ca32108da1bf2bc3ced023d7",
+      "sourceSha256": "797564eeb2bb27c4084f4faad0562cc878736ee53f5eb4adb2c8f712b9a1655e",
+      "verified": true
+    },
+    {
+      "path": "crates/storage/src/namespace_cohort.rs",
+      "baseSha256": null,
+      "sourceSha256": "210c8d04363f6d716b8c956647b122531449d11c397905c284595ac09dd9bc98",
+      "verified": true
+    },
+    {
+      "path": "crates/storage/src/namespace_cohort_tests.rs",
+      "baseSha256": null,
+      "sourceSha256": "dc862df80183eb7f9cf27884bc14f0a8e6b6c8fb78303aaf98e21ccad11ccc69",
+      "verified": true
+    }
+  ],
+  "originalBodyExactModuloDedentAndTailReturn": true,
+  "removingNewCohortCountersAndInvertingPrivateExtractionReconstructsEntireOriginalFile": true,
+  "compiled": false
+}

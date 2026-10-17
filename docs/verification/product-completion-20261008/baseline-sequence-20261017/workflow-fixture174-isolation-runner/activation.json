@@ -1,0 +1,26 @@
+{
+  "at": "2026-10-17T12:15:22.082279+00:00",
+  "runnerSha256": "7b2f2b5f3da8e030658378d91fb988aa2eb42968c1db6289c0937954b51d089a",
+  "independentReviewSha256": "a145622e9a64452426b770c2ce2d0f31afd6c0c3859b83494804863eb19f1f0b",
+  "activeConfigurationSha256": "afb452eb8e800c3c64596ac9e49a62b2a029a79a5ccac77dc3b51758ca4c8908",
+  "changesFromDisabled": [
+    "enabled",
+    "patch.manifestSha256",
+    "patch.patchSha256",
+    "patch.reviewSha256"
+  ],
+  "sourceIntegration": "docs/verification/product-completion-20261008/baseline-sequence-20261017/workflow-fixture174-isolation/integration.json",
+  "nodeSyntax": {
+    "exitCode": 0,
+    "chunk": "4ab9f4"
+  },
+  "postIntegrationWhitespace": {
+    "exitCode": 0,
+    "session": 23103,
+    "chunk": "96485b"
+  },
+  "runtime": "not-run",
+  "commands": 18,
+  "exactTests": 15,
+  "qualifiesWholeCandidate": false
+}

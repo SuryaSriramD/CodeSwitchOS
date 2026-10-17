@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-16T16:14:33.284794+00:00",
+  "workItem": "BASE-03",
+  "kind": "native167 offline outcome-accounting preparation",
+  "module": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion167/interleaved-accounting.mjs",
+    "bytes": 10459,
+    "sha256": "1ed27b486f0f201babeabfdddec69ee906dda9d5af271bc1e1450decd4a54f7f"
+  },
+  "status": "Frozen source for independent review; active runtime untouched; not executed.",
+  "actualObservation": {
+    "liveLog": "docs/verification/product-completion-20261008/integrated-native-attempt167/orchestrator.log",
+    "observedBytes": 42122,
+    "observedPrefixSha256": "69dede29540de9c2c2000c8674f3b8974cfc1e872756c66a7a432686ae722478",
+    "frameStartLine": 154,
+    "frameEndExclusiveLine": 412,
+    "testName": "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers",
+    "firstDiagnostic": "inventory ReadBudget bytes refused: prior_bytes=32154307 requested_bytes=4464076 byte_limit=33554432",
+    "continuationDiagnostic": "inventory ReadBudget bytes refused: prior_bytes=29618303 requested_bytes=4464076 byte_limit=33554432",
+    "diagnosticRows": 257,
+    "explicitTerminalLine": 411,
+    "explicitTerminalText": "ok",
+    "nextTestLine": 412,
+    "limits": "This is one retained live-log observation, not final log identity or target acceptance. No later state is assumed."
+  },
+  "diagnosticSourcePins": [
+    {
+      "acceptedSourcePath": "crates/storage/src/inventory.rs",
+      "source": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/capacity-recovery/source-v5/crates/storage/src/inventory.rs",
+        "bytes": 50505,
+        "sha256": "701a5f32f615d731bafcfc9193d6699417793c7139c484a1238e7940224654cd"
+      }
+    },
+    {
+      "acceptedSourcePath": "crates/storage/src/namespace_initialization.rs",
+      "source": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/capacity-recovery/source-v5/crates/storage/src/namespace_initialization.rs",
+        "bytes": 37416,
+        "sha256": "0cf35b328c4fcb58cea6ab3b2de75d855e61e554c488f301dbb67417e02ed49a"
+      }
+    },
+    {
+      "acceptedSourcePath": "crates/storage/src/execution_receipts_desktop_project.rs",
+      "source": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/capacity-recovery/source-v5/crates/storage/src/execution_receipts_desktop_project.rs",
+        "bytes": 25120,
+        "sha256": "c50e7036e86948ac8b347a13f880dd29585f17636a475799e4a3730ce3642aee"
+      }
+    },
+    {
+      "acceptedSourcePath": "crates/storage/src/execution_receipts_desktop_selection.rs",
+      "source": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/capacity-recovery/source-v5/crates/storage/src/execution_receipts_desktop_selection.rs",
+        "bytes": 23615,
+        "sha256": "878f4f0a2230a945b61b2a5df63de293a3c77e027920900fc93b40875626f2c2"
+      }
+    },
+    {
+      "acceptedSourcePath": "crates/orchestrator/src/projects.rs",
+      "source": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/capacity-recovery/source-v5/crates/orchestrator/src/projects.rs",
+        "bytes": 32581,
+        "sha256": "03eadfb439f9e9ac82bcd20f30fd018dc5f3473de356df688ff732de6e96a84b"
+      }
+    },
+    {
+      "acceptedSourcePath": "crates/orchestrator/src/projects_selection.rs",
+      "source": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/capacity-recovery/source-v5/crates/orchestrator/src/projects_selection.rs",
+        "bytes": 28035,
+        "sha256": "26de97003aa212f9bab641c72664bc3bd7d107f2ca5c9febc47cd2c487ba70d5"
+      }
+    },
+    {
+      "acceptedSourcePath": "crates/orchestrator/src/projects_tests.rs",
+      "source": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/capacity-recovery/source-v5/crates/orchestrator/src/projects_tests.rs",
+        "bytes": 29606,
+        "sha256": "45a78a5bcaed32679326f5984220b1e03b98766bbd2ec11455f2055d125299d5"
+      }
+    }
+  ],
+  "rules": [
+    "Admit only the twelve reviewed fixed diagnostic formats with anchored numeric/Boolean/enum fields. Do not discard arbitrary output or infer a missing status from counts.",
+    "One pending serial test at a time. An interleaved record must begin with an exact selected test prefix plus known diagnostic, then contain only known diagnostic rows until its explicit terminal status. A new test before that terminal status is a refusal.",
+    "Require all2467 fresh-listed unique names, all explicit outcomes, exactly one target announcement and one unfiltered final summary with matching counts. Unexpected, duplicate, missing or ambiguous tokens refuse accounting.",
+    "The CLI reads only completed original final/command/log/selection/source artifacts. Require exact commands, normal known command outcomes, log lengths/hashes, source equality and original final outcome. Admit only original pass or the precise parser-only Missing, duplicate or unexpected test outcomes refusal; other failures do not become accounting recovery.",
+    "Retain original runner status/error separately. explicitTargetPass additionally requires actual command exit0, explicit summaryok and zero failed cases. qualificationAccepted remainsfalse pending independent lead verification, actual outer completion and native-owner settlement.",
+    "Never edit the active runner, root source, assertions, deadlines, original logs/results, source snapshots or host state. No native/test dispatch, retry or process command exists in this module."
+  ],
+  "remainingValidation": [
+    "Independent source review pending.",
+    "No helper execution/syntax/unit run has been performed; any later permitted helper validation is distinct from native167.",
+    "After original runtime finalization, run offline audit once on immutable original artifacts and retain separate report/hash. Preserve any parser refusal or original test failure."
+  ]
+}

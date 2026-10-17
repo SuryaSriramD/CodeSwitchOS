@@ -813,6 +813,8 @@ pub(crate) fn authenticate_duplicate(
 /// Decode and authenticate one exact Q. Only callers inside the same native
 /// read transaction use this private value; it never escapes as authority.
 fn original_receipt(c: &Connection, key: &[u8; 32], command: &str) -> Result<Option<Receipt>> {
+    #[cfg(test)]
+    original_companion::q_read_counts::record(command);
     let Some(proof) = inventory::authenticated_command_projection_in(c, HEAD, command)? else {
         return Ok(None);
     };

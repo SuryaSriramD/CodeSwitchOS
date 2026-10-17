@@ -1,0 +1,533 @@
+diff --git a/crates/storage/src/execution_receipts_experiment_intent.rs b/crates/storage/src/execution_receipts_experiment_intent.rs
+--- a/crates/storage/src/execution_receipts_experiment_intent.rs
++++ b/crates/storage/src/execution_receipts_experiment_intent.rs
+@@ -29,7 +29,7 @@
+ // Fixed source reuse for later native experiment journals. No Store reentry,
+ // independent budget reset, caller keys, or authority is introduced.
+ pub(super) fn read_original(
+-    c: &Connection,
++    c: &rusqlite::Transaction<'_>,
+     key: &[u8; 32],
+     experiment: Uuid,
+     revision: u64,
+@@ -135,14 +135,18 @@
+     // The execution dependency is recovered from the protected original.
+     // Reuse the primary helper's authenticated Q in this same transaction,
+     // solely as recipe data, never as today's head or execution authority.
+-    let receipt = original_companion::authenticate_primary_receipt(
+-        c,
+-        key,
+-        &name,
+-        &command,
+-        &projection,
+-        charge,
+-    )?;
++    let receipt = if revision == 1 {
++        original_companion::authenticate_intent_one(c, key, experiment, &projection, charge)?
++    } else {
++        original_companion::authenticate_primary_receipt(
++            c,
++            key,
++            &name,
++            &command,
++            &projection,
++            charge,
++        )?
++    };
+     if receipt.original.command_id != command
+         || receipt.before.revision == 0
+         || receipt.before != receipt.after
+@@ -220,25 +224,11 @@
+         vec![ProjectionUpdate {
+             key: index_key.clone(),
+             expected_revision: 0,
+-            value: index.clone(),
++            value: index,
+         }]
+     } else {
+         vec![]
+     };
+-    if revision == 1 {
+-        original_companion::authenticate(
+-            c,
+-            key,
+-            &name,
+-            &command,
+-            &index_key,
+-            &Projection {
+-                revision: 1,
+-                value: index,
+-            },
+-            charge,
+-        )?;
+-    }
+     let expected = intent_inventory(experiment, workspace, volume, revision);
+     charge(512)?;
+     let inventoried: bool = c.query_row(
+diff --git a/crates/storage/src/execution_receipts_experiment_intent_pair_tests.rs b/crates/storage/src/execution_receipts_experiment_intent_pair_tests.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/storage/src/execution_receipts_experiment_intent_pair_tests.rs
+@@ -0,0 +1,256 @@
++//! Coherent historical recipes and deliberate corruption; no execution owner.
++use super::*;
++
++fn index(f: &Fixture) -> ProjectionUpdate {
++    ProjectionUpdate {
++        key: f.index(),
++        expected_revision: 0,
++        value: json!({"commandId":f.binding["context"]["request"]["commandId"],"attemptId":f.binding["context"]["request"]["attemptId"],"bindingDigest":f.binding["bindingDigest"]}),
++    }
++}
++
++fn write_recipe(f: &Fixture, updates: &[ProjectionUpdate]) -> CommandEvidence {
++    let value = json!({"revision":1,"phase":"intent","binding":f.binding,"stopRequested":false,"nativeEffectsStarted":false,"userApprovalVerified":false,"executionAvailable":false});
++    f.store
++        .commit_with_updates(
++            &f.key(),
++            0,
++            &f.command(1),
++            &value,
++            &[NewEvent::new(
++                format!(
++                    "application:qualification-experiment-execution-intent:{}",
++                    f.experiment
++                ),
++                "experimentExecutionIntentObserved",
++                value.clone(),
++            )],
++            updates,
++            &[
++                ProjectionGuard {
++                    key: EXECUTION.into(),
++                    expected_revision: 1,
++                },
++                ProjectionGuard {
++                    key: format!("qualification.experiment.workspace.v1.{}", f.experiment),
++                    expected_revision: 5,
++                },
++                ProjectionGuard {
++                    key: format!("qualification.experiment.configuration.v1.{}", f.experiment),
++                    expected_revision: 3,
++                },
++            ],
++        )
++        .unwrap();
++    f.store
++        .load_command_evidence(&f.key(), &f.command(1))
++        .unwrap()
++        .unwrap()
++}
++
++fn pair(f: &Fixture, original: &CommandEvidence) -> Result<Receipt> {
++    let mut c = f.store.lock().unwrap();
++    let tx = c
++        .transaction_with_behavior(TransactionBehavior::Deferred)
++        .unwrap();
++    let result = original_companion::authenticate_intent_one(
++        &tx,
++        &KEY,
++        f.experiment,
++        &Projection {
++            revision: 1,
++            value: original.projection.clone(),
++        },
++        &mut |_| Ok(()),
++    );
++    tx.commit().unwrap();
++    result
++}
++
++#[test]
++fn intent_pair_requires_the_exact_mandatory_index_in_a_coherent_original() {
++    for damage in 0..3 {
++        let f = Fixture::new();
++        let mut selected = index(&f);
++        if damage == 1 {
++            selected.value["attemptId"] = json!(Uuid::new_v4());
++        } else if damage == 2 {
++            selected.key = format!(
++                "qualification.experiment.execution-intent-index.v1.{}",
++                Uuid::new_v4()
++            );
++        }
++        let updates = if damage == 0 { vec![] } else { vec![selected] };
++        let original = write_recipe(&f, &updates);
++        let before = f.count();
++        assert!(
++            pair(&f, &original).is_err(),
++            "coherent wrong index {damage}"
++        );
++        assert!(f.read(1).is_err());
++        assert_eq!(f.count(), before);
++    }
++}
++
++#[test]
++fn intent_pair_rejects_noncanonical_or_mismatched_primary_fields() {
++    for damage in 0..5 {
++        let mut f = Fixture::new();
++        match damage {
++            0 => {
++                f.binding["context"]["request"]["commandId"] =
++                    json!("ABCDEFAB-CDEF-ABCD-EFAB-CDEFABCDEFAB")
++            }
++            1 => f.binding["context"]["request"]["attemptId"] = json!(Uuid::nil()),
++            2 => {
++                f.binding["context"]["request"]["attemptId"] =
++                    f.binding["context"]["request"]["commandId"].clone()
++            }
++            3 => f.binding["bindingDigest"] = json!("A".repeat(64)),
++            _ => f.binding["context"]["identity"]["experimentId"] = json!(Uuid::new_v4()),
++        }
++        let original = write_recipe(&f, &[index(&f)]);
++        let before = f.count();
++        assert!(pair(&f, &original).is_err(), "malformed primary {damage}");
++        assert!(f.read(1).is_err());
++        assert_eq!(f.count(), before);
++    }
++}
++
++#[test]
++fn intent_pair_does_not_replace_public_index_inventory_relations() {
++    let f = Fixture::new();
++    let original = f.write(1, true, 5, 3, 0);
++    assert!(f.read(1).unwrap().is_some());
++    f.corrupt(|c| {
++        let resource = InventoryResource {
++            kind: InventoryResourceKind::ManagedResource,
++            identity: "unexpected-index-resource".into(),
++            bytes: None,
++        };
++        assert_eq!(c.execute(
++            "INSERT INTO data_inventory_references(record_kind,record_id,resource_kind,resource_id,reference_json) VALUES('projection',?1,'managedResource',?2,?3)",
++            params![f.index(),resource.identity,serde_json::to_string(&resource).unwrap()],
++        ).unwrap(), 1);
++    });
++    let before = f.count();
++    // Historical primary/index bytes remain authentic. The independent public
++    // relation validation must still refuse the complete fixed original read.
++    assert!(pair(&f, &original).is_ok());
++    assert!(f.read(1).is_err());
++    assert_eq!(f.count(), before);
++}
++
++#[test]
++fn intent_pair_reauthenticates_the_entire_footprint_after_unrelated_write_damage() {
++    let f = Fixture::new();
++    let original = write_recipe(
++        &f,
++        &[
++            index(&f),
++            ProjectionUpdate {
++                key: "zz.intent-unrelated".into(),
++                expected_revision: 0,
++                value: json!({"retained":true}),
++            },
++        ],
++    );
++    assert!(pair(&f, &original).is_ok());
++    f.corrupt(|c| {
++        let raw: String = c.query_row("SELECT value_json FROM projections WHERE projection_key=?1", [footprint::key(&f.command(1))], |r| r.get(0)).unwrap();
++        let value: Value = serde_json::from_str(&raw).unwrap();
++        assert_eq!(value["writes"].as_array().unwrap().len(), 3);
++        assert_eq!(value["writes"][2]["key"], "zz.intent-unrelated");
++        assert_eq!(c.execute(
++            "UPDATE projections SET value_json=json_set(value_json,'$.writes[2].afterRevision',0) WHERE projection_key=?1",
++            [footprint::key(&f.command(1))],
++        ).unwrap(), 1);
++    });
++    let before = f.count();
++    assert!(pair(&f, &original).is_err());
++    assert_eq!(f.count(), before);
++}
++
++#[test]
++fn intent_pair_keeps_derived_index_accounting_and_final_budget_rejection() {
++    let f = Fixture::new();
++    let original = f.write(1, true, 5, 3, 0);
++    let projection = Projection {
++        revision: 1,
++        value: original.projection,
++    };
++    let before = f.count();
++    let mut c = f.store.lock().unwrap();
++    let tx = c
++        .transaction_with_behavior(TransactionBehavior::Deferred)
++        .unwrap();
++    let mut charges = Vec::new();
++    let receipt = original_companion::authenticate_intent_one(
++        &tx,
++        &KEY,
++        f.experiment,
++        &projection,
++        &mut |n| {
++            charges.push(n);
++            Ok(())
++        },
++    )
++    .unwrap();
++    assert_eq!(receipt.original.command_id, f.command(1));
++    assert_eq!(charges.last(), Some(&0));
++    let mut primary_bytes = 0usize;
++    original_companion::authenticate_primary_receipt(
++        &tx,
++        &KEY,
++        &f.key(),
++        &f.command(1),
++        &projection,
++        &mut |n| {
++            primary_bytes += n;
++            Ok(())
++        },
++    )
++    .unwrap();
++    let total = charges.iter().sum::<usize>();
++    assert!(total > primary_bytes, "derived index work is charged");
++    let limit = primary_bytes.max(total - primary_bytes);
++    assert!(limit < total);
++    let mut spent = 0usize;
++    let bounded = original_companion::authenticate_intent_one(
++        &tx,
++        &KEY,
++        f.experiment,
++        &projection,
++        &mut |n| {
++            spent += n;
++            if spent > limit {
++                Err(Error::InvalidInput)
++            } else {
++                Ok(())
++            }
++        },
++    );
++    assert!(bounded.is_err());
++    assert!(spent > limit);
++    let mut visited = 0usize;
++    let interrupted = original_companion::authenticate_intent_one(
++        &tx,
++        &KEY,
++        f.experiment,
++        &projection,
++        &mut |n| {
++            assert_eq!(n, charges[visited]);
++            visited += 1;
++            if visited == charges.len() {
++                Err(Error::InvalidInput)
++            } else {
++                Ok(())
++            }
++        },
++    );
++    assert!(interrupted.is_err());
++    assert_eq!(visited, charges.len());
++    tx.commit().unwrap();
++    drop(c);
++    assert_eq!(f.count(), before);
++}
+diff --git a/crates/storage/src/execution_receipts_experiment_intent_tests.rs b/crates/storage/src/execution_receipts_experiment_intent_tests.rs
+--- a/crates/storage/src/execution_receipts_experiment_intent_tests.rs
++++ b/crates/storage/src/execution_receipts_experiment_intent_tests.rs
+@@ -1,6 +1,8 @@
+ //! Minimal historical recipe fixtures, never a native experiment/launch owner.
+ use super::*;
+ use serde_json::json;
++#[path = "execution_receipts_experiment_intent_pair_tests.rs"]
++mod intent_pair_tests;
+ const KEY: [u8; 32] = [205; 32];
+ struct Fixture {
+     dir: tempfile::TempDir,
+diff --git a/crates/storage/src/execution_receipts_experiment_positive.rs b/crates/storage/src/execution_receipts_experiment_positive.rs
+--- a/crates/storage/src/execution_receipts_experiment_positive.rs
++++ b/crates/storage/src/execution_receipts_experiment_positive.rs
+@@ -29,7 +29,7 @@
+     }
+ }
+ pub(super) fn read_original(
+-    c: &Connection,
++    c: &rusqlite::Transaction<'_>,
+     key: &[u8; 32],
+     experiment: Uuid,
+     revision: u64,
+@@ -56,7 +56,7 @@
+ // Standalone positive reads authenticate their own intent through this same
+ // full reader, then discard it. The pair never represents current authority.
+ fn read_original_with_intent(
+-    c: &Connection,
++    c: &rusqlite::Transaction<'_>,
+     key: &[u8; 32],
+     experiment: Uuid,
+     revision: u64,
+diff --git a/crates/storage/src/execution_receipts_experiment_q_reuse_tests.rs b/crates/storage/src/execution_receipts_experiment_q_reuse_tests.rs
+--- a/crates/storage/src/execution_receipts_experiment_q_reuse_tests.rs
++++ b/crates/storage/src/execution_receipts_experiment_q_reuse_tests.rs
+@@ -31,16 +31,16 @@
+     let restricted = receipt_command(&f.command(2));
+     let before = f.count();
+     let cases = [
+-        // Intent one still authenticates its primary and index companion.
+-        (Read::Intent, BTreeMap::from([(intent.clone(), 2)])),
++        // Intent one's complete proof checks both primary and mandatory index.
++        (Read::Intent, BTreeMap::from([(intent.clone(), 1)])),
+         (
+             Read::Positive,
+-            BTreeMap::from([(positive.clone(), 1), (intent.clone(), 2)]),
++            BTreeMap::from([(positive.clone(), 1), (intent.clone(), 1)]),
+         ),
+         (
+             Read::Restricted,
+             // Positive and restricted use the same freshly read intent pair.
+-            BTreeMap::from([(restricted, 1), (positive, 1), (intent, 2)]),
++            BTreeMap::from([(restricted, 1), (positive, 1), (intent, 1)]),
+         ),
+     ];
+     for (reader, expected_counts) in cases {
+diff --git a/crates/storage/src/execution_receipts_original_companion.rs b/crates/storage/src/execution_receipts_original_companion.rs
+--- a/crates/storage/src/execution_receipts_original_companion.rs
++++ b/crates/storage/src/execution_receipts_original_companion.rs
+@@ -60,6 +60,72 @@
+     )
+ }
+ 
++/// One fixed intent-one primary and mandatory index, in the original read
++/// transaction. The complete proof stays local; only historical Q is returned.
++pub(super) fn authenticate_intent_one(
++    tx: &rusqlite::Transaction<'_>,
++    key: &[u8; 32],
++    experiment: Uuid,
++    projection: &Projection,
++    charge: &mut impl FnMut(usize) -> Result<()>,
++) -> Result<Receipt> {
++    if experiment.is_nil() || projection.revision != 1 {
++        return Err(Error::InvalidInput);
++    }
++    let primary = format!("qualification.experiment.execution-intent.v1.{experiment}");
++    let command = format!("experiment-execution-intent:{experiment}:1");
++    let proof = authenticate_original_proof(tx, key, &primary, &command, charge)?;
++    authenticate_selected(&proof, &primary, (&primary, true), projection)?;
++    let value = &projection.value;
++    if value.get("revision").and_then(Value::as_u64) != Some(1)
++        || intent_uuid(value.pointer("/binding/context/identity/experimentId"))? != experiment
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    let request = value
++        .pointer("/binding/context/request")
++        .ok_or(Error::IntegrityFailed)?;
++    let request_command = intent_uuid(request.get("commandId"))?;
++    let attempt = intent_uuid(request.get("attemptId"))?;
++    let binding = value
++        .pointer("/binding/bindingDigest")
++        .and_then(Value::as_str)
++        .filter(|value| hash(value))
++        .ok_or(Error::IntegrityFailed)?;
++    if request_command == attempt {
++        return Err(Error::IntegrityFailed);
++    }
++    // Canonical UUIDs and the fixed digest bound the derived index. Account
++    // for its bounded serialization/hash scratch before constructing it.
++    charge(1024)?;
++    let index = serde_json::json!({"commandId":request_command,"attemptId":attempt,"bindingDigest":binding});
++    if serde_json::to_vec(&index)?.len() > 256 {
++        return Err(Error::InvalidInput);
++    }
++    let index_key = format!("qualification.experiment.execution-intent-index.v1.{experiment}");
++    authenticate_selected(
++        &proof,
++        &primary,
++        (&index_key, false),
++        &Projection {
++            revision: 1,
++            value: index,
++        },
++    )?;
++    finish_original_proof(tx, &command, proof, charge)
++}
++
++fn intent_uuid(value: Option<&Value>) -> Result<Uuid> {
++    let text = value
++        .and_then(Value::as_str)
++        .ok_or(Error::IntegrityFailed)?;
++    let id = Uuid::parse_str(text).map_err(|_| Error::IntegrityFailed)?;
++    if id.is_nil() || id.to_string() != text {
++        return Err(Error::IntegrityFailed);
++    }
++    Ok(id)
++}
++
+ /// Preflight the exact original/inventory rows used by a historical read.
+ /// This is byte accounting only; it neither authenticates the original nor
+ /// requires its primary to remain the current projection.
+@@ -90,6 +156,30 @@
+         || private_key(companion)
+         || private_command(command)
+     {
++        return Err(Error::InvalidInput);
++    }
++    let proof = authenticate_original_proof(c, key, primary, command, charge)?;
++    authenticate_selected(&proof, primary, selected, projection)?;
++    finish_original_proof(c, command, proof, charge)
++}
++
++// Never returned outside this module, cloned, serialized or retained. All
++// callers finish their selected checks and content proof in one invocation.
++struct OriginalProof {
++    receipt: Receipt,
++    footprint: footprint::Content,
++}
++
++fn authenticate_original_proof(
++    c: &Connection,
++    key: &[u8; 32],
++    primary: &str,
++    command: &str,
++    charge: &mut impl FnMut(usize) -> Result<()>,
++) -> Result<OriginalProof> {
++    validate_id(primary)?;
++    validate_id(command)?;
++    if private_key(primary) || private_command(command) {
+         return Err(Error::InvalidInput);
+     }
+     let original = original_charged(c, command, charge)?.ok_or(Error::IntegrityFailed)?;
+@@ -129,7 +219,22 @@
+     )?;
+     let footprint = footprint::read(c, &receipt)?.ok_or(Error::IntegrityFailed)?;
+     footprint::validate_original(&footprint, &original)?;
+-    let write = footprint
++    Ok(OriginalProof { receipt, footprint })
++}
++
++fn authenticate_selected(
++    proof: &OriginalProof,
++    primary: &str,
++    selected: (&str, bool),
++    projection: &Projection,
++) -> Result<()> {
++    let (companion, is_primary) = selected;
++    validate_id(companion)?;
++    if (primary == companion) != is_primary || private_key(companion) {
++        return Err(Error::InvalidInput);
++    }
++    let write = proof
++        .footprint
+         .writes
+         .iter()
+         .find(|write| write.key == companion)
+@@ -140,6 +245,17 @@
+     {
+         return Err(Error::IntegrityFailed);
+     }
++    Ok(())
++}
++
++fn finish_original_proof(
++    c: &Connection,
++    command: &str,
++    proof: OriginalProof,
++    charge: &mut impl FnMut(usize) -> Result<()>,
++) -> Result<Receipt> {
++    let OriginalProof { receipt, footprint } = proof;
++    let receipt_command = receipt_command(command);
+     if let Some(reference) = &receipt.content {
+         archive_exclusion::charge_private(c, &reference.key, &reference.command, true, charge)?;
+         let proof = fixed(c, &reference.key, &reference.command)?.ok_or(Error::IntegrityFailed)?;

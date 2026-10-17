@@ -1,0 +1,77 @@
+{
+  "scope": "Step1 BASE-03: first-ACK test fixture only; formatting plus all27 workspace_observation tests.",
+  "increment": {
+    "path": "crates/orchestrator/tests/workspace_observation/inventory.rs",
+    "baseSha256": "5f1dc1bc1febaeddb87d5d4e42e4197787825b0793773aa8b27b0b7f3d3b3103",
+    "newSha256": "46d2855a86b90fbb02a2c17a2fae5568a7a976a4a45d7df40c53e3e36b1b19fd",
+    "baseBytes": 27092,
+    "newBytes": 29468,
+    "patchSha256": "c42c5f7bd0f21f81360e6aea7b6a168410b2f0296a7abd8f1a9ba938b9ee823e",
+    "semantics": "One existing first legacy ACK test body; exact allowed first settlement mutations, every unaffected row unchanged and complete second ACK equality. Production source unchanged by this increment."
+  },
+  "expectedCases": [
+    "corrupt_archive_is_rejected_after_intent_without_observing_edited_contents",
+    "current_core_and_held_root_are_rechecked_before_commit",
+    "different_store_or_changed_command_cannot_adopt_a_live_stage",
+    "edited_evidence_is_immutable_encrypted_and_does_not_restore_execution",
+    "encrypted_details_and_inline_summary_must_agree_on_reopen",
+    "existing_unadmitted_writer_and_mutation_intent_exclude_observation",
+    "failed_commit_keeps_exact_stage_for_explicit_retry_without_reobserving",
+    "inspection_after_core_restart_preserves_edits_without_recreating_execution_handle",
+    "inspection_authenticates_baseline_metadata_before_publishing_dirty_facts",
+    "inspection_cannot_read_under_an_unreleased_writer_or_mutation_fence",
+    "inspection_requires_original_root_and_settled_preparation_identity",
+    "inventory::authentic_historical_receipt_and_reference_inventory_survive_real_reopen",
+    "inventory::exact_intent_stage_and_final_rows_have_only_original_project_and_direct_blob",
+    "inventory::exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills",
+    "inventory::failed_blob_write_retains_expected_reference_and_blocks_reobservation",
+    "inventory::lost_prepared_owner_keeps_real_blob_reference_without_publication_or_restart_authority",
+    "inventory::navigating_to_another_project_does_not_relabel_prepared_observation",
+    "inventory::occupied_evidence_key_refuses_before_blob_write",
+    "inventory::replaced_latest_head_removes_only_its_old_resource_edge",
+    "inventory::storage_failure_retry_maps_original_bytes_once_without_tree_read",
+    "inventory::substituted_expected_or_intent_row_rejects_final_mapping",
+    "inventory::unavailable_original_capture_refuses_new_final_inventory_but_keeps_staged_ref",
+    "inventory::unclassified_existing_intent_is_not_backfilled_or_reobserved",
+    "latest_projection_cannot_substitute_for_the_exact_command_and_event_evidence",
+    "losing_stage_blocks_old_command_reobservation_across_core_restart",
+    "lost_ack_retry_does_not_read_changed_tree_or_append_another_event",
+    "transient_storage_path_failure_preserves_the_same_prepared_evidence"
+  ],
+  "suite": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ]
+    },
+    {
+      "name": "workspace-observation",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--test",
+        "workspace_observation",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture"
+      ]
+    }
+  ],
+  "sourceSha256": "42e9ad2ddbdd5d2893cd646db38c075b8fda7ab98804bd9f20c944f2a47228ba",
+  "sourceIdentitySha256": "593119b855a33f2185683aff55e24e36f7b40e1712908729d1ec0d28b99ef17a",
+  "exclusions": [],
+  "noClaim": "No Clippy, MSRV, full workspace, live-provider, browser or installed acceptance on this new source."
+}

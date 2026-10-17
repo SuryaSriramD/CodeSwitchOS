@@ -1,0 +1,39 @@
+{
+  "at": "2026-10-17T07:54:21.315670+00:00",
+  "scope": "Completed desktop target within continuing full172",
+  "status": "failed-complete-target",
+  "outerSession": 71041,
+  "nativeCommandStillRunning": true,
+  "selected": 1516,
+  "counts": {
+    "passed": 1502,
+    "failed": 4,
+    "ignored": 10,
+    "filtered": 0,
+    "measured": 0
+  },
+  "duration": "1223.88s",
+  "uniqueExplicitOutcomes": 1516,
+  "failedTests": [
+    "native_activity::external_broker::joins::tests::actual_mcp_status_and_stop_reply_before_original_starter_tls_cleanup_is_released",
+    "native_activity::external_broker::joins::tests::native_starter_join_result_precedes_panic_payload_destructor_and_observer_completion",
+    "native_activity::github_publication_workflow::tests::actual_original_worker_precedes_release_and_stop_is_independent_of_native_waits",
+    "native_activity::learning_review::tests::stop_of_actual_store_blocked_original_prevents_metadata_write_without_replacement"
+  ],
+  "originalLogStartLine": 32,
+  "originalSummaryLine": 1584,
+  "observedOriginalLogBytes": 200401,
+  "observedOriginalLogSha256": "e2d383b34bcfcf3f6cf8954671e316321c4eb770b55db1afab10c6aec34022b1",
+  "evidence": [
+    {
+      "path": "desktop-target.log",
+      "sha256": "fa94a0dba79489fdda884e6ca0cc9974b947902a7e766d96008fe6b83d99acff"
+    },
+    {
+      "path": "desktop-case-outcomes.json",
+      "sha256": "231f8d2bb0e19da6fea987350d7feedde89b4796b53c65e6a2de50cd5a563a1b"
+    }
+  ],
+  "qualificationAccepted": false,
+  "limits": "Complete failed target accounting only. Full workspace, final source/outer/process settlement and installed acceptance remain pending. Intentional payload panic at225 is distinguished from actual status refusal237."
+}

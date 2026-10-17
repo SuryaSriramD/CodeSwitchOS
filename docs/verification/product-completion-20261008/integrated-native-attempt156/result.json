@@ -1,0 +1,149 @@
+{
+  "scope": "Active step1 BASE-03: focused desktop fixture qualification after full155 source settlement and reviewed repair integration. All worker_tool_scope::tests:: cases (17 expected) and the exact release-cohort startup case (1 expected); original serial settings and test deadlines/assertions retained. Endpoint/full candidate/installed gates remain open.",
+  "status": "passed",
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-15T19:15:27.847Z",
+      "finishedAt": "2026-10-15T19:16:03.332Z",
+      "durationMs": 35484,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--keep-going",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "startedAt": "2026-10-15T19:16:03.341Z",
+      "finishedAt": "2026-10-15T19:16:55.790Z",
+      "durationMs": 52449,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "b8c525abdafebd15549c5055886d02a79421dcc06b8c39019176a2aefe1a9af1",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "minimum-rust",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "+1.88.0",
+        "check",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked"
+      ],
+      "startedAt": "2026-10-15T19:16:55.794Z",
+      "finishedAt": "2026-10-15T19:17:52.745Z",
+      "durationMs": 56952,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "3d634d4c690e5c76d52615fb89aa6f192e3641d9cbbffae869eb592a3485a282",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "desktop-worker-tool-scope",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "worker_tool_scope::tests::",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-15T19:17:52.755Z",
+      "finishedAt": "2026-10-15T19:22:40.186Z",
+      "durationMs": 287432,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "b9c73bd0de14956af4fbe99129f63f9c76fb5f360b16c980b6c06e5ac7353cc9",
+      "filterCoverage": [
+        {
+          "filter": "worker_tool_scope::tests::",
+          "selected": 17
+        }
+      ],
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "desktop-release-cohort",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "startup::release_cohort::tests::actual_startup_creation_cohort_and_blob_join_prepares_without_freezing_consumers",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-15T19:22:40.286Z",
+      "finishedAt": "2026-10-15T19:22:42.952Z",
+      "durationMs": 2666,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "71a59307ada468955e6224c2f495b42e4794adc7db6d5ad1a446716ed6398f4d",
+      "filterCoverage": [
+        {
+          "filter": "startup::release_cohort::tests::actual_startup_creation_cohort_and_blob_join_prepares_without_freezing_consumers",
+          "selected": 1
+        }
+      ],
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    }
+  ],
+  "notRun": []
+}

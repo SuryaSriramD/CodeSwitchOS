@@ -1,0 +1,40 @@
+{
+  "base": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+  "reconstructedFromLostScratch": true,
+  "patchSha256": "cea4aa630da37e4522b6f1a4d2c3abe29014970a12f9509e2fd4a37803a11e85",
+  "rustfmt": "pass",
+  "cargo": "not-run",
+  "tests": "not-run",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/experiment_configuration_tests.rs",
+      "baseSha256": "efe9f958f574d715a4df048221ad199f7544883c4cf4339f6c724ff205698797",
+      "sourceSha256": "d22cc139028cf1f2ca6055d7822d5715d1447d8bbadb51a10e24b463128ab9eb"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_execution_intent_tests.rs",
+      "baseSha256": "8b3379b942d73df1b595ddb318c711577fa1173e8702ed221b260173da3b39ff",
+      "sourceSha256": "b7dfb15944c3326469b18abd7b07ca291d57375d055b278bdf6184c23c39f5f3"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_metadata_tests.rs",
+      "baseSha256": "bb4d1f1b2c6df6079eaa391842c60cd4920192b9b88b0a8112652549cb97456d",
+      "sourceSha256": "4ab183255d9f1b6aebe181151b22c5a12cadda18b672438ec314cd1c3e23ff9d"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_positive_control_tests.rs",
+      "baseSha256": "8974160d395c8894c152a94ecc132b2555b94717cd27b849d0f3fea813435e2c",
+      "sourceSha256": "61efa4225136a54ea3bcbc6dc16b7cd567b429460f56c653fa23651576b6a244"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_restricted_canary_tests.rs",
+      "baseSha256": "ea8261ce1449d67a3574e5aa8b50f486ed8a67ff42581a395f494e9c65de805b",
+      "sourceSha256": "aca2431290c29a6845ad04cae104dafa8c65c7167b500d1268bcbb1186a41bd6"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_workspace_tests.rs",
+      "baseSha256": "6abcc5162a18562a3e259093b55f53cfaa4a6bd6b0730b9429d557b64f296d25",
+      "sourceSha256": "afb6783711db9e02dcae797ca0e34781b1c9bdb9767c43b6bda20c539929c751"
+    }
+  ]
+}

@@ -80,6 +80,6 @@ Preparation, setup, review and confirmation journals preserve original identitie
 
 ## Evidence boundary
 
-The [earlier native setup/inspection report](verification/native-setup-inspection-integration-20260916.json) remains historical evidence for the bridge before this producer/desktop-confirmation increment. It records the blocked final native inspection separately from prior-bundle responsive navigation during Keychain wait. Current verification belongs in the [implementation status](IMPLEMENTATION_STATUS.md); this design does not assert a new assembled total.
+The [earlier native setup/inspection report](verification/native-setup-inspection-integration-20260916.json) remains historical evidence for the bridge before this producer/desktop-confirmation increment. It records the blocked final native inspection separately from prior-bundle responsive navigation during Keychain wait. Current verification belongs in the [implementation status](../Progress.md#current-completion-baseline); this design does not assert a new assembled total.
 
 The focused tests use the actual private helper and encrypted core services with synthetic native children, mounts and qualification facts. They establish bridge behavior, not a live provider, packaged desktop execution, general containment or complete workspace recovery.

@@ -1,0 +1,44 @@
+{
+  "workItems": [
+    "LEARN-03",
+    "LEARN-04",
+    "TERM-01",
+    "LIFE-02"
+  ],
+  "fixedPublisher": {
+    "path": "fixed-queue-and-owner.patch",
+    "freshBoundary": "Immediate transaction; protected lifecycle Active and exact generation/revision; actual completed current enabled Settings; own and parent Stop; original deadline",
+    "recovery": "Exact original receipt lookup precedes current policy and negative controls",
+    "authority": "Queue metadata only; no reviewer inference or promotion"
+  },
+  "registry": {
+    "path": "retained-metadata-registry.patch",
+    "dependency": "fixed-queue-and-owner.patch",
+    "bound": "4 active per retained IDE service; 4 across shared terminal broker; 32 recent metadata views",
+    "custody": "Actual worker and join-observer handles attached before release and before process ACK",
+    "foreground": "No metadata page or queue result is awaited by process receipt/private ACK; saturation omits only optional work",
+    "retirement": "Exact normal joined queue receipt or proven no-effect omission; pending/unknown original remains retained",
+    "triggers": [
+      "LaunchNotStarted",
+      "SpawnFailed",
+      "LeaderExited"
+    ],
+    "processSemantics": "Evidence only; output remains omitted; descendant settlement remains unverified; executionAvailable false"
+  },
+  "validation": {
+    "rustfmt": "passed",
+    "gitApplyCheck": "passed against current root",
+    "cargo": "not run",
+    "tests": "new source only, not run",
+    "installed": "not run"
+  },
+  "limitations": [
+    "Frontend controls for new metadata IPC are not yet wired. Existing queue UI is unchanged.",
+    "No genuine reviewer runtime qualification or automatic inference.",
+    "No new outcome trigger categories or automatic promotion.",
+    "No global native activity census/activation claimed.",
+    "No guarantee that a crash before optional metadata submission is automatically caught up.",
+    "Later task/memory/job deletion and physical cleanup remain separate work."
+  ],
+  "progressRecord": "Parent integration lead records the increment and actual results in Progress.md per AGENTS.md."
+}

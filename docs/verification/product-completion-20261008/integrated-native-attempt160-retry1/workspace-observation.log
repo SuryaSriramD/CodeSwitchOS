@@ -1,0 +1,70 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "workspace_observation",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.61s
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.52s
+     Running tests/workspace_observation.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/workspace_observation-eabaf3df75338cf7)
+
+running 27 tests
+test corrupt_archive_is_rejected_after_intent_without_observing_edited_contents ... ok
+test current_core_and_held_root_are_rechecked_before_commit ... ok
+test different_store_or_changed_command_cannot_adopt_a_live_stage ... ok
+test edited_evidence_is_immutable_encrypted_and_does_not_restore_execution ... ok
+test encrypted_details_and_inline_summary_must_agree_on_reopen ... ok
+test existing_unadmitted_writer_and_mutation_intent_exclude_observation ... ok
+test failed_commit_keeps_exact_stage_for_explicit_retry_without_reobserving ... ok
+test inspection_after_core_restart_preserves_edits_without_recreating_execution_handle ... ok
+test inspection_authenticates_baseline_metadata_before_publishing_dirty_facts ... ok
+test inspection_cannot_read_under_an_unreleased_writer_or_mutation_fence ... ok
+test inspection_requires_original_root_and_settled_preparation_identity ... ok
+test inventory::authentic_historical_receipt_and_reference_inventory_survive_real_reopen ... ok
+test inventory::exact_intent_stage_and_final_rows_have_only_original_project_and_direct_blob ... ok
+test inventory::exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills ... 
+thread 'inventory::exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills' (2780094) panicked at crates/orchestrator/tests/workspace_observation/inventory.rs:490:9:
+assertion `left == right` failed
+  left: [InventoryResourceSummary { resource: InventoryResource { kind: Blob, identity: "9bff7e8de98ebc1c7dfdcf899237a726fdf92a1f7d9a107c383eefb64891ce52", bytes: Some(533) }, referenced_by_projects: ["373bf4ba-8e0d-4e98-bcb4-a84e4ffbcc92"], referenced_projects_complete: true, referenced_by_application: false, reference_count: 5, shared: false, ownership_coverage_complete: true, physical_state_verified: false }, InventoryResourceSummary { resource: InventoryResource { kind: Blob, identity: "ac39b10c509889854db2158d360011cb0eb98612c617ed3371fcbf14c38a28ac", bytes: Some(5383) }, referenced_by_projects: ["373bf4ba-8e0d-4e98-bcb4-a84e4ffbcc92"], referenced_projects_complete: true, referenced_by_application: false, reference_count: 3, shared: false, ownership_coverage_complete: true, physical_state_verified: false }, InventoryResourceSummary { resource: InventoryResource { kind: OriginalRepository, identity: "7d44e8edcb48d5ed042526e49808aee5be707b1be9e95a29608e0798e37b2e7c", bytes: None }, referenced_by_projects: ["373bf4ba-8e0d-4e98-bcb4-a84e4ffbcc92"], referenced_projects_complete: true, referenced_by_application: false, reference_count: 9, shared: false, ownership_coverage_complete: true, physical_state_verified: false }, InventoryResourceSummary { resource: InventoryResource { kind: ManagedResource, identity: "workspace.managed.repository.v1:960305d0-1c71-402e-ba4c-165c07443e0d", bytes: None }, referenced_by_projects: ["373bf4ba-8e0d-4e98-bcb4-a84e4ffbcc92"], referenced_projects_complete: true, referenced_by_application: true, reference_count: 24, shared: true, ownership_coverage_complete: true, physical_state_verified: false }, InventoryResourceSummary { resource: InventoryResource { kind: ManagedResource, identity: "workspace.storage.volume.v1:4855537b-4db7-4377-9413-bdf90ba4e818", bytes: None }, referenced_by_projects: ["373bf4ba-8e0d-4e98-bcb4-a84e4ffbcc92"], referenced_projects_complete: true, referenced_by_application: true, reference_count: 45, shared: true, ownership_coverage_complete: true, physical_state_verified: false }]
+ right: [InventoryResourceSummary { resource: InventoryResource { kind: Blob, identity: "9bff7e8de98ebc1c7dfdcf899237a726fdf92a1f7d9a107c383eefb64891ce52", bytes: Some(533) }, referenced_by_projects: ["373bf4ba-8e0d-4e98-bcb4-a84e4ffbcc92"], referenced_projects_complete: true, referenced_by_application: false, reference_count: 5, shared: false, ownership_coverage_complete: true, physical_state_verified: false }, InventoryResourceSummary { resource: InventoryResource { kind: Blob, identity: "ac39b10c509889854db2158d360011cb0eb98612c617ed3371fcbf14c38a28ac", bytes: Some(5383) }, referenced_by_projects: ["373bf4ba-8e0d-4e98-bcb4-a84e4ffbcc92"], referenced_projects_complete: true, referenced_by_application: false, reference_count: 3, shared: false, ownership_coverage_complete: true, physical_state_verified: false }, InventoryResourceSummary { resource: InventoryResource { kind: OriginalRepository, identity: "7d44e8edcb48d5ed042526e49808aee5be707b1be9e95a29608e0798e37b2e7c", bytes: None }, referenced_by_projects: ["373bf4ba-8e0d-4e98-bcb4-a84e4ffbcc92"], referenced_projects_complete: true, referenced_by_application: false, reference_count: 9, shared: false, ownership_coverage_complete: true, physical_state_verified: false }, InventoryResourceSummary { resource: InventoryResource { kind: ManagedResource, identity: "workspace.managed.repository.v1:960305d0-1c71-402e-ba4c-165c07443e0d", bytes: None }, referenced_by_projects: ["373bf4ba-8e0d-4e98-bcb4-a84e4ffbcc92"], referenced_projects_complete: true, referenced_by_application: true, reference_count: 22, shared: true, ownership_coverage_complete: true, physical_state_verified: false }, InventoryResourceSummary { resource: InventoryResource { kind: ManagedResource, identity: "workspace.storage.volume.v1:4855537b-4db7-4377-9413-bdf90ba4e818", bytes: None }, referenced_by_projects: ["373bf4ba-8e0d-4e98-bcb4-a84e4ffbcc92"], referenced_projects_complete: true, referenced_by_application: true, reference_count: 45, shared: true, ownership_coverage_complete: true, physical_state_verified: false }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test inventory::failed_blob_write_retains_expected_reference_and_blocks_reobservation ... ok
+test inventory::lost_prepared_owner_keeps_real_blob_reference_without_publication_or_restart_authority ... ok
+test inventory::navigating_to_another_project_does_not_relabel_prepared_observation ... ok
+test inventory::occupied_evidence_key_refuses_before_blob_write ... ok
+test inventory::replaced_latest_head_removes_only_its_old_resource_edge ... ok
+test inventory::storage_failure_retry_maps_original_bytes_once_without_tree_read ... ok
+test inventory::substituted_expected_or_intent_row_rejects_final_mapping ... ok
+test inventory::unavailable_original_capture_refuses_new_final_inventory_but_keeps_staged_ref ... ok
+test inventory::unclassified_existing_intent_is_not_backfilled_or_reobserved ... ok
+test latest_projection_cannot_substitute_for_the_exact_command_and_event_evidence ... ok
+test losing_stage_blocks_old_command_reobservation_across_core_restart ... ok
+test lost_ack_retry_does_not_read_changed_tree_or_append_another_event ... ok
+test transient_storage_path_failure_preserves_the_same_prepared_evidence ... ok
+
+failures:
+
+failures:
+    inventory::exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills
+
+test result: FAILED. 26 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.38s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --test workspace_observation`

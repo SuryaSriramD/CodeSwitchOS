@@ -1,0 +1,34 @@
+{
+  "name": "orchestrator-restricted-canary",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "experiment_workspace::native::restricted_canary::tests::"
+  ],
+  "startedAt": "2026-10-15T12:21:11.007Z",
+  "finishedAt": "2026-10-15T12:30:44.357Z",
+  "durationMs": 573349,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "2619dbbd42817e271a4785f05e6e1fc45606c53484d10d6fafbc971f42e21a6e",
+  "filterCoverage": [
+    {
+      "filter": "experiment_workspace::native::restricted_canary::tests::",
+      "selected": 32
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

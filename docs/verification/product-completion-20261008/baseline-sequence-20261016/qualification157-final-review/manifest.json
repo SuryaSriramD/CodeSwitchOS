@@ -1,0 +1,150 @@
+{
+  "kind": "Immutable evidence references for independent final157 review",
+  "files": [
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/result.json",
+      "bytes": 231,
+      "sha256": "c3e1b175936f6aff1362e34e57fd46790232dcaba3cb6f16af4856de350ebd0c"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/plan.json",
+      "bytes": 3054,
+      "sha256": "3cef956fb1bf9b54bd5455087ebabfcb6ce0f9108e415ef919f99c58cac928d3"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/checks.json",
+      "bytes": 13720,
+      "sha256": "3c6109c8cc3d59f295dd245ddaeb7eece0063d9c9d043b90f2ed9c6d1a52325f"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/format.result.json",
+      "bytes": 1164,
+      "sha256": "375f066a62f7c266169a712008aba63aae10eae4c9470d0804620200dd69bba2"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/clippy.result.json",
+      "bytes": 1222,
+      "sha256": "a90428f25442be4bbb86a3743a87c568bc636f457d2c287eae0fe064b09699ef"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/msrv.result.json",
+      "bytes": 1270,
+      "sha256": "af197c68637a87b08051712728f2068a249ba991b59a6d1a643b4418d3215c8a"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/native.result.json",
+      "bytes": 1499,
+      "sha256": "c6fcfcf5cd66372b2c94b4a0a06e079c596233b93f81cd892ee117b6a2ec9dfb"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/packaging.result.json",
+      "bytes": 1113,
+      "sha256": "0aff0779002b481dbf944953536ffcadb3d6e605498474d17e90619286c13d9a"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/typecheck.result.json",
+      "bytes": 1081,
+      "sha256": "afffadb057ce0123803dafde274c491383c4332e9bb962960a12ec5dc566e9c3"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/frontend.result.json",
+      "bytes": 1114,
+      "sha256": "d46526d5ce0d1e78bfea2ed16e886c2a17699fd6e070b5a6c162b75916214fe0"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/ide-services.result.json",
+      "bytes": 1130,
+      "sha256": "806528e9c8d1ae50905110b060e2ac11c31c40f15da98f0481bf604a1d03b8d2"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/editor-browser.result.json",
+      "bytes": 1233,
+      "sha256": "928cb3b06be408cc3e58da760d238665c3d7b8bec660fc31e56a65fa7eebd766"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/build.result.json",
+      "bytes": 1116,
+      "sha256": "cae53070657fe7ec2eca08f76fe0279acf167024a5eafd096da5e3243ee7c02e"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/format.started.json",
+      "bytes": 495,
+      "sha256": "111d6c38da08c88eb2fd7f132df24e408f5b87cdd1d638fb1ed066b2b7e648d1"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/clippy.started.json",
+      "bytes": 549,
+      "sha256": "453a53dc2d27a8eb78b9044d04bdcc2a01bbbeb2a7670b65d50c021bdad41bd6"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/msrv.started.json",
+      "bytes": 603,
+      "sha256": "2e5b15ac277fa74f023e7fff497c5b23e80406aa59621a876717a1e627a62cbc"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/native.started.json",
+      "bytes": 599,
+      "sha256": "7146982947cc864905e1f0ad8af9d2f59541775a4cacca2f425b93e4a7a03e62"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/packaging.started.json",
+      "bytes": 437,
+      "sha256": "a73c0bc234641a6075a8e5a148846f3e1a637443b1da31d3c5884fc715519fc0"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/typecheck.started.json",
+      "bytes": 412,
+      "sha256": "03edcefe449e0077cb3325ea257367ff37377f41b05620e51fbd80d04565979f"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/frontend.started.json",
+      "bytes": 437,
+      "sha256": "2223a331615116bf1ba2f3edbe5825665996e8e696b68be12f99ac3ae2c3a485"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/ide-services.started.json",
+      "bytes": 453,
+      "sha256": "029ace1b8c58a85fa8b8efc3155b4ff74ee10a3a0ccfd5e7748501cc5ad5c38a"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/editor-browser.started.json",
+      "bytes": 476,
+      "sha256": "0e26868a91aaf83e8b86774b1d9c08d4b3f1bf04f958a2f560e03a6acbfa716e"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/build.started.json",
+      "bytes": 451,
+      "sha256": "5f499f7d8880e885961de7549b53a9c5c1f74dfb5c315f472d296b8441811fad"
+    },
+    {
+      "path": "target/completion157/final-review/analyze.py",
+      "bytes": 12228,
+      "sha256": "fbc06138cad6c974e148b841b37e64d6ed82fdf13faac71a83853a46f1c0028a"
+    },
+    {
+      "path": "target/completion157/final-review/analyze-v1.py",
+      "bytes": 11842,
+      "sha256": "2d673101bc5ee2c7390c85c5fdcb186b76fc3b800fdb5f868b6a0e65ac24a3c3"
+    },
+    {
+      "path": "target/completion157/final-review/parser-first-attempt.json",
+      "bytes": 466,
+      "sha256": "b89bd97b7f7e6dd2abba1c03d5360f179ff81ecdca17c09a1ad41e29c5fe9058"
+    },
+    {
+      "path": "target/completion157/final-review/native-targets.json",
+      "bytes": 36466,
+      "sha256": "92c52cd78255ec308a326bfdc10b95bf9b165b1fcfc862343995c95d5491be6d"
+    },
+    {
+      "path": "target/completion157/final-review/review.json",
+      "bytes": 17163,
+      "sha256": "4670a5ce36466a6b28bd1a698ef7198df437b41a638a2833995223137c4f917a"
+    },
+    {
+      "path": "target/completion157/final-review/editor-browser-report.json",
+      "bytes": 24507,
+      "sha256": "7fba239732a48b33219e341de380f3bdae5a9b6ffa0ddc14c2066a1a7e66f50d"
+    }
+  ]
+}

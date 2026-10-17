@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-15T20:19:03.690080+00:00",
+  "sourceManifestEntriesVerified": 33,
+  "reviewedCriticalPaths": [
+    "qualify_codex_ordinary returns StartupUnavailable after validation",
+    "application service selects empty PRODUCTION_TRUST",
+    "runtime_policy_readiness returns inference_enabled=false for empty trust",
+    "ConnectionFence::prepare checks readiness before provider measurement",
+    "actual ordinary Send uses ConnectionFence::prepare before new launch"
+  ],
+  "v2OnlyChanges": "Disambiguates retained232041 as internalstage132 plus cleanup41; original note preserved.",
+  "scope": "Current source trace and source hashes only; no runtime/installed/security qualification or acceptance change.",
+  "summaries": [
+    {
+      "path": "evidence-note.json",
+      "bytes": 13575,
+      "sha256": "30ac7f9629cac80e2bbc64bc882ec95d70dcf13ac032fcb9f75dce5614848bd6"
+    },
+    {
+      "path": "evidence-note-v2.json",
+      "bytes": 13790,
+      "sha256": "12179af12bcf7dd027f227eeba09b166bd109e181ed46320da7937af6f967746"
+    },
+    {
+      "path": "source-manifest.json",
+      "bytes": 6113,
+      "sha256": "5cbd4773c19c84e2b8869ed1f7e1ef7d9c090e57e9b615102d88656a32a72ad7"
+    },
+    {
+      "path": "independent-review.json",
+      "bytes": 2934,
+      "sha256": "cbd957f07daadf26e9f262630d2f533e5e3bf8ec1b7218d418bc6e0e47d23b14"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "recordedAt": "2026-10-16T13:29:41.432226+00:00",
+  "status": "integrated-awaiting-native-validation",
+  "scope": "Exact three-file disposable resource-set fixture only",
+  "manifestSha256": "0c6ab3cf17911fb703979847ac3d707db56e2e1b77dd79ffa77090a586de6e74",
+  "reviewSha256": "544cfeb27b31a798597775a17f06afb431f482a8618a43149e478cadff85e7c5",
+  "patchSha256": "eb1aa2e66d21404e4a5a421b96fb09ceec60da9b6301224915a6c48fb7615ff8",
+  "files": [
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+      "base": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/base/crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+        "bytes": 19723,
+        "sha256": "98fe78579724f0b8918c80ae5176e15f4891875c4fcc4d07d364ab5aa127db60",
+        "mode": "0o700"
+      },
+      "after": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/source-v4/crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+        "bytes": 28210,
+        "sha256": "7cbc1a2bc9487c480a1b737d3465724f7958a09d1f466dd38d3e76c5a3cc7fc5",
+        "mode": "0o700"
+      }
+    },
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_probe.c",
+      "base": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/base/crates/providers/src/ordinary_endpoint_fileport_probe.c",
+        "bytes": 5353,
+        "sha256": "8c515049cdcb06dd5a507e76ba03691c6d30b9226a717dc05de7e8605e9b5f65",
+        "mode": "0o700"
+      },
+      "after": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/source-v4/crates/providers/src/ordinary_endpoint_fileport_probe.c",
+        "bytes": 5609,
+        "sha256": "e66d2926c59b17dcb4dff9111022638b642e15beb9bf074dc8aa825f41d05fc0",
+        "mode": "0o700"
+      }
+    },
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_probe.rs",
+      "base": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/base/crates/providers/src/ordinary_endpoint_fileport_probe.rs",
+        "bytes": 15862,
+        "sha256": "22c109db2857a6ce5f93e29bba3a40cd87246ebc630cfaa6bc7f0bb015263ccc",
+        "mode": "0o700"
+      },
+      "after": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/source-v4/crates/providers/src/ordinary_endpoint_fileport_probe.rs",
+        "bytes": 18234,
+        "sha256": "a743fd4fbfecec1307fceee10fd6ac678bdec97721caa2d55d9bd44ab22e40df",
+        "mode": "0o700"
+      }
+    }
+  ],
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--check",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/resource-set-v4.patch"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/resource-set-v4.patch"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--reverse",
+        "--check",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/resource-set-v4.patch"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "strictCSyntax": "passed on identical after-images; no runtime",
+  "limits": [
+    "No full source snapshot yet; native165 preflight will verify exact three-file delta from browser163",
+    "No native custody, production, egress or installed acceptance",
+    "No host mutation performed"
+  ]
+}

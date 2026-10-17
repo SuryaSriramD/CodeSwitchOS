@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "workItem": "BASE-03",
+  "kind": "independent source-only review of offline interleaved accounting v1",
+  "reviewer": "startup_recovery",
+  "module": {
+    "path": "target/completion167/interleaved-accounting.mjs",
+    "bytes": 10459,
+    "sha256": "1ed27b486f0f201babeabfdddec69ee906dda9d5af271bc1e1450decd4a54f7f"
+  },
+  "manifest": {
+    "path": "target/completion167/interleaved-accounting-manifest.json",
+    "bytes": 6064,
+    "sha256": "8ef7db59c510dc5f347415a27718f9909971b92165efcc22216499c13d6a0c4a"
+  },
+  "originalDisabledRunner": {
+    "path": "target/completion167/orchestrator167.mjs",
+    "bytes": 8502,
+    "sha256": "26f6697783a2e077a49a2b297d4c4b55c503c2fd969f1a8050c8451c124ebe36"
+  },
+  "verdict": "One bounded false-pass finding; retain v1 and require explicit failed status before accepting failure footer.",
+  "findings": [
+    {
+      "id": "R1",
+      "priority": 2,
+      "file": "target/completion167/interleaved-accounting.mjs",
+      "startLine": 61,
+      "endLine": 64,
+      "title": "Reject a failure footer when no explicit test has failed",
+      "observation": "After all selected outcomes, any failures: line enters footer mode even if every explicit status is ok/ignored. Arbitrary footer text is then ignored. A subsequent ok summary with zero failed still matches counts. With original command exit0 and other matching artifacts, explicitTargetPass can be true despite a contradictory failure footer.",
+      "proof": "Source trace only: selected=[a]; running1tests; test a ... ok; failures:; arbitrary failed-test diagnostics/name; summary ok1passed0failed0ignored0measured0filtered. Lines61-64 set footer and ignore text, while lines71-73 compare only explicit statuses/summary and add no issue. Apply the same footer to2467 explicit outcomes for auditCompletedDirectory. This construction was not executed.",
+      "requestedCorrection": "Only allow failure-footer mode if observations already include at least one explicit FAILED; otherwise record an issue and refuse. Keep ordinary failed-target accounting separate from explicitTargetPass."
+    }
+  ],
+  "checks": {
+    "allSevenDiagnosticSourceHashesMatchAccepted165": true,
+    "twelveSourceFormatVariantsCoveredByTenAnchoredPatterns": true,
+    "onlyKnownDiagnosticSuffixOpensPendingSplitRecord": true,
+    "explicitTerminalRequiredBeforeNextSelectedTest": true,
+    "duplicateMissingUnexpectedNamesRefuse": true,
+    "announcementAndSummaryMustBeUniqueAndCountsExact": true,
+    "unknownPendingOrInTargetOutputRefusesOutsideFooterGap": true,
+    "knownCommandCompletionAndLogDigestRequired": true,
+    "freshExact2467EnumerationRequired": true,
+    "originalOutcomesMustMatchFinalResult": true,
+    "onlyExactOriginalParserRefusalOrOriginalPassAdmitted": true,
+    "fixedAcceptedSourceAndBeforeAfterEqualityRequired": true,
+    "noSourceImportsNativeDispatchOrWrites": true,
+    "qualificationAcceptedRemainsFalse": true
+  },
+  "preservedDiagnosticSourcePins": [
+    {
+      "path": "target/completion160/capacity-recovery/source-v5/crates/storage/src/inventory.rs",
+      "bytes": 50505,
+      "sha256": "701a5f32f615d731bafcfc9193d6699417793c7139c484a1238e7940224654cd"
+    },
+    {
+      "path": "target/completion160/capacity-recovery/source-v5/crates/storage/src/namespace_initialization.rs",
+      "bytes": 37416,
+      "sha256": "0cf35b328c4fcb58cea6ab3b2de75d855e61e554c488f301dbb67417e02ed49a"
+    },
+    {
+      "path": "target/completion160/capacity-recovery/source-v5/crates/storage/src/execution_receipts_desktop_project.rs",
+      "bytes": 25120,
+      "sha256": "c50e7036e86948ac8b347a13f880dd29585f17636a475799e4a3730ce3642aee"
+    },
+    {
+      "path": "target/completion160/capacity-recovery/source-v5/crates/storage/src/execution_receipts_desktop_selection.rs",
+      "bytes": 23615,
+      "sha256": "878f4f0a2230a945b61b2a5df63de293a3c77e027920900fc93b40875626f2c2"
+    },
+    {
+      "path": "target/completion160/capacity-recovery/source-v5/crates/orchestrator/src/projects.rs",
+      "bytes": 32581,
+      "sha256": "03eadfb439f9e9ac82bcd20f30fd018dc5f3473de356df688ff732de6e96a84b"
+    },
+    {
+      "path": "target/completion160/capacity-recovery/source-v5/crates/orchestrator/src/projects_selection.rs",
+      "bytes": 28035,
+      "sha256": "26de97003aa212f9bab641c72664bc3bd7d107f2ca5c9febc47cd2c487ba70d5"
+    },
+    {
+      "path": "target/completion160/capacity-recovery/source-v5/crates/orchestrator/src/projects_tests.rs",
+      "bytes": 29606,
+      "sha256": "45a78a5bcaed32679326f5984220b1e03b98766bbd2ec11455f2055d125299d5"
+    }
+  ],
+  "limits": [
+    "No module import/evaluation, syntax check, helper test, native/Cargo/browser/process/host action, source snapshot or root source edit performed.",
+    "The manifest live-prefix observation was read as prior author evidence only; no live native log was read or represented as completed.",
+    "This review does not certify final native167 logs/results or actual outer/descendant settlement.",
+    "Source snapshot field equality in the helper does not replace the lead independent digest/provenance validation and separate owner settlement."
+  ],
+  "next": "Author preserves v1 and prepares only the bounded footer correction; review the final frozen module before any authorized helper execution."
+}

@@ -1,0 +1,144 @@
+{
+  "scope": "Narrow native140 fixture repairs and two unresolved runtime failures with bounded test-only diagnostics; full workspace, minimum Rust and installed acceptance remain separate",
+  "status": "failed",
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-15T12:40:46.169Z",
+      "finishedAt": "2026-10-15T12:41:14.097Z",
+      "durationMs": 27927,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--keep-going",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "startedAt": "2026-10-15T12:41:14.110Z",
+      "finishedAt": "2026-10-15T12:42:24.694Z",
+      "durationMs": 70584,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "1528419758d52a08476d463cb2d13c9a50844a56d693c427cfa714558e7c63a2",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "storage-corruption-regressions",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture",
+        "execution_receipts::desktop_project::selection::tests::missing_original_never_becomes_an_unused_selection",
+        "evidence_read_budget::tests::unchanged_read_scope_detects_same_connection_and_external_writes_stickily"
+      ],
+      "startedAt": "2026-10-15T12:42:24.707Z",
+      "finishedAt": "2026-10-15T12:42:38.277Z",
+      "durationMs": 13570,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "31f9b7f75a5c51b54f23a263be7e0fa09da27bb4116eedcf5fda1def154b23d9",
+      "filterCoverage": [
+        {
+          "filter": "execution_receipts::desktop_project::selection::tests::missing_original_never_becomes_an_unused_selection",
+          "selected": 1
+        },
+        {
+          "filter": "evidence_read_budget::tests::unchanged_read_scope_detects_same_connection_and_external_writes_stickily",
+          "selected": 1
+        }
+      ],
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "orchestrator-canary-diagnosis",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture",
+        "experiment_workspace::native::restricted_canary::tests::live_source_bundle_is_fresh_at_every_boundary",
+        "experiment_workspace::native::restricted_canary::tests::live_source_reuse_refuses_raw_write_after_last_read_before_transport",
+        "experiment_workspace::native::restricted_canary::tests::original_owner_fixed_sequence_has_actual_pipe_receipts_eof_and_outer_terminal_only",
+        "experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof"
+      ],
+      "startedAt": "2026-10-15T12:42:38.281Z",
+      "finishedAt": "2026-10-15T12:44:21.565Z",
+      "durationMs": 103284,
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "1a371e5736514f2372f8b4ed4ba92dd4fafef85d5b8f935cfe2de3a4ec96aadb",
+      "filterCoverage": [
+        {
+          "filter": "experiment_workspace::native::restricted_canary::tests::live_source_bundle_is_fresh_at_every_boundary",
+          "selected": 1
+        },
+        {
+          "filter": "experiment_workspace::native::restricted_canary::tests::live_source_reuse_refuses_raw_write_after_last_read_before_transport",
+          "selected": 1
+        },
+        {
+          "filter": "experiment_workspace::native::restricted_canary::tests::original_owner_fixed_sequence_has_actual_pipe_receipts_eof_and_outer_terminal_only",
+          "selected": 1
+        },
+        {
+          "filter": "experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof",
+          "selected": 1
+        }
+      ],
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    }
+  ],
+  "notRun": []
+}

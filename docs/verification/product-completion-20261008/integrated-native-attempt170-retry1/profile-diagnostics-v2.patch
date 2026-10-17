@@ -1,0 +1,202 @@
+--- a/crates/orchestrator/src/admission.rs
++++ b/crates/orchestrator/src/admission.rs
+@@ -887,10 +887,23 @@
+             });
+         }
+         let profile = observation.profile;
++        #[cfg(test)]
++        let mut profile_now_ms = None;
+         if profile.id.is_nil()
+             || profile.revoked
+             || !hash_valid(&profile.profile_hash)
+-            || profile.expires_at_ms <= now_ms()
++            || profile.expires_at_ms <= {
++                #[cfg(test)]
++                {
++                    let now = now_ms();
++                    profile_now_ms = Some(now);
++                    now
++                }
++                #[cfg(not(test))]
++                {
++                    now_ms()
++                }
++            }
+             || [
+                 profile.credential_precedence_evidence,
+                 profile.containment_evidence,
+@@ -900,6 +913,34 @@
+             .any(Uuid::is_nil)
+             || next.profiles.contains_key(&profile.id)
+         {
++            #[cfg(test)]
++            {
++                let _ = std::io::Write::write_fmt(
++                    &mut std::io::stderr(),
++                    format_args!(
++                        concat!(
++                            "admission profile rejection: stage=1 clock_compared={} ",
++                            "compared_now_ms={} expires_at_ms={} nil_id={} revoked={} ",
++                            "invalid_hash={} expired={} nil_evidence={} duplicate_id={}\n"
++                        ),
++                        profile_now_ms.is_some(),
++                        profile_now_ms.unwrap_or(0),
++                        profile.expires_at_ms,
++                        profile.id.is_nil(),
++                        profile.revoked,
++                        !hash_valid(&profile.profile_hash),
++                        profile_now_ms.is_some_and(|now| profile.expires_at_ms <= now),
++                        [
++                            profile.credential_precedence_evidence,
++                            profile.containment_evidence,
++                            profile.runtime_profile_evidence,
++                        ]
++                        .iter()
++                        .any(Uuid::is_nil),
++                        next.profiles.contains_key(&profile.id),
++                    ),
++                );
++            }
+             return Err(invalid(
+                 "A new exact qualified profile observation is required",
+             ));
+@@ -1963,11 +2004,44 @@
+         .profiles
+         .get(&id)
+         .ok_or_else(|| denied("Native execution profile has not been qualified"))?;
++    #[cfg(test)]
++    let mut profile_now_ms = None;
+     if profile.revoked
+-        || profile.expires_at_ms <= now_ms()
++        || profile.expires_at_ms <= {
++            #[cfg(test)]
++            {
++                let now = now_ms();
++                profile_now_ms = Some(now);
++                now
++            }
++            #[cfg(not(test))]
++            {
++                now_ms()
++            }
++        }
+         || profile.connection != *connection
+         || profile.role != role
+     {
++        #[cfg(test)]
++        {
++            let _ = std::io::Write::write_fmt(
++                &mut std::io::stderr(),
++                format_args!(
++                    concat!(
++                        "admission profile rejection: stage=2 clock_compared={} ",
++                        "compared_now_ms={} expires_at_ms={} revoked={} expired={} ",
++                        "connection_mismatch={} role_mismatch={}\n"
++                    ),
++                    profile_now_ms.is_some(),
++                    profile_now_ms.unwrap_or(0),
++                    profile.expires_at_ms,
++                    profile.revoked,
++                    profile_now_ms.is_some_and(|now| profile.expires_at_ms <= now),
++                    profile.connection != *connection,
++                    profile.role != role,
++                ),
++            );
++        }
+         return Err(denied(
+             "Execution profile is revoked, expired or bound to another runtime/role",
+         ));
+--- a/crates/orchestrator/src/supervisor_instructions_tests.rs
++++ b/crates/orchestrator/src/supervisor_instructions_tests.rs
+@@ -38,6 +38,8 @@
+     pub(crate) protocol_profile: SessionProfile,
+ }
+ pub(crate) struct Fixture {
++    started: std::time::Instant,
++    started_at_ms: u64,
+     pub(crate) directory: tempfile::TempDir,
+     _provider_lock: codeswitch_storage::RetainedApplicationLock,
+     pub(crate) store: Store,
+@@ -61,6 +63,8 @@
+         lifetime_ms: u64,
+     ) -> Self {
+         use std::os::unix::fs::PermissionsExt;
++        let started = std::time::Instant::now();
++        let started_at_ms = now();
+         let directory = tempfile::Builder::new()
+             .permissions(std::fs::Permissions::from_mode(0o700))
+             .tempdir()
+@@ -124,6 +128,8 @@
+             .unwrap()
+             .session;
+         let f = Self {
++            started,
++            started_at_ms,
+             directory,
+             _provider_lock: provider_lock,
+             store,
+@@ -155,6 +161,7 @@
+             ),
+         ] {
+             std::fs::create_dir(f.directory.path().join(subdir)).unwrap();
++            let stage_started = std::time::Instant::now();
+             f.admission()
+                 .record_profile(
+                     &f.session,
+@@ -177,6 +184,7 @@
+                     )
+                     .unwrap(),
+                 )
++                .inspect_err(|_| f.profile_failure(1, stage_started))
+                 .unwrap();
+         }
+         f.setting(AdmissionSetting::SetProjectPolicy(ProjectAdmissionPolicy {
+@@ -197,6 +205,22 @@
+             max_total_attempts: 20,
+         }));
+         f
++    }
++    fn profile_failure(&self, stage: u8, stage_started: std::time::Instant) {
++        let _ = std::io::Write::write_fmt(
++            &mut std::io::stderr(),
++            format_args!(
++                concat!(
++                    "supervisor fixture failure: stage={} started_at_ms={} observed_at_ms={} ",
++                    "fixture_elapsed_ms={} stage_elapsed_ms={}\n"
++                ),
++                stage,
++                self.started_at_ms,
++                now(),
++                self.started.elapsed().as_millis(),
++                stage_started.elapsed().as_millis(),
++            ),
++        );
+     }
+     pub(crate) fn path(&self) -> PathBuf {
+         self.directory.path().join("projects.db")
+@@ -551,9 +575,11 @@
+         .unwrap()
+     }
+     pub(crate) fn frame(&self, prepared: &Prepared, request: &AdmitRequest) -> OutboundFrame {
++        let stage_started = std::time::Instant::now();
+         let turn = self
+             .admission()
+             .prepare_turn(&self.session, request)
++            .inspect_err(|_| self.profile_failure(2, stage_started))
+             .unwrap();
+         assert_eq!(turn.input.as_bytes(), prepared.input);
+         assert_eq!(turn.profile_hash, prepared.protocol_profile.digest());
+@@ -850,11 +876,13 @@
+             .admit(&self.session, &request, &frame)
+             .unwrap();
+         if claimed {
++            let stage_started = std::time::Instant::now();
+             self.admission()
+                 .submit_once(&self.session, admitted.permit.unwrap(), &frame, |bytes| {
+                     assert_eq!(bytes, frame.bytes());
+                     Ok(())
+                 })
++                .inspect_err(|_| self.profile_failure(3, stage_started))
+                 .unwrap();
+         }
+         self.complete_review(prepared, request, admitted.record, accepted, outcome)

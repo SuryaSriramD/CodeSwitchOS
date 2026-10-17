@@ -1,0 +1,1580 @@
+--- a/apps/desktop/src-tauri/src/direct_chat.rs
++++ b/apps/desktop/src-tauri/src/direct_chat.rs
+@@ -57,7 +57,7 @@
+ #[path = "direct_chat_models.rs"]
+ mod models;
+ #[path = "direct_chat_preparation.rs"]
+-mod preparation;
++pub(crate) mod preparation;
+ #[path = "direct_chat_provider.rs"]
+ mod provider;
+ #[path = "direct_chat_async_question_parse.rs"]
+@@ -2644,17 +2644,60 @@
+     .await
+     .map_err(|_| "Conversation catalogue could not be read")?
+ }
++// Compatibility name uses the same caller-retained original; no generated retry.
+ #[tauri::command]
+-pub async fn prepare_direct_chat_message(
++pub fn prepare_direct_chat_message(
+     state: State<'_, DesktopState>,
+     broker: State<'_, Arc<DirectChatBroker>>,
+-    request: preparation::PrepareRequest,
+-) -> Result<preparation::PreparedMessage> {
+-    let runtime = state.startup.runtime()?;
+-    let broker = Arc::clone(broker.inner());
+-    tauri::async_runtime::spawn_blocking(move || broker.prepare_from_source(&runtime, request))
+-        .await
+-        .map_err(|_| "Message preparation was interrupted. Your message has not been submitted.")?
++    request: crate::native_activity::direct_chat_preparation::Request,
++) -> Result<crate::native_activity::direct_chat_preparation::View> {
++    submit_direct_chat_preparation(state, broker, request)
++}
++#[tauri::command]
++pub fn get_direct_chat_preparation_session(
++    state: State<'_, DesktopState>,
++) -> crate::native_activity::direct_chat_preparation::Session {
++    crate::native_activity::direct_chat_preparation::session(&state.native_activity)
++}
++#[tauri::command]
++pub fn submit_direct_chat_preparation(
++    state: State<'_, DesktopState>,
++    broker: State<'_, Arc<DirectChatBroker>>,
++    request: crate::native_activity::direct_chat_preparation::Request,
++) -> Result<crate::native_activity::direct_chat_preparation::View> {
++    crate::native_activity::direct_chat_preparation::submit(
++        &state.native_activity,
++        &state.startup.runtime()?,
++        broker.inner(),
++        request,
++    )
++}
++#[tauri::command]
++pub fn get_direct_chat_preparation(
++    state: State<'_, DesktopState>,
++    request: crate::native_activity::direct_chat_preparation::Identity,
++) -> Result<crate::native_activity::direct_chat_preparation::View> {
++    crate::native_activity::direct_chat_preparation::status(&state.native_activity, request)
++}
++#[tauri::command]
++pub fn list_direct_chat_preparations(
++    state: State<'_, DesktopState>,
++) -> Result<Vec<crate::native_activity::direct_chat_preparation::View>> {
++    crate::native_activity::direct_chat_preparation::list(&state.native_activity)
++}
++#[tauri::command]
++pub fn stop_direct_chat_preparation(
++    state: State<'_, DesktopState>,
++    request: crate::native_activity::direct_chat_preparation::Identity,
++) -> Result<crate::native_activity::direct_chat_preparation::View> {
++    crate::native_activity::direct_chat_preparation::stop(&state.native_activity, request)
++}
++#[tauri::command]
++pub fn acknowledge_direct_chat_preparation(
++    state: State<'_, DesktopState>,
++    request: crate::native_activity::direct_chat_preparation::Acknowledge,
++) -> Result<()> {
++    crate::native_activity::direct_chat_preparation::acknowledge(&state.native_activity, request)
+ }
+ #[tauri::command]
+ pub async fn send_direct_chat_message(
+--- a/apps/desktop/src-tauri/src/direct_chat_archive_service.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_service.rs
+@@ -16,6 +16,7 @@
+ impl DirectChatBroker {
+     /// Actual normal Prepare entry selects the source before opening a service.
+     /// A missing/damaged/frozen mode never invokes the legacy constructor.
++    #[cfg(test)]
+     pub(in crate::direct_chat) fn prepare_from_source(
+         &self,
+         runtime: &Arc<Mutex<DesktopRuntime>>,
+--- a/apps/desktop/src-tauri/src/direct_chat_preparation.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_preparation.rs
+@@ -8,7 +8,7 @@
+ const MAX_PREPARED: usize = 64;
+ const PREPARED_TTL: Duration = Duration::from_secs(300);
+ 
+-#[derive(Clone, Debug, Deserialize)]
++#[derive(Clone, Debug, Serialize, Deserialize)]
+ #[serde(rename_all = "camelCase", deny_unknown_fields)]
+ pub struct PrepareRequest {
+     pub project_id: String,
+@@ -28,7 +28,7 @@
+     pub settings: Option<ModelSettings>,
+ }
+ impl PrepareRequest {
+-    fn freeze(self) -> Result<SendRequest> {
++    pub(crate) fn validate_shape(&self) -> Result<()> {
+         uuid(&self.project_id)?;
+         if let Some(id) = &self.conversation_id {
+             uuid(id)?;
+@@ -40,7 +40,26 @@
+         if let Some(selection) = &self.recall {
+             selection.validate().map_err(|e| e.to_string())?;
+         }
+-        let input = SendRequest {
++        // Check scalar lengths before serializing the bounded metadata tuple.
++        if self
++            .working_copy_id
++            .as_ref()
++            .is_some_and(|id| id.len() > 8192)
++        {
++            return Err("Message settings exceed the preparation limit.".into());
++        }
++        if serde_json::to_vec(&(&self.working_copy_id, &self.selected_skill, &self.settings))
++            .map_err(|_| "Message could not be prepared")?
++            .len()
++            > 8192
++        {
++            return Err("Message settings exceed the preparation limit.".into());
++        }
++        Ok(())
++    }
++    pub(crate) fn freeze(self) -> Result<SendRequest> {
++        self.validate_shape()?;
++        Ok(SendRequest {
+             command_id: Uuid::new_v4().to_string(),
+             project_id: self.project_id,
+             conversation_id: self.conversation_id,
+@@ -51,21 +70,7 @@
+             selected_skill: self.selected_skill,
+             recall: self.recall,
+             settings: self.settings,
+-        };
+-        // Bound settings independently: JSON escaping may expand an otherwise
+-        // valid 32 KiB prompt, and must not silently reduce the prompt limit.
+-        if serde_json::to_vec(&(
+-            &input.working_copy_id,
+-            &input.selected_skill,
+-            &input.settings,
+-        ))
+-        .map_err(|_| "Message could not be prepared")?
+-        .len()
+-            > 8192
+-        {
+-            return Err("Message settings exceed the preparation limit.".into());
+-        }
+-        Ok(input)
++        })
+     }
+ }
+ 
+@@ -97,6 +102,7 @@
+     input: SendRequest,
+     created: Instant,
+     epoch: (Uuid, u64),
++    owner: Option<std::sync::Weak<crate::native_activity::direct_chat_preparation::Task>>,
+ }
+ 
+ enum PreparedEntry {
+@@ -127,6 +133,7 @@
+     pub(in crate::direct_chat) fn retained_count(&self) -> usize {
+         self.entries.len()
+     }
++    #[cfg(test)]
+     fn prepare(
+         &mut self,
+         input: SendRequest,
+@@ -147,9 +154,52 @@
+                 input: input.clone(),
+                 created: at,
+                 epoch,
++                owner: None,
+             })),
+         );
+         Ok(PreparedMessage { intent_id, input })
++    }
++
++    pub(crate) fn retain_native(
++        &mut self,
++        message: PreparedMessage,
++        epoch: (Uuid, u64),
++        owner: std::sync::Weak<crate::native_activity::direct_chat_preparation::Task>,
++    ) -> Result<PreparedMessage> {
++        if self.entries.contains_key(&message.intent_id) || self.entries.len() >= MAX_PREPARED {
++            return Err("Original message preparation cannot be replaced.".into());
++        }
++        self.entries.insert(
++            message.intent_id.clone(),
++            PreparedEntry::Legacy(Box::new(PreparedIntent {
++                input: message.input.clone(),
++                created: Instant::now(),
++                epoch,
++                owner: Some(owner),
++            })),
++        );
++        Ok(message)
++    }
++    pub(crate) fn retire_native(
++        &mut self,
++        intent: &str,
++        owner: &crate::native_activity::direct_chat_preparation::Task,
++    ) -> Result<()> {
++        if let Some(entry) = self.entries.get(intent) {
++            let PreparedEntry::Legacy(entry) = entry else {
++                return Err("Original preparation changed.".into());
++            };
++            if !entry
++                .owner
++                .as_ref()
++                .and_then(std::sync::Weak::upgrade)
++                .is_some_and(|held| std::ptr::eq(held.as_ref(), owner))
++            {
++                return Err("Original preparation owner changed.".into());
++            }
++            self.entries.remove(intent);
++        }
++        Ok(())
+     }
+ 
+     fn consume(
+@@ -169,6 +219,14 @@
+         {
+             return Err("The submitted message differs from its native preparation.".into());
+         }
++        if let PreparedEntry::Legacy(entry) = entry {
++            if let Some(owner) = &entry.owner {
++                owner
++                    .upgrade()
++                    .ok_or("Original preparation owner is unavailable")?
++                    .consume(request)?;
++            }
++        }
+         let entry = self
+             .entries
+             .remove(&request.intent_id)
+@@ -185,18 +243,11 @@
+ }
+ 
+ impl ChatService {
+-    pub(super) fn prepare_message(
+-        &self,
+-        intents: &Mutex<PreparedIntents>,
+-        request: PrepareRequest,
+-    ) -> Result<PreparedMessage> {
+-        if self.storage_source != archive_codec::service::StorageSource::Legacy {
+-            return self.refuse_unqualified_archive_prepare();
+-        }
+-        if self.lifecycle.closing.load(Ordering::SeqCst) {
+-            return Err("CodeSwitchOS is closing. Reopen it before preparing a message.".into());
+-        }
+-        let input = request.freeze()?;
++    fn validate_preparation(&self, input: &SendRequest) -> Result<()> {
++        self.require_legacy_source()?;
++        if self.lifecycle.closing.load(Ordering::Acquire) {
++            return Err("CodeSwitchOS is closing.".into());
++        }
+         self.project(&input.project_id, true)?;
+         {
+             let inner = self
+@@ -221,6 +272,22 @@
+                 }
+             }
+         }
++        Ok(())
++    }
++    #[cfg(test)]
++    pub(super) fn prepare_message(
++        &self,
++        intents: &Mutex<PreparedIntents>,
++        request: PrepareRequest,
++    ) -> Result<PreparedMessage> {
++        if self.storage_source != archive_codec::service::StorageSource::Legacy {
++            return self.refuse_unqualified_archive_prepare();
++        }
++        if self.lifecycle.closing.load(Ordering::SeqCst) {
++            return Err("CodeSwitchOS is closing. Reopen it before preparing a message.".into());
++        }
++        let input = request.freeze()?;
++        self.validate_preparation(&input)?;
+         let session = &self.backend.session;
+         intents
+             .lock()
+@@ -317,3 +384,46 @@
+ #[cfg(test)]
+ #[path = "direct_chat_preparation_tests.rs"]
+ mod tests;
++
++impl DirectChatBroker {
++    pub(crate) fn preparation_activity_matches(
++        &self,
++        activity: &Arc<crate::native_activity::NativeActivity>,
++    ) -> bool {
++        Arc::ptr_eq(&self.activity, activity)
++    }
++    pub(crate) fn prepare_retained(
++        &self,
++        runtime: &Arc<Mutex<DesktopRuntime>>,
++        message: PreparedMessage,
++        owner: std::sync::Weak<crate::native_activity::direct_chat_preparation::Task>,
++    ) -> Result<PreparedMessage> {
++        let task = owner
++            .upgrade()
++            .ok_or("Original preparation is unavailable")?;
++        // Authenticate the completed source before either opening history or
++        // reading the project/conversation. Recheck again before publication.
++        task.check_prepared_current()?;
++        #[cfg(test)]
++        task.note_read_boundary();
++        // Archive/frozen modes refuse before constructing a legacy service.
++        let service = self.open(runtime)?;
++        service.validate_preparation(&message.input)?;
++        task.check_prepared_current()?;
++        let session = &service.backend.session;
++        self.prepared
++            .lock()
++            .map_err(|_| "Message preparation is unavailable")?
++            .retain_native(message, (session.instance(), session.generation()), owner)
++    }
++    pub(crate) fn retire_preparation(
++        &self,
++        intent: &str,
++        owner: &crate::native_activity::direct_chat_preparation::Task,
++    ) -> Result<()> {
++        self.prepared
++            .try_lock()
++            .map_err(|_| "Message preparation is unavailable")?
++            .retire_native(intent, owner)
++    }
++}
+--- a/apps/desktop/src-tauri/src/lib.rs
++++ b/apps/desktop/src-tauri/src/lib.rs
+@@ -1360,6 +1360,12 @@
+             direct_chat::get_direct_chat_catalogue,
+             direct_chat::send_direct_chat_message,
+             direct_chat::prepare_direct_chat_message,
++            direct_chat::get_direct_chat_preparation_session,
++            direct_chat::submit_direct_chat_preparation,
++            direct_chat::get_direct_chat_preparation,
++            direct_chat::list_direct_chat_preparations,
++            direct_chat::stop_direct_chat_preparation,
++            direct_chat::acknowledge_direct_chat_preparation,
+             direct_chat::stop_direct_chat_turn,
+             direct_chat::reply_direct_chat_request,
+             codex_demo::get_codex_demo_status,
+@@ -1636,6 +1642,7 @@
+                 app.state::<Arc<direct_chat::ClaudeLoginBroker>>().shutdown();
+                 app.state::<Arc<direct_chat::CodexLoginBroker>>().shutdown();
+                 learning_evaluation::stop_all_learning_checks();
++                native_activity::direct_chat_preparation::stop_all(&app.state::<DesktopState>().native_activity);
+                 native_activity::learning_evaluation_prepare::stop_all(&app.state::<DesktopState>().native_activity);
+                 native_activity::simulation_command::stop_all(&app.state::<DesktopState>().native_activity);
+                 native_activity::provider_connections::stop_all(&app.state::<DesktopState>().native_activity);
+--- a/apps/desktop/src-tauri/src/native_activity.rs
++++ b/apps/desktop/src-tauri/src/native_activity.rs
+@@ -98,12 +98,16 @@
+ #[path = "native_activity_provider_connections.rs"]
+ pub(crate) mod provider_connections;
+ 
++#[path = "native_activity_direct_chat_preparation.rs"]
++pub(crate) mod direct_chat_preparation;
++
+ const LIMIT: usize = 4096;
+ const UNAVAILABLE: &str = "Original native activity is unavailable; recovery is required";
+ type Result<T> = std::result::Result<T, String>;
+ 
+ #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+ pub(crate) enum Family {
++    DirectChatPreparation,
+     SimulationCommand,
+     LearningEvaluationPrepare,
+     ProviderConnections,
+@@ -170,6 +174,8 @@
+ }
+ 
+ struct Inner {
++    direct_chat_preparations: BTreeMap<Uuid, Arc<direct_chat_preparation::Task>>,
++    direct_chat_preparations_retired: BTreeMap<Uuid, (String, Uuid)>,
+     simulation_tasks: BTreeMap<Uuid, Arc<simulation_command::Task>>,
+     learning_evaluation_preparations: BTreeMap<Uuid, Arc<learning_evaluation_prepare::Task>>,
+     provider_connection_tasks: BTreeMap<Uuid, Arc<provider_connections::Task>>,
+@@ -217,6 +223,8 @@
+ /// Created once by native app setup, before startup and independent auth brokers.
+ /// This is not a global path map and has no serialized or restart constructor.
+ pub(crate) struct NativeActivity {
++    direct_chat_preparation_session: Uuid,
++    direct_chat_preparation_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
+     simulation_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
+     learning_evaluation_prepare_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
+     provider_connection_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
+@@ -275,6 +283,8 @@
+ impl NativeActivity {
+     pub(crate) fn new() -> Arc<Self> {
+         Arc::new(Self {
++            direct_chat_preparation_session: Uuid::new_v4(),
++            direct_chat_preparation_controls: Mutex::new(BTreeMap::new()),
+             simulation_controls: Mutex::new(BTreeMap::new()),
+             provider_connection_controls: Mutex::new(BTreeMap::new()),
+             learning_review_controls: Mutex::new(BTreeMap::new()),
+@@ -291,6 +301,8 @@
+             external_credential_controls: Mutex::new(BTreeMap::new()),
+             github_publication_credential_controls: Mutex::new(BTreeMap::new()),
+             inner: Mutex::new(Inner {
++                direct_chat_preparations: BTreeMap::new(),
++                direct_chat_preparations_retired: BTreeMap::new(),
+                 simulation_tasks: BTreeMap::new(),
+                 provider_connection_tasks: BTreeMap::new(),
+                 learning_review_tasks: BTreeMap::new(),
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/native_activity_direct_chat_preparation.rs
+@@ -0,0 +1,629 @@
++//! One actual preparation worker owns the cold lifecycle inspection before any
++//! project/conversation lookup. Its result grants no provider or writer authority.
++use super::{consent_join, resources::Resources, *};
++use crate::{
++    direct_chat::{
++        preparation::{PrepareRequest, PreparedMessage, SubmitRequest},
++        DirectChatBroker,
++    },
++    DesktopRuntime,
++};
++use codeswitch_orchestrator::project_lifecycle::ProjectLifecycleInspection;
++use codeswitch_storage::NativeProjectLifecycleState;
++use serde::{Deserialize, Serialize};
++use sha2::{Digest, Sha256};
++use std::{
++    sync::{
++        atomic::{AtomicBool, Ordering},
++        mpsc, Weak,
++    },
++    time::{Duration, Instant},
++};
++const ACTIVE: usize = 64;
++const DEADLINE: Duration = Duration::from_secs(120);
++const MAX_REQUEST: usize = 256 * 1024;
++#[derive(Clone, Debug, Serialize, Deserialize)]
++#[serde(rename_all = "camelCase", deny_unknown_fields)]
++pub(crate) struct Request {
++    pub session_id: Uuid,
++    pub request_id: Uuid,
++    pub request: PrepareRequest,
++}
++impl Request {
++    fn digest(&self) -> Result<String> {
++        self.request.validate_shape()?;
++        if self.session_id.is_nil() || self.request_id.is_nil() {
++            return Err(UNAVAILABLE.into());
++        }
++        // Fixed tuple version 1. Optional values are explicit null, defaults
++        // are typed, nested objects recursively sort keys; arrays retain order.
++        let bytes = serde_json::to_vec(&canonical(serde_json::json!([
++            1,
++            self.session_id,
++            self.request_id,
++            self.request.project_id,
++            self.request.conversation_id,
++            self.request.prompt,
++            self.request.provider,
++            self.request.parallel_enabled,
++            self.request.working_copy_id,
++            self.request.selected_skill,
++            self.request.recall,
++            self.request.settings
++        ])))
++        .map_err(|_| UNAVAILABLE)?;
++        if bytes.len() > MAX_REQUEST {
++            return Err(UNAVAILABLE.into());
++        }
++        Ok(format!("{:x}", Sha256::digest(bytes)))
++    }
++}
++fn canonical(value: serde_json::Value) -> serde_json::Value {
++    match value {
++        serde_json::Value::Object(values) => {
++            let sorted: BTreeMap<_, _> = values.into_iter().collect();
++            serde_json::Value::Object(
++                sorted
++                    .into_iter()
++                    .map(|(key, value)| (key, canonical(value)))
++                    .collect(),
++            )
++        }
++        serde_json::Value::Array(values) => {
++            serde_json::Value::Array(values.into_iter().map(canonical).collect())
++        }
++        value => value,
++    }
++}
++#[derive(Clone, Debug, Serialize)]
++#[serde(rename_all = "camelCase")]
++pub(crate) struct View {
++    pub session_id: Uuid,
++    pub request_id: Uuid,
++    pub request: PrepareRequest,
++    pub request_digest: String,
++    pub returned: bool,
++    pub joined: bool,
++    pub stopped: bool,
++    pub recovery_required: bool,
++    pub result: Option<PreparedMessage>,
++    pub error: Option<String>,
++    pub publication: Option<Uuid>,
++    pub consumed: bool,
++}
++struct Reply {
++    join: consent_join::Slot<PreparedMessage>,
++    publication: Uuid,
++    offered: bool,
++}
++pub(crate) struct Task {
++    activity: Weak<NativeActivity>,
++    runtime: Weak<Mutex<DesktopRuntime>>,
++    broker: Arc<DirectChatBroker>,
++    resources: Arc<Resources>,
++    root: std::path::PathBuf,
++    request: Request,
++    digest: String,
++    message: PreparedMessage,
++    generation: u64,
++    deadline: Instant,
++    stopped: Arc<AtomicBool>,
++    returned: AtomicBool,
++    consumed: AtomicBool,
++    lifecycle: Mutex<Option<ProjectLifecycleInspection>>,
++    reply: Mutex<Reply>,
++    #[cfg(test)]
++    before_read: Mutex<Option<tests::Pause>>,
++    #[cfg(test)]
++    cleanup: Mutex<Option<tests::Cleanup>>,
++    #[cfg(test)]
++    read_boundaries: std::sync::atomic::AtomicUsize,
++}
++#[derive(Serialize)]
++#[serde(rename_all = "camelCase")]
++pub(crate) struct Session {
++    pub session_id: Uuid,
++}
++#[derive(Clone, Debug, Deserialize)]
++#[serde(rename_all = "camelCase", deny_unknown_fields)]
++pub(crate) struct Identity {
++    pub session_id: Uuid,
++    pub request_id: Uuid,
++}
++#[derive(Clone, Debug, Deserialize)]
++#[serde(rename_all = "camelCase", deny_unknown_fields)]
++pub(crate) struct Acknowledge {
++    pub session_id: Uuid,
++    pub request_id: Uuid,
++    pub publication: Uuid,
++}
++pub(crate) fn session(activity: &Arc<NativeActivity>) -> Session {
++    Session {
++        session_id: activity.direct_chat_preparation_session,
++    }
++}
++fn session_matches(activity: &Arc<NativeActivity>, supplied: Uuid) -> Result<()> {
++    if supplied != activity.direct_chat_preparation_session {
++        return Err(UNAVAILABLE.into());
++    }
++    Ok(())
++}
++pub(crate) fn submit(
++    activity: &Arc<NativeActivity>,
++    runtime: &Arc<Mutex<DesktopRuntime>>,
++    broker: &Arc<DirectChatBroker>,
++    request: Request,
++) -> Result<View> {
++    let task = admit(activity, runtime, broker, request)?;
++    task.spawn()?;
++    task.view()
++}
++fn admit(
++    activity: &Arc<NativeActivity>,
++    runtime: &Arc<Mutex<DesktopRuntime>>,
++    broker: &Arc<DirectChatBroker>,
++    request: Request,
++) -> Result<Arc<Task>> {
++    let digest = request.digest()?;
++    if !broker.preparation_activity_matches(activity) {
++        return Err(UNAVAILABLE.into());
++    }
++    if request.session_id != activity.direct_chat_preparation_session {
++        return Err("This preparation belongs to an earlier app session. Inspect the original message; automatic preparation retry is unavailable.".into());
++    }
++    let current = runtime.try_lock().map_err(|_| UNAVAILABLE)?;
++    let mut inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
++    let mut controls = activity
++        .direct_chat_preparation_controls
++        .try_lock()
++        .map_err(|_| UNAVAILABLE)?;
++    if let Some(original) = inner.direct_chat_preparations.get(&request.request_id) {
++        if original.digest != digest
++            || !original.runtime.ptr_eq(&Arc::downgrade(runtime))
++            || !Arc::ptr_eq(&original.broker, broker)
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        original.exact(&inner, &controls)?;
++        original.current(&current)?;
++        return Ok(Arc::clone(original));
++    }
++    let key = (Family::DirectChatPreparation, request.request_id);
++    if inner
++        .direct_chat_preparations_retired
++        .contains_key(&request.request_id)
++        || inner.entries.contains_key(&key)
++        || inner.resources.contains_key(&key)
++        || controls.contains_key(&request.request_id)
++        || inner.capture.is_some()
++        || inner.entries.len() >= LIMIT
++        || inner.direct_chat_preparations.len() >= ACTIVE
++        || controls.len() != inner.direct_chat_preparations.len()
++        || inner
++            .entries
++            .keys()
++            .filter(|(family, _)| *family == key.0)
++            .count()
++            != controls.len()
++        || inner
++            .resources
++            .keys()
++            .filter(|(family, _)| *family == key.0)
++            .count()
++            != controls.len()
++    {
++        return Err(UNAVAILABLE.into());
++    }
++    for original in inner.direct_chat_preparations.values() {
++        original.exact(&inner, &controls)?;
++    }
++    // Freeze both identities exactly once, after duplicate and stale-session checks.
++    let input = request.request.clone().freeze()?;
++    let project = Uuid::parse_str(&input.project_id).map_err(|_| UNAVAILABLE)?;
++    let message = PreparedMessage {
++        input,
++        intent_id: Uuid::new_v4().to_string(),
++    };
++    let resources =
++        Resources::direct_chat_preparation(&current, request.request_id, project, digest.clone())?;
++    let generation = next(&mut inner)?;
++    let task = Arc::new(Task {
++        activity: Arc::downgrade(activity),
++        runtime: Arc::downgrade(runtime),
++        broker: Arc::clone(broker),
++        resources: Arc::clone(&resources),
++        root: current.workspace_root.clone(),
++        request,
++        digest,
++        message,
++        generation,
++        deadline: Instant::now() + DEADLINE,
++        stopped: Arc::new(AtomicBool::new(false)),
++        returned: AtomicBool::new(false),
++        consumed: AtomicBool::new(false),
++        lifecycle: Mutex::new(None),
++        reply: Mutex::new(Reply {
++            join: consent_join::Slot::default(),
++            publication: Uuid::new_v4(),
++            offered: false,
++        }),
++        #[cfg(test)]
++        before_read: Mutex::new(None),
++        #[cfg(test)]
++        cleanup: Mutex::new(None),
++        #[cfg(test)]
++        read_boundaries: std::sync::atomic::AtomicUsize::new(0),
++    });
++    controls.insert(task.request.request_id, Arc::clone(&task.stopped));
++    inner.entries.insert(
++        key,
++        Entry {
++            family: key.0,
++            original: key.1,
++            generation,
++            state: State::Held,
++            attempted: true,
++        },
++    );
++    inner.resources.insert(key, resources);
++    inner
++        .direct_chat_preparations
++        .insert(key.1, Arc::clone(&task));
++    Ok(task)
++}
++fn task(activity: &Arc<NativeActivity>, request: Uuid) -> Result<Arc<Task>> {
++    activity
++        .inner
++        .try_lock()
++        .map_err(|_| UNAVAILABLE)?
++        .direct_chat_preparations
++        .get(&request)
++        .cloned()
++        .ok_or_else(|| UNAVAILABLE.into())
++}
++pub(crate) fn status(activity: &Arc<NativeActivity>, request: Identity) -> Result<View> {
++    session_matches(activity, request.session_id)?;
++    task(activity, request.request_id)?.view()
++}
++pub(crate) fn list(activity: &Arc<NativeActivity>) -> Result<Vec<View>> {
++    let originals: Vec<_> = activity
++        .inner
++        .try_lock()
++        .map_err(|_| UNAVAILABLE)?
++        .direct_chat_preparations
++        .values()
++        .cloned()
++        .collect();
++    originals.iter().map(|task| task.view()).collect()
++}
++pub(crate) fn stop(activity: &Arc<NativeActivity>, request: Identity) -> Result<View> {
++    session_matches(activity, request.session_id)?;
++    let signal = activity
++        .direct_chat_preparation_controls
++        .lock()
++        .unwrap_or_else(|p| p.into_inner())
++        .get(&request.request_id)
++        .cloned()
++        .ok_or(UNAVAILABLE)?;
++    signal.store(true, Ordering::Release);
++    status(activity, request)
++}
++pub(crate) fn stop_all(activity: &Arc<NativeActivity>) {
++    for signal in activity
++        .direct_chat_preparation_controls
++        .lock()
++        .unwrap_or_else(|p| p.into_inner())
++        .values()
++    {
++        signal.store(true, Ordering::Release);
++    }
++}
++pub(crate) fn acknowledge(activity: &Arc<NativeActivity>, request: Acknowledge) -> Result<()> {
++    session_matches(activity, request.session_id)?;
++    let publication = request.publication;
++    let request = request.request_id;
++    if request.is_nil() || publication.is_nil() {
++        return Err(UNAVAILABLE.into());
++    }
++    let mut inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
++    let mut controls = activity
++        .direct_chat_preparation_controls
++        .try_lock()
++        .map_err(|_| UNAVAILABLE)?;
++    let key = (Family::DirectChatPreparation, request);
++    let Some(task) = inner.direct_chat_preparations.get(&request).cloned() else {
++        if inner
++            .direct_chat_preparations_retired
++            .get(&request)
++            .is_some_and(|(_, offered)| *offered == publication)
++            && !inner.entries.contains_key(&key)
++            && !inner.resources.contains_key(&key)
++            && !controls.contains_key(&request)
++        {
++            return Ok(());
++        }
++        return Err(UNAVAILABLE.into());
++    };
++    task.exact(&inner, &controls)?;
++    let reply = task.reply.try_lock().map_err(|_| UNAVAILABLE)?;
++    if !task.returned.load(Ordering::Acquire)
++        || !reply.join.joined
++        || reply.join.observer_failed
++        || !reply.offered
++        || reply.publication != publication
++        || !reply.join.pending.as_ref().is_some_and(|result| {
++            result.is_err()
++                || task.consumed.load(Ordering::Acquire)
++                || task.stopped.load(Ordering::Acquire)
++        })
++    {
++        return Err(UNAVAILABLE.into());
++    }
++    // This removes only an unused preparation capability. It cannot ACK a send,
++    // process, pending publication, repository writer or other activity family.
++    task.broker
++        .retire_preparation(&task.message.intent_id, &task)?;
++    next(&mut inner)?;
++    inner
++        .direct_chat_preparations_retired
++        .insert(request, (task.digest.clone(), publication));
++    inner.entries.remove(&key);
++    inner.resources.remove(&key);
++    inner.direct_chat_preparations.remove(&request);
++    controls.remove(&request);
++    Ok(())
++}
++enum BoundaryError {
++    Contended,
++    Invalid(String),
++}
++fn boundary_lock<T>(mutex: &Mutex<T>) -> std::result::Result<MutexGuard<'_, T>, BoundaryError> {
++    mutex.try_lock().map_err(|error| match error {
++        std::sync::TryLockError::WouldBlock => BoundaryError::Contended,
++        std::sync::TryLockError::Poisoned(_) => BoundaryError::Invalid(UNAVAILABLE.into()),
++    })
++}
++impl Task {
++    #[cfg(test)]
++    pub(crate) fn note_read_boundary(&self) {
++        self.read_boundaries.fetch_add(1, Ordering::Release);
++    }
++
++    fn exact(&self, inner: &Inner, controls: &BTreeMap<Uuid, Arc<AtomicBool>>) -> Result<()> {
++        let key = (Family::DirectChatPreparation, self.request.request_id);
++        if !inner
++            .direct_chat_preparations
++            .get(&key.1)
++            .is_some_and(|held| std::ptr::eq(held.as_ref(), self))
++            || !inner.entries.get(&key).is_some_and(|entry| {
++                entry.family == key.0
++                    && entry.original == key.1
++                    && entry.generation == self.generation
++                    && entry.attempted
++            })
++            || !inner
++                .resources
++                .get(&key)
++                .is_some_and(|held| Arc::ptr_eq(held, &self.resources))
++            || !controls
++                .get(&key.1)
++                .is_some_and(|held| Arc::ptr_eq(held, &self.stopped))
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        Ok(())
++    }
++    fn current(&self, current: &DesktopRuntime) -> Result<()> {
++        if !Arc::ptr_eq(&current.service, self.resources.service())
++            || !Arc::ptr_eq(&current.execution_session, self.resources.session())
++            || !Arc::ptr_eq(&current.blobs, self.resources.blobs())
++            || current.workspace_root != self.root
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        runtime_inspection::same_leases(
++            self.resources.application_lock(),
++            &current._application_lock,
++        )
++    }
++    fn live(&self) -> Result<()> {
++        if self.stopped.load(Ordering::Acquire) || Instant::now() >= self.deadline {
++            return Err("Original message preparation is stopped or expired.".into());
++        }
++        Ok(())
++    }
++    pub(crate) fn check_current(&self) -> Result<()> {
++        self.try_check_current().map_err(|error| match error {
++            BoundaryError::Contended => UNAVAILABLE.into(),
++            BoundaryError::Invalid(error) => error,
++        })
++    }
++    fn try_check_current(&self) -> std::result::Result<(), BoundaryError> {
++        self.live().map_err(BoundaryError::Invalid)?;
++        let runtime = self
++            .runtime
++            .upgrade()
++            .ok_or_else(|| BoundaryError::Invalid(UNAVAILABLE.into()))?;
++        let current = boundary_lock(&runtime)?;
++        self.current(&current).map_err(BoundaryError::Invalid)?;
++        let activity = self
++            .activity
++            .upgrade()
++            .ok_or_else(|| BoundaryError::Invalid(UNAVAILABLE.into()))?;
++        let inner = boundary_lock(&activity.inner)?;
++        let controls = boundary_lock(&activity.direct_chat_preparation_controls)?;
++        self.exact(&inner, &controls)
++            .map_err(BoundaryError::Invalid)?;
++        if inner.capture.is_some() {
++            return Err(BoundaryError::Invalid(UNAVAILABLE.into()));
++        }
++        self.live().map_err(BoundaryError::Invalid)
++    }
++    pub(crate) fn worker_check(&self) -> Result<()> {
++        loop {
++            match self.try_check_current() {
++                Ok(()) => return Ok(()),
++                Err(BoundaryError::Invalid(error)) => return Err(error),
++                Err(BoundaryError::Contended) => {
++                    self.live()?;
++                    std::thread::sleep(Duration::from_millis(1));
++                }
++            }
++        }
++    }
++    fn spawn(self: &Arc<Self>) -> Result<()> {
++        let activity = self.activity.upgrade().ok_or(UNAVAILABLE)?;
++        let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
++        let controls = activity
++            .direct_chat_preparation_controls
++            .try_lock()
++            .map_err(|_| UNAVAILABLE)?;
++        self.exact(&inner, &controls)?;
++        let mut reply = self.reply.try_lock().map_err(|_| UNAVAILABLE)?;
++        if reply.join.attempted {
++            return Ok(());
++        }
++        reply.join.original = Some(self.request.request_id);
++        reply.join.attempted = true;
++        let (release, wait) = mpsc::sync_channel(1);
++        let task = Arc::clone(self);
++        reply.join.handle = Some(
++            std::thread::Builder::new()
++                .name(format!("direct-chat-prepare-{}", self.request.request_id))
++                .spawn(move || {
++                    wait.recv().map_err(|_| UNAVAILABLE)?;
++                    #[cfg(test)]
++                    if let Some(cleanup) = task.cleanup.lock().map_err(|_| UNAVAILABLE)?.take() {
++                        tests::install_cleanup(cleanup);
++                    }
++                    let result = task.perform();
++                    task.returned.store(true, Ordering::Release);
++                    result
++                })
++                .map_err(|_| UNAVAILABLE)?,
++        );
++        consent_join::retain_observer(&mut reply.join)?;
++        release.try_send(()).map_err(|_| UNAVAILABLE)?;
++        Ok(())
++    }
++    fn perform(self: &Arc<Self>) -> Result<PreparedMessage> {
++        self.worker_check()?;
++        let service = self.resources.service();
++        let session = self.resources.session();
++        let project = Uuid::parse_str(&self.request.request.project_id).map_err(|_| UNAVAILABLE)?;
++        let owner = service
++            .prepare_project_lifecycle_inspection(session, project, Arc::clone(&self.stopped))
++            .map_err(|e| e.to_string())?;
++        let mut source = self.lifecycle.lock().map_err(|_| UNAVAILABLE)?;
++        if source.is_some() {
++            return Err(UNAVAILABLE.into());
++        }
++        *source = Some(owner);
++        let owner = source.as_mut().ok_or(UNAVAILABLE)?;
++        while !owner.progress().complete {
++            self.worker_check()?;
++            service
++                .advance_project_lifecycle_inspection(session, owner)
++                .map_err(|e| e.to_string())?;
++        }
++        self.worker_check()?;
++        let state = service
++            .finish_project_lifecycle_inspection(session, owner)
++            .map_err(|e| e.to_string())?;
++        if state.project() != project || state.state() != NativeProjectLifecycleState::Active {
++            return Err("Project deletion prevents message preparation.".into());
++        }
++        drop(source);
++        #[cfg(test)]
++        if let Some(pause) = self.before_read.lock().map_err(|_| UNAVAILABLE)?.take() {
++            pause.wait()?;
++        }
++        self.worker_check()?;
++        let runtime = self.runtime.upgrade().ok_or(UNAVAILABLE)?;
++        let message =
++            self.broker
++                .prepare_retained(&runtime, self.message.clone(), Arc::downgrade(self))?;
++        self.check_prepared_current()?;
++        Ok(message)
++    }
++    pub(crate) fn check_prepared_current(&self) -> Result<()> {
++        self.check_current()?;
++        let source = self.lifecycle.try_lock().map_err(|_| UNAVAILABLE)?;
++        self.resources
++            .service()
++            .recheck_finished_project_lifecycle_inspection(
++                self.resources.session(),
++                source.as_ref().ok_or(UNAVAILABLE)?,
++            )
++            .map_err(|e| e.to_string())?;
++        self.check_current()
++    }
++    pub(crate) fn consume(&self, request: &SubmitRequest) -> Result<()> {
++        self.check_prepared_current()?;
++        let reply = self.reply.try_lock().map_err(|_| UNAVAILABLE)?;
++        if !self.returned.load(Ordering::Acquire)
++            || !reply.join.joined
++            || reply.join.observer_failed
++            || !reply.offered
++            || !reply
++                .join
++                .pending
++                .as_ref()
++                .is_some_and(|result| result.is_ok())
++            || self.message.intent_id != request.intent_id
++            || serde_json::to_value(&self.message.input).map_err(|_| UNAVAILABLE)?
++                != serde_json::to_value(&request.input).map_err(|_| UNAVAILABLE)?
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        self.live()?;
++        self.consumed
++            .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
++            .map_err(|_| UNAVAILABLE)?;
++        Ok(())
++    }
++    fn view(&self) -> Result<View> {
++        let activity = self.activity.upgrade().ok_or(UNAVAILABLE)?;
++        let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
++        let controls = activity
++            .direct_chat_preparation_controls
++            .try_lock()
++            .map_err(|_| UNAVAILABLE)?;
++        self.exact(&inner, &controls)?;
++        let mut reply = self.reply.try_lock().map_err(|_| UNAVAILABLE)?;
++        consent_join::observe(&mut reply.join)?;
++        let normal = self.returned.load(Ordering::Acquire) && !reply.join.observer_failed;
++        if reply.join.joined && normal && reply.join.pending.is_some() {
++            reply.offered = true;
++        }
++        let outcome = if reply.join.joined && normal {
++            reply.join.pending.as_ref()
++        } else {
++            None
++        };
++        Ok(View {
++            session_id: self.request.session_id,
++            request_id: self.request.request_id,
++            request: self.request.request.clone(),
++            request_digest: self.digest.clone(),
++            returned: self.returned.load(Ordering::Acquire) || reply.join.joined,
++            joined: reply.join.joined,
++            stopped: self.stopped.load(Ordering::Acquire),
++            recovery_required: (reply.join.attempted
++                && reply.join.handle.is_none()
++                && reply.join.join.is_none())
++                || reply.join.observer_failed
++                || (reply.join.joined && !normal),
++            result: outcome.and_then(|result| result.as_ref().ok()).cloned(),
++            error: outcome
++                .and_then(|result| result.as_ref().err())
++                .cloned()
++                .or_else(|| (reply.join.joined && !normal).then(|| UNAVAILABLE.into())),
++            publication: reply.offered.then_some(reply.publication),
++            consumed: self.consumed.load(Ordering::Acquire),
++        })
++    }
++}
++#[cfg(test)]
++#[path = "native_activity_direct_chat_preparation_tests.rs"]
++mod tests;
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/native_activity_direct_chat_preparation_tests.rs
+@@ -0,0 +1,376 @@
++use super::*;
++use crate::native_activity::resources::tests::Fixture as NativeSources;
++use codeswitch_orchestrator::{Actor, Command, Operation};
++struct Fixture {
++    _sources: NativeSources,
++    activity: Arc<NativeActivity>,
++    runtime: Arc<Mutex<DesktopRuntime>>,
++    broker: Arc<DirectChatBroker>,
++    request: Request,
++    _project: tempfile::TempDir,
++}
++impl Fixture {
++    fn new() -> Self {
++        let sources = NativeSources::new();
++        let project = tempfile::tempdir().unwrap();
++        let created = sources
++            .service
++            .execute(Command {
++                command_id: Uuid::new_v4().to_string(),
++                expected_revision: 0,
++                actor: Actor::User,
++                operation: Operation::CreateProject {
++                    name: "Retained original preparation".into(),
++                    root_path: project.path().to_string_lossy().into(),
++                },
++            })
++            .unwrap();
++        let runtime = sources.runtime();
++        let activity = NativeActivity::new();
++        let broker = Arc::new(DirectChatBroker::with_activity(Arc::clone(&activity)));
++        let request = Request {session_id: session(&activity).session_id, request_id: Uuid::new_v4(), request: serde_json::from_value(serde_json::json!({
++            "projectId": created.project.unwrap().id, "conversationId": null, "prompt": "Inspect one original message", "provider": "codex"
++        })).unwrap()};
++        Self {
++            _sources: sources,
++            activity,
++            runtime,
++            broker,
++            request,
++            _project: project,
++        }
++    }
++    fn task(&self) -> Arc<Task> {
++        admit(
++            &self.activity,
++            &self.runtime,
++            &self.broker,
++            self.request.clone(),
++        )
++        .unwrap()
++    }
++    fn identity(&self) -> Identity {
++        Identity {
++            session_id: self.request.session_id,
++            request_id: self.request.request_id,
++        }
++    }
++    fn ack(&self, publication: Uuid) -> Result<()> {
++        acknowledge(
++            &self.activity,
++            Acknowledge {
++                session_id: self.request.session_id,
++                request_id: self.request.request_id,
++                publication,
++            },
++        )
++    }
++    fn lifecycle(&self) {
++        let db = self
++            .runtime
++            .lock()
++            .unwrap()
++            .application_directory
++            .join("state.db");
++        let store = codeswitch_storage::Store::open(db, &[71; 32]).unwrap();
++        let project = &self.request.request.project_id;
++        store.commit_with_inventory(&format!("project.lifecycle.v1.{project}"), 0, &Uuid::new_v4().to_string(),
++            &serde_json::json!({"schema_version":1,"project_id":project,"generation":1,"state":"deleting"}), &[], &[], &[],
++            &codeswitch_storage::CommitInventory::project(project, 0)).unwrap();
++    }
++}
++fn completed(task: &Task) -> View {
++    let end = Instant::now() + Duration::from_secs(5);
++    loop {
++        if let Ok(view) = task.view() {
++            if view.joined {
++                assert!(view.returned);
++                return view;
++            }
++        }
++        assert!(
++            Instant::now() < end,
++            "Original preparation did not actually join"
++        );
++        std::thread::sleep(Duration::from_millis(1));
++    }
++}
++pub(super) struct Pause {
++    entered: mpsc::SyncSender<()>,
++    release: mpsc::Receiver<()>,
++    panic: bool,
++}
++impl Pause {
++    pub(super) fn wait(self) -> Result<()> {
++        self.entered.send(()).map_err(|_| UNAVAILABLE)?;
++        self.release
++            .recv_timeout(Duration::from_secs(5))
++            .map_err(|_| UNAVAILABLE)?;
++        assert!(!self.panic, "intentional original preparation panic");
++        Ok(())
++    }
++}
++fn pause(task: &Task, panic: bool) -> (mpsc::Receiver<()>, mpsc::SyncSender<()>) {
++    let (entered, wait) = mpsc::sync_channel(1);
++    let (release, finish) = mpsc::sync_channel(1);
++    *task.before_read.lock().unwrap() = Some(Pause {
++        entered,
++        release: finish,
++        panic,
++    });
++    (wait, release)
++}
++pub(super) struct Cleanup(mpsc::SyncSender<()>, mpsc::Receiver<()>);
++impl Drop for Cleanup {
++    fn drop(&mut self) {
++        self.0.send(()).unwrap();
++        self.1.recv_timeout(Duration::from_secs(5)).unwrap();
++    }
++}
++thread_local! {static CLEANUP: std::cell::RefCell<Option<Cleanup>> = const { std::cell::RefCell::new(None) };}
++pub(super) fn install_cleanup(value: Cleanup) {
++    CLEANUP.with(|slot| *slot.borrow_mut() = Some(value));
++}
++#[test]
++fn exact_original_reuses_both_native_identities_and_rejects_every_changed_payload() {
++    let f = Fixture::new();
++    let task = f.task();
++    let same = f.task();
++    assert!(Arc::ptr_eq(&task, &same));
++    assert_eq!(task.message.intent_id, same.message.intent_id);
++    assert_eq!(task.message.input.command_id, same.message.input.command_id);
++    for field in 0..9 {
++        let mut changed = f.request.clone();
++        match field {
++            0 => changed.request.project_id = Uuid::new_v4().to_string(),
++            1 => changed.request.conversation_id = Some(Uuid::new_v4().to_string()),
++            2 => changed.request.prompt.push('!'),
++            3 => changed.request.provider = serde_json::from_str("\"claude\"").unwrap(),
++            4 => changed.request.parallel_enabled = true,
++            5 => changed.request.working_copy_id = Some("changed".into()),
++            6 => changed.request.settings = Some(serde_json::from_value(serde_json::json!({"model":"other"})).unwrap()),
++            7 => changed.request.selected_skill = Some(serde_json::from_value(serde_json::json!({"namespace":"project","name":"Instructions","version":"1","bundleHash":"a".repeat(64)})).unwrap()),
++            _ => changed.request.recall = Some(serde_json::from_value(serde_json::json!({"maxBytes":1024,"items":[]})).unwrap()),
++        }
++        assert!(admit(&f.activity, &f.runtime, &f.broker, changed).is_err());
++    }
++    assert_eq!(
++        f.activity
++            .inner
++            .lock()
++            .unwrap()
++            .direct_chat_preparations
++            .len(),
++        1
++    );
++    assert!(!task.reply.lock().unwrap().join.attempted);
++}
++#[test]
++fn stale_session_cannot_create_read_stop_or_ack_a_new_preparation() {
++    let f = Fixture::new();
++    let new = NativeActivity::new();
++    assert!(admit(&new, &f.runtime, &f.broker, f.request.clone()).is_err());
++    assert!(status(&new, f.identity()).is_err());
++    assert!(stop(&new, f.identity()).is_err());
++    assert!(acknowledge(
++        &new,
++        Acknowledge {
++            session_id: f.request.session_id,
++            request_id: f.request.request_id,
++            publication: Uuid::new_v4()
++        }
++    )
++    .is_err());
++    assert!(new
++        .inner
++        .lock()
++        .unwrap()
++        .direct_chat_preparations
++        .is_empty());
++}
++#[test]
++fn actual_cold_inspection_precedes_project_read_and_exact_result_is_consumed_once() {
++    let f = Fixture::new();
++    let task = f.task();
++    let (wait, release) = pause(&task, false);
++    task.spawn().unwrap();
++    wait.recv_timeout(Duration::from_secs(5)).unwrap();
++    assert!(task.lifecycle.lock().unwrap().is_some());
++    let waiting = task.view().unwrap();
++    assert!(!waiting.joined);
++    assert!(waiting.result.is_none());
++    assert!(task
++        .consume(&SubmitRequest {
++            intent_id: task.message.intent_id.clone(),
++            input: task.message.input.clone()
++        })
++        .is_err());
++    release.send(()).unwrap();
++    let ready = completed(&task);
++    assert!(!ready.recovery_required);
++    assert!(ready.error.is_none(), "{:?}", ready.error);
++    let result = ready.result.unwrap();
++    assert_eq!(result.intent_id, task.message.intent_id);
++    let publication = ready.publication.unwrap();
++    assert!(f.ack(publication).is_err());
++    let request = SubmitRequest {
++        intent_id: result.intent_id,
++        input: result.input,
++    };
++    task.consume(&request).unwrap();
++    assert!(task.consume(&request).is_err());
++    let consumed = task.view().unwrap();
++    assert!(consumed.consumed);
++    assert!(consumed.result.is_some());
++    f.ack(publication).unwrap();
++    f.ack(publication).unwrap();
++    assert!(list(&f.activity).unwrap().is_empty());
++    assert!(admit(&f.activity, &f.runtime, &f.broker, f.request.clone()).is_err());
++}
++#[test]
++fn stop_during_preparation_keeps_one_original_and_retires_only_joined_metadata() {
++    let f = Fixture::new();
++    let task = f.task();
++    let (wait, release) = pause(&task, false);
++    task.spawn().unwrap();
++    wait.recv_timeout(Duration::from_secs(5)).unwrap();
++    let held = f.activity.inner.lock().unwrap();
++    assert!(stop(&f.activity, f.identity()).is_err()); // Status contends; negative control still applies.
++    assert!(task.stopped.load(Ordering::Acquire));
++    drop(held);
++    assert!(f.ack(Uuid::new_v4()).is_err());
++    release.send(()).unwrap();
++    let stopped = completed(&task);
++    assert!(stopped.stopped && stopped.result.is_none());
++    assert!(stopped.error.is_some());
++    assert!(!stopped.recovery_required);
++    f.ack(stopped.publication.unwrap()).unwrap();
++    assert!(admit(&f.activity, &f.runtime, &f.broker, f.request.clone()).is_err());
++}
++#[test]
++fn selected_lifecycle_write_and_runtime_replacement_reject_consumption() {
++    for changed_lifecycle in [true, false] {
++        let f = Fixture::new();
++        let task = f.task();
++        task.spawn().unwrap();
++        let ready = completed(&task);
++        let result = ready.result.expect("actual preparation");
++        if changed_lifecycle {
++            f.lifecycle();
++        } else {
++            let replacement = NativeSources::new();
++            f.runtime.lock().unwrap().service = Arc::clone(&replacement.service);
++        }
++        assert!(task
++            .consume(&SubmitRequest {
++                intent_id: result.intent_id,
++                input: result.input
++            })
++            .is_err());
++        assert!(!task.consumed.load(Ordering::Acquire));
++        assert!(f.ack(ready.publication.unwrap()).is_err());
++        stop(&f.activity, f.identity()).unwrap();
++        f.ack(ready.publication.unwrap()).unwrap();
++    }
++}
++#[test]
++fn actual_thread_teardown_must_join_before_result_or_ack_publication() {
++    let f = Fixture::new();
++    let task = f.task();
++    let (entered, wait) = mpsc::sync_channel(1);
++    let (release, finish) = mpsc::sync_channel(1);
++    *task.cleanup.lock().unwrap() = Some(Cleanup(entered, finish));
++    task.spawn().unwrap();
++    wait.recv_timeout(Duration::from_secs(5)).unwrap();
++    assert!(task.returned.load(Ordering::Acquire));
++    let before = task.view().unwrap();
++    assert!(!before.joined);
++    assert!(before.result.is_none() && before.publication.is_none());
++    assert!(list(&f.activity).unwrap()[0].result.is_none());
++    assert!(task
++        .consume(&SubmitRequest {
++            intent_id: task.message.intent_id.clone(),
++            input: task.message.input.clone()
++        })
++        .is_err());
++    assert!(f.ack(Uuid::new_v4()).is_err());
++    stop(&f.activity, f.identity()).unwrap();
++    release.send(()).unwrap();
++    let joined = completed(&task);
++    assert!(joined.stopped && joined.result.is_some());
++    f.ack(joined.publication.unwrap()).unwrap();
++}
++#[test]
++fn panicked_original_is_retained_without_result_ack_or_retry_authority() {
++    let f = Fixture::new();
++    let task = f.task();
++    let (wait, release) = pause(&task, true);
++    task.spawn().unwrap();
++    wait.recv_timeout(Duration::from_secs(5)).unwrap();
++    release.send(()).unwrap();
++    let unknown = completed(&task);
++    assert!(unknown.recovery_required);
++    assert!(unknown.result.is_none() && unknown.publication.is_none());
++    assert!(f.ack(Uuid::new_v4()).is_err());
++    assert!(Arc::ptr_eq(&task, &f.task()));
++    task.spawn().unwrap();
++    assert!(completed(&task).recovery_required);
++}
++#[test]
++fn malformed_request_and_oversized_metadata_create_no_original() {
++    let f = Fixture::new();
++    let mut request = f.request.clone();
++    request.request.prompt.clear();
++    assert!(admit(&f.activity, &f.runtime, &f.broker, request).is_err());
++    let mut request = f.request.clone();
++    request.request.working_copy_id = Some("x".repeat(8192));
++    assert!(admit(&f.activity, &f.runtime, &f.broker, request).is_err());
++    assert!(f
++        .activity
++        .inner
++        .lock()
++        .unwrap()
++        .direct_chat_preparations
++        .is_empty());
++}
++#[test]
++fn canonical_request_codec_has_a_fixed_renderer_fixture() {
++    let request: Request = serde_json::from_value(serde_json::json!({
++        "sessionId":"11111111-1111-4111-8111-111111111111", "requestId":"22222222-2222-4222-8222-222222222222",
++        "request":{"projectId":"33333333-3333-4333-8333-333333333333","prompt":"hello\n世界","settings":{"model":"x"},"recall":{"items":[],"maxBytes":1024}}
++    })).unwrap();
++    assert_eq!(
++        request.digest().unwrap(),
++        "3caf4fd00d5f1aa01e8c05af931fb28410b650a98163cc73197a876a9cc801df"
++    );
++}
++
++#[test]
++fn broker_from_another_activity_cannot_create_an_original() {
++    let f = Fixture::new();
++    let other = Arc::new(DirectChatBroker::with_activity(NativeActivity::new()));
++    assert!(admit(&f.activity, &f.runtime, &other, f.request.clone()).is_err());
++    assert!(f
++        .activity
++        .inner
++        .lock()
++        .unwrap()
++        .direct_chat_preparations
++        .is_empty());
++}
++
++#[test]
++fn changed_lifecycle_before_service_open_refuses_before_any_project_or_history_read() {
++    let f = Fixture::new();
++    let task = f.task();
++    let (wait, release) = pause(&task, false);
++    task.spawn().unwrap();
++    wait.recv_timeout(Duration::from_secs(5)).unwrap();
++    f.lifecycle();
++    release.send(()).unwrap();
++    let outcome = completed(&task);
++    assert!(outcome.error.is_some() && outcome.result.is_none());
++    assert!(!outcome.recovery_required);
++    assert_eq!(task.read_boundaries.load(Ordering::Acquire), 0);
++    f.ack(outcome.publication.unwrap()).unwrap();
++}
+--- a/apps/desktop/src-tauri/src/native_activity_resources.rs
++++ b/apps/desktop/src-tauri/src/native_activity_resources.rs
+@@ -8,6 +8,11 @@
+ 
+ #[derive(Clone, Debug, PartialEq, Eq)]
+ pub(crate) enum Scope {
++    DirectChatPreparation {
++        original: Uuid,
++        project: Uuid,
++        request_digest: String,
++    },
+     SimulationCommand {
+         original: Uuid,
+         request_digest: String,
+@@ -182,6 +187,15 @@
+     }
+     fn matches(&self, family: Family) -> bool {
+         match (self, family) {
++            (
++                Self::DirectChatPreparation {
++                    original,
++                    project,
++                    request_digest,
++                },
++                Family::DirectChatPreparation,
++            ) => !original.is_nil() && !project.is_nil() && request_digest.len() == 64,
++
+             (
+                 Self::SimulationCommand {
+                     original,
+@@ -394,6 +408,37 @@
+         std::sync::OnceLock<Arc<Mutex<crate::direct_chat::ArchivePendingPublications>>>,
+ }
+ impl Resources {
++    pub(super) fn direct_chat_preparation(
++        runtime: &crate::DesktopRuntime,
++        original: Uuid,
++        project: Uuid,
++        request_digest: String,
++    ) -> Result<Arc<Self>> {
++        let scope = Scope::DirectChatPreparation {
++            project,
++            original,
++            request_digest,
++        };
++        if !scope.matches(Family::DirectChatPreparation) {
++            return Err(UNAVAILABLE.into());
++        }
++        Ok(Arc::new(Self {
++            release_identity: std::sync::OnceLock::new(),
++            release_download: std::sync::OnceLock::new(),
++            service: Arc::clone(&runtime.service),
++            session: Arc::clone(&runtime.execution_session),
++            _blobs: Arc::clone(&runtime.blobs),
++            _application_lock: runtime
++                ._application_lock
++                .try_clone()
++                .map_err(|_| UNAVAILABLE)?,
++            _scope: scope,
++            archive_publications: std::sync::OnceLock::new(),
++            archive_source_census: std::sync::OnceLock::new(),
++            archive_publications_ready: std::sync::atomic::AtomicBool::new(false),
++        }))
++    }
++
+     pub(super) fn simulation_command(
+         runtime: &crate::DesktopRuntime,
+         original: Uuid,
+--- a/crates/orchestrator/src/project_lifecycle_current.rs
++++ b/crates/orchestrator/src/project_lifecycle_current.rs
+@@ -73,6 +73,32 @@
+     Ok(())
+ }
+ impl CoordinatorService {
++    /// Negative read at prepared-intent publication/consumption. Only the actual
++    /// completed and consumed inspection can recheck its original source; this
++    /// never rebuilds a missing proof or creates execution authority.
++    pub fn recheck_finished_project_lifecycle_inspection(
++        &self,
++        session: &CoreSession,
++        owner: &ProjectLifecycleInspection,
++    ) -> Result<()> {
++        if !owner.consumed || owner.interrupted || !owner.source.progress().complete {
++            return Err(unavailable());
++        }
++        running(&owner.stop, owner.deadline)?;
++        let gate = self.store.dispatch_guard().map_err(persistence)?;
++        owner.check_core(self, session)?;
++        let read = self
++            .store
++            .read_native_project_lifecycle_owner_with_dispatch(&gate, &owner.source)
++            .map_err(persistence)?;
++        if read.project() != owner.project
++            || read.state() != codeswitch_storage::NativeProjectLifecycleState::Active
++        {
++            return Err(unavailable());
++        }
++        owner.check_core(self, session)?;
++        running(&owner.stop, owner.deadline)
++    }
+     pub fn prepare_project_lifecycle_inspection(
+         &self,
+         session: &CoreSession,
+--- a/crates/orchestrator/src/project_lifecycle_current_tests.rs
++++ b/crates/orchestrator/src/project_lifecycle_current_tests.rs
+@@ -292,3 +292,46 @@
+     assert!(!read.proven_absent());
+     assert_eq!(counts(&dir), before);
+ }
++
++#[test]
++fn finished_original_rechecks_without_reissuing_inspection_and_rejects_changed_source() {
++    let (dir, service, session) = fixture();
++    let project = Uuid::new_v4();
++    let mut owner = prepare(&service, &session, project);
++    assert!(service
++        .recheck_finished_project_lifecycle_inspection(&session, &owner)
++        .is_err());
++    complete(&service, &session, &mut owner);
++    assert!(service
++        .recheck_finished_project_lifecycle_inspection(&session, &owner)
++        .is_err());
++    service
++        .finish_project_lifecycle_inspection(&session, &mut owner)
++        .unwrap();
++    let before = counts(&dir);
++    service
++        .recheck_finished_project_lifecycle_inspection(&session, &owner)
++        .unwrap();
++    service
++        .recheck_finished_project_lifecycle_inspection(&session, &owner)
++        .unwrap();
++    assert_eq!(counts(&dir), before);
++    assert!(service
++        .finish_project_lifecycle_inspection(&session, &mut owner)
++        .is_err());
++    owner.stop.store(true, Ordering::Release);
++    assert!(service
++        .recheck_finished_project_lifecycle_inspection(&session, &owner)
++        .is_err());
++    let mut owner = prepare(&service, &session, project);
++    complete(&service, &session, &mut owner);
++    service
++        .finish_project_lifecycle_inspection(&session, &mut owner)
++        .unwrap();
++    write(&service, project, 0, "deleting");
++    let before = counts(&dir);
++    assert!(service
++        .recheck_finished_project_lifecycle_inspection(&session, &owner)
++        .is_err());
++    assert_eq!(counts(&dir), before);
++}

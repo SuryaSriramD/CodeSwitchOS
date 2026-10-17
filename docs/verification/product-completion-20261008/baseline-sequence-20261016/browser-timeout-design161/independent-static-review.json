@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "createdAtUtc": "2026-10-16T11:26:43.600432+00:00",
+  "workItem": "BASE-03",
+  "scope": "Independent source-only review of bounded browser deadline recovery design; no implementation, compiler/test/browser/process probes, source edits or snapshots.",
+  "reviewedDesign": {
+    "path": "target/completion160/browser-overdue-review/static-diagnosis.json",
+    "bytes": 15893,
+    "sha256": "a0e038ba7296a9a22a14330afc8b0961e114f6f7477dcda40f8cc2eadc628f61"
+  },
+  "inputsVerified": [
+    {
+      "path": "scripts/editor-browser-smoke.cjs",
+      "bytes": 24607,
+      "sha256": "09099268e2243e73704423807fbc775adbd7241daccb8e2fb212ae5e4a6eb946"
+    },
+    {
+      "path": "scripts/qualification-run.mjs",
+      "bytes": 12146,
+      "sha256": "b2af19d7630ab26d14e3b268b4aa43e0016127092291711189ae4ccb33fb8ba4"
+    },
+    {
+      "path": "apps/desktop/vite.config.ts",
+      "bytes": 1439,
+      "sha256": "e9bf68d8d1f4815488cd77491fe0bce1f65b2b12cb18e54f857dd325031896e5"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "bytes": 95986,
+      "sha256": "d0c24217ab52c8c4f0ba48a5b56653cb581b0b7c2bbfae4c3246315e4f341ab0"
+    },
+    {
+      "path": "apps/desktop/node_modules/vite/package.json",
+      "bytes": 5082,
+      "sha256": "0a75f2254630e11aa4fde386a2f883e2acc8430acc3fb5a833f25da264c62a16"
+    },
+    {
+      "path": "apps/desktop/node_modules/vite/dist/node/chunks/node.js",
+      "bytes": 1369132,
+      "sha256": "2d7a6a7a48f06baada8f6ceec415505c2426aa308fd23b8ace5da443bc7a9673"
+    },
+    {
+      "path": "node_modules/.pnpm/rolldown@1.2.8/node_modules/rolldown/package.json",
+      "bytes": 6127,
+      "sha256": "b67bb576e6dd4e69aaee09158975277ed7eeca79ca85a88be1c2917f3ffc43bc"
+    },
+    {
+      "path": "node_modules/.pnpm/rolldown@1.2.8/node_modules/rolldown/dist/shared/rolldown-B-jRyK4b.mjs",
+      "bytes": 5393,
+      "sha256": "60c29f8ad0541cdeda6ba636fb0fb3df5fdf18f5dd1b0d3c7ae4220e847c7045"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/browser-launch160/plan.json",
+      "bytes": 1253,
+      "sha256": "1aec30c5edb5810afab0d044e4048204baefd7ba173089ca361f61721425d31a"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/browser-launch160/overdue-log.txt",
+      "bytes": 888,
+      "sha256": "f7b1f364344eb4392e2c3fc750fd5b3d8d35b49a21ad02a69baba7de7705a77a"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/browser-launch160/overdue-processes.json",
+      "bytes": 832,
+      "sha256": "dcee578a0cf48fb2caf0b04a36659be1e65a6781f1e9caa9148bb43f183179cc"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/browser-launch160/overdue-node.sample.txt",
+      "bytes": 124994,
+      "sha256": "671bf820d0db46e779fb285e09749ef8574610f979d273ca85f0e51d6e5d1044"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/browser-launch160/recovery-intent.json",
+      "bytes": 859,
+      "sha256": "601aa37a64d0fc2d2adc240aba49a9872618ec1e50cbc9cea2c204da66af470b"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/browser-launch160/signal-result.json",
+      "bytes": 140,
+      "sha256": "073964a82cf542e31939a727e378f8b9729f9047ea7e34a5fbc11518af8f0fe1"
+    }
+  ],
+  "retainedFinalEvidence": [
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-browser160/result.json",
+      "bytes": 229,
+      "sha256": "a486cb659c31042d117f315b9dbcda56b12e3295ec0af9a3d7804bbded1ab9c3"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-browser160/editor-browser.result.json",
+      "bytes": 1239,
+      "sha256": "69f27e5445ab08039627681ceb9fba305da6ef72ce0f2d007ac5dba41446132d"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-browser160/editor-browser.log",
+      "bytes": 917,
+      "sha256": "ef7bbde98c0eae243c5c55eb5de92ca51c623c702596063a4f0465bcb81a8c41"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-browser160/settlement.json",
+      "bytes": 1110,
+      "sha256": "6732903fdcdce088417648a16c234f8ebb7d5564da56766ff950ddf52fa91c6d"
+    }
+  ],
+  "verdict": "Source diagnosis is supported. Design is suitable for a separate bounded recovery increment with the concrete completeness requirements below; it is not an optimizer performance fix and has not been runtime validated.",
+  "proven": [
+    {
+      "claim": "The unchanged180000ms timer sets deadlineExceeded and initiates browser/server closes but does not reject or abort the awaited optimizer promises. Both optimizer awaits precede the flag check.",
+      "source": "scripts/editor-browser-smoke.cjs:53,110-114"
+    },
+    {
+      "claim": "Vite scanProcessing resolves after starting optimization. A discovered dependency processing promise is a separate commitment/queue signal. Waiting for real processing promises must remain part of successful qualification.",
+      "source": "apps/desktop/node_modules/vite/dist/node/chunks/node.js:35148-35153,35191-35225,35279-35299,35369-35378"
+    },
+    {
+      "claim": "Optimizer close awaits cancellation and scan completion but does not directly settle all processing promises; onCrawlEnd can clear the retained optimizationResult handle before awaiting its local result.",
+      "source": "apps/desktop/node_modules/vite/dist/node/chunks/node.js:35161-35167,35391-35399"
+    },
+    {
+      "claim": "Pinned Vite cancellation sets a flag checked after rolldown setup and before write. The wrapper contains no later flag check once native write has begun; Rolldown write and close await native operations. Cancellation request is not proof of process settlement.",
+      "source": "apps/desktop/node_modules/vite/dist/node/chunks/node.js:28047-28138; node_modules/.pnpm/rolldown@1.2.8/node_modules/rolldown/dist/shared/rolldown-B-jRyK4b.mjs:78-137"
+    },
+    {
+      "claim": "Current finally clears its only timer and awaits browser close, server close and source capture before report persistence. Vite environment close may wait for pending requests indefinitely. Existing qualification runCommand has no independent per-suite watchdog.",
+      "source": "scripts/editor-browser-smoke.cjs:195-212; apps/desktop/node_modules/vite/dist/node/chunks/node.js:36418-36428; scripts/qualification-run.mjs:57-81"
+    }
+  ],
+  "runtimeEvidenceLimits": {
+    "observed": "Source capture89997ms, browser launched104800ms, dependency optimization stage126680ms; only53320ms remained of the original acceptance budget. Suite was externally recovered after407713ms with SIGTERM; no completed scenario phase, fixture report or fixture source-after was retained.",
+    "finalOutcome": "Qualification suite failed; browser attempt incomplete. Lead settlement records exact parent/fixture absence and no matching WebKit2336 owners. Its final record/result/log hashes are verified; this review does not independently inspect processes.",
+    "notProved": [
+      "Which of scanProcessing or discovered processing was pending at deadline or recovery",
+      "That the deadline callback actually ran, since no checkpoint or callback marker survived",
+      "Whether native write, plugin work, dependency discovery, filesystem latency or another cause explains the delay",
+      "A deadlock or an optimizer/crawl cycle; pinned Vite excludes optimized-file requests from crawl tracking",
+      "A causal role for host memory, external drive or previous concurrent operations"
+    ]
+  },
+  "requiredDesignRefinements": [
+    {
+      "id": "R1",
+      "requirement": "Use one deadline created at exactly the existing timer start. Check monotonic elapsed time both before dispatch and after await completion, in addition to the sticky abort state. A delayed timer callback must not permit late success or dispatch. Do not reset180000 per stage.",
+      "reason": "JS timers cannot preempt synchronous work, and the harness performs synchronous extraction plus other asynchronous startup before optimizer waits."
+    },
+    {
+      "id": "R2",
+      "requirement": "Guard every subsequent stage dispatch, including source-capture completion to fixture/server/browser creation, local fetch body reads, and each scenario entry after catches. The proposed optimizer races alone are only partial coverage. Maintain original in-page assertion/timeouts and successful ordering. Observe late promise rejection; if late setup returns an owned browser/server after abort, close it through the same memoized owner and keep settlement pending until observed.",
+      "reason": "Timeout can occur before browser/server assignment; the original timer then closes nothing. Catches in scenario code otherwise allow later phases to proceed after cancellation."
+    },
+    {
+      "id": "R3",
+      "requirement": "Write a separate failure checkpoint before cleanup through one report owner, with sticky original reason, last stage, reached phases, explicit not-run remainder, known source-before and cleanup/source-after omissions. Await actual persistence success before calling evidence durable; record write failure separately without replacing the deadline reason. Serialize any later final report so checkpoint and finalization cannot race or erase original failure.",
+      "reason": "A report stored only after finally cleanup is the demonstrated evidence-loss path."
+    },
+    {
+      "id": "R4",
+      "requirement": "Memoize cleanup requests; bound failure-only cleanup and final evidence capture separately from the180000 acceptance budget. Keep settled, rejected and still-pending ownership distinct. A timeout race must not imply its underlying operation stopped; absence of source-after cannot pass source verification. Preserve the current successful pass predicate verbatim.",
+      "reason": "Both server close and source capture can remain pending after acceptance has already failed."
+    },
+    {
+      "id": "R5",
+      "requirement": "Any claim of automatic bounded process recovery requires an external owner established before blocking work, exact fixture/descendant identity retention, bounded escalation and observed exit/settlement. Checkpoint persistence must be attempted within a bound; if it cannot complete, the external owner retains failure/missing-evidence facts instead of waiting indefinitely. Do not start a second owner or retry while descendants are unresolved.",
+      "reason": "An in-process Promise.race cannot interrupt synchronous JavaScript or native Rolldown work. The existing qualification runner cannot currently guarantee that recovery boundary."
+    }
+  ],
+  "minimalPatchBoundary": {
+    "acceptableFirstIncrement": "Change only the existing browser harness deadline/failure-evidence handling and a small reusable helper if needed for dependency-free deterministic tests. Use real Vite promises; retain180000, fresh per-run cacheDir, exact browser/VSIX inputs, scenario assertion body and passing-source checks. Classify it as improved failed/incomplete evidence unless an external owner is implemented and verified too.",
+    "completeAutomaticRecovery": "The external owned-process boundary in R5 is additional required scope for claiming automatic recovery. Keep it within existing qualification tooling and separately review its identity, signaling and late-child cleanup; do not hide it behind a race-only claim.",
+    "notJustified": [
+      "Vite/Rolldown changes or version upgrades",
+      "Disabling discovery or holdUntilCrawlEnd",
+      "Forcing optimizer.run or dropping real pending dependency promises",
+      "Prewarming/reusing cache, reducing actual fixtures or skipping assertions",
+      "Increasing/moving the180000 acceptance deadline or inferring browser pass from cleanup"
+    ]
+  },
+  "validationBeforeAnyRealRerun": [
+    "Deterministic never-settling scan and discovered-processing cases separately: deadline observed once, checkpoint saved, no later stage dispatched.",
+    "Deadline already elapsed before next stage; delayed timer and completion at/after boundary fail closed using monotonic time.",
+    "Late resolve/reject and late browser/server ownership after timeout: no continuation, no unhandled rejection, one cleanup owner.",
+    "Failure checkpoint write rejection, permanently pending cleanup and source capture: failure remains retained or explicitly omitted, ownership remains uncertain and no pass occurs.",
+    "Timely path preserves exact real await ordering, assertion outcomes, cold cache and source verification.",
+    "If external recovery is implemented, blocked event loop/native owner and descendants must be bounded and verified separately; no broad process-name signaling.",
+    "Only afterward run one fresh original fixture in the sole test lane. A further timeout is retained as failure with stage diagnostics, not automatically retried."
+  ],
+  "status": "Design review complete; no patch or runtime acceptance."
+}

@@ -1,0 +1,328 @@
+{
+  "schemaVersion": 1,
+  "kind": "read-only-failure-diagnosis",
+  "workItem": "BASE-03",
+  "createdAt": "2026-10-15T17:41:08.194797+00:00",
+  "scope": "Only the completed desktop lib target in baseline-candidate155. Native suite and complete candidate remain in progress; no claim about their final source snapshot or outcomes.",
+  "completedEvidence": {
+    "sourceLog": "docs/verification/product-completion-20261008/baseline-candidate155/native.log",
+    "sourceLineStart": 1550,
+    "sourceLineEnd": 1645,
+    "frozenFragment": "target/completion155/desktop-completed-failures.log",
+    "fragmentSha256": "2960d6a4c55e0c45e6100b5c017a6789a492b3f67de387d496263da573642cde",
+    "summary": {
+      "passed": 1491,
+      "failed": 15,
+      "ignored": 10,
+      "measured": 0,
+      "filteredOut": 0,
+      "durationSeconds": 1253.46
+    },
+    "wholeGrowingLogHashed": false
+  },
+  "cases": [
+    {
+      "case": "startup::release_cohort::tests::actual_startup_creation_cohort_and_blob_join_prepares_without_freezing_consumers",
+      "location": "apps/desktop/src-tauri/src/release_cohort_startup_tests.rs:252:9",
+      "message": "assertion failed: f.store.read_archive_activation_with_dispatch(&gate).is_err()",
+      "group": "release-absence-oracle"
+    },
+    {
+      "case": "worker_tool_scope::tests::abandoned_mutation_keeps_lock_and_permit_while_status_and_exact_lookup_remain_independent",
+      "location": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:199:14",
+      "message": "called `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")",
+      "group": "missing-current-fixture"
+    },
+    {
+      "case": "worker_tool_scope::tests::absence_sampled_before_any_operation_cannot_settle_a_new_same_command_attempt",
+      "location": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:199:14",
+      "message": "called `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")",
+      "group": "missing-current-fixture"
+    },
+    {
+      "case": "worker_tool_scope::tests::durable_ack_can_be_recovered_while_original_worker_still_retains_its_permit",
+      "location": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:199:14",
+      "message": "called `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")",
+      "group": "missing-current-fixture"
+    },
+    {
+      "case": "worker_tool_scope::tests::encrypted_scope_journey_exports_actual_native_wire",
+      "location": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:625:10",
+      "message": "called `Result::unwrap()` on an `Err` value: \"Tool review scope could not be verified. Recover the original request or refresh its workspace.\"",
+      "group": "wire-context-redaction"
+    },
+    {
+      "case": "worker_tool_scope::tests::failed_worker_redacts_errors_and_requires_exact_absence_before_another_save",
+      "location": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:199:14",
+      "message": "called `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")",
+      "group": "missing-current-fixture"
+    },
+    {
+      "case": "worker_tool_scope::tests::malformed_scope_is_refused_before_native_mutation_retention",
+      "location": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:199:14",
+      "message": "called `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")",
+      "group": "missing-current-fixture"
+    },
+    {
+      "case": "worker_tool_scope::tests::panic_unwind_releases_original_lock_and_permit_without_claiming_absence",
+      "location": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:199:14",
+      "message": "called `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")",
+      "group": "missing-current-fixture"
+    },
+    {
+      "case": "worker_tool_scope::tests::queued_shutdown_prevents_service_entry_and_keeps_exact_uncertain_status",
+      "location": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:199:14",
+      "message": "called `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")",
+      "group": "missing-current-fixture"
+    },
+    {
+      "case": "worker_tool_scope::tests::receipt_from_different_original_request_is_refused_by_native_boundary",
+      "location": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:199:14",
+      "message": "called `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")",
+      "group": "missing-current-fixture"
+    },
+    {
+      "case": "worker_tool_scope::tests::renderer_cannot_supply_actor_qualification_or_executable_authority",
+      "location": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:199:14",
+      "message": "called `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")",
+      "group": "missing-current-fixture"
+    },
+    {
+      "case": "worker_tool_scope::tests::replaced_core_refuses_original_queued_mutation_without_a_scope_record",
+      "location": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:199:14",
+      "message": "called `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")",
+      "group": "missing-current-fixture"
+    },
+    {
+      "case": "worker_tool_scope::tests::restart_conflict_is_authenticated_rejection_and_does_not_block_a_later_valid_save",
+      "location": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:199:14",
+      "message": "called `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")",
+      "group": "missing-current-fixture"
+    },
+    {
+      "case": "worker_tool_scope::tests::same_command_changed_payload_cannot_recover_or_replace_original_scope",
+      "location": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:199:14",
+      "message": "called `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")",
+      "group": "missing-current-fixture"
+    },
+    {
+      "case": "worker_tool_scope::tests::stale_absence_cannot_settle_a_new_completed_exact_retry",
+      "location": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs:199:14",
+      "message": "called `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")",
+      "group": "missing-current-fixture"
+    }
+  ],
+  "groups": [
+    {
+      "id": "missing-current-fixture",
+      "count": 13,
+      "observed": "All thirteen terminate in Fixture::context at worker_tool_scope_tests.rs:199 with the identical current-provider unavailable error. Their intended broker race/retention/negative-authority behavior is not reached.",
+      "sourceDiagnosis": "Fixture opens Store, constructs CoordinatorService::new, begins Core, then writes project/team/plan/capture/job records. It never retains current-open creation for provider metadata or initializes provider/admission namespaces. WorkerToolScopeService::context calls fresh, which requires connections::load_registry and then AdmissionService::snapshot. The provider current reader refuses absent compatibility/current evidence. CoordinatorService::new does not initialize either namespace. Missing admission is also a source-proven unmet prerequisite immediately after the first failure, not a second observed runtime failure.",
+      "errorInterpretation": "RequestClaimArchiveUnavailable is reused by the provider metadata reader, with the archive-cutover display string. This error is not evidence that these worker-scope fixtures need ordinary-history archive activation.",
+      "minimalCandidate": "Repair only fixture setup: retain a genuine private application-base owner before Store open; obtain fresh provider metadata derivative/enrollment in original startup order; begin the first Core; run actual provider initialization/current inspection and actual admission initialization before project/job setup. Preserve empty accounts/policies and false qualification/execution assertions. Use the existing native producer APIs; no raw positive rows, default registry fallback, synthetic current proof or product archive activation.",
+      "custodyConstraint": "Keep the test-specific File lock/probe semantics intact. ApplicationLockLease::LegacyFixture is not a creation/backup lease; retain a separate actual base lease if necessary. Do not substitute an unrelated lock or make the lock-retention assertions vacuous.",
+      "existingHelperLimit": "runtime_policy_fixture::provider_current_backend demonstrates correct creation/Core/provider/admission ordering but additionally installs an enabled signed synthetic policy. A metadata-only extraction/shared variant, or the already reviewed startup sequence without that policy installation, is narrower for these non-inference tests.",
+      "restartConstraint": "Do not warm before assertions that old jobs remain data-only or exact original receipt/conflict recovery succeeds after reopen. Only the final later-valid-save path in restart_conflict requires genuine current namespace inspection for the new Core before preparing its untouched second assignment. Reopen must never reenroll fresh creation or restore old authority.",
+      "remainingUncertainty": "After repairing the setup, later assertions may expose other defects. No test was rerun, and neither timing nor all fourteen eventual passes is predicted."
+    },
+    {
+      "id": "wire-context-redaction",
+      "count": 1,
+      "observed": "The encrypted journey fails its first broker ReadWork context call at625 with the public redacted FAILED string.",
+      "sourceDiagnosis": "It uses the same Fixture and uninitialized namespaces. ReadWork::execute maps the service error to FAILED before checked-wire validation. Source strongly identifies the same missing-current prerequisite; the native log does not retain its internal error and therefore does not independently prove that internal variant.",
+      "minimalCandidate": "Apply the same metadata-only fixture correction, leaving the complete native wire assertions/export, account/policy None, execution/qualification false, navigation/revoke and cold exact-history assertions unchanged."
+    },
+    {
+      "id": "release-absence-oracle",
+      "count": 1,
+      "observed": "The positive preparation test fails because read_archive_activation_with_dispatch returned Ok, not Err. The log does not identify whether the Ok payload was None or Some. The first lost_ack=false iteration failed; the later lost-ack iteration is not qualified by this result.",
+      "sourceDiagnosis": "The API is Result<Option<ArchiveActivationObservation>> and explicitly returns Ok(None) for an unactivated default-format store. Corrupt/mismatched retained activation still errors. prepare_fresh_archive_bootstrap is a read-only prepared owner and never calls its persistence/cutover path. The current lower bootstrap regression already asserts unwrap().is_none() for this condition. The desktop assertion is stale against the typed absence contract.",
+      "minimalCandidate": "Change only the desktop no-activation oracle to require successful authenticated None (unwrap().is_none()), retaining the no-freeze check, exact original ID, normal/lost-ack stages, no second preparation, and unchanged command count after attempted repeat/drop. This rejects both an actual activation and an authentication error; do not change production activation behavior or convert errors to absence.",
+      "remainingUncertainty": "Ok(None) is source-derived, not directly printed by the failed assertion. The corrected assertion must be run in both existing normal/lost-ack iterations."
+    }
+  ],
+  "preserve": [
+    "All original deadlines, wait durations, native boundaries, lock/permit ownership and zero-authority assertions",
+    "Original-first lookup/conflict semantics after restart, before any fresh-current warm",
+    "No provider/runtime/qualification issuance or actual inference",
+    "No ordinary archive migration/cutover or later-phase activation",
+    "Original failing log and test source; subsequent corrected candidates have separate evidence"
+  ],
+  "recommendedNextValidation": [
+    "After final155 source snapshot and independent fixture review, run the exact release-cohort positive test and the worker_tool_scope::tests:: group serially on the corrected source; preserve all failures and the unchanged deadlines.",
+    "Recheck strict desktop Clippy/formatting for the fixture changes. If the metadata-only helper extraction changes other test callers, include only affected callers before the next complete candidate qualification.",
+    "Full155 remainder and final source-stability/result accounting stay lead-owned. These source diagnoses do not close BASE-03 or qualify an installed candidate."
+  ],
+  "actionsPerformed": [
+    "Read current AGENTS/Progress and the completed desktop log block",
+    "Read exact failing fixtures and their provider/admission/activation production contracts",
+    "Saved immutable completed-block excerpt and this technical source diagnosis"
+  ],
+  "actionsNotPerformed": [
+    "No root source/Progress edits",
+    "No Cargo/build/tests/retries",
+    "No process, environment or host changes",
+    "No endpoint audit, product activation, provider or credential access"
+  ],
+  "sourceManifest": [
+    {
+      "path": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs",
+      "sha256": "85a8684d917416bda521e9e6cb6a4fb860fa342ef2302da80b0d733112c77eff",
+      "references": [
+        "Fixture startup 35-164; context 189-199",
+        "initial wire read 611-631",
+        "restart/history 783-824; cold original conflict before new scope 860-899"
+      ]
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/worker_tool_scope.rs",
+      "sha256": "4198b3726a5e597d2404c176b10def7b57225e29f261cadb43c36579006fb683",
+      "references": [
+        "FAILED 21; ReadWork::execute 414-424"
+      ]
+    },
+    {
+      "path": "crates/orchestrator/src/worker_tool_scope.rs",
+      "sha256": "3b5b14243e70c38c16966ae3fd2242df4351f51b9e4a8eaf9b8b86df2d707976",
+      "references": [
+        "fresh 522-624, context 633-694",
+        "original-first receipt 696 onward; fresh set and revoke 768-824"
+      ]
+    },
+    {
+      "path": "crates/orchestrator/src/connections.rs",
+      "sha256": "699e45fb4c3b3f225662206e33edcad768146e96e7b7cdcdf385243391220195",
+      "references": [
+        "load_registry 132-145"
+      ]
+    },
+    {
+      "path": "crates/storage/src/namespace_provider_connections.rs",
+      "sha256": "d2a27bf8c015cdd375cd072e00ed780e49522b8ce7b63885e40cfa1ea8ac48a5",
+      "references": [
+        "current guarded compatibility/read 528-565"
+      ]
+    },
+    {
+      "path": "crates/storage/src/namespace_current.rs",
+      "sha256": "a706a1ffbeb9b41efbb5a9a84dc8af6e9d5bc3f5fc3c89af79e57448ef86fd1b",
+      "references": [
+        "current candidate/cache checks 480-535"
+      ]
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "sha256": "17189ba4a255b5ebf0ea86f0aa393e90c6e606b8c12b694fafbb9a1aaff69de4",
+      "references": [
+        "unavailable enum text 203-204"
+      ]
+    },
+    {
+      "path": "crates/orchestrator/src/admission.rs",
+      "sha256": "16c2ef02572d0c5678618e966d7a7b9fc7f59dfee7ce3627eb98b34ec713d09c",
+      "references": [
+        "snapshot 751-755"
+      ]
+    },
+    {
+      "path": "crates/orchestrator/src/admission_initialization.rs",
+      "sha256": "860adb20433db01eb7f65ed3e217154039003ba578bbff1aeeaca918ce531707",
+      "references": [
+        "positive_snapshot 48-54"
+      ]
+    },
+    {
+      "path": "crates/orchestrator/src/service.rs",
+      "sha256": "ee9f8a59625b36868aa4f69bf2e044190b1c93a0eff72ce3ca583bcb933b4c25",
+      "references": [
+        "CoordinatorService::new 39-52"
+      ]
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/release_cohort_startup_tests.rs",
+      "sha256": "270106fc398b011acfd215d79a1e74f03a9f17e75ba08de097aa0505a8236f04",
+      "references": [
+        "test 223-268; failing assertion 252-255"
+      ]
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/release_cohort_startup.rs",
+      "sha256": "597fb9072730da5632159eb9838f0c3e6f1f8a17d18442eacf92bc96a8178016",
+      "references": [
+        "prepare-only wrapper 43-55; retained creation and preparation 118-182"
+      ]
+    },
+    {
+      "path": "crates/storage/src/ordinary_archive_activation.rs",
+      "sha256": "c9aaadee59226d757c5cba12664f91b48ece53a8e35383accc689b1342cd9bec",
+      "references": [
+        "activation_observation 426-458; public Option contract 481-496"
+      ]
+    },
+    {
+      "path": "crates/storage/src/ordinary_archive_fresh_bootstrap.rs",
+      "sha256": "f12c2722905f20ee240ae7c00dd123f9c82af83e70de75a07eb10db54aab01ab",
+      "references": [
+        "read-only prepare 286-349"
+      ]
+    },
+    {
+      "path": "crates/storage/src/ordinary_archive_fresh_bootstrap_tests.rs",
+      "sha256": "3025b7f70430818d14be28c7c85cf1f682520c1f40391b408446c1994baaa03f",
+      "references": [
+        "actual native fresh bootstrap; authenticated None assertion 102-106"
+      ]
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/provider_connections_startup.rs",
+      "sha256": "67fa85fca16846e523c558cd49d2824c60d4e87d4c61ea611fbe9f7375e3a627",
+      "references": [
+        "actual fresh provider init/current warming 35-158"
+      ]
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/provider_connections_startup_tests.rs",
+      "sha256": "1556ba622293172f9b4580ff62ed7f4b845efd2e847ddaef5b47104016022370",
+      "references": [
+        "actual creation/core/empty-provider fixture 20-95"
+      ]
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/admission_startup.rs",
+      "sha256": "29a0281c8c639dceed709ff68242744f96723b5c8eab59ea6c015927436e8862",
+      "references": [
+        "real bounded empty/current admission initialization 30-135"
+      ]
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/runtime_policy_fixture.rs",
+      "sha256": "5c91946af843d308e2e41f45e2d85a3b7d9651118325fba6ba2adee16daf6a69",
+      "references": [
+        "existing provider_current_backend 84-132; includes extra synthetic enabled policy at125",
+        "warm_provider_current 135-147"
+      ]
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/application_lock.rs",
+      "sha256": "e884884e89ffed7af114d1d021e8f9f0ef4964074cdc7c9e151427e4d79c21a9",
+      "references": [
+        "typed production retained lease versus LegacyFixture 26-76"
+      ]
+    },
+    {
+      "path": "crates/orchestrator/src/connections_current_tests.rs",
+      "sha256": "b75f5b152d7323dd0da9534c805e3931e7b7a0f56d2a11f4c66d13a681e5634b",
+      "references": [
+        "actual creation fixture 5-65; unactivated registry refusal 140 onward"
+      ]
+    }
+  ],
+  "testDeadlineExpressions": [
+    "Duration::from_secs(10)",
+    "Duration::from_secs(10)",
+    "Duration::from_secs(10)",
+    "Duration::from_secs(10)",
+    "Duration::from_secs(10)",
+    "Duration::from_secs(10)"
+  ]
+}

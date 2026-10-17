@@ -1,0 +1,97 @@
+[
+  {
+    "path": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+    "bytes": 68004,
+    "sha256": "ec3239b3e9a14bb73d82b030fa048fecf832e27ecdbeff942c4a2f506591f153"
+  },
+  {
+    "path": "crates/storage/src/lib.rs",
+    "bytes": 49413,
+    "sha256": "17189ba4a255b5ebf0ea86f0aa393e90c6e606b8c12b694fafbb9a1aaff69de4"
+  },
+  {
+    "path": "crates/storage/src/dispatch_gate.rs",
+    "bytes": 14956,
+    "sha256": "45fe8063a7f38262ec1f46cb6ebabc4759138bfab3eedc212614eaf8f350b153"
+  },
+  {
+    "path": "target/completion158/supervisor-concurrency-fixture/manifest.json",
+    "bytes": 3971,
+    "sha256": "bbc0a77d9abd0ad18647a1078c669d93d3cc453cadd8c6a10b553b39280401df"
+  },
+  {
+    "path": "target/completion158/supervisor-concurrency-fixture/independent-review.json",
+    "bytes": 3091,
+    "sha256": "3d4b856f9af33441589cf840e4016568189e3b6396993023590ee4638d623961"
+  },
+  {
+    "path": "target/completion158/supervisor-concurrency-fixture/changes.patch",
+    "bytes": 1345,
+    "sha256": "1fbd85447f0872bec985a2956123eda417f33abd57de51f356053e3f157c9b91"
+  },
+  {
+    "path": "target/completion158/supervisor-concurrency-fixture/base/crates/orchestrator/src/supervisor_instructions_tests.rs",
+    "bytes": 68004,
+    "sha256": "ec3239b3e9a14bb73d82b030fa048fecf832e27ecdbeff942c4a2f506591f153"
+  },
+  {
+    "path": "target/completion158/supervisor-concurrency-fixture/source/crates/orchestrator/src/supervisor_instructions_tests.rs",
+    "bytes": 68227,
+    "sha256": "f8d68d507626e218177ae92023470ee4062bc48486e8cca330c0b150041dac3c"
+  },
+  {
+    "path": "docs/verification/product-completion-20261008/diagnostic-native-attempt158/decision-concurrency.log",
+    "bytes": 3260,
+    "sha256": "d36d9512ec676a5590af43a27779d16bb40220476b82d8ef62ec5fb8a05016bc"
+  },
+  {
+    "path": "docs/verification/product-completion-20261008/diagnostic-native-attempt158/decision-concurrency.result.json",
+    "bytes": 1130,
+    "sha256": "9a9924f53fe53d58f923f771b43b96f7f0d4bc8adfcad71cc42e98901e92e675"
+  },
+  {
+    "path": "docs/verification/product-completion-20261008/diagnostic-native-attempt158/decision-concurrency.settlement.json",
+    "bytes": 644,
+    "sha256": "610c8e9f023eb620de09296d11d803284b65f080a4036bc1d22a709f7c50c5cb"
+  },
+  {
+    "path": "docs/verification/product-completion-20261008/diagnostic-native-attempt158/decision-concurrency.prelaunch.json",
+    "bytes": 685,
+    "sha256": "6aa0d7eb9763acc8e6bb5bb2bd8c16301b0d1a3d111c786a08c33d7257ff9126"
+  },
+  {
+    "path": "docs/verification/product-completion-20261008/diagnostic-native-attempt158/decision-concurrency.child.json",
+    "bytes": 125,
+    "sha256": "dd76b6e09b02a77e8ea4ab1e97ccbaf7b71b1ffcfdd40fa8f71cc69965884679"
+  },
+  {
+    "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/concurrency-diagnostic160/source.rs",
+    "bytes": 68004,
+    "sha256": "ec3239b3e9a14bb73d82b030fa048fecf832e27ecdbeff942c4a2f506591f153"
+  },
+  {
+    "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/concurrency-diagnostic160/original-stack.txt",
+    "bytes": 108265,
+    "sha256": "d3d4fe51b36b2966315dfd46debf67c3094358a41556af339131000f50c9d115"
+  },
+  {
+    "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/concurrency-diagnostic160/log-prefix.txt",
+    "bytes": 3260,
+    "sha256": "d36d9512ec676a5590af43a27779d16bb40220476b82d8ef62ec5fb8a05016bc"
+  },
+  {
+    "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/concurrency-diagnostic160/recovery-intent.json",
+    "bytes": 759,
+    "sha256": "72da27622d14d63adcc0e5e56f9c20beb22031c7e78084957557126514354886"
+  },
+  {
+    "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/concurrency-diagnostic160/signal-result.json",
+    "bytes": 119,
+    "sha256": "b0ceebb27cf08514c112fea1a6cafdda8cf170b0efc4fc7ebebec726f0d0d796"
+  },
+  {
+    "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/observation-gap157/fixture-stall-review.json",
+    "bytes": 11767,
+    "sha256": "286507736944af187db64ad636ace751d11db71c687c2a3873af5abb640be8a2"
+  }
+]

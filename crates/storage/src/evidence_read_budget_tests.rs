@@ -302,3 +302,38 @@ fn panic_restores_settings_even_when_connection_mutex_is_poisoned() {
         ROW_BYTES as i64 + 1
     );
 }
+
+#[test]
+fn unchanged_read_scope_detects_same_connection_and_external_writes_stickily() {
+    for external in [false, true] {
+        let (directory, store) = fixture();
+        store
+            .commit("read", 0, "original", &json!({"value":1}), &[])
+            .unwrap();
+        let peer = Store::open(directory.path().join("evidence.db"), &[218; 32]).unwrap();
+        let dispatch = store.dispatch_guard().unwrap();
+        let budget = store.evidence_read_budget(&dispatch).unwrap();
+        budget.check_unchanged().unwrap();
+        let target = if external { &peer } else { &store };
+        // A real write through the existing connection, bypassing only the
+        // public dispatch gate so the unchanged-source check sees this race.
+        // Updating the row preserves the original command foreign key.
+        assert_eq!(
+            target
+                .connection
+                .lock()
+                .unwrap()
+                .execute(
+                    "UPDATE projections SET revision=revision+1 WHERE projection_key='read'",
+                    [],
+                )
+                .unwrap(),
+            1
+        );
+        assert!(budget.check_unchanged().is_err());
+        assert!(budget.check().is_err());
+        assert!(store.load_projection("read").is_err());
+        drop(budget);
+        assert_eq!(store.load_projection("read").unwrap().unwrap().revision, 2);
+    }
+}

@@ -1,0 +1,51 @@
+{
+  "date": "2026-10-15T11:51:56.583768+00:00",
+  "patchSha256": "2ed9eb47c1c3eff4e4d1b18953d6ff80a2f81ef766b4007303f3ecb0d0f7a172",
+  "files": [
+    {
+      "path": "apps/desktop/src/ProjectNavigation.tsx",
+      "beforeSha256": "d762b40e812bdf8f05c2b312367fa06e60bdf00c557acf6fba666dbcc963d078",
+      "afterSha256": "ed79ecb6cd5c7ede7dc097cebe9617b10978bf662c221142f70b36fb92e7ae46"
+    },
+    {
+      "path": "apps/desktop/src/Projects.tsx",
+      "beforeSha256": "9b6ed20325c30f300ebd8501f2e4215e0788567ac1263835444a49f361165d36",
+      "afterSha256": "5105c4debee5b83f53d84b9712644d0a3574044095bea0df50ef5bd87d14118b"
+    },
+    {
+      "path": "apps/desktop/src/api.ts",
+      "beforeSha256": "c255f87177ceb476ba85aa8632b198f9a83b645936512bf3b0176e43c2b58b63",
+      "afterSha256": "116aa8beb35aa0eaffc97c8e78b2415040ed74fbe67679e79401542243cf9f03"
+    },
+    {
+      "path": "apps/desktop/src/project-selection-owner.test.ts",
+      "beforeSha256": null,
+      "afterSha256": "45af130281bbad17751aa44befa492134716343be6a453e2d3ce778f6d722b51"
+    },
+    {
+      "path": "apps/desktop/src/project-selection-owner.ts",
+      "beforeSha256": null,
+      "afterSha256": "d6b1ca2cc701ac3a686391df2b6ecca255d61da3edc4c829b8208945fc238cd1"
+    },
+    {
+      "path": "packages/shared/src/index.ts",
+      "beforeSha256": "64dcf7a3d366cf82886bbe21342276dcc4039866a09344ba143f72d242392482",
+      "afterSha256": "3968dbaa5f399cfe583564aa4fc505a520bf44a9fbbd1fe75ef906c497ad5b13"
+    },
+    {
+      "path": "packages/shared/src/projects.ts",
+      "beforeSha256": "10608b52aaf3ac81f144835a71110a765dd0d873a4317ec78dbf7dab2ba8aafd",
+      "afterSha256": "a8b6d362c1c20a737edcd88230ed0290d3f9aca93eb61f5f56d867fc16bdf5dc"
+    }
+  ],
+  "sourceReview": "storage_recovery cleared final receipt binding, snapshot scope and negative-marker recovery",
+  "verification": {
+    "gitApplyCheck": "pending",
+    "typecheck": "not run",
+    "tests": "not run"
+  },
+  "limitations": [
+    "Retired negative ACK without authenticated outcome kind or durable receipt remains unresolved; local marker cannot settle it.",
+    "Installed, backup-restore and real frontend/native integration unqualified."
+  ]
+}

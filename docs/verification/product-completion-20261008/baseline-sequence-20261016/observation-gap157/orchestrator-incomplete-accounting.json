@@ -1,0 +1,31 @@
+{
+  "observedAt": "2026-10-16T06:19:06.414349+00:00",
+  "log": "docs/verification/product-completion-20261008/baseline-candidate157/native.log",
+  "sectionStart": 185716,
+  "sectionEndExclusive": 415868,
+  "sectionSha256": "5d8f7ba081dfe8485f9c9e5e25c0010354ae79437ad5b6142a47bf7b00b21c80",
+  "announcedTests": 2466,
+  "completedIndividualStatuses": {
+    "ok": 1865,
+    "FAILED": 9,
+    "ignored": 3
+  },
+  "completedIndividualTotal": 1877,
+  "noCompletedOutcome": 589,
+  "stalledCase": "supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record",
+  "stalledCaseOutcome": "Externally terminated while waiting; no test outcome or libtest target summary",
+  "neverReachedCases": 588,
+  "targetDisposition": "Failed/incomplete; Cargo observed SIGTERM15 and moved to next integration target",
+  "failedNames": [
+    "ordinary_history::append::send_origin::startup::tests::output_tests::genuine_native_batch_publishes_format_two_and_lost_ack_never_releases_or_recreates_it",
+    "ordinary_history::append::send_origin::startup::tests::output_tests::native_frame_source_freezes_exact_input_and_rejects_crossed_original_receipts_without_release",
+    "ordinary_history::append::send_origin::startup::tests::output_tests::only_the_same_live_batch_can_prepare_original_bookkeeping",
+    "ordinary_history::append::send_origin::startup::tests::responses_tests::original_stop_closes_retained_local_tls_and_foreign_control_cannot_substitute",
+    "ordinary_history::append::send_origin::startup::tests::responses_tests::responses_input_revocation_or_replaced_transmission_cannot_reuse_armed_listener",
+    "ordinary_history::append::send_origin::startup::tests::retained_cleanup_tests::successful_negative_cleanup_keeps_original_after_account_or_core_revocation",
+    "ordinary_history::append::send_origin::startup::tests::same_process_account_or_configuration_drift_retains_stage_and_sends_no_frame",
+    "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+    "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files"
+  ],
+  "limits": "Individual counts from interrupted target; do not add them to completed libtest target summaries or infer captured panic messages."
+}

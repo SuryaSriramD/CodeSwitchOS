@@ -1,0 +1,34 @@
+{
+  "enabled": true,
+  "failed174": {
+    "sourceBeforeSha256": "efd1c057c3c0acdaca4c030961d94aa5e1c236d17866e29ff70e2492a5f8a46e",
+    "sourceAfterSha256": "38ea63d9cc77d4bfe30223f5de9ca428e1dfb778a72597d2dd7019ecc7fa6d62",
+    "resultSha256": "099b4fc4083a8522ac17d8cbb1ca53670b1033b7bba2f219117049229aceb96e",
+    "settlementSha256": "3343305b51437488370e9c7fdd62131ac0736e153678ae1cd251326b213b3d8f",
+    "planSha256": "d2b2aca0709e722e00d8d220c70c8d57613c52e50a49a81dc53693acd84a8bfb",
+    "sourceSha256": "e91f1323e655696195bf5e91916b7c128985107a40ee04410c49718674caaaf8",
+    "sourceIdentitySha256": "3271c35e594a5c07c97974b4c9e158f75bad1aa5efc088817c1a12edab9983e0",
+    "actualOuterSession": 71662,
+    "actualOuterExit": 1,
+    "outerCompletionChunk": "c8992f",
+    "accountingSha256": {
+      "case-01": "92f35b4b0ac13c09e4316cab07ee48d329c9996cc6b5a90711d0f6a1baa1ca29",
+      "case-02": "22c2f52e9759287ac406146185a76039eb9394d4b18e6a6c0f88e6ce95aaa390",
+      "case-03": "6bb48f5dd036fde3b2196cce2649aa9222b47c76c63ef20cccca5c5f431c9391",
+      "case-04": "4323ca2e0aa8457376821b9b0146c3dc0cc243798ae12bcefcab4a6c68f90999"
+    }
+  },
+  "helpers": {
+    "runCommandSha256": "767116623839dae2ef20f4f1508e1ce3102e1092a302d3e23cd5eda53d26489d",
+    "releaseEvidenceSha256": "b5b2372b0c3069a37cf2dc02000176903f66f90557f2fe1b4b3483dcd1c3c959",
+    "nativeWrapperSha256": "f05e938c6fa93f4d908987d0abfc3de79f24529ce630168ea2dd94bb9fe2cae3"
+  },
+  "originalOutcomesSha256": "231f8d2bb0e19da6fea987350d7feedde89b4796b53c65e6a2de50cd5a563a1b",
+  "patch": {
+    "directory": "target/completion174/fixture-isolation",
+    "manifestSha256": "d9e1e7a80d7b9a17036da803599cc738a3912a1f74dd13acfb50db80c20d31d0",
+    "patchSha256": "50ba3ba0a7223d9cef51fd815c6b27977fdfc1df9757a8c57cfa1cb2241559af",
+    "reviewSha256": "b02a824a2a1dceee4754986809931e1e85ed16e55bb31bbd55e626e059d96d52"
+  },
+  "cargoTargetDirectory": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f"
+}

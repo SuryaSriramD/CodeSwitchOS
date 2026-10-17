@@ -1,0 +1,107 @@
+{
+  "kind": "BASE-03 bounded feasibility assessment of a distinct protected history-only project receipt read",
+  "createdAtUtc": "2026-10-16T06:48:42.845576+00:00",
+  "scope": "Source-only alternative requested by lead after the legacy-recipe reconstruction limitation report. No patch or test execution.",
+  "verdict": "Concrete upper callers permit a separate historical acknowledgment boundary. They do not consume inventory ownership or completed-current proof from project_original. This is not permission to weaken the existing strict native original/current/archive/fresh publisher readers. Final feasibility also requires the independent lower proof review; runtime is unqualified.",
+  "manifest": {
+    "path": "history-only-source-manifest.json",
+    "sha256": "ac26c6ea2c3a82a86021d574e7d76111e8e75a3d60366688d4626eb3a7fce222"
+  },
+  "fiveDirectHistoryConsumers": [
+    {
+      "source": "crates/orchestrator/src/projects.rs:198-211",
+      "operation": "project_open_receipt",
+      "behavior": "Validate frozen request and actual Core before and after project_original; Some only becomes duplicate=true. Compatibility open_project at219 delegates here and refuses fresh absent originals."
+    },
+    {
+      "source": "crates/orchestrator/src/projects_selection.rs:117-155",
+      "operation": "prepare_project_selection",
+      "behavior": "Some becomes private Source::Historical; None alone enters actual current inspection. Historical owner carries no source/cohort/lifecycle proof. current_core still checks the retained actual session."
+    },
+    {
+      "source": "crates/orchestrator/src/projects_selection.rs:271-289",
+      "operation": "commit_project_selection original-first",
+      "behavior": "Some must match frozen request digest and any saved historical receipt; it sets attempted and returns duplicate=true before the lower writer. A Historical owner cannot fall through to fresh publication if the original disappears."
+    },
+    {
+      "source": "crates/orchestrator/src/projects_selection.rs:331-336",
+      "operation": "lost lower-result reconciliation",
+      "behavior": "Read only the original; Some returns duplicate=true without repeating publication. Missing/error retains failure."
+    },
+    {
+      "source": "crates/orchestrator/src/projects_selection.rs:339-344",
+      "operation": "lower duplicate acknowledgment",
+      "behavior": "Reads original and returns duplicate=true; cannot dispatch a second lower commit."
+    }
+  ],
+  "strictBoundariesLeftUntouched": [
+    "The archive-restoration recipe directly calls read_native_desktop_selection_original at projects_selection.rs562, not project_original. It must keep that strict reader and its typed archive checks.",
+    "Storage catalog_original still requires and authenticates inventory and event relations. authenticate_catalog/current, authenticate_archive, read_native_desktop_selection_original and the fixed publisher duplicate branch keep this implementation unchanged (execution_receipts_desktop_selection.rs140-255,506-519,543-548).",
+    "Fresh None paths retain actual completed source/cohort, archive, lifecycle, exact Core, original Stop/deadline and fixed recipe validation. No new receipt type can substitute for these objects.",
+    "The separate ACTIVE original reader and its erased-inventory/missing-private/forged-primary test remain unchanged; this is not a fallback inside that API."
+  ],
+  "existingBehaviorPredicates": [
+    {
+      "source": "projects_tests.rs:411-457,530-570,793-899",
+      "expectation": "Recover exact old acknowledgment after another selection, directory removal or reopened Store; changed same-UUID payload refuses; pre-inventory acknowledgment leaves original bytes and inventory unchanged."
+    },
+    {
+      "source": "projects_tests.rs:573-645",
+      "expectation": "Changed or coherently old archive cannot be restored by a fresh selection. Those tests use a fresh UUID and reach the strict archive/current paths, not historical acknowledgment."
+    },
+    {
+      "source": "projects_selection_tests.rs:105-131,133-204,265-303",
+      "expectation": "An existing original survives stopped/expired control only as duplicate metadata; fresh stopped, changed-source or lifecycle-deletion requests have no receipt or fresh write."
+    },
+    {
+      "source": "execution_receipts_desktop_selection_tests.rs:336-365",
+      "expectation": "Missing public original with retained protected evidence refuses strict read and fresh publication. A new history read must preserve the same missing-original refusal as well."
+    },
+    {
+      "source": "execution_receipts_desktop_project_tests.rs:276-324",
+      "expectation": "Existing strict ACTIVE reader must still reject inventoried originals with inventory erased, missing private witnesses or forged primary."
+    }
+  ],
+  "desktopUse": [
+    {
+      "source": "apps/desktop/src-tauri/src/projects.rs:63-70",
+      "behavior": "Receipt IPC calls project_open_receipt on a blocking read task. It does not invoke open/submit or writer APIs."
+    },
+    {
+      "source": "apps/desktop/src-tauri/src/native_activity_project_selection.rs:433-465",
+      "behavior": "Existing retained worker still prepares/advances/commits once and its external result remains subject to real join publication. Historical completion skips source paging but cannot supply a lower current owner."
+    },
+    {
+      "source": "apps/desktop/src/project-selection-owner.ts:25-31,126-157",
+      "behavior": "Renderer original recovery validates command UUID, exact expected revisions, project operation relationship and executionAvailable===false. Complete live-list absence/retained marker recovery uses this durable lookup; missing history stays pending."
+    },
+    {
+      "source": "apps/desktop/src/project-selection-owner.ts:162-181; project-selection-owner.test.ts:71-83,129-155",
+      "behavior": "Receipt incorporation requires a separately obtained current snapshot; a later snapshot may show another project. Clearing only settles retained metadata and cannot prove current selection, launch inference or authorize a writer."
+    }
+  ],
+  "necessarySemanticDistinction": {
+    "historyClaim": "An intact protected original P/Q/anchor/full footprint authenticates that these exact original catalogue/receipt/event bytes were committed. It does not claim complete inventory, ownership, currentness or current companion bodies.",
+    "damagedPublicInventory": "If only the original public inventory is absent or damaged but the protected original proof remains valid, this distinct history-only API may intentionally acknowledge the original operation. That is a new explicit behavior at this API, not validation of the damaged inventory and not a determination that the record was legacy. The existing strict inventory-qualified readers must still refuse the same fixture.",
+    "notAllAbsence": "Missing/corrupt original P, associated event, Q, anchor, protected footprint or required protected content must still error; wholly absent evidence is not by itself a fresh request permit.",
+    "bodyLimits": "No read requires reconstructing old ACTIVE/archive bodies solely to return the already-protected original receipt. Redacted or deleted original receipt material cannot be invented.",
+    "returnType": "Prefer a distinct history-only result/API so it cannot be accidentally passed as inventory-qualified catalogue/current/archive evidence. Existing ProjectOpenReceipt must retain executionAvailable=false and duplicate semantics."
+  },
+  "concreteImplementationBoundaryIfSelected": "Add one separately named Store history-only original reader, bounded in one actual read transaction, authenticating the original primary and exact receipt event through the full existing protected proof. Change only CoordinatorService::project_original to consume it and keep all exact request/catalogue/result/event checks. Do not change archive readback, shared catalog_original, lower current readers, fixed publisher, public request identity or filesystem logic.",
+  "regressionsRequiredBeforeAcceptance": [
+    "Legacy protected original receipt survives subsequent ACTIVE/archive changes and reopened Store without current filesystem access or additional writes.",
+    "Same UUID with changed frozen payload continues refusing.",
+    "Pair the same damaged/erased-public-inventory fixture: history-only acknowledgment succeeds only with intact protected receipt proof, while strict native-original/current/archive/fresh publication still refuse; no ownership reclassification.",
+    "Missing/corrupt P/Q/anchor/footprint/event/original receipt data makes the new history-only API refuse and never falls through to a fresh UUID/selection.",
+    "Existing lifecycle/Stop/deadline, cold source, original joined-owner, ACK and renderer-snapshot predicates remain unchanged."
+  ],
+  "coverageLimit": "This bounded source search found no project-service test that requires inventory-qualified proof solely for history acknowledgment. It is not a claim about every repository API or a runtime pass. True pre-continuity records without the required protected Q remain outside this proposed post-anchor read.",
+  "notPerformed": [
+    "Code change",
+    "Cargo/build/test/probe",
+    "Live log reread",
+    "Database/key/user-data inspection",
+    "Migration/backfill",
+    "Source/Progress edit"
+  ]
+}

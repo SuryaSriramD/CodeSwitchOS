@@ -1,0 +1,25 @@
+{
+  "date": "2026-10-15",
+  "scope": "Fixture-only deliberate corruption of one public selection command; restore FK enforcement before recovery assertions",
+  "trigger": "Native140 missing_original_never_becomes_an_unused_selection failed at DELETE with SQLITE_CONSTRAINT_FOREIGNKEY (787), before intended corruption and assertions.",
+  "patchSha256": "8f68ef4c0a643f5d7885bbc5d7b6cf3a3b85b2e4e102cf9a8f81171f03c52c2c",
+  "files": [
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection_tests.rs",
+      "baseSha256": "08a156ab535853a8757d06d06324a43bfb16b1722f19864a5d6b772c891e8459",
+      "sourceSha256": "a5fb15c329ea3ff1613ba8759a175241e44b1e5c8d56d26bba0f953c312a9cda"
+    }
+  ],
+  "preserved": [
+    "Original protected read must refuse missing public command",
+    "Original publication retry must refuse",
+    "No additional commands/events may be published"
+  ],
+  "additional_assertion": "Exactly one public command is removed",
+  "checks": {
+    "rustfmt": "pass",
+    "cargo": "not-run",
+    "tests": "not-run"
+  },
+  "production_changes": false
+}

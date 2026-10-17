@@ -1,0 +1,95 @@
+--- a/crates/orchestrator/tests/admission/tool_approvals.rs
++++ b/crates/orchestrator/tests/admission/tool_approvals.rs
+@@ -2068,9 +2068,47 @@
+     let workspace = h.prepare(&volume);
+     let (command, policy, _) = synthetic_command(&f, workspace.root(), "approval_transport");
+     let p = h.run_with_launch(&workspace, &command, &policy);
++    // Fixed metadata only. Emit after the live work or during failure unwind,
++    // so diagnostic output cannot stall the original transport heartbeat.
++    struct PhaseTrace {
++        started: Instant,
++        entries: [Option<(&'static str, u128, Option<u128>)>; 16],
++        used: usize,
++    }
++    impl PhaseTrace {
++        fn mark(&mut self, stage: &'static str, transport: Option<&NativeTransport>) {
++            self.entries[self.used] = Some((
++                stage,
++                self.started.elapsed().as_millis(),
++                transport.map(|value| value.remaining_runtime().as_millis()),
++            ));
++            self.used += 1;
++        }
++    }
++    impl Drop for PhaseTrace {
++        fn drop(&mut self) {
++            for (stage, elapsed_ms, runtime_remaining_ms) in self.entries.iter().flatten() {
++                eprintln!(
++                    "queue-revocation phase={stage} elapsed_ms={elapsed_ms} runtime_remaining_ms={runtime_remaining_ms:?}"
++                );
++            }
++        }
++    }
++    let mut trace = PhaseTrace {
++        started: Instant::now(),
++        entries: [None; 16],
++        used: 0,
++    };
++    trace.mark("qualification-start", None);
++    // The same independent scope/ceiling prerequisite belongs before launch;
++    // it must not consume the original runner lifetime or starve heartbeats.
++    qualify(&f, &p, "echo synthetic approval", 0);
++    trace.mark("qualification-complete", None);
+     let managed = h.wrapper(&workspace);
+     let request = f.request(&p);
++    trace.mark("launch-start", None);
+     let (mut transport, frame) = native_session(&f, &p, &managed, &request, command, policy);
++    trace.mark("launch-complete", Some(&transport));
+     let admitted = managed.admit(&f.session, &request, &frame).unwrap();
+     managed
+         .submit_once(&f.session, admitted.permit.unwrap(), &frame, |_| {
+@@ -2100,7 +2138,7 @@
+         }
+         assert!(Instant::now() < deadline);
+     }
+-    qualify(&f, &p, "echo synthetic approval", 0);
++    trace.mark("approval-observed", Some(&transport));
+     let service = ToolApprovalService::new(&managed, &f.session, request.dispatch_id);
+     let live = service
+         .inspect(
+@@ -2112,6 +2150,7 @@
+     service
+         .observe(&id(), codex(&mut transport), &live)
+         .unwrap();
++    trace.mark("decision-start", Some(&transport));
+     service
+         .decide(
+             &id(),
+@@ -2123,18 +2162,26 @@
+             ToolDecision::ApproveOnce,
+         )
+         .unwrap();
++    trace.mark("decision-complete", Some(&transport));
+     let reply = service
+         .prepare_response(codex(&mut transport), &live)
+         .unwrap();
++    trace.mark("claim-start", Some(&transport));
+     let mut claim = service
+         .claim_response(&id(), codex(&mut transport), &live, &reply)
+         .unwrap()
+         .unwrap();
++    trace.mark("claim-complete", Some(&transport));
++    trace.mark("revocation-start", Some(&transport));
+     change_scope(&f, true);
++    trace.mark("revocation-complete", Some(&transport));
+     assert!(service
+         .queue_response(&live, &mut claim, &reply, &mut transport)
+         .is_err());
+-    transport.cancel().unwrap();
++    trace.mark("cancel-start", Some(&transport));
++    let cancelled = transport.cancel();
++    trace.mark("cancel-returned", Some(&transport));
++    cancelled.unwrap();
+     let stopped = service.invalidate(&id(), &live, false).unwrap();
+     assert_eq!(
+         stopped.requests[&live.id()].response,

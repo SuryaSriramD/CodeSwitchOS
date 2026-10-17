@@ -1,0 +1,94 @@
+{
+  "name": "fileport-custody",
+  "expectedTests": [
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::cleanup_diagnostic_preserves_the_original_failure_and_fixed_substages",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::inherited_child_stage_diagnostics_do_not_turn_timeout_into_success",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::subset_failure_diagnostics_keep_isolation_cleanup_and_child_lookup_distinct",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::subset_rpc_and_returned_right_failures_remain_distinct_without_relabelling_history",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::private_transport_diagnostics_preserve_real_bind_failures_and_legacy_meanings",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::helper_exit_keeps_original_port_reserved_without_desktop_descriptor",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::ordinary_fileport_is_socket_capability_not_inert_provider_custody",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::malformed_original_transfer_cannot_supply_custody",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::resource_set_diagnostics_preserve_rejection_and_cleanup_stages",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::missing_resource_descriptor_cannot_supply_custody",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::extra_resource_descriptor_cannot_supply_custody",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::duplicate_resource_identity_cannot_supply_custody",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::wrong_resource_role_cannot_supply_custody",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests::changed_assigned_resource_address_cannot_supply_custody"
+  ],
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-providers",
+    "--lib",
+    "ordinary_runtime_owner::endpoint_fileport_probe::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-16T13:41:46.063Z",
+  "finishedAt": "2026-10-16T13:41:53.709Z",
+  "durationMs": 7646,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logBytes": 2619,
+  "logSha256": "807fbb4af577fd89bc875f377b2b920718696c4ccf0ed2c76a0d54759daa16be",
+  "nativeResults": {
+    "expected": [
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::cleanup_diagnostic_preserves_the_original_failure_and_fixed_substages",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::inherited_child_stage_diagnostics_do_not_turn_timeout_into_success",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::subset_failure_diagnostics_keep_isolation_cleanup_and_child_lookup_distinct",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::subset_rpc_and_returned_right_failures_remain_distinct_without_relabelling_history",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::private_transport_diagnostics_preserve_real_bind_failures_and_legacy_meanings",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::helper_exit_keeps_original_port_reserved_without_desktop_descriptor",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::ordinary_fileport_is_socket_capability_not_inert_provider_custody",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::malformed_original_transfer_cannot_supply_custody",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::resource_set_diagnostics_preserve_rejection_and_cleanup_stages",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::missing_resource_descriptor_cannot_supply_custody",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::extra_resource_descriptor_cannot_supply_custody",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::duplicate_resource_identity_cannot_supply_custody",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::wrong_resource_role_cannot_supply_custody",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::changed_assigned_resource_address_cannot_supply_custody"
+    ],
+    "announced": [
+      14
+    ],
+    "selected": [
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::changed_assigned_resource_address_cannot_supply_custody",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::cleanup_diagnostic_preserves_the_original_failure_and_fixed_substages",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::duplicate_resource_identity_cannot_supply_custody",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::extra_resource_descriptor_cannot_supply_custody",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::helper_exit_keeps_original_port_reserved_without_desktop_descriptor",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::inherited_child_stage_diagnostics_do_not_turn_timeout_into_success",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::malformed_original_transfer_cannot_supply_custody",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::missing_resource_descriptor_cannot_supply_custody",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::ordinary_fileport_is_socket_capability_not_inert_provider_custody",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::private_transport_diagnostics_preserve_real_bind_failures_and_legacy_meanings",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::resource_set_diagnostics_preserve_rejection_and_cleanup_stages",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::subset_failure_diagnostics_keep_isolation_cleanup_and_child_lookup_distinct",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::subset_rpc_and_returned_right_failures_remain_distinct_without_relabelling_history",
+      "ordinary_runtime_owner::endpoint_fileport_probe::tests::wrong_resource_role_cannot_supply_custody"
+    ],
+    "summaries": [
+      {
+        "outcome": "ok",
+        "passed": 14,
+        "failed": 0,
+        "ignored": 0,
+        "measured": 0,
+        "filtered": 145,
+        "duration": "0.39s"
+      }
+    ],
+    "passed": true
+  },
+  "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+}

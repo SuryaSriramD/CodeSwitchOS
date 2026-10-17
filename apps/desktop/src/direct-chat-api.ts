@@ -1,3 +1,4 @@
+import type { DirectPreparationApi } from "./direct-chat-preparation";
 import type { OriginalProfileAuthorization } from "./direct-chat-profile-consent";
 import type { RecallSelection, RecallManifest } from "./recall";
 import type { ChatArchiveApi } from "@codeswitchos/shared";
@@ -111,6 +112,7 @@ export interface ContinuationPreview {
   activation?: { commandId: string; conversationId: string } | null;
 }
 export interface DirectChatApi {
+  preparation?: DirectPreparationApi;
   searchRecallEvidence?: ChatArchiveApi["searchChatEvidence"];
   readRecallEvidence?: ChatArchiveApi["readChatEvidenceEvent"];
   historyPage?(request: DirectHistoryRequest): Promise<DirectHistoryPage>;
@@ -163,7 +165,15 @@ export function createDirectChatApi(native: boolean): DirectChatApi {
     status: request => invoke<DirectChatStatus>("get_direct_chat_status", { request }),
     models: request => invoke<ChatModelCatalog>("get_direct_chat_models", { request }),
     catalogue: request => invoke<ChatCataloguePage>("get_direct_chat_catalogue", { request }),
-    prepare: request => invoke<PreparedDirectMessage>("prepare_direct_chat_message", { request }),
+    preparation: {
+      session: () => invoke("get_direct_chat_preparation_session"),
+      submit: request => invoke("submit_direct_chat_preparation", { request }),
+      status: request => invoke("get_direct_chat_preparation", { request }),
+      list: () => invoke("list_direct_chat_preparations"),
+      stop: request => invoke("stop_direct_chat_preparation", { request }),
+      acknowledge: request => invoke("acknowledge_direct_chat_preparation", { request }),
+    },
+    prepare: async () => { throw Error("Use the original native message preparation request."); },
     send: ({ intentId, ...input }) => invoke<DirectChatStatus>("send_direct_chat_message", { request: { intentId, input } }),
     stop: request => invoke<DirectChatStatus>("stop_direct_chat_turn", { request }),
     skills:request=>invoke("get_direct_chat_skills",{request}),

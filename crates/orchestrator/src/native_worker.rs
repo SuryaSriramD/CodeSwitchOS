@@ -410,6 +410,8 @@ impl<'store, 'workspace, 'session> PreparedNativeWorkerTurn<'store, 'workspace, 
         let mut transport =
             NativeTransport::attach(runner, protocol.into()).map_err(transport_error)?;
         let deadline = Instant::now() + configuration.handshake_timeout;
+        #[cfg(test)]
+        let _diagnostics = handshake_diagnostics::start(deadline - configuration.handshake_timeout);
         let initialization = (|| {
             let NativeProtocol::Codex(protocol) =
                 transport.protocol_mut().map_err(transport_error)?
@@ -649,12 +651,18 @@ fn handshake(
     transport.queue_control(&frame).map_err(transport_error)?;
     let (mut written, mut response) = (false, operation == OutboundOperation::Initialized);
     while !(written && response) {
+        #[cfg(test)]
+        handshake_diagnostics::iteration();
         check_stop(cancellation)?;
         if Instant::now() >= deadline {
+            #[cfg(test)]
+            handshake_diagnostics::timeout(operation, 1, written, response);
             return Err(denied("Native initialization timed out"));
         }
         // Poll only bounded observations outside the dispatch gate. Do not make
         // an already-available reply wait behind a redundant authority read.
+        #[cfg(test)]
+        let hook_started = Instant::now();
         #[cfg(test)]
         handshake_hooks::checkpoint(
             admission.store(),
@@ -662,6 +670,10 @@ fn handshake(
             operation,
             false,
         );
+        #[cfg(test)]
+        handshake_diagnostics::measure(handshake_diagnostics::Measure::Hook, hook_started);
+        #[cfg(test)]
+        let poll_started = Instant::now();
         for event in transport.poll() {
             match event {
                 TransportEvent::Started { .. } | TransportEvent::Stderr { .. } => {}
@@ -669,6 +681,8 @@ fn handshake(
                     if receipt.operation == operation && receipt.wire_digest == wire_digest =>
                 {
                     written = true;
+                    #[cfg(test)]
+                    handshake_diagnostics::frame_written();
                 }
                 TransportEvent::Session {
                     event: SessionEvent::Initialized,
@@ -690,20 +704,34 @@ fn handshake(
             }
         }
         #[cfg(test)]
+        handshake_diagnostics::measure(handshake_diagnostics::Measure::Poll, poll_started);
+        #[cfg(test)]
+        let hook_started = Instant::now();
+        #[cfg(test)]
         handshake_hooks::checkpoint(
             admission.store(),
             handshake_hooks::Point::AfterPoll,
             operation,
             written && response,
         );
+        #[cfg(test)]
+        handshake_diagnostics::measure(handshake_diagnostics::Measure::Hook, hook_started);
         check_stop(cancellation)?;
         if Instant::now() >= deadline {
+            #[cfg(test)]
+            handshake_diagnostics::timeout(operation, 2, written, response);
             return Err(denied("Native initialization timed out"));
         }
         // Every successful iteration, including silence and completion, freshly
         // authenticates the immutable launch and current authority. Keep this
         // exact lease through at most one write, never through poll or sleep.
+        #[cfg(test)]
+        let guard_started = Instant::now();
         let guard = admission.prepared_control_guard(session, request, transport.launch_spec())?;
+        #[cfg(test)]
+        handshake_diagnostics::measure(handshake_diagnostics::Measure::Guard, guard_started);
+        #[cfg(test)]
+        let hook_started = Instant::now();
         #[cfg(test)]
         handshake_hooks::checkpoint(
             admission.store(),
@@ -711,11 +739,15 @@ fn handshake(
             operation,
             written && response,
         );
+        #[cfg(test)]
+        handshake_diagnostics::measure(handshake_diagnostics::Measure::Hook, hook_started);
         check_stop(cancellation)?;
         if Instant::now() >= deadline {
+            #[cfg(test)]
+            handshake_diagnostics::timeout(operation, 3, written, response);
             return Err(denied("Native initialization timed out"));
         }
-        transport
+        let write_outcome = transport
             .write_next_chunk(|chunk| {
                 if chunk.operation() != operation
                     || chunk.wire_digest() != wire_digest
@@ -729,18 +761,26 @@ fn handshake(
                     return Err(TransportError::AuthorityRevoked);
                 }
                 #[cfg(test)]
+                let hook_started = Instant::now();
+                #[cfg(test)]
                 handshake_hooks::checkpoint(
                     admission.store(),
                     handshake_hooks::Point::BeforeWrite,
                     operation,
                     written && response,
                 );
+                #[cfg(test)]
+                handshake_diagnostics::measure(handshake_diagnostics::Measure::Hook, hook_started);
                 if Instant::now() >= deadline || cancellation.load(Ordering::Acquire) {
                     return Err(TransportError::AuthorityRevoked);
                 }
                 Ok(guard)
             })
             .map_err(transport_error)?;
+        #[cfg(test)]
+        handshake_diagnostics::write(write_outcome);
+        #[cfg(not(test))]
+        let _ = write_outcome;
         if !(written && response) {
             thread::sleep(Duration::from_millis(5));
         }
@@ -869,6 +909,145 @@ fn setup_history_read_error(error: codeswitch_storage::Error) -> Error {
             denied("Native setup historical evidence is invalid")
         }
         other => persistence(other),
+    }
+}
+
+#[cfg(test)]
+mod handshake_diagnostics {
+    use super::*;
+    use std::cell::RefCell;
+
+    #[derive(Default)]
+    struct Timing {
+        total_us: u128,
+        max_us: u128,
+    }
+
+    struct Diagnostics {
+        start: Instant,
+        iterations: u64,
+        write_calls: u64,
+        control_sent: u64,
+        frame_written: u64,
+        poll: Timing,
+        hook: Timing,
+        guard: Timing,
+    }
+
+    pub enum Measure {
+        Poll,
+        Hook,
+        Guard,
+    }
+
+    thread_local! {
+        static STATE: RefCell<Option<Diagnostics>> = const { RefCell::new(None) };
+    }
+
+    pub struct Reset(Option<Diagnostics>);
+
+    impl Drop for Reset {
+        fn drop(&mut self) {
+            STATE.with_borrow_mut(|state| *state = self.0.take());
+        }
+    }
+
+    pub fn start(start: Instant) -> Reset {
+        Reset(STATE.with_borrow_mut(|state| {
+            state.replace(Diagnostics {
+                start,
+                iterations: 0,
+                write_calls: 0,
+                control_sent: 0,
+                frame_written: 0,
+                poll: Timing::default(),
+                hook: Timing::default(),
+                guard: Timing::default(),
+            })
+        }))
+    }
+
+    pub fn iteration() {
+        STATE.with_borrow_mut(|state| {
+            if let Some(state) = state {
+                state.iterations = state.iterations.saturating_add(1);
+            }
+        });
+    }
+
+    pub fn frame_written() {
+        STATE.with_borrow_mut(|state| {
+            if let Some(state) = state {
+                state.frame_written = state.frame_written.saturating_add(1);
+            }
+        });
+    }
+
+    pub fn write(outcome: crate::native_transport::WriteOutcome) {
+        STATE.with_borrow_mut(|state| {
+            if let Some(state) = state {
+                state.write_calls = state.write_calls.saturating_add(1);
+                if matches!(
+                    outcome,
+                    crate::native_transport::WriteOutcome::ControlSent { .. }
+                ) {
+                    state.control_sent = state.control_sent.saturating_add(1);
+                }
+            }
+        });
+    }
+
+    pub fn measure(measure: Measure, started: Instant) {
+        let elapsed_us = started.elapsed().as_micros();
+        STATE.with_borrow_mut(|state| {
+            if let Some(state) = state {
+                let timing = match measure {
+                    Measure::Poll => &mut state.poll,
+                    Measure::Hook => &mut state.hook,
+                    Measure::Guard => &mut state.guard,
+                };
+                timing.total_us = timing.total_us.saturating_add(elapsed_us);
+                timing.max_us = timing.max_us.max(elapsed_us);
+            }
+        });
+    }
+
+    // Phase: 1 Initialize, 2 Initialized, 3 OpenSession. Checkpoint: 1 before
+    // poll, 2 after poll/hooks, 3 after fresh guard/hook. Aggregates span the
+    // shared original deadline; poll includes event processing. ControlSent
+    // counts helper-pipe writes, while FrameWritten counts child-pipe receipts.
+    pub fn timeout(operation: OutboundOperation, checkpoint: u8, written: bool, response: bool) {
+        STATE.with_borrow(|state| {
+            if let Some(state) = state {
+                let phase = match operation {
+                    OutboundOperation::Initialize => 1,
+                    OutboundOperation::Initialized => 2,
+                    OutboundOperation::OpenSession => 3,
+                    _ => 0,
+                };
+                let _ = std::io::Write::write_fmt(
+                    &mut std::io::stderr(),
+                    format_args!(
+                        "native initialization timeout: phase={} checkpoint={} elapsed_us={} iterations={} write_calls={} control_sent={} frame_written={} written={} response={} poll_total_us={} poll_max_us={} hook_total_us={} hook_max_us={} guard_total_us={} guard_max_us={}\n",
+                        phase,
+                        checkpoint,
+                        state.start.elapsed().as_micros(),
+                        state.iterations,
+                        state.write_calls,
+                        state.control_sent,
+                        state.frame_written,
+                        written,
+                        response,
+                        state.poll.total_us,
+                        state.poll.max_us,
+                        state.hook.total_us,
+                        state.hook.max_us,
+                        state.guard.total_us,
+                        state.guard.max_us,
+                    ),
+                );
+            }
+        });
     }
 }
 

@@ -1,0 +1,113 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--keep-going",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.29s
+Private runner staged: 7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+error[E0433]: cannot find `__tauri_command_name_ide_review_enqueue_list` in `ide_workspace`
+    --> apps/desktop/src-tauri/src/lib.rs:1236:25
+     |
+1236 |           .invoke_handler(tauri::generate_handler![
+     |  _________________________^
+1237 | |             release_update_broker::begin_release_identity_verification,
+1238 | |             release_update_broker::get_release_identity_verification,
+1239 | |             release_update_broker::planning::get_release_update_plan,
+...    |
+1631 | |             disconnect_provider
+1632 | |         ])
+     | |_________^ could not find `__tauri_command_name_ide_review_enqueue_list` in `ide_workspace`
+     |
+     = note: this error originates in the macro `tauri::generate_handler` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0433]: cannot find `__cmd__ide_review_enqueue_list` in `ide_workspace`
+    --> apps/desktop/src-tauri/src/lib.rs:1339:28
+     |
+1339 |             ide_workspace::ide_review_enqueue_list,
+     |                            ^^^^^^^^^^^^^^^^^^^^^^^ could not find `__cmd__ide_review_enqueue_list` in `ide_workspace`
+
+error[E0433]: cannot find `__tauri_command_name_ide_review_enqueue_stop` in `ide_workspace`
+    --> apps/desktop/src-tauri/src/lib.rs:1236:25
+     |
+1236 |           .invoke_handler(tauri::generate_handler![
+     |  _________________________^
+1237 | |             release_update_broker::begin_release_identity_verification,
+1238 | |             release_update_broker::get_release_identity_verification,
+1239 | |             release_update_broker::planning::get_release_update_plan,
+...    |
+1631 | |             disconnect_provider
+1632 | |         ])
+     | |_________^ could not find `__tauri_command_name_ide_review_enqueue_stop` in `ide_workspace`
+     |
+     = note: this error originates in the macro `tauri::generate_handler` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0433]: cannot find `__cmd__ide_review_enqueue_stop` in `ide_workspace`
+    --> apps/desktop/src-tauri/src/lib.rs:1340:28
+     |
+1340 |             ide_workspace::ide_review_enqueue_stop,
+     |                            ^^^^^^^^^^^^^^^^^^^^^^^ could not find `__cmd__ide_review_enqueue_stop` in `ide_workspace`
+
+error[E0433]: cannot find `__tauri_command_name_ide_review_enqueue_acknowledge` in `ide_workspace`
+    --> apps/desktop/src-tauri/src/lib.rs:1236:25
+     |
+1236 |           .invoke_handler(tauri::generate_handler![
+     |  _________________________^
+1237 | |             release_update_broker::begin_release_identity_verification,
+1238 | |             release_update_broker::get_release_identity_verification,
+1239 | |             release_update_broker::planning::get_release_update_plan,
+...    |
+1631 | |             disconnect_provider
+1632 | |         ])
+     | |_________^ could not find `__tauri_command_name_ide_review_enqueue_acknowledge` in `ide_workspace`
+     |
+     = note: this error originates in the macro `tauri::generate_handler` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0433]: cannot find `__cmd__ide_review_enqueue_acknowledge` in `ide_workspace`
+    --> apps/desktop/src-tauri/src/lib.rs:1341:28
+     |
+1341 |             ide_workspace::ide_review_enqueue_acknowledge,
+     |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ could not find `__cmd__ide_review_enqueue_acknowledge` in `ide_workspace`
+
+error[E0433]: cannot find module or crate `tracing` in this scope
+   --> apps/desktop/src-tauri/src/ide_task_evidence.rs:493:13
+    |
+493 |             tracing::warn!(
+    |             ^^^^^^^ use of unresolved module or unlinked crate `tracing`
+
+error[E0433]: cannot find module or crate `tracing` in this scope
+   --> apps/desktop/src-tauri/src/ide_terminal_evidence.rs:146:33
+    |
+146 | ...                   tracing::warn!("Optional terminal review metadata unavailable; original process receipt retained");
+    |                       ^^^^^^^ use of unresolved module or unlinked crate `tracing`
+
+error: unused imports: `ide_review_enqueue_acknowledge`, `ide_review_enqueue_list`, and `ide_review_enqueue_stop`
+  --> apps/desktop/src-tauri/src/ide_workspace.rs:41:5
+   |
+41 |     ide_review_enqueue_acknowledge, ide_review_enqueue_list, ide_review_enqueue_stop,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `-D unused-imports` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(unused_imports)]`
+
+For more information about this error, try `rustc --explain E0433`.
+error: could not compile `codeswitch-desktop` (lib) due to 9 previous errors
+error: could not compile `codeswitch-desktop` (lib test) due to 9 previous errors

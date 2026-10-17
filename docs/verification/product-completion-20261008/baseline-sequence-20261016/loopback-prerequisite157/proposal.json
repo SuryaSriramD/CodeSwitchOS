@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "kind": "bounded-future-loopback-prerequisite-proposal",
+  "workItem": "BASE-03",
+  "recordedAt": "2026-10-15T20:41:09.269038+00:00",
+  "status": "Proposal only. No interface command, privilege attempt, bind/connect probe, Cargo/build/test, host change or source/Progress edit performed. Stop after this review.",
+  "finding": "The shipped ifconfig manual supports a temporary, explicitly bracketed addition of exactly127.0.0.2/32 onlo0 and exact removal. This may provide the original V1 address prerequisite; only the unchanged original runtime controls can demonstrate it. It is not a policy change or a fix/acceptance claim for all five endpoint failures.",
+  "commandsForLaterReviewedAction": {
+    "add": {
+      "argv": [
+        "/sbin/ifconfig",
+        "lo0",
+        "inet",
+        "127.0.0.2",
+        "netmask",
+        "0xffffffff",
+        "alias"
+      ],
+      "display": "/sbin/ifconfig lo0 inet 127.0.0.2 netmask 0xffffffff alias",
+      "purpose": "Add one named IPv4 address while retaining the primary address. The explicit host mask follows the manual same-subnet non-conflicting-mask recommendation."
+    },
+    "remove": {
+      "argv": [
+        "/sbin/ifconfig",
+        "lo0",
+        "inet",
+        "127.0.0.2",
+        "-alias"
+      ],
+      "display": "/sbin/ifconfig lo0 inet 127.0.0.2 -alias",
+      "purpose": "Remove only the named IPv4 address after proving this operation added it and after original test owners/listeners settle."
+    },
+    "readback": {
+      "argv": [
+        "/sbin/ifconfig",
+        "lo0"
+      ],
+      "purpose": "Capture before/add/rollback interface observations in the later action; not executed by this review."
+    },
+    "privilege": "The local manual states only the super-user may modify network-interface configuration. An authorized privileged operator/approved execution path is required for both add and rollback. No sudo invocation, privilege test or credential access was made.",
+    "temporaryMeaning": "Explicit add followed by exact removal in one controlled maintenance window. No persistent network service/configuration edit is proposed. The inspected manual does not guarantee restart/session cleanup, so do not rely on reboot, terminal closure or process exit as rollback."
+  },
+  "prerequisitesAndGuards": [
+    "Wait until full qualification157 and its source-after/evidence closure are complete. No alias change while that run or its original test child/listener owners remain live; record a separate later environment change instead of attributing it to157.",
+    "Use an authorized controlled maintenance window with no concurrent interface-configuration actor and no unrelated task depending on the newly added alias. Keep privileged rollback access available for the entire window.",
+    "Immediately before mutation, record exact lo0 addresses/netmasks, IPv6 entries, flags, options and MTU. Require127.0.0.2 absent. The prior20:25:37Z preflight is evidence of earlier absence only, not authority to mutate or assume present state.",
+    "If127.0.0.2 already exists, do not overwrite or delete it and do not adopt its ownership. Stop this add/remove proposal for operator reconciliation; a pre-existing prerequisite can be assessed separately without claiming this operation created it.",
+    "Execute the exact add once; retain command result and immediate readback. Require the only intended address delta to be127.0.0.2 with mask0xffffffff, with original127.0.0.1/8, IPv6 addresses, interface flags/options/MTU preserved. Unexpected drift stops test execution; do not repair by replaying an entire saved interface configuration.",
+    "An interrupted/unknown add result is not a reason to retry or to assume ownership from mere presence. Reconcile the exact retained result/readback under the controlled window; ambiguous concurrent ownership requires operator review. An owned addition may be removed even when its result response was lost, but only after that ownership is established.",
+    "Once the assigned-address readback is correct, run the two unchanged original V1 tests through the existing single execution lane. Keep the alias unchanged throughout positive, restricted and self-exec epochs. Capture actual results; successful assignment alone is not bind/reachability/denial qualification.",
+    "After original children/listeners are settled, remove only the owned127.0.0.2 alias once and read backlo0. Confirm its absence and preservation of all pre-existing semantic interface settings. Never remove127.0.0.1, an IPv6 address, another alias or the interface; do not use down/up, delete/create-interface, networksetup or route changes.",
+    "If removal fails or its outcome is uncertain, retain the unresolved host-change record and notify the responsible operator; do not claim restoration or silently expand cleanup. Readback confirms interface-address state, not restoration of every transient socket/routing-cache or unrelated service effect."
+  ],
+  "sharedHostVersusDisposableEnvironment": {
+    "manualRequirement": "The manual does not require a disposable machine for alias operations.",
+    "operationalLimit": "The address belongs to the host interface, not this process, repository or macOS account. Adding it may affect local reachability, routing and wildcard-bound applications. A separate disposable macOS user account is not network isolation.",
+    "currentHostDisposition": "Do not change the current host during157. A later current-host operation is only a candidate if an authorized exclusive maintenance window and owned rollback can be established; these conditions have not been verified here.",
+    "whenDisposableIsRequired": "If that shared-host scope, concurrent-use exclusion or rollback custody cannot be accepted/established, provision a controlled disposable macOS host or genuinely network-isolated test environment instead. It must still support the unchanged macOS controls; using a platform that skips them is not equivalent qualification."
+  },
+  "assertionPreservation": {
+    "unchanged": "No source/assertion/deadline/collector/exclusion changes. Existing Listeners::new still binds127.0.0.2 directly and unwraps; IPv6/UDP/Unix controls and both epochs remain. Positive requires[2;6], positive+restricted requires[4,2,2,2,2,2], unchanged fixture snapshots and provenance_unverified/!execution_available checks.",
+    "environmentChange": "External provisioning would deliberately change the test environment so its existing positive capability can be exercised. The fixture itself still performs no interface reconfiguration. Record the new environment separately; do not relabel previous unavailable controls as successes.",
+    "remainingGaps": "Actual availability after setup is unproven. V1 restricted execution may then reach its separately retained numeric-SBPL-host parser failure. V2 same-port permission-denial and fileport exclusivity/custody controls are not solved by this alias. No qualified provider/profile/egress authority or baseline exit follows."
+  },
+  "sources": [
+    {
+      "path": "/usr/share/man/man8/ifconfig.8",
+      "sha256": "b8e44622877646b4908a041ad4454b29806305845d1deb304f9b8d776ecf3e1d",
+      "bytes": 36805,
+      "lineConvention": "1-based literal LF source lines",
+      "claims": {
+        "syntax": "63-76",
+        "explicitInet": "198-216",
+        "aliasAndMask": "243-251",
+        "exactRemoval": "252-255,1176-1180",
+        "hexMask": "452-470",
+        "privilege": "1151,1214-1217",
+        "addExample": "1164-1174"
+      }
+    },
+    {
+      "path": "crates/runner/tests/egress_canary.rs",
+      "sha256": "574e104874fb453f1259273d2b19ed815d2420594a07bcbc76d6429ef523acd6",
+      "bytes": 10145,
+      "claims": {
+        "originalPositivePrerequisite": "35-48",
+        "positiveOriginalAssertions": "233-244",
+        "restrictedOriginalAssertions": "246-263"
+      }
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/host-preflight157.json",
+      "sha256": "f6fcf7830b449ba55242c42fdc26da6e17424915a23fed80fea7b0a79efc83d9",
+      "bytes": 1127,
+      "claim": "Parent-recorded prior lo0 absence; no new state query by this review."
+    },
+    {
+      "path": "target/completion157/loopback-prerequisite-review/ifconfig-manual-excerpts.txt",
+      "sha256": "d26d5e6ffa46530818782389cdc4a8305733c0e23fdf2765f03113b9a479220b",
+      "bytes": 2922,
+      "claim": "Only relevant shipped-manual source excerpts."
+    }
+  ],
+  "independentSourceCheck": "review_recovery independently read the same shipped manual/test setup and confirmed command syntax, root privilege and host-wide/disposable-account limits. No runtime validation performed."
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-10-15T14:09:38.020212+00:00",
+  "reviewer": "/root/git_recovery",
+  "scope": "Step1 BASE-03 fixture-only final progress observation",
+  "patchSha256": "602d94c94c9037f404553f7eca634b635a0c0a8c7503362ffc2e5478deae69aa",
+  "result": "source review clear",
+  "blockingFindings": [],
+  "verified": [
+    "Original warm_provider loop remains at most1000 genuine advance calls. The new final progress read accepts only actual complete after the last allowed call; it adds no page or retry.",
+    "warm_store keeps the same existing final completeness predicate; only stores its value and includes it in failure output.",
+    "NativeNamespaceCurrentProgress consists only of complete/interrupted booleans and original_records/physical_rows counters; complete is self.complete && !self.interrupted. No content, path, credential or arbitrary diagnostic field is introduced.",
+    "Same original retained inspection owners and methods; no proof synthesis, authority, currentness bypass, native/approval deadline change, cap increase or failure-as-pass.",
+    "Patch/source/root hashes match the frozen manifest."
+  ],
+  "files": [
+    {
+      "path": "crates/orchestrator/tests/support/provider_current.rs",
+      "baseSha256": "055733d74d8cddfe4e81ffdf469d3f542dc4e40e8020906596f442f06a450aba",
+      "sourceSha256": "ed651ee418382381fb0720469450439612153ee05777959d106c571cba2a3167"
+    }
+  ],
+  "verificationLimits": [
+    "Source inspection only; Cargo/compile/runtime not run.",
+    "A completed observation at exactly advance1000 can now succeed; incomplete/interrupted owners still fail with exact final counters. This does not diagnose whether earlier native143 provider case finished at that boundary.",
+    "Root remains unchanged; parent owns integration and Progress.md recording."
+  ]
+}

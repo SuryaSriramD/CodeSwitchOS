@@ -1,0 +1,23 @@
+{
+  "id": "decision-concurrency",
+  "name": "supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record",
+  "externalCeilingMs": 600000,
+  "startedAt": "2026-10-16T10:22:29.461Z",
+  "phase": "prelaunch verification; no child yet",
+  "cwd": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator",
+  "command": [
+    "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-215471f29cbe98bd",
+    "supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record",
+    "--exact",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "host": {
+    "loadAverage": [
+      1.90966796875,
+      3.8759765625,
+      4.029296875
+    ],
+    "freeMemoryBytes": 121929728
+  }
+}

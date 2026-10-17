@@ -1,0 +1,172 @@
+{
+  "createdAt": "2026-10-17T08:28:23.215355+00:00",
+  "scope": "Bounded local design payload/sidecar recovery preservation; no rendering or feature changes",
+  "inventory": {
+    "originalPath": "target/completion173/checkpoint-design-review/inventory-v1.json",
+    "preservedPath": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint-design-preservation172/inventory-v1.json",
+    "sha256": "78cc65a15b80dc08334d5c56abc046745c2d0ab7c4e0ee5df8d7bbde8fade9b7"
+  },
+  "files": [
+    {
+      "path": ".archify/._architecture-harness-platform-20261005-202048",
+      "bytes": 4096,
+      "mode": 448,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "git": "ignored",
+      "classification": "generated-AppleDouble-filesystem-metadata-sidecar"
+    },
+    {
+      "path": ".archify/architecture-harness-platform-20261005-202048/._candidate.json",
+      "bytes": 4096,
+      "mode": 448,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "git": "ignored",
+      "classification": "generated-AppleDouble-filesystem-metadata-sidecar"
+    },
+    {
+      "path": ".archify/architecture-harness-platform-20261005-202048/._handoff.json",
+      "bytes": 4096,
+      "mode": 448,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "git": "ignored",
+      "classification": "generated-AppleDouble-filesystem-metadata-sidecar"
+    },
+    {
+      "path": ".archify/architecture-harness-platform-20261005-202048/._harness-platform.html",
+      "bytes": 4096,
+      "mode": 448,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "git": "ignored",
+      "classification": "generated-AppleDouble-filesystem-metadata-sidecar"
+    },
+    {
+      "path": ".archify/architecture-harness-platform-20261005-202048/._staging-evidence",
+      "bytes": 4096,
+      "mode": 448,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "git": "ignored",
+      "classification": "generated-AppleDouble-filesystem-metadata-sidecar"
+    },
+    {
+      "path": ".archify/architecture-harness-platform-20261005-202048/candidate.json",
+      "bytes": 6303,
+      "mode": 448,
+      "sha256": "6d8f07d77d7853b62d27c9be708895007d2542fd27c62951abe9731d4f7c54c6",
+      "git": "untracked",
+      "classification": "local-design-handoff-or-candidate-metadata"
+    },
+    {
+      "path": ".archify/architecture-harness-platform-20261005-202048/handoff.json",
+      "bytes": 3561,
+      "mode": 448,
+      "sha256": "6797461e0e8ecbca17161f8399a7700b9ab62fdf29072ba67214d3dabf4b3a1f",
+      "git": "untracked",
+      "classification": "local-design-handoff-or-candidate-metadata"
+    },
+    {
+      "path": ".archify/architecture-harness-platform-20261005-202048/harness-platform.html",
+      "bytes": 767103,
+      "mode": 448,
+      "sha256": "338d45906789c2da9d3d04baef90a03aba550c6e84f4c700a4fab6d9d58ddd36",
+      "git": "untracked",
+      "classification": "local-HTML-design-artifact"
+    },
+    {
+      "path": ".archify/architecture-harness-platform-20261005-202048/staging-evidence/._harness-platform.browser-check.json",
+      "bytes": 4096,
+      "mode": 448,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "git": "ignored",
+      "classification": "generated-AppleDouble-filesystem-metadata-sidecar"
+    },
+    {
+      "path": ".archify/architecture-harness-platform-20261005-202048/staging-evidence/._harness-platform.delivery.json",
+      "bytes": 4096,
+      "mode": 448,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "git": "ignored",
+      "classification": "generated-AppleDouble-filesystem-metadata-sidecar"
+    },
+    {
+      "path": ".archify/architecture-harness-platform-20261005-202048/staging-evidence/._harness-platform.finalize-summary.json",
+      "bytes": 4096,
+      "mode": 448,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "git": "ignored",
+      "classification": "generated-AppleDouble-filesystem-metadata-sidecar"
+    },
+    {
+      "path": ".archify/architecture-harness-platform-20261005-202048/staging-evidence/._harness-platform.finalize.json",
+      "bytes": 4096,
+      "mode": 448,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "git": "ignored",
+      "classification": "generated-AppleDouble-filesystem-metadata-sidecar"
+    },
+    {
+      "path": ".archify/architecture-harness-platform-20261005-202048/staging-evidence/harness-platform.browser-check.json",
+      "bytes": 22038,
+      "mode": 448,
+      "sha256": "3cbd679367367e3c216b24b7f6eebb6706784fe5e18e3b633d72e1f0ec203f4a",
+      "git": "untracked",
+      "classification": "generated-design-verification-evidence"
+    },
+    {
+      "path": ".archify/architecture-harness-platform-20261005-202048/staging-evidence/harness-platform.delivery.json",
+      "bytes": 620,
+      "mode": 448,
+      "sha256": "ea3d596f10ab72070227603c52057cb9724e187fec0ada18d05cabd778db7301",
+      "git": "untracked",
+      "classification": "generated-design-verification-evidence"
+    },
+    {
+      "path": ".archify/architecture-harness-platform-20261005-202048/staging-evidence/harness-platform.finalize-summary.json",
+      "bytes": 1250,
+      "mode": 448,
+      "sha256": "2274c6a2a5aa04c57977ca50d700ca7466489d7b8aae298105d515126f95ff6f",
+      "git": "untracked",
+      "classification": "generated-design-verification-evidence"
+    },
+    {
+      "path": ".archify/architecture-harness-platform-20261005-202048/staging-evidence/harness-platform.finalize.json",
+      "bytes": 34855,
+      "mode": 448,
+      "sha256": "3a33874523218310d59f274ae71f22717e2049ce93db1b6cdacd8e8a5986f318",
+      "git": "untracked",
+      "classification": "generated-design-verification-evidence"
+    }
+  ],
+  "directories": [
+    {
+      "path": ".archify/architecture-harness-platform-20261005-202048",
+      "kind": "directory",
+      "bytes": 131072,
+      "mode": 448,
+      "git": "directory-or-unclassified",
+      "classification": "local-design-container"
+    },
+    {
+      "path": ".archify/architecture-harness-platform-20261005-202048/staging-evidence",
+      "kind": "directory",
+      "bytes": 131072,
+      "mode": 448,
+      "git": "directory-or-unclassified",
+      "classification": "generated-design-evidence-container"
+    }
+  ],
+  "archive": {
+    "repositoryPath": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint-design-preservation172/local-design-artifacts.tar.gz",
+    "additionalTemporaryInternalCopy": "/private/tmp/codeswitch-design172-f5u24w4s/local-design-artifacts.tar.gz",
+    "bytes": 202018,
+    "sha256": "192ec8618acef1dcfe80e94c8a5c7a66cd17efdffe8bbed9ffdf92be134f809b",
+    "memberCount": 16,
+    "verifiedAllMemberBytesSizesModes": true
+  },
+  "limits": [
+    "All seven untracked payload files and nine existing regular AppleDouble sidecars are retained; no sidecar cleanup or interpretation.",
+    "No HTML rendering, external URL following, feature implementation, Git mutation or native test performed.",
+    "Original timestamps and attributes outside these raw sidecar files are not retained; temporary internal copy is not permanent backup.",
+    "This does not close the full source/recovery checkpoint or candidate acceptance."
+  ],
+  "qualificationAccepted": false
+}

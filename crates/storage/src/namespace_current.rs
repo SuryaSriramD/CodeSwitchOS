@@ -10,6 +10,15 @@ mod lifecycle;
 pub use lifecycle::{
     NativeProjectLifecycleInspection, NativeProjectLifecycleRead, NativeProjectLifecycleState,
 };
+#[path = "namespace_desktop_selection.rs"]
+mod desktop_selection;
+pub use desktop_selection::{
+    NativeDesktopSelectionInspection, NativeDesktopSelectionRead, NativeDesktopSelectionTarget,
+};
+#[path = "namespace_cohort.rs"]
+mod cohort;
+use cohort::{advance_cohort_in, capture_cohort_in, read_cohort_in, CohortSources};
+pub use cohort::{NativeProviderAdmissionCurrent, NativeProviderAdmissionRead};
 const MAX_CACHED: usize = 64;
 #[derive(Default)]
 pub(crate) struct Cache {
@@ -147,6 +156,25 @@ fn candidate(
         execution_receipts::desktop_project::authenticate_selected(
             c,
             key,
+            &projection,
+            &original,
+            charge,
+        )?;
+    }
+    if matches!(selection, NativeNamespaceSelection::DesktopProjectCatalog) {
+        execution_receipts::desktop_project::selection::authenticate_catalog(
+            c,
+            key,
+            &projection,
+            &original,
+            charge,
+        )?;
+    }
+    if let NativeNamespaceSelection::DesktopProjectArchive { project } = selection {
+        execution_receipts::desktop_project::selection::authenticate_archive(
+            c,
+            key,
+            *project,
             &projection,
             &original,
             charge,

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "finishedAt": "2026-10-17T11:09:12.686Z",
+  "status": "failed",
+  "sourceStable": true,
+  "interrupted": false,
+  "recoveryRequired": true,
+  "checksPath": "docs/verification/product-completion-20261008/baseline-candidate172/checks.json"
+}

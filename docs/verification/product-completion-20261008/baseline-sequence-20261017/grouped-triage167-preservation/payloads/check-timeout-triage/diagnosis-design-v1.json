@@ -1,0 +1,183 @@
+{
+  "schema": 1,
+  "workItem": "BASE-03",
+  "scope": "Bounded diagnosis/design only after original167 libtest footer became available. Original wrapper/source/owner settlement remains lead responsibility. No code/Progress edits, tests, runtime, compiler, host or process work.",
+  "failure": {
+    "test": "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming",
+    "source": "integration_checks_tests.rs:838:5",
+    "elapsedMs": 8822,
+    "limitMs": 8000,
+    "overrunMs": 822,
+    "outcome": "Interrupted",
+    "reason": "RuntimeExpired",
+    "observedBlockSha256": "45786f6eb57b000d716d9a6fd2e6b378529fb3a7f96989ccd518f89d37e554f7",
+    "observedLogRange": [
+      339423,
+      347535
+    ],
+    "blockLineStart": 2804,
+    "qualificationAccepted": false
+  },
+  "established": [
+    "The eight-second drive assertion fails after drive returned a Finished record. The printed terminal outcome is Interrupted and reason RuntimeExpired.",
+    "The later claim1000ms/reason/outcome/Stop/lease assertions849\u2013856 do not execute after this panic. The reported outcome/reason are directly observed; no claim that every later assertion passed is made.",
+    "No inference about the observation time gap, global suite duration, host scheduling or earlier131 timing is needed or supported."
+  ],
+  "timing": {
+    "selectedTotals": {
+      "current": {
+        "count": 10,
+        "totalNs": 4898294209,
+        "maxNs": 629755084,
+        "totalMs": 4898.294209
+      },
+      "workspaceBinding": {
+        "count": 9,
+        "totalNs": 3313604540,
+        "maxNs": 393669583,
+        "totalMs": 3313.60454
+      },
+      "batchLedger": {
+        "count": 9,
+        "totalNs": 1554275333,
+        "maxNs": 235897458,
+        "totalMs": 1554.275333
+      },
+      "currentDefinitions": {
+        "count": 9,
+        "totalNs": 7193168,
+        "maxNs": 892000,
+        "totalMs": 7.193168
+      },
+      "executionSnapshot": {
+        "count": 9,
+        "totalNs": 21779835,
+        "maxNs": 3336584,
+        "totalMs": 21.779835
+      },
+      "runnerPoll": {
+        "count": 3,
+        "totalNs": 10737126,
+        "maxNs": 10501417,
+        "totalMs": 10.737126
+      },
+      "gateWait": {
+        "count": 3,
+        "totalNs": 1042209,
+        "maxNs": 366208,
+        "totalMs": 1.042209
+      },
+      "ownerPoll": {
+        "count": 3,
+        "totalNs": 1835152583,
+        "maxNs": 640615250,
+        "totalMs": 1835.152583
+      },
+      "interPollGap": {
+        "count": 2,
+        "totalNs": 1226583708,
+        "maxNs": 633137875,
+        "totalMs": 1226.583708
+      }
+    },
+    "gateResults": [
+      3,
+      0
+    ],
+    "currentResults": [
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "sampleCount": 64,
+    "droppedSamples": 2,
+    "interpretation": "Current spans total4898.294ms, chiefly nested workspace binding3313.605ms and batch ledger1554.275ms. These are nested/overlapping spans, not additive independent wall time. Three poll current checks report ok; gate waits total1.042ms and runner poll calls total10.737ms. The uninstrumented remainder is not attributed. Current has10 spans but only9 complete subphase sets; no unobserved failure reason is inferred."
+  },
+  "supportedDuplicate": {
+    "path": [
+      "integration_checks.rs435 calls workspace.current_binding(gate).",
+      "integration_workspace.rs642\u2013647 calls read_binding_with_journal; integration_workspace_ledger.rs333 calls full read_journal for this exact workspace.",
+      "BindingReadPass277\u2013295 already carries authenticated history tied to the live guard, but current_binding returns only guards at692 and drops the pass.",
+      "Still inside the same integration_checks::current call and held gate, integration_checks.rs485 calls ledger::read.",
+      "integration_checks_ledger.rs290\u2013295 again calls full read_journal for the preparation workspace, then compares prepared record, CheckSource and source event ordering."
+    ],
+    "whatRepeats": "Full prepared-journal original/head/command/event/settlement/source authentication. The second pass is not a fresh authority boundary or a new gate. Nine current subphase calls ran; batch ledger has no record during the first two, while its later nonempty calls repeat the journal read.",
+    "evidenceLimit": "Timing measures the entire batchLedger section, not read_journal alone. Duplicate work is established from source; exact savings and meeting8s are unverified."
+  },
+  "narrowDesign": [
+    "Retain all current() invocations, both launch-boundary gates, current definitions/selection/execution checks, physical/runtime/Stop checks and existing commit guards. Do not use retained owner memory as proof.",
+    "Add a private current_binding variant that returns its existing authenticated BindingReadPass together with the same guard vector. Keep the existing caller API as a wrapper when callers need only guards.",
+    "Pass that proof lexically into a private batch-ledger read variant used only by current(). At the first ledger revision replace only the redundant read_journal call with the supplied authenticated history. Preserve all existing equality/source-event-order checks290\u2013295 and all other ledger validation.",
+    "Bind the proof to the exact Store and live DispatchGuard (existing Store::validate_dispatch_guard at storage/lib.rs378 is available); require exact project/candidate/workspace identity and prepared record/CheckSource match. Reject mismatched proof rather than silently falling back.",
+    "The proof must not be Clone/Serialize, stored on the owner, reused on a later poll/gate, or survive any mutation. Keep construction private and use only across this synchronous read-only current() composition. A guard can permit with_dispatch writes, so guard lifetime alone does not authorize reuse after a mutation.",
+    "Keep public/history/read-only ledger APIs on the original full authentication path; missing/deleted/rolled-back preparation/companion history must still fail under each new gate.",
+    "Limit the first repair to this prepared-journal duplication. No deadline adjustment, removed current check, cached authority, new persistence schema or generic cache framework is justified."
+  ],
+  "validationDesignAfterSettlement": [
+    "Original exact timeout test with its unchanged1000ms/8s/15s predicates and existing timing report. Passing only this case does not qualify the complete target.",
+    "Extend the existing journal-read-count fixture pattern (integration_workspace_tests.rs482) to prove one full journal authentication in a nonempty batch current pass and fresh reauthentication at the next gate.",
+    "Compare reused versus original full-ledger results/guards. Exercise wrong Store/guard/workspace/project, missing/rolled-back journal and companion, newer immutable receipts, changed batch head/source, and mutation/new-gate invalidation.",
+    "Retain existing claim/result lost-ACK, current approval revocation, Stop, original no-rearm, owner retention and changed-core controls. No validation executes before lead confirms original source and owner settlement."
+  ],
+  "remainingDiscriminator": "If the bounded reuse does not meet8s, use retained timing on the unchanged acceptance case to locate remaining cost before any additional optimization. Present report does not isolate time spent inside journal authentication versus the rest of batchLedger or the post-terminal persistence path.",
+  "sourcePins": [
+    {
+      "path": "crates/orchestrator/src/integration_checks_tests.rs",
+      "sha256": "51a6bd17ab444978ccfcd9fdd89f8a0443d8bffe29afb1fabc2330e6562dfd0d",
+      "mode": 448,
+      "matches165": true
+    },
+    {
+      "path": "crates/orchestrator/src/integration_checks.rs",
+      "sha256": "fa60609bd333414af27fe28619427a297f4797bc96303155e4cec3e45b62d6d0",
+      "mode": 448,
+      "matches165": true
+    },
+    {
+      "path": "crates/orchestrator/src/integration_checks_ledger.rs",
+      "sha256": "8c97aa78e54a8a233be4f52b48d4c054a1dd4f05f50b0de59f21d9cc9e92f8a1",
+      "mode": 448,
+      "matches165": true
+    },
+    {
+      "path": "crates/orchestrator/src/integration_workspace.rs",
+      "sha256": "534e78e7c5d7f503a4e30ddd76ce178b7348a6c4f35cb7391fb12503709abe51",
+      "mode": 448,
+      "matches165": true
+    },
+    {
+      "path": "crates/orchestrator/src/integration_workspace_ledger.rs",
+      "sha256": "1c3b2b85a15a407844b5aef6b8864cfc6f75e680e38d60a50fd746db0babc725",
+      "mode": 448,
+      "matches165": true
+    },
+    {
+      "path": "crates/orchestrator/src/integration_workspace_tests.rs",
+      "sha256": "bf4132c87b4145488b0092363e005ca8b48af00f4ffdce0de06aad319ea05c60",
+      "mode": 448,
+      "matches165": true
+    },
+    {
+      "path": "crates/orchestrator/src/integration_check_selection.rs",
+      "sha256": "3d15b1f1d985d696144c71e41047725e1380163d1c4e5b24dc231c99bfe85944",
+      "mode": 448,
+      "matches165": true
+    },
+    {
+      "path": "crates/orchestrator/src/project_checks.rs",
+      "sha256": "26875d8bd8ddaf86d1064b71fb5bffd2a1e4919cb7dc86df0470679f34a47824",
+      "mode": 448,
+      "matches165": true
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "sha256": "61d188e8bbca455c8e0f6286c78efa974ab87ee44f218019efae4d8b9dba0133",
+      "mode": 448,
+      "matches165": true
+    }
+  ]
+}

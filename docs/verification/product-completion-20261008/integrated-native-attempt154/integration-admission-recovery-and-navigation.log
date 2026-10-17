@@ -1,0 +1,75 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "admission",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "census_allowance::tests::",
+    "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+    "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+    "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+    "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+    "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.29s
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 35s
+     Running tests/admission.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/admission-67106bd6d81957fb)
+
+running 8 tests
+test census_allowance::tests::allowance_minus_one_is_incomplete_until_the_original_final_advance ... ok
+test census_allowance::tests::fixture_sized_census_completes_beyond_default_thousand_pages ... ok
+test census_allowance::tests::frozen_allowance_cannot_recover_an_original_interrupted_by_a_source_write ... ok
+test tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope ... navigation-approval phase=inspect-start elapsed_us=0 original_wall_remaining_ms=None
+navigation-approval phase=inspect-complete elapsed_us=31778 original_wall_remaining_ms=Some(20000)
+navigation-approval phase=observation-complete elapsed_us=78616 original_wall_remaining_ms=Some(19954)
+navigation-approval phase=coordinator-open-complete elapsed_us=87013 original_wall_remaining_ms=Some(19945)
+navigation-approval phase=first-project-catalog-complete elapsed_us=87667 original_wall_remaining_ms=Some(19945)
+navigation-approval phase=conversation-catalog-complete elapsed_us=89075 original_wall_remaining_ms=Some(19943)
+navigation-approval phase=rename-complete elapsed_us=97913 original_wall_remaining_ms=Some(19934)
+navigation-approval phase=first-refresh-start elapsed_us=97914 original_wall_remaining_ms=Some(19934)
+navigation-approval phase=first-refresh-complete elapsed_us=3362181 original_wall_remaining_ms=Some(16670)
+navigation-approval phase=first-availability-start elapsed_us=3362184 original_wall_remaining_ms=Some(16670)
+navigation-approval phase=first-availability-complete elapsed_us=3425237 original_wall_remaining_ms=Some(16607)
+navigation-approval phase=repository-init-start elapsed_us=3425240 original_wall_remaining_ms=Some(16607)
+navigation-approval phase=repository-init-complete elapsed_us=3429244 original_wall_remaining_ms=Some(16603)
+navigation-approval phase=second-project-catalog-complete elapsed_us=3430017 original_wall_remaining_ms=Some(16602)
+navigation-approval phase=project-open-start elapsed_us=3430017 original_wall_remaining_ms=Some(16602)
+navigation-approval phase=project-open-complete elapsed_us=12210795 original_wall_remaining_ms=Some(7821)
+navigation-approval phase=second-refresh-start elapsed_us=12210797 original_wall_remaining_ms=Some(7821)
+navigation-approval phase=second-refresh-complete elapsed_us=15681332 original_wall_remaining_ms=Some(4351)
+navigation-approval phase=second-availability-start elapsed_us=15681336 original_wall_remaining_ms=Some(4351)
+navigation-approval phase=second-availability-complete elapsed_us=15746082 original_wall_remaining_ms=Some(4286)
+navigation-approval phase=decision-start elapsed_us=15746084 original_wall_remaining_ms=Some(4286)
+navigation-approval phase=decision-complete elapsed_us=15828503 original_wall_remaining_ms=Some(4204)
+navigation-approval phase=prepare-response-start elapsed_us=15828505 original_wall_remaining_ms=Some(4204)
+navigation-approval phase=prepare-response-complete elapsed_us=15897474 original_wall_remaining_ms=Some(4135)
+navigation-approval phase=stop-start elapsed_us=15897477 original_wall_remaining_ms=Some(4135)
+navigation-approval phase=stop-complete elapsed_us=15913606 original_wall_remaining_ms=Some(4119)
+navigation-approval phase=post-stop-availability-start elapsed_us=15913607 original_wall_remaining_ms=Some(4119)
+navigation-approval phase=post-stop-availability-complete elapsed_us=15922747 original_wall_remaining_ms=Some(4109)
+navigation-census refresh=1 namespace=provider+admission stage=complete prepare_us=Some(15147) count_us=Some(1322) advance_us=Some(3236596) allowance=Some((104, 976, 1081)) attempted_advances=1081 successful_advances=1081 progress=Some(NativeNamespaceCurrentProgress { complete: true, interrupted: false, original_records: 104, physical_rows: 976 })
+navigation-census refresh=2 namespace=provider+admission stage=complete prepare_us=Some(15727) count_us=Some(1431) advance_us=Some(3441871) allowance=Some((106, 1009, 1116)) attempted_advances=1116 successful_advances=1116 progress=Some(NativeNamespaceCurrentProgress { complete: true, interrupted: false, original_records: 106, physical_rows: 1009 })
+ok
+test tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority ... ok
+test tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority ... ok
+test tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims ... ok
+test tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 97 filtered out; finished in 299.43s
+

@@ -2,7 +2,7 @@
 
 The application runs bounded history recovery after opening encrypted storage and committing a new core generation. It interrupts old tool requests, repairs historical context-delivery records, then inspects saved worker request/review/confirmation journals. It never starts a provider, resends provider input, releases a workspace writer or restores old execution authority.
 
-This is part of task 3B. Native supervisor recovery and a qualified provider resume journey remain separate work. Test and packaged-application evidence are recorded in [implementation status](IMPLEMENTATION_STATUS.md).
+This is part of task 3B. Native supervisor recovery and a qualified provider resume journey remain separate work. Test and packaged-application evidence are recorded in [implementation status](../Progress.md#current-completion-baseline).
 
 ## Startup and ownership
 

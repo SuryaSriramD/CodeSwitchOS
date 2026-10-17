@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-15T15:12:14.181122+00:00",
+  "scope": "Step1 BASE-03; read-only investigation of V2 exact-address enforcement only",
+  "finding": "No supported exact-address constraint for the current sandbox-exec/SBPL V2 path was identified. No policy patch is justified by this evidence.",
+  "hostInspected": {
+    "product": "macOS",
+    "version": "27.0.1",
+    "build": "26A434",
+    "sdk": "macosx27.0",
+    "qualification": "Read-only version/header inspection. Historical native55/131 outcomes remain their own retained evidence; no new OS/runtime equivalence or network result is inferred."
+  },
+  "measuredEvidence": [
+    {
+      "claim": "Native55 rejected numeric IPv4 host syntax before restricted startup.",
+      "source": "parser-failure55",
+      "lines": "31-34"
+    },
+    {
+      "claim": "Native131 permitted assigned IPv4 at the allowed loopback port in both initial and afterSelfExec epochs; alternate port, IPv6, UDP and Unix were denied.",
+      "source": "route-failure131",
+      "lines": "5468-5474"
+    },
+    {
+      "claim": "Current V2 uses remote tcp4 with PROXY_ADDRESS=localhost:<original port>; the actual collector still requires every alternate route to be denied.",
+      "sources": [
+        "v2-policy:38-42",
+        "v2-parameters:61-65",
+        "v2-collector:98-117",
+        "v2-matrix:280-300"
+      ]
+    }
+  ],
+  "primaryEvidence": [
+    {
+      "claim": "The local sandbox header marks sandbox_init unsupported/deprecated and reserves custom flag values. The sandbox-exec manual marks the command deprecated. Apple DTS explains that custom SBPL is not documented for third-party use. This establishes the support boundary; it does not prove absence of every private selector.",
+      "local": [
+        "sandbox-header:6-48",
+        "sandbox-exec-man:17-29"
+      ],
+      "url": "https://developer.apple.com/forums/thread/661939",
+      "attribution": "Apple Developer Technical Support, 2020 and 2021 replies"
+    },
+    {
+      "claim": "The inspected shipped profiles use localhost or wildcard host tokens, including a localhost exclusion in CommCenter and localhost:631 denials in container/application profiles. No exact numeric outbound selector was found in the bounded searches. Examples are evidence of use, not an API guarantee or exhaustive grammar specification.",
+      "local": [
+        "shipped-commcenter:241-248",
+        "shipped-container:862",
+        "shipped-assetcache:52",
+        "shipped-system"
+      ]
+    },
+    {
+      "claim": "The supported App Sandbox network-client entitlement is Boolean. Its documented contract permits outbound connections to this or other machines; it supplies no exact-address field.",
+      "url": "https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.security.network.client"
+    },
+    {
+      "claim": "NENetworkRule documents address, prefix, port, protocol and direction matching. Its address-based initializer requires an address and explicitly supports loopback selection. The current SDK supplies nw_endpoint_t initializers available since macOS15 and deprecates corresponding NWHostEndpoint forms.",
+      "local": [
+        "ne-network-rule:57-77",
+        "ne-network-rule:115-143"
+      ],
+      "url": "https://developer.apple.com/documentation/networkextension/nenetworkrule"
+    },
+    {
+      "claim": "NEFilterSettings applies rules through a Network Extension provider. Loopback defaults to Allow; filtering loopback requires explicit matching FilterData rules. Network Extension content-filter APIs require the corresponding entitlement, with a Developer ID system-extension value documented separately.",
+      "local": [
+        "ne-filter-settings:17-44",
+        "ne-filter-manager:96-110"
+      ],
+      "urls": [
+        "https://developer.apple.com/documentation/networkextension/nefiltersettings",
+        "https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.networking.networkextension"
+      ]
+    }
+  ],
+  "candidate": {
+    "currentV2PolicyCandidate": null,
+    "separateDocumentedMatcher": "NENetworkRule remote address 127.0.0.1, IPv4 prefix32, original port, TCP, outbound. The /32 exact-address selection is an inference from the documented address-plus-prefix contract; no object was instantiated or deployed.",
+    "disposition": "This is a concrete API to investigate only if the lead separately scopes a Network Extension prerequisite. It is outside the existing SBPL expression and is not selected as a baseline repair.",
+    "unverified": [
+      "Actual enforcement for the original process and descendants before any connect",
+      "Explicit loopback/default behavior and the assigned-local-IPv4 case",
+      "Flow denial semantics matching the unchanged V2 Denied result",
+      "Original port/resource identity and lifecycle",
+      "IPv6, UDP, Unix and self-exec matrix coverage",
+      "Deployment/entitlement availability and failure behavior"
+    ],
+    "noImplementation": "No extension design, source change, entitlement change, host configuration or new workstream is proposed by this audit."
+  },
+  "boundedConclusion": "Keep the V2 matrix failed and enabled. A supported exact-address SBPL spelling is not evidenced. Existing localhost behavior and rejection of numeric substitution remain decisive for the current candidate. A documented matching primitive in a different framework cannot close the enforcement gate without separate approved scope and actual unchanged-matrix evidence.",
+  "researchLimits": {
+    "localSearches": [
+      "Read current policy/recipe/helper/collector/matrix and retained native55/131 failures.",
+      "Read installed sandbox header/man pages; searched /usr/share/sandbox and /System/Library/Sandbox/Profiles for remote/localhost/numeric/IP-filter examples.",
+      "Read current NENetworkRule, NEFilterSettings and NEFilterManager public headers."
+    ],
+    "external": "Firecrawl developer-index skill returned third-party reports; these were discovery leads only and do not establish Apple contracts. Two parallel general Firecrawl searches were not run because its account returned402 out-of-credits; no retries. Continued with built-in web access to Apple documentation/DTS. Some documentation bodies were JavaScript-only and Markdown fetches failed; local public SDK headers supply the exact contracts cited.",
+    "notPerformed": [
+      "Cargo/build/tests",
+      "socket, networking or parser probes",
+      "downloads or installations",
+      "host changes",
+      "live provider actions",
+      "binary reverse engineering",
+      "VM/isolation design",
+      "policy/assertion/deadline changes"
+    ],
+    "qualification": "No runtime result, universal impossibility claim, feature activation or acceptance gate closure."
+  },
+  "sourceManifestSha256": "1019b900b2aa066d4e538410710de5ef5977d96e4f40daeec561fdb61937a5f4",
+  "parentAction": "Record source findings and limitations in Progress.md; no production patch or probe follows automatically."
+}

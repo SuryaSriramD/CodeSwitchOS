@@ -1,0 +1,25 @@
+{
+  "files": [
+    {
+      "file": "review.json",
+      "sha256": "8fa0bf5502a8d2b6bad0cf2c831243980a390e13678267125272744e790a30c2",
+      "bytes": 10515
+    },
+    {
+      "file": "installed-inventory.json",
+      "sha256": "5615b8ec05968abb2242cd797376bf9c251017ea4679143d87f61331ed8f6f21",
+      "bytes": 2712090
+    },
+    {
+      "file": "original-install-plan.json",
+      "sha256": "b03f88cfebc69cbf0876095766038d09d1590ef67ced23acb7fc12d7e76c64e2",
+      "bytes": 1548
+    },
+    {
+      "file": "original-install.log",
+      "sha256": "d3a95afeb2a3753c163618066755854482a3c7463289a90c6eb5538d775b4a8f",
+      "bytes": 4476
+    }
+  ],
+  "scope": "Exact specialist evidence preservation; browser tests not run"
+}

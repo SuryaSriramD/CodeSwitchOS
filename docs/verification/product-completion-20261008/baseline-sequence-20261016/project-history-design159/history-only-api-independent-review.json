@@ -1,0 +1,26 @@
+{
+  "kind": "Independent source/design verdict for the separately scoped historical receipt API",
+  "createdAtUtc": "2026-10-16T06:52:33.348746+00:00",
+  "reviewer": "/root/review_recovery",
+  "proposal": {
+    "path": "history-only-api-proposal.json",
+    "sha256": "18755253bcbc0fe8a5212ef8aed032fe88f1178170d775f632a7f543f6694eac"
+  },
+  "verdict": "No lower proof or contract blocker found in this bounded proposal. Source/design clear; no implementation or runtime qualification.",
+  "basis": {
+    "path": "history-only-lower-proof-review.json",
+    "sha256": "c13d8a13abdf59901bb406a2209624f941f53b38f54186525b329fea8edab956"
+  },
+  "conditions": [
+    "Retain exact complete same-transaction P/Q/anchor/footprint/content and event authentication with existing byte/time/final charges.",
+    "Treat public-inventory-damage acknowledgement as explicit distinct history semantics, never a legacy classification, validated ownership or current proof.",
+    "Keep all listed strict APIs and existing refusal assertions unchanged; prove paired history-success/strict-refusal on the same damaged fixture.",
+    "Use a privately constructed non-Serialize historical envelope with no conversion to any live source/authority object; only service.project_original changes consumer.",
+    "Preserve missing/corrupt original/witness refusal, unchanged request identity and zero record or authority writes."
+  ],
+  "notPerformed": [
+    "Code edits",
+    "Cargo/tests",
+    "Database or runtime access"
+  ]
+}

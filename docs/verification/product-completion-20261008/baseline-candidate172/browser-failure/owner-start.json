@@ -1,0 +1,11 @@
+{
+  "childPid": 62667,
+  "parentPid": 62666,
+  "command": [
+    "/opt/homebrew/Cellar/node/25.5.0/bin/node",
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/editor-browser-smoke.cjs",
+    "--owned-editor-fixture",
+    "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-chromium-4XSMuU"
+  ],
+  "scope": "Exact fixture ChildProcess; descendants are not independently observed"
+}

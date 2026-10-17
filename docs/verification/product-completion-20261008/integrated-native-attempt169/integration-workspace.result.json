@@ -1,0 +1,24 @@
+{
+  "name": "integration-workspace",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "worker_artifact::tests::integration_candidate::integration_workspace::",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T05:39:06.035Z",
+  "finishedAt": "2026-10-17T06:47:34.561Z",
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 21573,
+  "logSha256": "0b2acc9d75742185e6e83dfe322f1cffcf683953d871569ad60f17a9c9e2d7eb"
+}

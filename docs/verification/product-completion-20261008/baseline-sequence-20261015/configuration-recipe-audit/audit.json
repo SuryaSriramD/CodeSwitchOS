@@ -1,0 +1,150 @@
+{
+  "schema": 1,
+  "scope": "Step1 BASE-03, post-D source-only structural audit; candidate selection belongs to lead",
+  "result": "Prioritize configuration finite guard-recipe invariant factoring over another Q micro-read; measured stage is large and full recipe reconstruction repeats inside each actual transaction. Runtime benefit remains unmeasured.",
+  "measured": {
+    "path": "docs/verification/product-completion-20261008/integrated-native-attempt147/orchestrator-source-controls.log",
+    "test": "reported_command_success_does_not_replace_missing_outer_eof",
+    "predicateSeconds": 3,
+    "currentLiveCalls": 9,
+    "currentLiveTotalMs": 3177.228042,
+    "currentLiveMaxMs": 410.606334,
+    "stagesMs": {
+      "permit": 8.250376,
+      "workspace": 209.309834,
+      "configuration": 990.730167,
+      "intent": 694.65146,
+      "positive": 754.459583,
+      "restricted": 515.801082
+    },
+    "inputWrites": 3,
+    "eofAttempted": false,
+    "transportErrors": 0,
+    "limitation": "Stage timers include upper history/read/proof/recipe work. They do not isolate recipe construction, SQLite, canonicalization, regex redaction or hashing. Static call counts below are not duration estimates; do not predict deadline closure or attribute all configuration time to the loop."
+  },
+  "callGraph": [
+    {
+      "at": "crates/orchestrator/src/experiment_restricted_owner.rs:607",
+      "flow": "current_live opens one EvidenceReadBudget source-stamp scope around permit, workspace, configuration, intent, positive, restricted. Lower Store original reads each open their own Deferred transaction; the scope is NOT a shared read transaction. The final unchanged-stamp check, explicit scope drop and original Stop/deadline stay mandatory."
+    },
+    {
+      "at": "crates/orchestrator/src/experiment_configuration.rs:581",
+      "flow": "read_live_configuration validates catalogue/head/events, authenticates exact preparation workspace original at541 even when current workspace is reused, then every present configuration original1..head and every absent successor through4."
+    },
+    {
+      "at": "crates/storage/src/execution_receipts_experiment.rs:207",
+      "flow": "public configuration original opens Deferred TX, fixed read validates bounded original/event/identity, authenticates original/anchor/Q/entire footprint/content once, validates source fields, enumerates every historical workspace guard source_revision..=8, checks exact inventory and both public command/event resource relations, and final charge before returning."
+    },
+    {
+      "at": "crates/storage/src/execution_receipts_experiment.rs:375",
+      "flow": "Each candidate constructs the same PreparedCommit except one workspace guard integer. The reader requires exactly ONE matching fingerprint, not first match. No mutable current head chooses the historical guard."
+    },
+    {
+      "at": "crates/orchestrator/src/experiment_execution_intent.rs:552",
+      "flow": "The live intent history reuses current workspace/configuration histories but independently authenticates exact configuration original3 at587 in its own Store read, then its intent originals. This adds another configuration guard loop; it is not safe to reuse a previous lower proof across those transactions."
+    },
+    {
+      "at": "crates/storage/src/execution_receipts_experiment_metadata.rs",
+      "flow": "Existing metadata reader is the other private read_configuration_original caller. It supplies its actual Deferred transaction and aggregate callback; any closed recipe correction is inherited without changing metadata behavior."
+    }
+  ],
+  "staticCounts": {
+    "assumptions": "Successful normal fixture during initial restricted claim: prepared workspace5, configuration StagedEvidence3, intent1, positive Observed2, restricted SequenceClaimed1. Proven by fixture preparation/phase transitions and request expectations. Other stopped/history states may differ.",
+    "units": "Present fixed-reader invocations, full PreparedCommit constructions and complete primary/index helper chains. Not SQL/crypto/elapsed counts. Excludes absent-successor probes, permit internals, public catalogue reads and nested inventory authentication internals.",
+    "byStage": [
+      {
+        "stage": "workspace",
+        "presentOriginals": 5,
+        "fullPreparedCommit": 5,
+        "completePrimaryIndexChains": 5,
+        "detail": "workspace1..5"
+      },
+      {
+        "stage": "configuration",
+        "presentOriginals": 4,
+        "fullPreparedCommit": 13,
+        "completePrimaryIndexChains": 4,
+        "detail": "workspace5 once plus configuration1..3, each with four guards5..8"
+      },
+      {
+        "stage": "intent",
+        "presentOriginals": 2,
+        "fullPreparedCommit": 5,
+        "completePrimaryIndexChains": 2,
+        "detail": "configuration3 with four guards plus intent1 with one exact recipe"
+      },
+      {
+        "stage": "positive",
+        "presentOriginals": 4,
+        "fullPreparedCommit": 4,
+        "completePrimaryIndexChains": 5,
+        "detail": "positive1+intent1 and positive2+intent1; positive1 still repeats whole chain for index"
+      },
+      {
+        "stage": "restricted",
+        "presentOriginals": 3,
+        "fullPreparedCommit": 3,
+        "completePrimaryIndexChains": 4,
+        "detail": "restricted1 + closed positive2/intent1 dependency; restricted1 still repeats whole chain for index"
+      }
+    ],
+    "totals": {
+      "presentOriginals": 18,
+      "fullPreparedCommit": 30,
+      "completePrimaryIndexChains": 20
+    },
+    "configurationOpportunity": "Four configuration original invocations per boundary currently perform16 full preparations. Prepare invariant components four times (one per original) and retain16 distinct guard fingerprints, avoiding12 redundant invariant preparations. Does not remove four original authentications or any catalogue/absence/dependency check."
+  },
+  "repeatedRecipeWork": [
+    "commit_engine.rs:98 new_internal revalidates the same fixed IDs, empty companion set, two guard names, event metadata and inventory shape for every candidate.",
+    "Serializes projection_json again; converts/canonicalizes the entire guardedCommitV1 tuple containing projection and its identical event payload; serializes and hashes base request bytes.",
+    "Rebuilds identical inventory projection bindings (including primary value hashing), canonicalizes/serializes the inventoried wrapper containing the changing base hash, and hashes the final request.",
+    "Runs recursive redact_value over the projection and event payload again, then contains_sensitive on the full wrapped request and full base request. These operations remain acceptance predicates; invariant recursive traversal may be factored, but per-candidate full-byte screening cannot simply disappear.",
+    "Recomputes execution_receipts::budget on unchanged key/command/value/empty updates: footprint value digest/reference, footprint private inventory cost, maximal-placeholder Q private cost. This size quote does not depend on guards and repeats even though this read only uses namespace_fingerprint.",
+    "Checks base request size, inventoried base+wrapper aggregate and additional_commit_bytes before the fingerprint. Afterward continuity quote is checked-added for overflow, but new_internal deliberately does NOT impose MAX_COMMIT_BYTES on that prospective total until apply; a read matcher must preserve this distinction and must not add a stricter prospective-continuity size rejection."
+  ],
+  "recommendedClosedShape": [
+    "Only configuration fixed reader; do not change general writers, positive/restricted recipes, lower dependency calls, currentness or authority. No public arbitrary recipe/batch API and no caller-supplied authenticated proof.",
+    "A private configuration-specific matcher owns invariant scratch for one invocation inside read_configuration_original actual transaction. It derives exact canonical primary/command/domain and exact two guard names from experiment/revision and authenticated historical fields; never accepts arbitrary selectors or future grants. Return only match/refusal, not PreparedCommit or execution authority.",
+    "Prepare invariant canonical projection/event/inventory/bindings and continuity quote once, then enumerate all legal guards in the same order. Hash every distinct original guarded recipe and (if inventoried) exact inventoriedCommitV1 wrapper. Maintain exactly-one matching result and no early success exit.",
+    "Byte format must remain the current canonical guardedCommitV1 tuple and inventoriedCommitV1 wrapper. Keep common publishing/fingerprint code unchanged; a private read-only configuration matcher may prepare immutable components once but must prove byte/error equivalence against unchanged PreparedCommit. If using pre-serialized components, serialize each complete component canonically and join only at fixed JSON array structure, never substring-replace an arbitrary payload or trust caller bytes. Preserve ProjectionGuard expected_revision snake_case, event Serde shape, and projection binding hashes from original serde_json::to_string(value), not canonicalized base bytes.",
+    "Retain full candidate request/base screening and exactly the existing size/overflow checks: base size, final request size, owned base+wrapper sum, additional bytes, then checked continuity addition without an extra read-time MAX_COMMIT_BYTES cap. Retain Zeroizing semantics for serialized request scratch and bound all added retained buffers. Any incremental hash prefix state is stack-local input-derived scratch, not database proof or cache, and must not survive the invocation.",
+    "Retain original per-variant charge(projection_json.len()*4) conservatively, including zero/final checks and aggregate outer callback. Charge any additional simultaneous scratch before construction; no larger budget or new deadline. Ensure first charge occurs before preparation, preserve original error ordering where practical, and document/test any changed precedence among fail-closed errors.",
+    "All existing original/anchor/Q/full-footprint/content proofs, canonical UUID/source checks, inventory presence distinction, exact inventory and public command/event resource authentication remain untouched. Legacy fingerprint handling remains exact and distinct from inventoried records."
+  ],
+  "otherConfirmedDuplication": [
+    {
+      "candidate": "Positive1/restricted1 primary+index",
+      "scope": "Two complete whole-proof chains for the same original inside each corresponding actual transaction; C already removed intent1 pair duplication. Could use analogous closed helpers with full bounded binding index, but requires independent whole-footprint and separate public-index tests. Excluded from first configuration change."
+    },
+    {
+      "candidate": "Outer original and private helper reread",
+      "scope": "Every present fixed reader calls original_charged, then authenticate_original_proof rereads it. Removing this safely needs a closed reader-owned proof flow retaining outer family-specific bounds and predicate/error order. Do not accept caller OriginalRow as proof. Broader than selected configuration constant factoring."
+    },
+    {
+      "candidate": "Public command/event inventory proof",
+      "scope": "census_relations::authenticate creates a new ReadBudget for each selected record; command and event for the same origin each invoke authenticate_inventory_proof. Existing per-budget cache cannot share across those calls. This is genuine repeated inventory parse/canonical hash but not the whole P/Q chain; no measured isolated cost. A closed same-origin pair could preserve independent content/resource relation checks if later justified."
+    },
+    {
+      "candidate": "Cross-original history dependencies",
+      "scope": "Intent1 is reauthenticated by direct intent, both positive originals and restricted dependency, but calls span different transactions. Scope stamp alone is insufficient to skip lower proofs. A larger closed history transaction redesign is outside this proposal."
+    }
+  ],
+  "requiredValidation": [
+    "Differential fingerprints against unchanged PreparedCommit for every source revision1..8, every candidate guard source..8, configuration revisions1..4, legacy and inventoried recipes; include normal fixture source5 and later stopped workspace guards. Assert all candidate counts and exactly-one matching unchanged.",
+    "Compare rejection on coherent recipes with missing/extra/wrong guard, out-of-domain historical guard, changed inventory/bindings/event/value, secret-bearing fields and request byte boundaries. Test exact byte equivalence for escaped strings, reordered object keys and Unicode; never substitute current head as the original guard. Preserve read-only recovery behavior where prospective continuity reserve exceeds the apply-time cap; do not add a stricter read-time rejection.",
+    "Tests prove constant preparation occurs once per fixed call and reoccurs on next call; candidate hashes still cover full legal range. Corruption after prior success must fail next call, with zero writes.",
+    "Fail on cumulative byte allowance and on the final helper/reader charge; retain interruption behavior even when later candidates add little CPU. Test budget expiry between candidates and no cached positive reuse.",
+    "Run complete experiment receipt/budget regressions, original source-change and Stop cases, positive prerequisite and unchanged three-second no-outer-EOF case on frozen source. No timing result is promised; retain failed logs."
+  ],
+  "verification": {
+    "implementation": false,
+    "rootSourceEdited": false,
+    "cargoRun": false,
+    "timingProbeRun": false,
+    "independentReview": "pending",
+    "sourceManifest": "source-manifest.json",
+    "designClarification": "Independent pre-read identified raw projection binding bytes, snake_case guard field and prospective continuity bound distinction; final source review pending."
+  },
+  "ownership": "Parent records audit in Progress.md and selects implementation after independent source review."
+}

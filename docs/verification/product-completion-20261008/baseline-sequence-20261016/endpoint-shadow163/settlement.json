@@ -1,0 +1,29 @@
+{
+  "at": "2026-10-16T12:40:51.888675+00:00",
+  "kind": "lead verification and separate process settlement",
+  "status": "failed-prerequisite",
+  "outerExitCode": 1,
+  "knownInterruptions": [],
+  "ownerPid": 79067,
+  "childPid": 79068,
+  "processObservation": "ps -p79067,79068 returned no rows after actual outer exit; status1 means no selected processes",
+  "signalsSent": [],
+  "allDescriptorsReportedClosed": true,
+  "sourceAndBinaryUnchanged": true,
+  "resultSha256": "39734dc3a10983d47651a87ee3473d5734a007e59b9ddbd7a0656130a5e62084",
+  "firstFailure": {
+    "event": "result",
+    "passed": false,
+    "port": 63260,
+    "assignedIpv4HostOrder": 1684846892,
+    "occupiedPassed": 0,
+    "releasedPassed": 0,
+    "firstFailure": "loopback.get_reuseaddr",
+    "errno": 0,
+    "operationResult": 0,
+    "cleanupUnknown": false,
+    "scope": "single_process_only"
+  },
+  "interpretation": "Original wildcard and loopback bind/listen succeeded. getsockopt syscall succeeded but metadata predicate failed. Raw option value/length was not retained, so cause and topology feasibility remain unproven. No matrix case ran. One attempt consumed; no retry.",
+  "remaining": "Independent bounded source/SDK review of option Boolean semantics; preserve every original predicate and retain exact kernel option-mask check. Five endpoint gates unchanged."
+}

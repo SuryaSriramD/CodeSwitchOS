@@ -106,7 +106,7 @@ impl Store {
         {
             return Err(Error::IntegrityFailed);
         }
-        original_companion::authenticate_primary(
+        let receipt = original_companion::authenticate_primary_receipt(
             &tx,
             &self.key,
             &name,
@@ -115,13 +115,9 @@ impl Store {
             &mut charge,
         )?;
 
-        // Workspace's only original dependency was the exact execution head.
-        // Derive its revision from the authenticated original Q, never today's
-        // head and never a caller-supplied revision; use it solely as recipe data.
-        let receipt_command = receipt_command(&command);
-        archive_exclusion::charge_private(&tx, HEAD, &receipt_command, false, &mut charge)?;
-        let receipt =
-            original_receipt(&tx, &self.key, &receipt_command)?.ok_or(Error::IntegrityFailed)?;
+        // Reuse only the Q fully authenticated above in this transaction.
+        // Workspace's original execution revision remains historical recipe
+        // data, never today's head or a caller-supplied revision.
         if receipt.original.command_id != command
             || receipt.before.revision == 0
             || receipt.before != receipt.after
@@ -234,7 +230,7 @@ impl Store {
     }
 }
 fn read_configuration_original(
-    c: &Connection,
+    c: &rusqlite::Transaction<'_>,
     key: &[u8; 32],
     experiment: Uuid,
     revision: u64,
@@ -317,14 +313,18 @@ fn read_configuration_original(
     {
         return Err(Error::IntegrityFailed);
     }
-    original_companion::authenticate_primary(c, key, &name, &command, &projection, charge)?;
+    let receipt = original_companion::authenticate_primary_receipt(
+        c,
+        key,
+        &name,
+        &command,
+        &projection,
+        charge,
+    )?;
 
-    // The execution dependency is recovered from the protected original.
-    // Derive its revision from the authenticated original Q, never today's
-    // head and never a caller-supplied revision; use it solely as recipe data.
-    let receipt_command = receipt_command(&command);
-    archive_exclusion::charge_private(c, HEAD, &receipt_command, false, charge)?;
-    let receipt = original_receipt(c, key, &receipt_command)?.ok_or(Error::IntegrityFailed)?;
+    // Reuse only the Q fully authenticated above in this transaction. Its
+    // execution revision is historical recipe data, never today's head or a
+    // caller-supplied revision.
     if receipt.original.command_id != command
         || receipt.before.revision == 0
         || receipt.before != receipt.after
@@ -362,52 +362,15 @@ fn read_configuration_original(
         "SELECT EXISTS(SELECT 1 FROM data_inventory_commits WHERE command_id=?1) OR EXISTS(SELECT 1 FROM data_inventory_records WHERE origin_command_id=?1)",
         [&command], |r|r.get(0),
     )?;
-    let events = [NewEvent::new(
-        &domain,
-        "experimentConfigurationObserved",
-        value.clone(),
-    )];
-    // An old record retains its prepared source revision, but a later
-    // workspace Stop could have advanced the actual commit guard. Reproduce
-    // only this finite original legal guard domain and require one match.
-    // Nothing is inferred from today's mutable workspace head.
-    let mut matches = 0usize;
-    for workspace_revision in source_revision..=8 {
-        let guards = [
-            ProjectionGuard {
-                key: EXECUTION.into(),
-                expected_revision: receipt.before.revision,
-            },
-            ProjectionGuard {
-                key: format!("qualification.experiment.workspace.v1.{experiment}"),
-                expected_revision: workspace_revision,
-            },
-        ];
-        charge(
-            original
-                .projection_json
-                .len()
-                .checked_mul(4)
-                .ok_or(Error::InvalidInput)?,
-        )?;
-        let prepared = PreparedCommit::new(
-            &name,
-            revision - 1,
-            &command,
-            value,
-            &events,
-            &[],
-            &guards,
-            inventoried.then_some(&expected),
-            0,
-        )?;
-        if prepared.namespace_fingerprint() == original.fingerprint {
-            matches += 1;
-        }
-    }
-    if matches != 1 {
-        return Err(Error::IntegrityFailed);
-    }
+    configuration_recipe::matches_original(
+        c,
+        experiment,
+        &projection,
+        &original,
+        &receipt,
+        inventoried,
+        charge,
+    )?;
     // Both recipes are fixed. Erasing every new inventory row does not turn
     // the new fingerprint into the different unchanged legacy fingerprint.
     if inventoried {
@@ -513,3 +476,6 @@ mod restricted;
 #[cfg(test)]
 #[path = "execution_receipts_experiment_tests.rs"]
 mod tests;
+
+#[path = "execution_receipts_experiment_configuration_recipe.rs"]
+mod configuration_recipe;

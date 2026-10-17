@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "kind": "isolated-test-only-patch",
+  "workItem": "BASE-03",
+  "createdAt": "2026-10-15T17:43:21.633102+00:00",
+  "patch": "changes.patch",
+  "patchSha256": "bc4530b2e2aa1eb8119d9d86910262929c8c7b74db44683a33989aa496e2fcea",
+  "base": "Frozen current source from full qualification155; no pending overlay dependency",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs",
+      "baseSha256": "85a8684d917416bda521e9e6cb6a4fb860fa342ef2302da80b0d733112c77eff",
+      "sourceSha256": "a7082fae26815254fff904036409cf404fb4c44a124de96fff1cd4df180f4c36"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/release_cohort_startup_tests.rs",
+      "baseSha256": "270106fc398b011acfd215d79a1e74f03a9f17e75ba08de097aa0505a8236f04",
+      "sourceSha256": "e72d3aa8a54f501d05694d4fda4bf22f277f710f4eb019d679f2f557acc97432"
+    }
+  ],
+  "changes": [
+    "Worker scope fixture now uses genuine fresh application metadata custody before consumer writes, actual startup provider initialization/current inspection and empty admission initialization. CoordinatorService::new retains production trust; no runtime policy is installed.",
+    "The original legacy File lock/probe remains separate and byte-identical; a sealed metadata lease is retained only for real initialization/current inspection.",
+    "Exactly one post-restart current recollection is added after cold original-conflict recovery and old-job no-save assertions, before the untouched second assignment/new scope. Historical recovery receives no warm-up.",
+    "Release-cohort positive test now requires authenticated Ok(None), rejecting actual activation and authentication errors; no-freeze, exact request, lost-ACK loop and no-extra-write assertions remain."
+  ],
+  "preserved": [
+    "Every original worker test body is byte-identical after removing the one setup-only warm call and its two comments.",
+    "All ordered Duration expressions are byte-identical. No test ignored/removed and no production function/gate changed.",
+    "No archive persist/activation, provider account, spending policy, runtime policy, qualification, process or inference is created."
+  ],
+  "validation": {
+    "rustfmt": "PASS (two isolated files, skip_children=true)",
+    "gitApplyCheckWhitespace": "PASS against unchanged root",
+    "rootBaseHashesMatch": true,
+    "workerTestBodyRestoration": true,
+    "orderedDeadlineExpressionsIdentical": true,
+    "cargo": "NOT RUN",
+    "runtimeTests": "NOT RUN",
+    "sourceReview": "Pending independent Git specialist"
+  },
+  "limitations": [
+    "Original full155 failures remain retained; this patch does not claim subsequent test success.",
+    "Real empty metadata initialization is a fixture prerequisite; currentness/freshness checks and cold recovery behavior are not weakened.",
+    "Only the isolated base/source/patch/manifest were written; integration and tests await the lead after155 final snapshot."
+  ]
+}

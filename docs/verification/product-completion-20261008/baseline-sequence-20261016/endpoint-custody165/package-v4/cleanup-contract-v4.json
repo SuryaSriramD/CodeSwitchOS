@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "priorContract": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/cleanup-contract-v3.json",
+    "bytes": 2804,
+    "sha256": "af5e55afca3f72a542a02549655ea0bdfa61884783fb3586aa31dbbe91cf1bdf",
+    "mode": "0o700"
+  },
+  "correction": "Only remove the early return0 after competitor close failure. Preserve its original bind predicate result and record sticky cleanup bit256. A correct bind cannot be relabelled as legacy bind/configuration failure; any real bind failure keeps its original primary code. finish_result still refuses overall success whenever cleanup_bits is nonzero.",
+  "exactOneLineInverse": true,
+  "launcherAndRustUnchangedFromV3": true,
+  "originalCompetitorInverseExceptCheckedClose": true,
+  "runtimeNotPerformed": true
+}

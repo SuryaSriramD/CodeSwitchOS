@@ -1,0 +1,20 @@
+{
+  "name": "case-10",
+  "test": "native_activity::learning_review::tests::reply_observer_contention_cannot_abort_original_metadata_execution",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::learning_review::tests::reply_observer_contention_cannot_abort_original_metadata_execution",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T12:30:59.620Z"
+}

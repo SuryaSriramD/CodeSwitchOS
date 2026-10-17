@@ -1,0 +1,13 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "fmt",
+    "--all"
+  ],
+  "actualOuterSession": 56353,
+  "actualExit": 0,
+  "toolChunk": "6949db",
+  "reviewedAfterImagesUnchanged": true
+}

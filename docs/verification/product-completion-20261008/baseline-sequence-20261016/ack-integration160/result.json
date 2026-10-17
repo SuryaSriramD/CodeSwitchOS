@@ -1,0 +1,8 @@
+{
+  "finishedAt": "2026-10-16T10:48:07.007913+00:00",
+  "status": "integrated-awaiting-tests",
+  "file": "crates/orchestrator/tests/workspace_observation/inventory.rs",
+  "newSha256": "46d2855a86b90fbb02a2c17a2fae5568a7a976a4a45d7df40c53e3e36b1b19fd",
+  "productionChanges": false,
+  "testsRun": false
+}

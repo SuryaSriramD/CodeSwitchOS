@@ -1,0 +1,22 @@
+{
+  "name": "minimum-rust",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "+1.88.0",
+    "check",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked"
+  ],
+  "startedAt": "2026-10-17T11:48:59.898Z",
+  "finishedAt": "2026-10-17T11:49:24.102Z",
+  "durationMs": 24204,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 622,
+  "logSha256": "8fad7fdaaf5c0656bb963ded15cc6606a90cad1086c271112723c3d407117c42"
+}

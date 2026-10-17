@@ -36,4 +36,4 @@ Archive bounds remain 16 MiB compressed, 64 MiB expanded, 4,096 members, ratio 2
 
 Native released-package/asset tests: 8/8 passed. Filesystem, formatting and lifecycle regressions pass at their recorded revisions. The frontend service bundle builds. Headless Chromium with application/iframe CSP observed actual released Prettier formatting, YAML nested-worker startup, absolute local-schema/sibling-reference diagnostics, schema-change refresh and acknowledged worker stop/restart. These browser checks use a read-only fixture transport. **Actual Prettier/YAML behavior in the signed application has not yet been qualified.** The Mac was locked during installed testing; native worker/origin/IPC behavior and the full installed lifecycle remain acceptance gates.
 
-See [native and lifecycle evidence](verification/extensions-native-20260926.md) and the [product tracker](../PRODUCT_TRACKER.md). Recovery UI evidence is recorded separately from extension acceptance.
+See [native and lifecycle evidence](verification/extensions-native-20260926.md) and the [product tracker](../Progress.md). Recovery UI evidence is recorded separately from extension acceptance.

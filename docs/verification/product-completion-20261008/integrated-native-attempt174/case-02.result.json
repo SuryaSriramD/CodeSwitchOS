@@ -1,0 +1,27 @@
+{
+  "name": "case-02",
+  "test": "native_activity::github_publication_workflow::tests::actual_tls_join_never_blocks_status_stop_or_original_slot",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::github_publication_workflow::tests::actual_tls_join_never_blocks_status_stop_or_original_slot",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T11:50:18.258Z",
+  "finishedAt": "2026-10-17T11:50:20.013Z",
+  "durationMs": 1755,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 1385,
+  "logSha256": "aa2b5218e9d6fe86a1c316b5f4f3f45913255ef04cffa75c8b0b5a29388d621f"
+}

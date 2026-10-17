@@ -1,0 +1,388 @@
+{
+  "kind": "BASE-03 source-only failure discriminator map",
+  "recordedAt": "2026-10-17T04:31:01.322347+00:00",
+  "case": "worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation",
+  "currentEvidence": {
+    "status": "FAILED reported by lead; original167 still live",
+    "panicFooterAvailableToThisReview": false,
+    "causeEstablished": false,
+    "noRepairPrepared": true
+  },
+  "setup": [
+    {
+      "source": "crates/orchestrator/src/worker_artifact/tests.rs:47",
+      "description": "Fresh temporary database/Core/provider metadata, retained application lock, admitted fixture state, encrypted blobs, project/team/approved dependent Claude\u2192Codex assignments and captured common baseline. Setup unwraps may fail before test-specific logic."
+    },
+    {
+      "source": "crates/orchestrator/src/artifact_consumption_tests.rs:18",
+      "description": "Produce one real archived artifact using fake volume/mount backends; select explicit dependency; prepare consumer through with_dependency_owner_backends. Producer finish has at most12 advances; consumption complete at163 has at most6."
+    },
+    {
+      "source": "crates/orchestrator/src/artifact_consumption_tests.rs:1038",
+      "description": "Require prepared consumed workspace; enroll synthetic Codex hang launch; prepare assignment worker and three-stage native initialization; create fresh exact directed acknowledgment."
+    },
+    {
+      "source": "crates/orchestrator/tests/fixtures/native_transport_helper.py:46",
+      "description": "On complete turn/start, append exactly one digest line and input capture, then hang before provider acceptance. No live provider/credentials/network."
+    }
+  ],
+  "assertionsAndErrorSites": [
+    {
+      "source": "crates/orchestrator/src/artifact_consumption_tests.rs:1096",
+      "expected": "BeforePoll count equals AfterGuard count; exactly3 fixed control writes and3 guarded completed stages (1100\u20131101).",
+      "discriminator": "Count mismatch, dispatch_guard lock error/poison, or an earlier prepare_with_admission Err."
+    },
+    {
+      "source": "crates/orchestrator/src/artifact_consumption_tests.rs:1136",
+      "expected": "Original native-turns marker appears within5s of invalidator thread start; poll every5ms. Open same database and commit exact dependency invalidation; child thread joins successfully.",
+      "discriminator": "Marker deadline panic1140, Store::open unwrap1144, change_user unwrap1148, or join unwrap1156. The drive Result at1150 is intentionally unused, so missing marker alone does not identify submit/drive failure."
+    },
+    {
+      "source": "crates/orchestrator/src/artifact_consumption_tests.rs:1158",
+      "expected": "Persisted native dispatch exists; stop_requested true1164; terminal Some1165; provider_accepted false1166; effects not validated1167.",
+      "discriminator": "Snapshot Err/None versus each explicit field assertion."
+    },
+    {
+      "source": "crates/orchestrator/src/artifact_consumption_tests.rs:1168",
+      "expected": "Execution lease is not Released1169; native-turns file has exactly1line1173.",
+      "discriminator": "Snapshot/lookup/read failure, premature lease release, or duplicate/missing original input."
+    },
+    {
+      "source": "crates/orchestrator/src/artifact_consumption_tests.rs:1183",
+      "expected": "Dependent-owner callback/cleanup succeeds.",
+      "discriminator": "This final unwrap can wrap earlier primary callback panic: workspace_jobs.rs808 catches unwind and returns InvalidState(Dependent owner was interrupted). Retain all panic blocks in order."
+    }
+  ],
+  "bounds": [
+    {
+      "source": "crates/orchestrator/src/worker_request_tests.rs:468",
+      "value": "Runner heartbeat2000ms, maximum runtime10000ms, Stop grace50ms; bounded capture/duplex."
+    },
+    {
+      "source": "crates/orchestrator/src/worker_request_tests.rs:499",
+      "value": "Synthetic profile expires60s after local creation; acknowledgment at artifact_consumption_tests.rs1111 separately expires60s after creation. Total suite age is not either lifetime."
+    },
+    {
+      "source": "crates/orchestrator/src/worker_request_tests.rs:547",
+      "value": "3s total native handshake deadline, created once native_worker.rs412 and shared across initialize/initialized/open_session."
+    },
+    {
+      "source": "crates/orchestrator/src/artifact_consumption_tests.rs:1136",
+      "value": "5s marker deadline from invalidator-thread start,5ms polling."
+    },
+    {
+      "source": "crates/orchestrator/src/artifact_consumption_tests.rs:1153",
+      "value": "2s UserApprovalOptions max_wait; native_dispatch_approvals.rs19\u201330 makes this approval wait, not whole-turn timeout."
+    },
+    {
+      "source": "crates/orchestrator/src/approval_desktop.rs:35",
+      "value": "3s repeated-error/cancellation recovery window,20ms ticks;250ms best-effort drain on error at480, bounded between synchronous calls."
+    },
+    {
+      "source": "crates/workspace/src/helper.rs:57",
+      "value": "VolumeOperationOptions default60s for one lifecycle/helper operation; not an aggregate whole-test deadline."
+    }
+  ],
+  "productionBoundaries": [
+    {
+      "source": "crates/orchestrator/src/native_worker.rs:293",
+      "description": "Fresh admission/context/setup intent\u2192qualified helper\u2192three control frames. Handshake635 validates every poll/completion and write under fresh authority, enforces original deadline and cancels transport on initialization error."
+    },
+    {
+      "source": "crates/orchestrator/src/native_worker.rs:593",
+      "description": "submit_owned checks waiting retained setup then uses exact admission/frame; drive616 consumes retained owner and drives ApprovalRegistry."
+    },
+    {
+      "source": "crates/orchestrator/src/native_dispatch.rs:533",
+      "description": "Every active tick unconditionally checks claimed_owner_guard, including silence; denial requests native Stop. Actual StartTurn writes additionally use claimed_write_guard589; later bounded poll persists terminal evidence. Cancellation request alone is not quiescence."
+    },
+    {
+      "source": "crates/orchestrator/src/admission.rs:580",
+      "description": "claimed_guard authenticates live current run/profile/policy/ack/capacity and held workspace. Managed current guard requires original source; consumption current_selection344 and worker_repository_input.require_current59 reject invalidated exact input."
+    },
+    {
+      "source": "crates/orchestrator/src/artifact_dependencies.rs:271",
+      "description": "current_selection requires Selected state, exact pin and immutable scope; stale selection returns the explicit Permission message at587."
+    },
+    {
+      "source": "crates/orchestrator/src/workspace_jobs.rs:808",
+      "description": "Callback panic is caught and wrapped as Dependent owner was interrupted; prior panic remains the primary discriminator."
+    }
+  ],
+  "historicalExactOutcomes": [
+    {
+      "log": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/core-beta-20260930/native-workspace-authorized.log",
+        "bytes": 212285,
+        "sha256": "11314033cf3d79c2ec4837f744a24c3da5446248612a80aadf3a91c4385b6a29"
+      },
+      "exactOutcomes": [
+        {
+          "line": 1453,
+          "text": "test worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation ... ok",
+          "status": "ok"
+        }
+      ],
+      "limit": "Exact retained historical log outcome only; no transfer of its acceptance to current source."
+    },
+    {
+      "log": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt38/workspace.log",
+        "bytes": 480203,
+        "sha256": "3b83985c360baff23d6917d55ef8c25e28590c9d6acd9fff8de4edb1c45c0b0e"
+      },
+      "exactOutcomes": [
+        {
+          "line": 2272,
+          "text": "test worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation ... ok",
+          "status": "ok"
+        }
+      ],
+      "limit": "Exact retained historical log outcome only; no transfer of its acceptance to current source."
+    },
+    {
+      "log": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt74/worker-artifact.log",
+        "bytes": 53292,
+        "sha256": "7cdce662a56622f807f14a73ac6ff13f78e179a9981fa29f028c7b7a36d2241e"
+      },
+      "exactOutcomes": [
+        {
+          "line": 99,
+          "text": "test worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation ... ok",
+          "status": "ok"
+        }
+      ],
+      "limit": "Exact retained historical log outcome only; no transfer of its acceptance to current source."
+    },
+    {
+      "log": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261005/rust-workspace-attempt2.log",
+        "bytes": 372195,
+        "sha256": "31d61ff45d3be271c61a455dcc51267a6d5dbf0c35eb303e36580add1525b104"
+      },
+      "exactOutcomes": [
+        {
+          "line": 1583,
+          "text": "test worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation ... ok",
+          "status": "ok"
+        }
+      ],
+      "limit": "Exact retained historical log outcome only; no transfer of its acceptance to current source."
+    },
+    {
+      "log": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt111/native-full.log",
+        "bytes": 681615,
+        "sha256": "69dd22dd3b78ae03e804979b639873ebdadf33169e7000aaf50e5fa395fa0e19"
+      },
+      "exactOutcomes": [
+        {
+          "line": 3037,
+          "text": "test worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation ... ok",
+          "status": "ok"
+        }
+      ],
+      "limit": "Exact retained historical log outcome only; no transfer of its acceptance to current source."
+    },
+    {
+      "log": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt134/orchestrator-workers.log",
+        "bytes": 15001,
+        "sha256": "95fc51686c34754b60d861d7c3e8e6241465a30adb8ff4c93fdce98719d90494"
+      },
+      "exactOutcomes": [
+        {
+          "line": 97,
+          "text": "test worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation ... ok",
+          "status": "ok"
+        }
+      ],
+      "limit": "Exact retained historical log outcome only; no transfer of its acceptance to current source."
+    },
+    {
+      "log": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt148/artifact-dependency-and-consumption.log",
+        "bytes": 10535,
+        "sha256": "b8646332408d5109bc02b0843c5c9dd092646457ade0e55342786dfbba50bb81"
+      },
+      "exactOutcomes": [
+        {
+          "line": 92,
+          "text": "test worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation ... ok",
+          "status": "ok"
+        }
+      ],
+      "limit": "Exact retained historical log outcome only; no transfer of its acceptance to current source."
+    },
+    {
+      "log": {
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt131/native-full.log",
+        "bytes": 827686,
+        "sha256": "13c4b6b80a9bcc366716285f0dd0e66df683e25a155b4bc2502d0b30e6c932f9"
+      },
+      "status": "FAILED",
+      "startLine": 3873,
+      "endLine": 3879,
+      "exactBlock": [
+        "test worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation ... ",
+        "thread 'worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation' (7238809) panicked at crates/orchestrator/src/worker_request_tests.rs:420:58:",
+        "called `Result::unwrap()` on an `Err` value: Persistence(\"Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover\")",
+        "",
+        "thread 'worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation' (7238809) panicked at crates/orchestrator/src/worker_artifact/../artifact_consumption_tests.rs:1177:6:",
+        "called `Result::unwrap()` on an `Err` value: InvalidState(\"Dependent owner was interrupted\")",
+        "FAILED"
+      ],
+      "limit": "Earlier source: provider connections/cutover primary panic then interrupted-owner wrapper. Not evidence of current failure cause."
+    }
+  ],
+  "latest148Command": {
+    "result": {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt148/artifact-dependency-and-consumption.result.json",
+      "bytes": 898,
+      "sha256": "53341e65c51e1c6e523e61a5951230984ff8da3c9da75d6080ae719d3ed4a7f4"
+    },
+    "exitCode": 0,
+    "signal": null,
+    "interrupted": false,
+    "filterCoverage": [
+      {
+        "filter": "worker_artifact::tests::artifact_consumption::",
+        "selected": 67
+      }
+    ],
+    "logDigestMatchesResult": true,
+    "summary": [
+      "test result: ok. 67 passed; 0 failed; 0 ignored; 0 measured; 2396 filtered out; finished in 349.73s"
+    ]
+  },
+  "sourceInputs": [
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/src/artifact_consumption_tests.rs",
+      "bytes": 74530,
+      "sha256": "54cc73e56abb76554c634e4a31c1100abe69fefd42b15d887134da7ac2c0bedb",
+      "relativePath": "crates/orchestrator/src/artifact_consumption_tests.rs",
+      "matchesAccepted165": true,
+      "matchesEarlier148": true
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/src/worker_artifact/tests.rs",
+      "bytes": 42891,
+      "sha256": "517d8d4937b04c766e3b8ee7dd4698d3100f9bc24b93bf6d6612d22f11c78d92",
+      "relativePath": "crates/orchestrator/src/worker_artifact/tests.rs",
+      "matchesAccepted165": true,
+      "matchesEarlier148": true
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/src/worker_request_tests.rs",
+      "bytes": 69983,
+      "sha256": "92ab8e30bca3281c7c1b9c8ae0c7f5152da18f1d70744c1617a322652a829023",
+      "relativePath": "crates/orchestrator/src/worker_request_tests.rs",
+      "matchesAccepted165": true,
+      "matchesEarlier148": true
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/src/native_worker.rs",
+      "bytes": 34208,
+      "sha256": "27f23b1df3b6eafb46ecd1da031723b606b06e7d7c89a71a5a98420ea160ca82",
+      "relativePath": "crates/orchestrator/src/native_worker.rs",
+      "matchesAccepted165": true,
+      "matchesEarlier148": true
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/src/native_dispatch.rs",
+      "bytes": 52278,
+      "sha256": "255c8fc43689f537a56c087d8daccb98ee0dd2bba364bd663f5a182a10d7efcc",
+      "relativePath": "crates/orchestrator/src/native_dispatch.rs",
+      "matchesAccepted165": true,
+      "matchesEarlier148": true
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/src/native_dispatch_approvals.rs",
+      "bytes": 22302,
+      "sha256": "36a6f2149b21b06f10c2f094b7683730b90b36d7f35153c598825578e4dbfdc0",
+      "relativePath": "crates/orchestrator/src/native_dispatch_approvals.rs",
+      "matchesAccepted165": true,
+      "matchesEarlier148": true
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/src/approval_desktop.rs",
+      "bytes": 73033,
+      "sha256": "b4dcda27a73ca3cb2736bff01f5b2118521c49134de81829ad4caeffadcd6f6a",
+      "relativePath": "crates/orchestrator/src/approval_desktop.rs",
+      "matchesAccepted165": true,
+      "matchesEarlier148": true
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/src/admission.rs",
+      "bytes": 92204,
+      "sha256": "16c2ef02572d0c5678618e966d7a7b9fc7f59dfee7ce3627eb98b34ec713d09c",
+      "relativePath": "crates/orchestrator/src/admission.rs",
+      "matchesAccepted165": true,
+      "matchesEarlier148": true
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/src/worker_repository_input.rs",
+      "bytes": 7189,
+      "sha256": "241930d006931c68527b3eb61b0b58424318390822819a753d37a6f4568ef846",
+      "relativePath": "crates/orchestrator/src/worker_repository_input.rs",
+      "matchesAccepted165": true,
+      "matchesEarlier148": true
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/src/artifact_consumption.rs",
+      "bytes": 42111,
+      "sha256": "8b4787468cfb1846e9e6ac211aa0dc5932a6648d9aca9ef8699a6280ed51ba70",
+      "relativePath": "crates/orchestrator/src/artifact_consumption.rs",
+      "matchesAccepted165": true,
+      "matchesEarlier148": true
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/src/artifact_dependencies.rs",
+      "bytes": 22642,
+      "sha256": "73459cab2fb08fc9d45ca62f1452204e21580ce6ed0ff616a27acb90a65d0ced",
+      "relativePath": "crates/orchestrator/src/artifact_dependencies.rs",
+      "matchesAccepted165": true,
+      "matchesEarlier148": true
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/src/workspace_jobs.rs",
+      "bytes": 68864,
+      "sha256": "524460ce70f12b8ee39c4bf4cdb1833ff024fe9f359c2b3825fbeff47f8cdb85",
+      "relativePath": "crates/orchestrator/src/workspace_jobs.rs",
+      "matchesAccepted165": true,
+      "matchesEarlier148": true
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/src/managed_workspace.rs",
+      "bytes": 58376,
+      "sha256": "cc98ada55bd36c9d8a3344efe83e190de81e04c0ae7bd3a64d308e43c4e92697",
+      "relativePath": "crates/orchestrator/src/managed_workspace.rs",
+      "matchesAccepted165": true,
+      "matchesEarlier148": true
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/tests/fixtures/native_transport_helper.py",
+      "bytes": 27823,
+      "sha256": "956e124759588d48555f4d6bb9ea41b23bb452c056779e25426835f4064f29a0",
+      "relativePath": "crates/orchestrator/tests/fixtures/native_transport_helper.py",
+      "matchesAccepted165": true,
+      "matchesEarlier148": true
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace/src/helper.rs",
+      "bytes": 12803,
+      "sha256": "c4a89acb23a8ecbaa36b7c05aecaf4a13958b4452e888ae4e219aae635ed8c5e",
+      "relativePath": "crates/workspace/src/helper.rs",
+      "matchesAccepted165": true,
+      "matchesEarlier148": true
+    }
+  ],
+  "limitations": [
+    "No test/native/Cargo/compiler/browser/process/host command, source edit, snapshot, assertion/deadline change or repair/harness preparation.",
+    "Read-only exact-name archive search also matched current167 explicit FAILED/list rows; these were not used as final evidence or causal attribution. No final original167 audit was run.",
+    "Historical log search is retained-evidence discovery, not a claim that all prior runs executed the case.",
+    "Need final complete ordered panic blocks, exact line/error/left-right values, command summary/exit, source stability and owner settlement before choosing any repair."
+  ],
+  "revisionNote": "V2 corrects three source line references only; v1 preserved. No scope or conclusion changed."
+}

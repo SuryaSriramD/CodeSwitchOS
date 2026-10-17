@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 1,
+  "kind": "bounded-static-network-filter-routine-review",
+  "workItem": "BASE-03",
+  "recordedAt": "2026-10-15T19:59:08.876848+00:00",
+  "finding": "The identified routine itself implements host/port parsing and references the known native parser diagnostics. Its visible Internet-network path reduces host input to a 0/1 classification and constructs protocol/port fields; no exact numeric-address or address-mask branch is evidenced inside this routine. This does not establish universal selector absence or change endpoint qualification.",
+  "authorization": {
+    "initialBoundary": "Both native parser and caller had to be identifiable before disassembly. Function starts identified only the caller; function-starts-review.json preserves the initial stop.",
+    "revision": "Parent then explicitly authorized only ___define_network_filter_block_invoke at0x184E8116C through nextstart0x184E815FC, including references to known diagnostics and calls to an identifiable parser. Documented -disassemble was allowed for this same exact image, with full raw output machine-local and no other routine/image expansion.",
+    "disassemblyCommands": 1,
+    "otherRoutinesInspected": false,
+    "dynamicCallsOrProbes": false
+  },
+  "image": {
+    "installName": "/usr/lib/libsandbox.1.dylib",
+    "architecture": "arm64e",
+    "uuid": "648B6EC9-B80A-3673-AC47-F6F7806BB158",
+    "matchesPriorFunctionTable": true
+  },
+  "command": {
+    "recordedAt": "2026-10-15T19:56:20.110546+00:00",
+    "command": [
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dyld_info",
+      "-uuid",
+      "-disassemble",
+      "/usr/lib/libsandbox.1.dylib"
+    ],
+    "exitCode": 0,
+    "stdoutBytes": 2391275,
+    "stderrBytes": 0,
+    "stdoutSha256": "323ee9d1f6bfbd28b632aef9439a3c248aa710c806f0baaf5cb87f0956595a00",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "scopeRevision": "Parent explicitly authorized the exact named network-filter routine from 0x184E8116C up to next start 0x184E815FC only. The tool produces full-image disassembly, retained machine-local; reasoning is limited to that interval. No calls are followed into other routines."
+  },
+  "routine": {
+    "label": "___define_network_filter_block_invoke",
+    "start": "0x184E8116C",
+    "endExclusive": "0x184E815FC",
+    "bytes": 1168,
+    "instructions": 292,
+    "allInstructionAddressesContiguous": true,
+    "fullRawLines": {
+      "first": 31637,
+      "lastInclusive": 31929
+    },
+    "extractedPath": "target/completion157/endpoint-native-parser/network-filter-routine.txt",
+    "extractedBytes": 13511,
+    "sha256": "a8638e374f0b82b937a816182868c9c69f247f68d6c32584710b13590c950f97"
+  },
+  "observedControlFlow": [
+    {
+      "range": "0x184E81190..0x184E81228",
+      "fact": "The routine retains incoming x2 as a list and uses car/cdr. First car is tested as a symbol and compared with unix via an unresolved external call. Otherwise it must satisfy is_number, is_integer and nonzero ivalue.",
+      "limit": "This is observed internal usage, not a supported public ABI. Names/values of legal protocol constants are not established here."
+    },
+    {
+      "range": "0x184E8146C..0x184E814E4",
+      "fact": "The unix branch uses arg_is_condition for an optional next argument, or sb_condition_pattern_path with the literal /.",
+      "limit": "The callees are not followed; this branch does not evidence Internet IP-address matching."
+    },
+    {
+      "range": "0x184E8122C..0x184E812A8",
+      "fact": "The Internet branch takes remaining list members as strings. It obtains the string object value, calls an unresolved external helper with byte0x3A, rejects null with port-missing diagnostic, and subtracts string start from returned pointer to form a length.",
+      "limit": "A delimiter-search interpretation is supported by argument0x3A and subsequent pointer use, but whether it is first/last-colon search and the exact helper contract remain unresolved."
+    },
+    {
+      "range": "0x184E812B0..0x184E812E8",
+      "fact": "Two calls to the same unresolved external address receive the original string pointer, respectively localhost and * literal pointers, and the computed length. First zero return selects hostvalue1; otherwise second zero return selects0. Other results branch to the exact host-restriction diagnostic.",
+      "limit": "The call pattern is consistent with bounded string comparison, but no external helper implementation was inspected. No independent exact host-length comparison is visible; accepted textual aliases/prefixes must not be inferred or qualified from guessed libc semantics."
+    },
+    {
+      "range": "0x184E812EC..0x184E81354",
+      "fact": "A literal * followed immediately by NUL sets portbits0. Otherwise the code passes port-start, an output pointer and base10 to an unresolved helper, checks error storage, nonempty input, consumed terminator, and an arithmetic unsigned range predicate that accepts return values1..65535. Port is shifted left16.",
+      "limit": "The conversion/error-storage call signatures are inferred from usage, not named libc symbols; exact accepted lexical forms remain unverified."
+    },
+    {
+      "range": "0x184E81358..0x184E81380",
+      "fact": "Before sb_condition_network, x2 low32 contains hostvalue0/1 in bits0..7, original numeric input low8 in bits8..15, and port in bits16..31. Original textual host bytes are not carried by this visible value. w1 is loaded from captured offset0x30; x0/x3 carry context/error-related pointers.",
+      "limit": "x2 upper32 comes from retained scratch/padding and is not assigned public semantics. This review does not inspect sb_condition_network, its other context, emitted policy or the kernel matcher."
+    },
+    {
+      "range": "0x184E813D4..0x184E813EC and 0x184E814E8..0x184E81504",
+      "fact": "Multiple constructed conditions are combined with sb_condition_disjunction. With no address conditions, sb_condition_network receives only the protocol low8 shifted8.",
+      "limit": "Subsequent condition and policy semantics are outside the inspected interval."
+    },
+    {
+      "range": "0x184E815BC..0x184E815F8",
+      "fact": "Assertion paths reference parse_network_address and is_string(arg)/port_str >= host_str. The parsing instructions are inside the named network-filter routine, with no separately labeled parse_network_address call in this interval.",
+      "limit": "Inlining is a plausible explanation for the missing independent function start, not an independently verified compiler/source fact."
+    }
+  ],
+  "cstringAddressCorrection": {
+    "finding": "For these ASCII entries, dyld_info -section __TEXT __cstring prints the terminal address rather than the first character address. Subtracting displayed ASCII byte length yields the exact pointer constructed by ADRP+ADD in this routine.",
+    "correctionToPriorEvidence": "Earlier literal/address associations must be treated as tool-displayed line addresses, not start addresses. In particular parse_network_address begins at0x184EC7D5C, while its line displays0x184EC7D71. No prior raw output or immutable artifact was edited.",
+    "matchingReferences": [
+      {
+        "instruction": "0x184E811DC..0x184E811E0",
+        "string": "unix",
+        "start": "0x184EC7CF0"
+      },
+      {
+        "instruction": "0x184E812B4..0x184E812B8",
+        "string": "localhost",
+        "start": "0x184EC7DBA"
+      },
+      {
+        "instruction": "0x184E812CC..0x184E812D0",
+        "string": "*",
+        "start": "0x184EC7DC4"
+      },
+      {
+        "instruction": "0x184E81554..0x184E81558",
+        "string": "invalid port in network address",
+        "start": "0x184EC7DF5"
+      },
+      {
+        "instruction": "0x184E8157C..0x184E81580",
+        "string": "port missing in network address: %s",
+        "start": "0x184EC7D81"
+      },
+      {
+        "instruction": "0x184E81588..0x184E8158C",
+        "string": "host must be * or localhost in network address",
+        "start": "0x184EC7DC6"
+      },
+      {
+        "instruction": "0x184E815BC..0x184E815C0 and 0x184E815DC..0x184E815E0",
+        "string": "parse_network_address",
+        "start": "0x184EC7D5C"
+      }
+    ],
+    "sourceEntries": [
+      {
+        "rawLine": 5091,
+        "displayedAddress": "0x184EC7CF4",
+        "asciiBytes": 4,
+        "computedStart": "0x184EC7CF0",
+        "text": "unix"
+      },
+      {
+        "rawLine": 5092,
+        "displayedAddress": "0x184EC7CF6",
+        "asciiBytes": 1,
+        "computedStart": "0x184EC7CF5",
+        "text": "/"
+      },
+      {
+        "rawLine": 5093,
+        "displayedAddress": "0x184EC7D07",
+        "asciiBytes": 16,
+        "computedStart": "0x184EC7CF7",
+        "text": "invalid argument"
+      },
+      {
+        "rawLine": 5094,
+        "displayedAddress": "0x184EC7D22",
+        "asciiBytes": 26,
+        "computedStart": "0x184EC7D08",
+        "text": "%s expects string argument"
+      },
+      {
+        "rawLine": 5095,
+        "displayedAddress": "0x184EC7D45",
+        "asciiBytes": 34,
+        "computedStart": "0x184EC7D23",
+        "text": "define_network_filter_block_invoke"
+      },
+      {
+        "rawLine": 5096,
+        "displayedAddress": "0x184EC7D5B",
+        "asciiBytes": 21,
+        "computedStart": "0x184EC7D46",
+        "text": "parser->error != NULL"
+      },
+      {
+        "rawLine": 5097,
+        "displayedAddress": "0x184EC7D71",
+        "asciiBytes": 21,
+        "computedStart": "0x184EC7D5C",
+        "text": "parse_network_address"
+      },
+      {
+        "rawLine": 5098,
+        "displayedAddress": "0x184EC7D80",
+        "asciiBytes": 14,
+        "computedStart": "0x184EC7D72",
+        "text": "is_string(arg)"
+      },
+      {
+        "rawLine": 5099,
+        "displayedAddress": "0x184EC7DA4",
+        "asciiBytes": 35,
+        "computedStart": "0x184EC7D81",
+        "text": "port missing in network address: %s"
+      },
+      {
+        "rawLine": 5100,
+        "displayedAddress": "0x184EC7DB9",
+        "asciiBytes": 20,
+        "computedStart": "0x184EC7DA5",
+        "text": "port_str >= host_str"
+      },
+      {
+        "rawLine": 5101,
+        "displayedAddress": "0x184EC7DC3",
+        "asciiBytes": 9,
+        "computedStart": "0x184EC7DBA",
+        "text": "localhost"
+      },
+      {
+        "rawLine": 5102,
+        "displayedAddress": "0x184EC7DC5",
+        "asciiBytes": 1,
+        "computedStart": "0x184EC7DC4",
+        "text": "*"
+      },
+      {
+        "rawLine": 5103,
+        "displayedAddress": "0x184EC7DF4",
+        "asciiBytes": 46,
+        "computedStart": "0x184EC7DC6",
+        "text": "host must be * or localhost in network address"
+      },
+      {
+        "rawLine": 5104,
+        "displayedAddress": "0x184EC7E14",
+        "asciiBytes": 31,
+        "computedStart": "0x184EC7DF5",
+        "text": "invalid port in network address"
+      }
+    ]
+  },
+  "unresolvedExternalCallAddresses": [
+    "0x1880dc120",
+    "0x1880dc760",
+    "0x1880dc7c0",
+    "0x1880dc7f0",
+    "0x1880e12f0",
+    "0x1880e28c0"
+  ],
+  "conclusion": {
+    "concreteNarrowContract": "This routine visibly classifies the supplied host into two values, packs a protocol byte and port word, and rejects the other comparison outcome with the historical diagnostic. It provides no exact-address branch for this inspected host-string path.",
+    "repairCandidate": null,
+    "remainingGap": "A separate concrete exact-address matcher path and its enforced policy representation would still be required for a repair. This routine alone does not establish one or prove none exists elsewhere. No expanded search or policy test is authorized by this report.",
+    "allFiveEndpointGatesRemainOpen": true
+  },
+  "limits": [
+    "No semantic attribution is made to unresolved external functions beyond visible argument/result usage.",
+    "No private ABI support, actual policy acceptance or kernel enforcement is qualified.",
+    "No whole-image absence conclusion is drawn from one routine.",
+    "No assertions, deadlines, exclusions, source, policy, host settings, runtime state or Progress were changed."
+  ],
+  "evidenceManifest": [
+    {
+      "path": "target/completion157/endpoint-native-parser/function-starts-review.json",
+      "bytes": 5449,
+      "sha256": "56768395b072dd84418fbaaabb4f6ff10e4b2aa01c3e8c8672aae3061249f008"
+    },
+    {
+      "path": "target/completion157/endpoint-native-parser/function-starts.stdout.txt",
+      "bytes": 34813,
+      "sha256": "a8ef3d539b927e97abbb33ed168a07d9541c0de544a98e39ebe0d0d82b6626fa"
+    },
+    {
+      "path": "target/completion157/endpoint-native-parser/disassembly-command.json",
+      "bytes": 771,
+      "sha256": "d59ae547a4dd156fb9f830afa05dfc316e2934a1665a1abac3ea4b11c81dd141"
+    },
+    {
+      "path": "target/completion157/endpoint-native-parser/disassembly.stdout.txt",
+      "bytes": 2391275,
+      "sha256": "323ee9d1f6bfbd28b632aef9439a3c248aa710c806f0baaf5cb87f0956595a00"
+    },
+    {
+      "path": "target/completion157/endpoint-native-parser/disassembly.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "target/completion157/endpoint-native-parser/network-filter-routine.txt",
+      "bytes": 13511,
+      "sha256": "a8638e374f0b82b937a816182868c9c69f247f68d6c32584710b13590c950f97"
+    },
+    {
+      "path": "target/completion157/endpoint-compiler-inspection/libsandbox-cstring.stdout.txt",
+      "bytes": 202580,
+      "sha256": "e708b02e01bab6009a70ce97fe519e3f9d5e3f5b9f5313e1a8cc0315e0e53577"
+    },
+    {
+      "path": "target/completion157/endpoint-compiler-inspection/inspection.json",
+      "bytes": 11533,
+      "sha256": "4bae4879de1b9e10aa132d3acec6c3730e9b931923ba6155e3f5ab9dd399c3a1"
+    }
+  ]
+}

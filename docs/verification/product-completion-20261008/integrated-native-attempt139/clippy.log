@@ -1,0 +1,70 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--keep-going",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.45s
+Private runner staged: 7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+error[E0061]: this function takes 4 arguments but 3 arguments were supplied
+   --> crates/orchestrator/src/experiment_restricted_owner.rs:902:45
+    |
+902 |         let (original, original_positive) = authenticate_source(owner.store, &reserved, &record)?;
+    |                                             ^^^^^^^^^^^^^^^^^^^--------------------------------- argument #4 of type `std::option::Option<(&experiment_workspace::native::execution_intent::ExperimentExecutionIntentHistory, &experiment_workspace::native::positive_control::ExperimentPositiveControlHistory)>` is missing
+    |
+note: function defined here
+   --> crates/orchestrator/src/experiment_restricted_canary.rs:174:4
+    |
+174 |   fn authenticate_source(
+    |      ^^^^^^^^^^^^^^^^^^^
+...
+178 | /     sources: Option<(
+179 | |         &ExperimentExecutionIntentHistory,
+180 | |         &ExperimentPositiveControlHistory,
+181 | |     )>,
+    | |______-
+help: provide the argument
+    |
+902 |         let (original, original_positive) = authenticate_source(owner.store, &reserved, &record, /* std::option::Option<(&experiment_workspace::native::execution_intent::ExperimentExecutionIntentHistory, &experiment_workspace::native::positive_control::ExperimentPositiveControlHistory)> */)?;
+    |                                                                                                +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+For more information about this error, try `rustc --explain E0061`.
+error: could not compile `codeswitch-orchestrator` (lib) due to 1 previous error
+error[E0308]: mismatched types
+   --> crates/orchestrator/src/projects_selection_tests.rs:194:250
+    |
+194 | ..."deleting"}),&[],&[],&[],&CommitInventory::project(project.to_string(),0)).unwrap();
+    |                              ------------------------ ^^^^^^^^^^^^^^^^^^^ expected `&str`, found `String`
+    |                              |
+    |                              arguments to this function are incorrect
+    |
+note: associated function defined here
+   --> crates/storage/src/inventory.rs:118:12
+    |
+118 |     pub fn project(project: &str, events: usize) -> Self {
+    |            ^^^^^^^
+help: consider borrowing here
+    |
+194 |     f.service.store.commit_with_inventory(&format!("project.lifecycle.v1.{project}"),0,&Uuid::new_v4().to_string(),&serde_json::json!({"schema_version":1,"project_id":project,"generation":1,"state":"deleting"}),&[],&[],&[],&CommitInventory::project(&project.to_string(),0)).unwrap();
+    |                                                                                                                                                                                                                                                          +
+
+Some errors have detailed explanations: E0061, E0308.
+For more information about an error, try `rustc --explain E0061`.
+error: could not compile `codeswitch-orchestrator` (lib test) due to 2 previous errors

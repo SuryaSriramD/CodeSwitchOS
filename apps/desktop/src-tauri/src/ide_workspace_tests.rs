@@ -1,4 +1,6 @@
 use super::*;
+#[cfg(test)]
+use crate::projects::ProjectSelectionFixture as _;
 use codeswitch_orchestrator::{Actor, Command, Operation};
 use codeswitch_storage::Store;
 use std::os::unix::fs::{symlink, PermissionsExt};
@@ -1109,7 +1111,7 @@ fn original_terminal_inspection_bypasses_start_mutex_and_selection_without_repla
         .unwrap();
     f.backend
         .service
-        .open_project(
+        .open_project_fixture(
             &f.backend.session,
             &codeswitch_orchestrator::service::projects::OpenProjectRequest {
                 command_id: Uuid::new_v4().to_string(),

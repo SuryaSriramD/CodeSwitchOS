@@ -1,0 +1,51 @@
+{
+  "at": "2026-10-17T11:52:02.421438+00:00",
+  "status": "settled-failed-workflow-fixture",
+  "actualOuterSession": 71662,
+  "actualOuterExit": 1,
+  "outerCompletionChunk": "c8992f",
+  "sourceStable": true,
+  "sourceSha256": "e91f1323e655696195bf5e91916b7c128985107a40ee04410c49718674caaaf8",
+  "sourceIdentitySha256": "3271c35e594a5c07c97974b4c9e158f75bad1aa5efc088817c1a12edab9983e0",
+  "sourceInputs": 2314,
+  "processObservation": {
+    "at": "2026-10-17T11:52:02.421144+00:00",
+    "psExit": 0,
+    "matches": [],
+    "originalGroup": 79382,
+    "scopes": [
+      "target/completion174/runner/native174-v1.mjs",
+      "/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-",
+      "/cargo-targets/bb476ba44205babd5604df5f/debug/codeswitch-runner"
+    ],
+    "noSignalsSent": true
+  },
+  "commands": 7,
+  "testsPassed": 3,
+  "testsFailed": 1,
+  "ignored": 0,
+  "evidence": [
+    {
+      "path": "result.json",
+      "sha256": "099b4fc4083a8522ac17d8cbb1ca53670b1033b7bba2f219117049229aceb96e"
+    },
+    {
+      "path": "source-before.json",
+      "sha256": "efd1c057c3c0acdaca4c030961d94aa5e1c236d17866e29ff70e2492a5f8a46e"
+    },
+    {
+      "path": "source-after.json",
+      "sha256": "38ea63d9cc77d4bfe30223f5de9ca428e1dfb778a72597d2dd7019ecc7fa6d62"
+    },
+    {
+      "path": "case-03.log",
+      "sha256": "462e9e6c69f59675c17d6a92b84828abda53d3610fc699ce4e0a31ecd28be744"
+    },
+    {
+      "path": "case-03.accounting.json",
+      "sha256": "6bb48f5dd036fde3b2196cce2649aa9222b47c76c63ef20cccca5c5f431c9391"
+    }
+  ],
+  "activityFenceReleaseAuthorized": true,
+  "qualificationAccepted": false
+}

@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "reviewedUtc": "2026-10-15T14:20:24.923740+00:00",
+  "reviewer": "git_recovery",
+  "scope": "Step1 BASE-03 read-only interpretation of lead-executed pure-FD diagnostic",
+  "resultSha256": "d340850eda17318375c93e535c34f9498f8af81dc6514b28b754d2101e0ef947",
+  "interpretationPath": "docs/verification/product-completion-20261008/baseline-sequence-20261015/endpoint-fd-control/run-1/interpretation.json",
+  "interpretationSha256": "69ca656cbe0eda7a888b6fa64f6dd1b0866a8016283aa0eac514ce632e7dcfd1",
+  "status": "narrow interpretation confirmed",
+  "findings": [],
+  "evidence": [
+    "All frozen package file hashes, retained command-log hashes and resulting binary hashes match. Before/after source-check reports are identical. Recorded strict fixture/launcher compilations exit0.",
+    "The retained probe output is mode0=232041, mode2=0 and overall exit1. The actual source encoding is100000+primary*1000+cleanup; this decodes to primary132 plus cleanup41.",
+    "Primary132 is reuse=1, loopback candidate=1, competitor_detail=0: bind succeeded while the original wildcard listener FD remained retained. Reuse values are set on both competitor SO_REUSEADDR and SO_REUSEPORT. Earlier original-FD proc_pidfdinfo and same_socket checks plus exact helper kill/reap must succeed before reaching this loop.",
+    "The control contains no fileport conversion or port inspection API and recorded binary undefined symbols include proc_pidfdinfo but no fileport/Mach-port imports. Fileport conversion is therefore unnecessary for this measured failure of the matched reservation recipe.",
+    "Cleanup41 is separately preserved: owned leader observed, process-group kill returned EPERM, and exact leader reap succeeded. It is not the primary bind result and is not interpreted as successful group cleanup.",
+    "Mode2=0 confirms only the existing malformed-transfer negative path for this invocation."
+  ],
+  "limits": [
+    "Fail-fast mode0 does not execute the remaining occupied case, any released-bind matrix, or original fileport mode1 conversion assertion. It is not a capability pass.",
+    "One measured host/run cannot establish a universal kernel impossibility or qualify another binding/exclusivity mechanism.",
+    "The kept normal descriptor does not repair this measured recipe; different recipes remain unqualified. No production endpoint, host configuration or further probe is authorized by this observation.",
+    "Reviewer ran no compiler, binary, network probe or Cargo; this review authenticates retained evidence files and source interpretation only. The lead executed the retained run."
+  ]
+}

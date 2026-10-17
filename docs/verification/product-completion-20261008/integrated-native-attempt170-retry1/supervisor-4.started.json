@@ -1,0 +1,20 @@
+{
+  "name": "supervisor-4",
+  "test": "supervisor_instructions_desktop::tests::nested_summary_string_and_evidence_bounds_are_independent",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "supervisor_instructions_desktop::tests::nested_summary_string_and_evidence_bounds_are_independent",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T07:01:10.361Z"
+}

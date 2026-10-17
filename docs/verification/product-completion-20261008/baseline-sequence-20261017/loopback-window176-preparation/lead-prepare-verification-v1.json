@@ -1,0 +1,29 @@
+{
+  "at": "2026-10-17T10:43:20.496427+00:00",
+  "workItem": "BASE-03",
+  "reviewedArtifacts": {
+    "prepare176-v1.mjs": "40e4dfe964b0bd85d4eeaf23ee5387ea8e81ad9997860aac5e83f32a2166a004",
+    "configuration-v1.json": "f95fd41e0c5c6522e4e82ccabf660394d1c03b484d4890ac5ee29f9b323eb4b7",
+    "preparation-v1.json": "39b2533326bf25c066862edc75a504dd8a79c95ddc194de166babe98df1e0503",
+    "independent-prepare-review-v1.json": "601bf17680df4cba6f084aeb9110d1a685f8b6d4508baee9bbac21934242e402"
+  },
+  "referencedPinsVerified": 11,
+  "independentSpecialistChecks": 28,
+  "leadSourceReview": "Full helper read and producer157/172 shape comparison; exact166 command/tests/fsync writer verified, one normal-user no-run dispatcher, no privileged command, unknown outcomes refused, future pins null and prior fence required. Final publication retains failure evidence and listeners are removed in finally.",
+  "syntax": {
+    "at": "2026-10-17T10:43:20.492393+00:00",
+    "command": [
+      "node",
+      "--check",
+      "target/completion176/loopback-window-preparation/prepare176-v1.mjs"
+    ],
+    "exitCode": 0,
+    "output": "",
+    "toolChunk": "605536",
+    "scriptSha256": "40e4dfe964b0bd85d4eeaf23ee5387ea8e81ad9997860aac5e83f32a2166a004",
+    "scriptExecuted": false
+  },
+  "runtimeExecuted": false,
+  "launchEnabled": false,
+  "limits": "Future172 final evidence, actual activation and compile/owner verification remain pending. Host add/tests/cleanup stay parent-owned after those gates."
+}

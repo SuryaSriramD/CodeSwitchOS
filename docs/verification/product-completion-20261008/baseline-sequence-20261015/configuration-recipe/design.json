@@ -1,0 +1,26 @@
+{
+  "scope": "BASE-03 configuration-only same-invocation immutable recipe factoring",
+  "auditSha256": "5cc7ec3e9946f46e1820b4185bc369de9db2199cebfa2915191dbc85b4a72a44",
+  "auditReviewSha256": "2be806ad20fff1fe19d888c022d2a84bb738449f84e24ad09d6c5a0904d31c88",
+  "shape": [
+    "Private matcher accepts actual Transaction, fixed experiment/projection/original/historical Q and inventoried selection only inside fixed reader. Nothing is retained or returned except success/error.",
+    "First candidate uses unchanged PreparedCommit::new, preserving its predicates and their internal order. Its sorted guards, raw projection bindings, base/final hashes and exact commit_bytes supply invariant reference.",
+    "One additional canonical fixed-array prefix is built. Every legal source_revision..=8 candidate is still assembled, fully screened, size checked and hashed. First reconstructed base/final hashes must equal actual unchanged preparer; continuity reserve is checked-subtracted from its exact raw request cost.",
+    "Every candidate preserves base/final/owned-sum limits and checked continuity addition without new prospective MAX. Exactly-one match and terminal callback remain. General publishing and PreparedCommit code are byte-identical.",
+    "First/per-variant projection_json.len()*4 charges remain. Additional retained canonical scratch is charged as two bounded components of that size plus32KiB before allocations, all in the same aggregate. This can conservatively fail earlier under a scarce callback budget; no allowance is raised.",
+    "Counters mean successful full unchanged compiler constructions and completely checked loop candidates, NOT total hashes/SQL/runtime cost. One prefix assembly remains additional per call."
+  ],
+  "tests": [
+    "288 legal source/guard/revision/legacy-owned comparisons against unchanged compiler, escaped JSON and Unicode, counters1/full finite candidate count.",
+    "Coherent missing/extra/out-of-domain guards, changed event/inventory/payload fingerprints reject.",
+    "Sensitive recursive and full string predicates; over8MiB compiled recipe rejection; exact edge raw request accepted despite prospective continuity reserve exceeding apply-time cap.",
+    "First/scratch/later/final callback and aggregate budget rejection, source8 terminal callback, genuine sticky EvidenceReadBudget interruption between candidates.",
+    "Repeated real encrypted original reads each reprepare; oversize corruption fails before matcher; exact192KiB real configuration body reads under original actual scope/row limits.",
+    "Existing preserved history/Stop successor/corrupt Q/whole footprint/public inventory/source-stamp/Stop regressions remain required in lead run."
+  ],
+  "limits": [
+    "No Cargo/compiler/runtime execution. Native timing benefit and deadline repair unknown.",
+    "General publishing, schema, original bytes, source stamps and execution authority unchanged.",
+    "The stricter configured192KiB body cap remains in full reader; large compiler-edge test is explicitly algorithm-only, not claimed readable history."
+  ]
+}

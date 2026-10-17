@@ -1,0 +1,493 @@
+{
+  "schema": 1,
+  "finishedAt": "2026-10-16T10:29:01.880Z",
+  "sourceStable": true,
+  "executableStable": true,
+  "evidenceStable": false,
+  "status": "evidence-unstable-or-incomplete",
+  "outcomes": [
+    {
+      "id": "project-legacy",
+      "name": "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+      "externalCeilingMs": 600000,
+      "startedAt": "2026-10-16T07:09:28.459Z",
+      "finishedAt": "2026-10-16T07:10:08.799Z",
+      "exitCode": 101,
+      "signal": null,
+      "directChildClosed": true,
+      "pid": 92805,
+      "timedOut": false,
+      "parentInterrupted": false,
+      "spawnError": null,
+      "childEvidenceError": null,
+      "signalAttempts": [],
+      "durationMs": 1499,
+      "processGroup": {
+        "state": "absent"
+      },
+      "status": "failed",
+      "completeExact": true,
+      "summaries": [
+        {
+          "result": "FAILED",
+          "passed": 0,
+          "failed": 1,
+          "ignored": 0
+        }
+      ],
+      "primarySummary": {
+        "result": "FAILED",
+        "passed": 0,
+        "failed": 1,
+        "ignored": 0
+      },
+      "zeroTestSummaries": 0,
+      "exactNamedCaseSeen": true,
+      "logSha256": "199035023c257f2a34725830b48592408bde5d9bd1258e799966826f0bf54b2c",
+      "logBytes": 3648,
+      "logFinal": false,
+      "logDigestMeaning": "Observed bytes at direct-child return; separately grouped child/descriptor settlement is lead-owned.",
+      "descendantsSettled": "not-established-by-this-runner",
+      "furtherCase": "No automatic continuation; root must verify prior owned-child settlement before invoking another case."
+    },
+    {
+      "id": "project-capacity",
+      "name": "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+      "externalCeilingMs": 1800000,
+      "startedAt": "2026-10-16T07:11:09.690Z",
+      "finishedAt": null,
+      "recoveredAt": "2026-10-16T07:51:46.565915+00:00",
+      "status": "incomplete",
+      "recordOrigin": "Additive lead recovery after drive loss; original harness result was not retained. No test rerun.",
+      "exitCode": null,
+      "signal": null,
+      "directChildClosed": null,
+      "timedOut": null,
+      "parentInterrupted": null,
+      "pid": 93718,
+      "observedTestOutcome": "failed",
+      "observedTestDurationSeconds": 955.43,
+      "completeExact": true,
+      "exactNamedCaseSeen": true,
+      "primarySummary": {
+        "result": "FAILED",
+        "passed": 0,
+        "failed": 1,
+        "ignored": 0
+      },
+      "logSha256": "2d7b4fd8f540566432936659f928269c6fccd55fd8316616d7314f41eb17e7f9",
+      "logBytes": 3611,
+      "logFinal": true,
+      "logDigestMeaning": "Retained log after original parent/child/group settlement; contains one failed exact test summary. Does not recover original process exit evidence.",
+      "processGroup": {
+        "state": "absent",
+        "observation": "post-restoration"
+      },
+      "descendantsSettled": "Local Store/filesystem fixture with no provider/helper child launch; separate source and process settlement record retained.",
+      "settlementReference": "project-capacity.settlement.json",
+      "activityFenceRetained": false,
+      "limits": [
+        "No reconstructed exit code, signal or finishedAt. Original suite remains incomplete even though exact failed test summary survives."
+      ]
+    },
+    {
+      "id": "startup-batch",
+      "name": "ordinary_history::append::send_origin::startup::tests::output_tests::genuine_native_batch_publishes_format_two_and_lost_ack_never_releases_or_recreates_it",
+      "externalCeilingMs": 600000,
+      "startedAt": "2026-10-16T07:52:39.742Z",
+      "finishedAt": "2026-10-16T07:53:27.312Z",
+      "exitCode": 0,
+      "signal": null,
+      "directChildClosed": true,
+      "pid": 9338,
+      "timedOut": false,
+      "parentInterrupted": false,
+      "spawnError": null,
+      "childEvidenceError": null,
+      "signalAttempts": [],
+      "durationMs": 14469,
+      "processGroup": {
+        "state": "absent"
+      },
+      "status": "passed",
+      "completeExact": true,
+      "summaries": [
+        {
+          "result": "ok",
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0
+        }
+      ],
+      "primarySummary": {
+        "result": "ok",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "zeroTestSummaries": 0,
+      "exactNamedCaseSeen": true,
+      "logSha256": "d9b955844766228ed2c0fa01384c8c5798668478bc08a23e392b707c8dea9ad9",
+      "logBytes": 3241,
+      "logFinal": false,
+      "logDigestMeaning": "Observed bytes at direct-child return; separately grouped child/descriptor settlement is lead-owned.",
+      "descendantsSettled": "not-established-by-this-runner",
+      "furtherCase": "No automatic continuation; root must verify prior owned-child settlement before invoking another case."
+    },
+    {
+      "id": "startup-frame",
+      "name": "ordinary_history::append::send_origin::startup::tests::output_tests::native_frame_source_freezes_exact_input_and_rejects_crossed_original_receipts_without_release",
+      "externalCeilingMs": 600000,
+      "startedAt": "2026-10-16T07:56:06.370Z",
+      "finishedAt": "2026-10-16T07:57:17.334Z",
+      "exitCode": 0,
+      "signal": null,
+      "directChildClosed": true,
+      "pid": 11064,
+      "timedOut": false,
+      "parentInterrupted": false,
+      "spawnError": null,
+      "childEvidenceError": null,
+      "signalAttempts": [],
+      "durationMs": 15911,
+      "processGroup": {
+        "state": "absent"
+      },
+      "status": "passed",
+      "completeExact": true,
+      "summaries": [
+        {
+          "result": "ok",
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0
+        }
+      ],
+      "primarySummary": {
+        "result": "ok",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "zeroTestSummaries": 0,
+      "exactNamedCaseSeen": true,
+      "logSha256": "ebbdbb9cb9fd240408f7b75b24d2dad91efc51c2ead2c087475df6e7a0322187",
+      "logBytes": 3257,
+      "logFinal": false,
+      "logDigestMeaning": "Observed bytes at direct-child return; separately grouped child/descriptor settlement is lead-owned.",
+      "descendantsSettled": "not-established-by-this-runner",
+      "furtherCase": "No automatic continuation; root must verify prior owned-child settlement before invoking another case."
+    },
+    {
+      "id": "startup-bookkeeping",
+      "name": "ordinary_history::append::send_origin::startup::tests::output_tests::only_the_same_live_batch_can_prepare_original_bookkeeping",
+      "externalCeilingMs": 600000,
+      "startedAt": "2026-10-16T07:57:55.812Z",
+      "finishedAt": "2026-10-16T07:59:04.062Z",
+      "exitCode": 0,
+      "signal": null,
+      "directChildClosed": true,
+      "pid": 12036,
+      "timedOut": false,
+      "parentInterrupted": false,
+      "spawnError": null,
+      "childEvidenceError": null,
+      "signalAttempts": [],
+      "durationMs": 8926,
+      "processGroup": {
+        "state": "absent"
+      },
+      "status": "passed",
+      "completeExact": true,
+      "summaries": [
+        {
+          "result": "ok",
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0
+        }
+      ],
+      "primarySummary": {
+        "result": "ok",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "zeroTestSummaries": 0,
+      "exactNamedCaseSeen": true,
+      "logSha256": "c5af41cd2f2c0ebc336594129791ca9b66a9cf62158c78961df8856118ad75ee",
+      "logBytes": 3184,
+      "logFinal": false,
+      "logDigestMeaning": "Observed bytes at direct-child return; separately grouped child/descriptor settlement is lead-owned.",
+      "descendantsSettled": "not-established-by-this-runner",
+      "furtherCase": "No automatic continuation; root must verify prior owned-child settlement before invoking another case."
+    },
+    {
+      "id": "startup-stop",
+      "name": "ordinary_history::append::send_origin::startup::tests::responses_tests::original_stop_closes_retained_local_tls_and_foreign_control_cannot_substitute",
+      "externalCeilingMs": 600000,
+      "startedAt": "2026-10-16T07:59:38.485Z",
+      "finishedAt": "2026-10-16T07:59:47.746Z",
+      "exitCode": 0,
+      "signal": null,
+      "directChildClosed": true,
+      "pid": 12516,
+      "timedOut": false,
+      "parentInterrupted": false,
+      "spawnError": null,
+      "childEvidenceError": null,
+      "signalAttempts": [],
+      "durationMs": 8702,
+      "processGroup": {
+        "state": "absent"
+      },
+      "status": "passed",
+      "completeExact": true,
+      "summaries": [
+        {
+          "result": "ok",
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0
+        }
+      ],
+      "primarySummary": {
+        "result": "ok",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "zeroTestSummaries": 0,
+      "exactNamedCaseSeen": true,
+      "logSha256": "6e837415c15ce2a62721e6659e64d2c9c0f4eed5600380689542b16b8a3aedf6",
+      "logBytes": 3230,
+      "logFinal": false,
+      "logDigestMeaning": "Observed bytes at direct-child return; separately grouped child/descriptor settlement is lead-owned.",
+      "descendantsSettled": "not-established-by-this-runner",
+      "furtherCase": "No automatic continuation; root must verify prior owned-child settlement before invoking another case."
+    },
+    {
+      "id": "startup-revocation",
+      "name": "ordinary_history::append::send_origin::startup::tests::responses_tests::responses_input_revocation_or_replaced_transmission_cannot_reuse_armed_listener",
+      "externalCeilingMs": 600000,
+      "startedAt": "2026-10-16T08:01:08.753Z",
+      "finishedAt": "2026-10-16T08:01:56.641Z",
+      "exitCode": 0,
+      "signal": null,
+      "directChildClosed": true,
+      "pid": 13563,
+      "timedOut": false,
+      "parentInterrupted": false,
+      "spawnError": null,
+      "childEvidenceError": null,
+      "signalAttempts": [],
+      "durationMs": 13354,
+      "processGroup": {
+        "state": "absent"
+      },
+      "status": "passed",
+      "completeExact": true,
+      "summaries": [
+        {
+          "result": "ok",
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0
+        }
+      ],
+      "primarySummary": {
+        "result": "ok",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "zeroTestSummaries": 0,
+      "exactNamedCaseSeen": true,
+      "logSha256": "d00dd7b3d1fe645e61ec9e53888e79d90e1b22d4db0c619518f1e0cc28696316",
+      "logBytes": 3235,
+      "logFinal": false,
+      "logDigestMeaning": "Observed bytes at direct-child return; separately grouped child/descriptor settlement is lead-owned.",
+      "descendantsSettled": "not-established-by-this-runner",
+      "furtherCase": "No automatic continuation; root must verify prior owned-child settlement before invoking another case."
+    },
+    {
+      "id": "startup-cleanup",
+      "name": "ordinary_history::append::send_origin::startup::tests::retained_cleanup_tests::successful_negative_cleanup_keeps_original_after_account_or_core_revocation",
+      "externalCeilingMs": 600000,
+      "startedAt": "2026-10-16T08:02:17.350Z",
+      "finishedAt": "2026-10-16T08:03:05.652Z",
+      "exitCode": 0,
+      "signal": null,
+      "directChildClosed": true,
+      "pid": 14206,
+      "timedOut": false,
+      "parentInterrupted": false,
+      "spawnError": null,
+      "childEvidenceError": null,
+      "signalAttempts": [],
+      "durationMs": 13422,
+      "processGroup": {
+        "state": "absent"
+      },
+      "status": "passed",
+      "completeExact": true,
+      "summaries": [
+        {
+          "result": "ok",
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0
+        }
+      ],
+      "primarySummary": {
+        "result": "ok",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "zeroTestSummaries": 0,
+      "exactNamedCaseSeen": true,
+      "logSha256": "4d679d33e7139249925c508ba5079a2142b84bdb6b1ae27e336aa1c6a9ea6e6a",
+      "logBytes": 3241,
+      "logFinal": false,
+      "logDigestMeaning": "Observed bytes at direct-child return; separately grouped child/descriptor settlement is lead-owned.",
+      "descendantsSettled": "not-established-by-this-runner",
+      "furtherCase": "No automatic continuation; root must verify prior owned-child settlement before invoking another case."
+    },
+    {
+      "id": "startup-drift",
+      "name": "ordinary_history::append::send_origin::startup::tests::same_process_account_or_configuration_drift_retains_stage_and_sends_no_frame",
+      "externalCeilingMs": 600000,
+      "startedAt": "2026-10-16T08:03:26.513Z",
+      "finishedAt": "2026-10-16T08:05:59.974Z",
+      "status": "incomplete",
+      "phase": "prelaunch blocked",
+      "error": "Checkout or toolchain changed after capture. Capture a fresh source snapshot.",
+      "childStarted": false,
+      "activityFenceRetained": true
+    },
+    {
+      "id": "decision-concurrency",
+      "name": "supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record",
+      "externalCeilingMs": 600000,
+      "startedAt": "2026-10-16T10:22:29.461Z",
+      "finishedAt": "2026-10-16T10:27:30.537Z",
+      "exitCode": null,
+      "signal": "SIGTERM",
+      "directChildClosed": true,
+      "pid": 20836,
+      "timedOut": false,
+      "parentInterrupted": false,
+      "spawnError": null,
+      "childEvidenceError": null,
+      "signalAttempts": [],
+      "durationMs": 218074,
+      "processGroup": {
+        "state": "absent"
+      },
+      "status": "incomplete",
+      "completeExact": false,
+      "summaries": [],
+      "primarySummary": null,
+      "zeroTestSummaries": 0,
+      "exactNamedCaseSeen": true,
+      "logSha256": "d36d9512ec676a5590af43a27779d16bb40220476b82d8ef62ec5fb8a05016bc",
+      "logBytes": 3260,
+      "logFinal": false,
+      "logDigestMeaning": "Observed bytes at direct-child return; separately grouped child/descriptor settlement is lead-owned.",
+      "descendantsSettled": "not-established-by-this-runner",
+      "furtherCase": "No automatic continuation; root must verify prior owned-child settlement before invoking another case."
+    }
+  ],
+  "finalCaseEvidence": [
+    {
+      "id": "project-legacy",
+      "readAt": "2026-10-16T10:27:59.173Z",
+      "finalLogSha256": "199035023c257f2a34725830b48592408bde5d9bd1258e799966826f0bf54b2c",
+      "finalLogBytes": 3648,
+      "originalLogSha256": "199035023c257f2a34725830b48592408bde5d9bd1258e799966826f0bf54b2c",
+      "originalLogBytes": 3648,
+      "stable": true
+    },
+    {
+      "id": "project-capacity",
+      "readAt": "2026-10-16T10:27:59.208Z",
+      "finalLogSha256": "2d7b4fd8f540566432936659f928269c6fccd55fd8316616d7314f41eb17e7f9",
+      "finalLogBytes": 3611,
+      "originalLogSha256": "2d7b4fd8f540566432936659f928269c6fccd55fd8316616d7314f41eb17e7f9",
+      "originalLogBytes": 3611,
+      "stable": true
+    },
+    {
+      "id": "startup-batch",
+      "readAt": "2026-10-16T10:27:59.237Z",
+      "finalLogSha256": "d9b955844766228ed2c0fa01384c8c5798668478bc08a23e392b707c8dea9ad9",
+      "finalLogBytes": 3241,
+      "originalLogSha256": "d9b955844766228ed2c0fa01384c8c5798668478bc08a23e392b707c8dea9ad9",
+      "originalLogBytes": 3241,
+      "stable": true
+    },
+    {
+      "id": "startup-frame",
+      "readAt": "2026-10-16T10:27:59.255Z",
+      "finalLogSha256": "ebbdbb9cb9fd240408f7b75b24d2dad91efc51c2ead2c087475df6e7a0322187",
+      "finalLogBytes": 3257,
+      "originalLogSha256": "ebbdbb9cb9fd240408f7b75b24d2dad91efc51c2ead2c087475df6e7a0322187",
+      "originalLogBytes": 3257,
+      "stable": true
+    },
+    {
+      "id": "startup-bookkeeping",
+      "readAt": "2026-10-16T10:27:59.265Z",
+      "finalLogSha256": "c5af41cd2f2c0ebc336594129791ca9b66a9cf62158c78961df8856118ad75ee",
+      "finalLogBytes": 3184,
+      "originalLogSha256": "c5af41cd2f2c0ebc336594129791ca9b66a9cf62158c78961df8856118ad75ee",
+      "originalLogBytes": 3184,
+      "stable": true
+    },
+    {
+      "id": "startup-stop",
+      "readAt": "2026-10-16T10:27:59.286Z",
+      "finalLogSha256": "6e837415c15ce2a62721e6659e64d2c9c0f4eed5600380689542b16b8a3aedf6",
+      "finalLogBytes": 3230,
+      "originalLogSha256": "6e837415c15ce2a62721e6659e64d2c9c0f4eed5600380689542b16b8a3aedf6",
+      "originalLogBytes": 3230,
+      "stable": true
+    },
+    {
+      "id": "startup-revocation",
+      "readAt": "2026-10-16T10:27:59.300Z",
+      "finalLogSha256": "d00dd7b3d1fe645e61ec9e53888e79d90e1b22d4db0c619518f1e0cc28696316",
+      "finalLogBytes": 3235,
+      "originalLogSha256": "d00dd7b3d1fe645e61ec9e53888e79d90e1b22d4db0c619518f1e0cc28696316",
+      "originalLogBytes": 3235,
+      "stable": true
+    },
+    {
+      "id": "startup-cleanup",
+      "readAt": "2026-10-16T10:27:59.327Z",
+      "finalLogSha256": "4d679d33e7139249925c508ba5079a2142b84bdb6b1ae27e336aa1c6a9ea6e6a",
+      "finalLogBytes": 3241,
+      "originalLogSha256": "4d679d33e7139249925c508ba5079a2142b84bdb6b1ae27e336aa1c6a9ea6e6a",
+      "originalLogBytes": 3241,
+      "stable": true
+    },
+    {
+      "id": "startup-drift",
+      "stable": null,
+      "reason": "No completed child/log observation, such as a blocked prelaunch."
+    },
+    {
+      "id": "decision-concurrency",
+      "readAt": "2026-10-16T10:27:59.342Z",
+      "finalLogSha256": "d36d9512ec676a5590af43a27779d16bb40220476b82d8ef62ec5fb8a05016bc",
+      "finalLogBytes": 3260,
+      "originalLogSha256": "d36d9512ec676a5590af43a27779d16bb40220476b82d8ef62ec5fb8a05016bc",
+      "originalLogBytes": 3260,
+      "stable": true
+    }
+  ],
+  "notRun": [],
+  "scope": "Exact diagnostic cases only; not a completed qualification run or installed acceptance.",
+  "descendantsSettled": "Lead-owned per-case verification; never inferred from direct child/group absence."
+}

@@ -1,0 +1,56 @@
+{
+  "scope": "BASE-03 isolated failure-only initialization timeout diagnostics",
+  "version": 2,
+  "checkout": "/private/tmp/codeswitch-profile170-yz6efr8t/CodeSwitchOS",
+  "checkoutRecord": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion171/initialization-diagnostics/checkout.json",
+    "sha256": "f149f714a750588bcbd158714444222da4708fab430099681f26a37decf27a75"
+  },
+  "files": [
+    {
+      "path": "crates/orchestrator/src/native_worker.rs",
+      "base": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion171/initialization-diagnostics/native_worker.rs",
+      "beforeSha256": "27f23b1df3b6eafb46ecd1da031723b606b06e7d7c89a71a5a98420ea160ca82",
+      "after": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion171/initialization-diagnostics/source-v2/native_worker.rs",
+      "afterSha256": "3e9c4ae72c340905198ac3d5eb03f20cd27221266427a8bd73d61bd8d826a184",
+      "beforeBytes": 34208,
+      "afterBytes": 40668,
+      "mode": 448
+    }
+  ],
+  "unchangedFixture": {
+    "path": "crates/orchestrator/src/artifact_consumption_tests.rs",
+    "sha256": "54cc73e56abb76554c634e4a31c1100abe69fefd42b15d887134da7ac2c0bedb",
+    "bytes": 74530
+  },
+  "patch": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion171/initialization-diagnostics/initialization-diagnostics-v2.patch",
+    "sha256": "16c17e1119b729f075974012d1f995c9426f70edbc21acb4bf6d9a6ff0e5461c",
+    "bytes": 10388
+  },
+  "sourceValidation": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion171/initialization-diagnostics/source-validation-v2.json",
+    "sha256": "36c4f6d4e9f6efb4b1318fa81167de5498210ffaea5e21ff6a8394af97666f88",
+    "checks": 5
+  },
+  "runtimeRun": false,
+  "formattingRun": true,
+  "rootSourceEdited": false,
+  "integrationEnabled": false,
+  "formatResult": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion171/initialization-diagnostics/format-v2.result.json",
+    "sha256": "9b91a4110769636004c0b58bd73f57996d9372f5e5e3ef96b9fe7bc61e1e1c43"
+  },
+  "formattingOnlyDiff": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion171/initialization-diagnostics/format-v1-to-v2.patch",
+    "sha256": "2fbfc0cf4365ddf6513a5ad6eeae10891a357639f15b3ee59a8df351c44a1028"
+  },
+  "preservedV1": {
+    "manifestSha256": "4c465d1fb1c78701189e13642f7b2251b84a992bde2ba552fa933f1db458e817",
+    "sourceSha256": "d49b120e2c6d96452bd5389bb828ea73e9cfb8e1cb6abf422a1fd4cc6dacdeb6",
+    "review": {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion171/initialization-diagnostics/independent-review-v1.json",
+      "sha256": "a8ca3e966f651ddb807976614e2d2b9e8400f9054a41a666926d6dbfc2e597da"
+    }
+  }
+}

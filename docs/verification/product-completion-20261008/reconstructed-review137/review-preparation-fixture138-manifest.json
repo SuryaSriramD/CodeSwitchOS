@@ -1,0 +1,17 @@
+{
+  "patch": "review-preparation-fixture138.patch",
+  "sha256": "a0bc21d691e6ca9a9d7d58b089628cfbb334be70bea25a274f1a60771646180c",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/learning_review_tests.rs",
+      "beforeSha256": "e6b2d7c4e3262a518c1ba060a471d8b3cd8f5db05044f1375cf9227a09f65517",
+      "afterSha256": "3d60909bb9c1318867a38c659e76fe073659460c5b87596c8edda3e17bcb0ca8"
+    }
+  ],
+  "scope": "Preserves original opted-in job count/provenance/zero-attempt/quota assertions, explicitly drives actual retained preparation separately from persisted process observation, adds no-inline assertion. No production change.",
+  "checks": {
+    "rustfmt": "passed",
+    "cargo": "not run; parent owns serial checks"
+  },
+  "newExactProcessEvidenceFilter": "native_process_evidence::tests::optional_review_preparation_is_independent_of_original_native_process_evidence"
+}

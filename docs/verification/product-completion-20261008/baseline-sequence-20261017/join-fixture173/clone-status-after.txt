@@ -1,0 +1,6 @@
+ M apps/desktop/src-tauri/src/native_activity_external_broker_join_tests.rs
+ M apps/desktop/src-tauri/src/native_activity_external_grant.rs
+ M crates/orchestrator/src/admission.rs
+ M crates/orchestrator/src/artifact_consumption_tests.rs
+ M crates/orchestrator/src/native_worker.rs
+ M crates/orchestrator/src/supervisor_instructions_tests.rs

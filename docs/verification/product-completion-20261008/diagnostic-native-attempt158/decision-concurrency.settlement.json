@@ -1,0 +1,14 @@
+{
+  "case": "decision-concurrency",
+  "observedAt": "2026-10-16T10:27:58.871531+00:00",
+  "originalChildGroupParent": {
+    "20836": "absent",
+    "-20836": "absent",
+    "20150": "absent"
+  },
+  "logStable": true,
+  "logSha256": "d36d9512ec676a5590af43a27779d16bb40220476b82d8ef62ec5fb8a05016bc",
+  "signalsAlreadyRecorded": "baseline-sequence-20261016/concurrency-diagnostic160/recovery-intent.json",
+  "scope": "Local Store fixture and two Rust worker threads; no provider/helper launch in this selected test. Parent and original child/group absent.",
+  "outcome": "incomplete; original failed worker panic and hang preserved, not a pass"
+}

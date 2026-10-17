@@ -393,6 +393,26 @@ fn exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills
             references
         };
         let before_references = references();
+        let lifecycle_key = "workspace.lifecycle.v1";
+        let operation_key = format!(
+            "workspace.lifecycle-operation.v1.{}",
+            operation.operation_id
+        );
+        let before_lifecycle = lifecycle.snapshot().unwrap();
+        let mut expected_lifecycle = before_lifecycle.clone();
+        expected_lifecycle.revision += 1;
+        let removed = expected_lifecycle
+            .active
+            .remove(&operation.operation_id)
+            .unwrap();
+        assert_eq!(removed.operation_id, operation.operation_id);
+        assert_eq!(removed.target, operation.target);
+        let before_operation = f.store.load_projection(&operation_key).unwrap().unwrap();
+        assert_eq!(before_operation.revision, operation.revision);
+        assert_eq!(
+            before_operation.value,
+            serde_json::to_value(&operation).unwrap()
+        );
         let continuity_key = "execution.continuity.head.v1";
         let before_continuity = f.store.load_projection(continuity_key).unwrap().unwrap();
         let mut observation_rows = triple(&f, &intent(&c), &format!("observe-intent-{}", id(&c)));
@@ -422,8 +442,8 @@ fn exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills
         assert_eq!(r.record.tree_digest, stage.record().tree_digest);
         let after = view(&f);
         // The first ACK settles the original read-only lifecycle exactly once.
-        // Its protected footprint and mutable continuity head are required;
-        // every preexisting observation and ownership attribution is unchanged.
+        // Its operation, aggregate and continuity projections change exactly;
+        // every other preexisting row and ownership attribution is unchanged.
         let after_continuity = f.store.load_projection(continuity_key).unwrap().unwrap();
         assert_eq!(after_continuity.revision, before_continuity.revision + 1);
         assert_eq!(
@@ -434,42 +454,212 @@ fn exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills
             )
         );
         let operation_identity = serde_json::to_value(&operation).unwrap();
+        let settlement_command = format!(
+            "lifecycle-{}-{}-Settled",
+            operation.operation_id,
+            operation_identity["claimId"].as_str().unwrap()
+        );
         assert_eq!(
             after_continuity.value["original"]["commandId"],
-            format!(
-                "lifecycle-{}-{}-Settled",
-                operation.operation_id,
-                operation_identity["claimId"].as_str().unwrap()
-            )
+            settlement_command
         );
+        let changed_projections =
+            BTreeSet::from([continuity_key, lifecycle_key, operation_key.as_str()]);
+        assert!(observation_rows.iter().all(|(kind, id)| {
+            *kind != InventoryRecordKind::Projection || !changed_projections.contains(id.as_str())
+        }));
+        let mut observed_changes = BTreeSet::new();
         for row in &before.records {
-            if row.kind == InventoryRecordKind::Projection && row.id == continuity_key {
-                let updated = after
-                    .records
-                    .iter()
-                    .find(|candidate| candidate.kind == row.kind && candidate.id == row.id)
-                    .unwrap();
+            let updated = after
+                .records
+                .iter()
+                .find(|candidate| candidate.kind == row.kind && candidate.id == row.id)
+                .unwrap();
+            if row.kind == InventoryRecordKind::Projection
+                && changed_projections.contains(row.id.as_str())
+            {
                 assert_eq!(row.disposition, InventoryDisposition::Application);
                 assert_eq!(updated.disposition, row.disposition);
                 assert_eq!(updated.ownership, row.ownership);
                 assert_ne!(updated.content_hash, row.content_hash);
-            } else if row.ownership.is_some()
-                || observation_rows.contains(&(row.kind, row.id.clone()))
-            {
-                assert_eq!(
-                    after
-                        .records
-                        .iter()
-                        .find(|r| r.kind == row.kind && r.id == row.id),
-                    Some(row)
-                );
+                assert!(observed_changes.insert(row.id.as_str()));
+            } else {
+                assert_eq!(updated, row);
             }
         }
-        assert_eq!(after.resources, before.resources);
-        assert_eq!(references(), before_references);
+        assert_eq!(observed_changes, changed_projections);
+        // Settlement adds only its original command and event references.
+        let original = f
+            .store
+            .authenticated_command_projection(&operation_key, &settlement_command)
+            .unwrap()
+            .unwrap();
+        let settlement = f
+            .store
+            .load_command_evidence(&operation_key, &settlement_command)
+            .unwrap()
+            .unwrap();
+        let application_owner = codeswitch_storage::InventoryOwnership {
+            application: true,
+            projects: vec![],
+        };
+        assert_eq!(original.ownership, application_owner);
+        assert_eq!(settlement.projection, original.projection);
+        assert_eq!(settlement.result, original.result);
+        assert_eq!(original.result.revision, operation.revision + 1);
+        assert!(!original.result.duplicate);
+        assert_eq!(settlement.events.len(), 1);
+        let settlement_event = &settlement.events[0];
+        assert_eq!(
+            original.result.first_sequence,
+            Some(settlement_event.sequence)
+        );
+        assert_eq!(
+            original.result.last_sequence,
+            Some(settlement_event.sequence)
+        );
+        assert_eq!(settlement_event.project_id, "application:workspace");
+        assert_eq!(settlement_event.kind, "lifecycleObserved");
+        assert_eq!(settlement_event.payload, original.projection);
+        assert_eq!(
+            f.store.event_ownership(settlement_event.sequence).unwrap(),
+            Some(application_owner.clone())
+        );
+        assert_eq!(
+            operation.target,
+            LifecycleTarget::Workspace {
+                workspace_id: c.workspace_id
+            }
+        );
+        let managed_resource = codeswitch_storage::InventoryResource {
+            kind: InventoryResourceKind::ManagedResource,
+            identity: format!("workspace.managed.repository.v1:{}", c.workspace_id),
+            bytes: None,
+        };
+        let mut expected_resources = before.resources.clone();
+        assert_eq!(
+            expected_resources
+                .iter()
+                .filter(|summary| summary.resource == managed_resource)
+                .count(),
+            1
+        );
+        let expected_managed = expected_resources
+            .iter_mut()
+            .find(|summary| summary.resource == managed_resource)
+            .unwrap();
+        expected_managed.reference_count = expected_managed.reference_count.checked_add(2).unwrap();
+        assert_eq!(after.resources, expected_resources);
+        let mut expected_references = before_references.clone();
+        for (kind, record_id) in [
+            (InventoryRecordKind::Command, settlement_command.clone()),
+            (
+                InventoryRecordKind::Event,
+                settlement_event.sequence.to_string(),
+            ),
+        ] {
+            assert!(!before
+                .records
+                .iter()
+                .any(|row| row.kind == kind && row.id == record_id));
+            let row = after
+                .records
+                .iter()
+                .find(|row| row.kind == kind && row.id == record_id)
+                .unwrap();
+            assert_eq!(row.disposition, InventoryDisposition::Application);
+            assert_eq!(row.ownership, Some(application_owner.clone()));
+            assert!(!expected_references
+                .iter()
+                .any(|edge| edge.record_kind == kind && edge.record_id == record_id));
+            expected_references.push(codeswitch_storage::InventoryResourceReference {
+                resource: managed_resource.clone(),
+                record_kind: kind,
+                record_id,
+                ownership: Some(application_owner.clone()),
+            });
+        }
+        let after_references = references();
+        let mut sorted_after_references = after_references.clone();
+        let reference_key = |edge: &codeswitch_storage::InventoryResourceReference| {
+            (
+                edge.resource.kind,
+                edge.resource.identity.clone(),
+                edge.record_kind,
+                edge.record_id.clone(),
+            )
+        };
+        expected_references.sort_by_key(reference_key);
+        sorted_after_references.sort_by_key(reference_key);
+        assert_eq!(sorted_after_references, expected_references);
+        // The original settlement, its private footprint and its continuity
+        // receipt are three inventoried commits in the same transaction.
+        let suffix = format!("{:x}", Sha256::digest(settlement_command.as_bytes()));
+        let footprint_key = format!("execution.continuity.footprint.v1.{suffix}");
+        let footprint_command = format!("execution-continuity:footprint:v1:{suffix}");
+        let continuity_command = format!("execution-continuity:receipt:v1:{suffix}");
+        assert_eq!(after_continuity.value["footprint"]["key"], footprint_key);
+        assert_eq!(
+            after_continuity.value["footprint"]["command"],
+            footprint_command
+        );
+        assert!(after_continuity.value["content"].is_null());
+        assert_eq!(
+            after_continuity.value["before"],
+            after_continuity.value["after"]
+        );
+        let continuity = f
+            .store
+            .authenticated_command_projection(continuity_key, &continuity_command)
+            .unwrap()
+            .unwrap();
+        assert_eq!(continuity.projection, after_continuity.value);
+        let footprint = f
+            .store
+            .authenticated_command_projection(&footprint_key, &footprint_command)
+            .unwrap()
+            .unwrap();
+        assert_eq!(footprint.projection["receiptCommand"], continuity_command);
+        for (proof, revision) in [(&continuity, after_continuity.revision), (&footprint, 1)] {
+            assert_eq!(proof.ownership, application_owner);
+            assert_eq!(proof.result.revision, revision);
+            assert_eq!(proof.result.first_sequence, None);
+            assert_eq!(proof.result.last_sequence, None);
+            assert!(!proof.result.duplicate);
+        }
+        let expected_new_rows = BTreeSet::from([
+            (InventoryRecordKind::Command, settlement_command),
+            (
+                InventoryRecordKind::Event,
+                settlement_event.sequence.to_string(),
+            ),
+            (InventoryRecordKind::Projection, footprint_key),
+            (InventoryRecordKind::Command, footprint_command),
+            (InventoryRecordKind::Command, continuity_command),
+        ]);
+        let before_row_ids = before
+            .records
+            .iter()
+            .map(|row| (row.kind, row.id.clone()))
+            .collect::<BTreeSet<_>>();
+        assert!(expected_new_rows.is_disjoint(&before_row_ids));
+        let mut new_rows = BTreeSet::new();
+        for row in &after.records {
+            let identity = (row.kind, row.id.clone());
+            if !before_row_ids.contains(&identity) {
+                assert_eq!(row.disposition, InventoryDisposition::Application);
+                assert_eq!(row.ownership, Some(application_owner.clone()));
+                assert!(new_rows.insert(identity));
+            }
+        }
+        assert_eq!(new_rows, expected_new_rows);
+        assert_eq!(
+            after.records.len(),
+            before.records.len() + expected_new_rows.len()
+        );
         assert_eq!(
             after.inventory_commit_records,
-            before.inventory_commit_records + 2
+            before.inventory_commit_records + 3
         );
         assert_eq!(after.stale_records, before.stale_records);
         assert_eq!(
@@ -485,6 +675,37 @@ fn exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills
             codeswitch_orchestrator::workspace_lifecycle::LifecyclePhase::Settled
         );
         assert_eq!(settled.revision, operation.revision + 1);
+        let mut expected_operation = operation.clone();
+        expected_operation.revision += 1;
+        expected_operation.phase =
+            codeswitch_orchestrator::workspace_lifecycle::LifecyclePhase::Settled;
+        expected_operation.evidence_digest = Some(stage.record().tree_digest.clone());
+        assert_eq!(
+            serde_json::to_value(&settled).unwrap(),
+            serde_json::to_value(&expected_operation).unwrap()
+        );
+        assert_eq!(
+            original.projection,
+            serde_json::to_value(&expected_operation).unwrap()
+        );
+        let after_operation = f.store.load_projection(&operation_key).unwrap().unwrap();
+        assert_eq!(after_operation.revision, before_operation.revision + 1);
+        assert_eq!(
+            after_operation.value,
+            serde_json::to_value(&expected_operation).unwrap()
+        );
+        let after_lifecycle = lifecycle.snapshot().unwrap();
+        assert_eq!(after_lifecycle.revision, before_lifecycle.revision + 1);
+        assert_eq!(
+            serde_json::to_value(&after_lifecycle).unwrap(),
+            serde_json::to_value(&expected_lifecycle).unwrap()
+        );
+        let aggregate = f.store.load_projection(lifecycle_key).unwrap().unwrap();
+        assert_eq!(aggregate.revision, after_lifecycle.revision);
+        assert_eq!(
+            aggregate.value,
+            serde_json::to_value(&expected_lifecycle).unwrap()
+        );
         let settled_value = serde_json::to_value(&settled).unwrap();
         let original_value = serde_json::to_value(&operation).unwrap();
         let settled_claim: Uuid = settled_value["claimId"].as_str().unwrap().parse().unwrap();
@@ -498,6 +719,7 @@ fn exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills
             .contains_key(&operation.operation_id));
         assert!(commit(&f, &stage, workspace).duplicate);
         assert_eq!(view(&f), after);
+        assert_eq!(references(), after_references);
         for (kind, row_id) in triple(&f, &head(&c), &receipt_id(&c)) {
             assert_eq!(
                 before
@@ -715,7 +937,7 @@ fn navigating_to_another_project_does_not_relabel_prepared_observation() {
             f.binding.project_id
         );
         let other = projects
-            .open_project(
+            .open_project_fixture(
                 &f.core,
                 &codeswitch_orchestrator::service::projects::OpenProjectRequest {
                     command_id: "inventory-other-project".into(),

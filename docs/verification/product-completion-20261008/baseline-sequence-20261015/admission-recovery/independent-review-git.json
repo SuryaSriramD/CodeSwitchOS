@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "reviewer": "git_recovery",
+  "patchSha256": "4463f6e2ebc9f653a3bae5bf2ccc9a080d538977ba5cbfb9e16c7a28053b7057",
+  "manifestSha256": "b4c80921482326854746cc9e58c028861f5abf67f0911240578277d6314d40b1",
+  "result": "clear_within_source_scope",
+  "blockingFindings": [],
+  "verified": [
+    "One test file only, exact captured base/source and five unchanged dependencies verified; strict root apply-check passes. All existing Duration::from_* expressions remain identical and ordered.",
+    "Only the account-revocation branch selects explicit existing finite provider/Store fixture helpers. Disconnect still uses real CoordinatorService update_connection, User actor, original current revision and Codex Disconnect; no fake currentness, extra admission, default-helper change or deadline increase.",
+    "Replacement/revocation keeps the original decision refusal, prepare/claim refusal, retained old intent and scope-pin assertions. Exact response recovery now calls existing decision_receipt, the same read-only-first route used by native_dispatch_approvals::decide_tool_inner before live-work checks; production claimed_owner_guard and decide ordering are unchanged.",
+    "The test deliberately leaves Admission current proof stale before and after receipt recovery. It compares exact protected original and old snapshot, verifies original scope pin, response Intent and no claim, and checks absent refused-claim original. Read-only encrypted database counts commands/events/outbox before/after recovery and negatives.",
+    "Wrong dispatch, identity digest, expected revision and choice remain refused. Core replacement is a separate intentional existing begin_core write after original recovery assertions; old fenced session and new session both refuse treating this decision as their own, with separate post-write no-mutation counts.",
+    "Checked existing receipt path: current_core runs, original key derives exact dispatch, lower native reader authenticates command/family, and last_command_digest binds session/expected revision/live approval identity/choice. Recovery yields only historical snapshot, no response permit. Original UUID is retained and no second decision or claim is minted."
+  ],
+  "limitations": [
+    "Source review only; the two affected historical runtime cases remain unrun by reviewer. Recovery test now exercises the established historical receipt API, not freshness-sensitive decide. It makes no new general recovery/authorization claim.",
+    "No broader census latency or product baseline acceptance is established."
+  ],
+  "validation": {
+    "rootSourceEdited": false,
+    "cargoRun": false,
+    "runtimeRun": false,
+    "strictApplyCheck": "pass",
+    "hashes": "pass",
+    "orderedDurationExpressions": "identical"
+  },
+  "reviewedFiles": [
+    {
+      "path": "crates/orchestrator/tests/admission/tool_approvals.rs",
+      "baseSha256": "a38b5b1adc862e4b9061c2e52ac87d4eb61574b5d5ac70d10d4604b22e7debd2",
+      "sourceSha256": "b38a87a9b467dab4be63fc3750af6de5c0eef47b7badfe3f4873452bb38c9476"
+    }
+  ],
+  "unchangedDependencies": [
+    {
+      "path": "crates/orchestrator/tests/admission.rs",
+      "sha256": "9b4b5fad5a52c278584bf820ca6681d574b6030e4347d8d5a1e768baeee59120"
+    },
+    {
+      "path": "crates/orchestrator/tests/support/provider_current.rs",
+      "sha256": "ed651ee418382381fb0720469450439612153ee05777959d106c571cba2a3167"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/census_allowance.rs",
+      "sha256": "e7bf785228a76d8111cf23f14398341a57c9f064023dc792d8fba993dd08c45d"
+    },
+    {
+      "path": "crates/orchestrator/src/tool_approvals.rs",
+      "sha256": "c9780d5c468a9ce80924e9f9c19821cb5d344eafde376024819ab5e76da005e5"
+    },
+    {
+      "path": "crates/orchestrator/src/native_dispatch_approvals.rs",
+      "sha256": "36a6f2149b21b06f10c2f094b7683730b90b36d7f35153c598825578e4dbfdc0"
+    }
+  ]
+}

@@ -717,7 +717,7 @@ fn global_request_identity_and_bounded_original_observations_fail_closed() {
     let catalog = f.service.project_catalog(&f.session).unwrap();
     let second = f
         .service
-        .open_project(
+        .open_project_fixture(
             &f.session,
             &crate::service::projects::OpenProjectRequest {
                 command_id: Uuid::new_v4().to_string(),

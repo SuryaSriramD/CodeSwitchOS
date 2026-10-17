@@ -1,0 +1,26 @@
+{
+  "binary": {
+    "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-215471f29cbe98bd",
+    "identity": {
+      "dev": "16777229",
+      "ino": "77878568",
+      "mode": "33261",
+      "size": "234871608",
+      "mtimeNs": "1792084403643312821",
+      "ctimeNs": "1792084403643312821"
+    },
+    "sha256": "e3c6bfeb649c7af74bfca43060636ff56e8b4a7724eb8335b46c2387dcae4033"
+  },
+  "helper": {
+    "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/aarch64-apple-darwin/debug/codeswitch-runner",
+    "identity": {
+      "dev": "16777229",
+      "ino": "78264155",
+      "mode": "33261",
+      "size": "3998352",
+      "mtimeNs": "1791886309855107100",
+      "ctimeNs": "1792092528752174728"
+    },
+    "sha256": "7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b"
+  }
+}

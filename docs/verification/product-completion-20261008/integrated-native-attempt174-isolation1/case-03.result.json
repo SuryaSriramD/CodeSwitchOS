@@ -1,0 +1,27 @@
+{
+  "name": "case-03",
+  "test": "native_activity::github_publication_grant::tests::delayed_positive_metadata_cannot_replace_an_independently_observed_revocation",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::github_publication_grant::tests::delayed_positive_metadata_cannot_replace_an_independently_observed_revocation",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T12:19:50.785Z",
+  "finishedAt": "2026-10-17T12:19:51.785Z",
+  "durationMs": 1000,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 1419,
+  "logSha256": "196d1f268ed71a0b10134e345edea6b14ef8626e21b3621eecdbad1eedece457"
+}

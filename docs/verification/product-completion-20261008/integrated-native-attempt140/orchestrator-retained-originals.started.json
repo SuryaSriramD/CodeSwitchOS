@@ -1,0 +1,37 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "projects::selection::tests::",
+    "project_lifecycle::current::tests::",
+    "learning_review::enqueue::tests::",
+    "learning_review::tests::",
+    "native_process_evidence::tests::optional_review_preparation_is_independent_of_original_native_process_evidence",
+    "simulation_commands::tests::"
+  ],
+  "startedAt": "2026-10-15T12:18:53.310Z",
+  "host": {
+    "loadAverage": [
+      3.41357421875,
+      3.76220703125,
+      3.7138671875
+    ],
+    "freeMemoryBytes": 1824342016
+  },
+  "diagnosticEnvironment": {
+    "CODESWITCH_INTEGRATION_AUTH_TIMING": "1",
+    "CODESWITCH_REQUEST_CLAIM_CRASH_TRIALS": null,
+    "CODESWITCH_REQUEST_CLAIM_CRASH_SEED": null
+  },
+  "launch": "caffeinate -i; temporary idle sleep inhibition only"
+}

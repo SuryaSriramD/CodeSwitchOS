@@ -1,0 +1,20 @@
+{
+  "name": "case-08",
+  "test": "native_activity::learning_review::tests::panic_payload_cleanup_holds_original_without_holding_reply_or_stop_locks",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::learning_review::tests::panic_payload_cleanup_holds_original_without_holding_reply_or_stop_locks",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T12:30:57.251Z"
+}

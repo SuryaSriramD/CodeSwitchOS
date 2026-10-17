@@ -1,0 +1,56 @@
+{
+  "recordedAt": "2026-10-15T19:24:14.540018+00:00",
+  "scope": "Step1 BASE-03 reviewed desktop fixture correction",
+  "status": "passed",
+  "sourceStable": true,
+  "sourceSha256": "228145bc858d799e3c3f5498be207836b43d97b99ad456191de18b5b654e24ae",
+  "identitySha256": "34052b92bf0b6f2cbaaa12c6a2264b0c952ed018043cfb28063f1667af8537a0",
+  "passedTests": 18,
+  "failedTests": 0,
+  "ignoredTests": 0,
+  "commands": [
+    {
+      "name": "format",
+      "status": "passed",
+      "durationMs": 35484,
+      "testSummaries": []
+    },
+    {
+      "name": "clippy",
+      "status": "passed",
+      "durationMs": 52449,
+      "testSummaries": []
+    },
+    {
+      "name": "minimum-rust",
+      "status": "passed",
+      "durationMs": 56952,
+      "testSummaries": []
+    },
+    {
+      "name": "desktop-worker-tool-scope",
+      "status": "passed",
+      "durationMs": 287432,
+      "testSummaries": [
+        [
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "desktop-release-cohort",
+      "status": "passed",
+      "durationMs": 2666,
+      "testSummaries": [
+        [
+          1,
+          0,
+          0
+        ]
+      ]
+    }
+  ],
+  "limitations": "Focused validation only; full workspace/candidate/installed gates and five endpoint cases remain open."
+}

@@ -1,0 +1,22 @@
+{
+  "kind": "read-only native143 harness review",
+  "reviewer": "/root/review_recovery",
+  "source": "target/completion143/lead/native143.mjs",
+  "sourceSha256": "252a002e75a6cc5b389ade30aab0d5a8bb26b6b09c0e152ac43af7b624f8b445",
+  "result": "source review clear",
+  "checks": [
+    "Storage intent/positive/restricted and evidence-budget filters select the changed fixed-reader families and new nested regression groups.",
+    "Seven original source-control filters represent nine cases; the live_source_ prefix selects three distinct cases.",
+    "Native134 historical cohorts map to desktop --lib four, orchestrator admission one sentinel plus nineteen remaining, workspace_storage one, orchestrator --lib five.",
+    "The shared cold-storage admission sentinel runs first and failure breaks before the nineteen dependent cases.",
+    "Formatting, strict Clippy and actual minimum Rust run before runtime groups; a failure in these preflight groups stops the batch.",
+    "Each runtime filter must select at least one observed test and some native tests must execute; zero-selected is recorded as failure.",
+    "Per-command logs and digests plus before/after source snapshots are retained. runCommand forces CARGO_BUILD_JOBS=1."
+  ],
+  "limitations": [
+    "Not executed by this reviewer.",
+    "This bounded harness is not the complete workspace/application/browser/installed candidate.",
+    "Five historical endpoint-control tests remain a separate family before complete qualification."
+  ],
+  "relatedAudit": "target/completion143/review-dependency-reuse/historical-baseline-filter-audit.json"
+}

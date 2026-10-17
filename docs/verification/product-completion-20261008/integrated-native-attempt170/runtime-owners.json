@@ -1,0 +1,43 @@
+{
+  "at": "2026-10-17T06:51:53.209132+00:00",
+  "psExit": 0,
+  "originalOuterSession": 68951,
+  "originalOwner": 47178,
+  "processes": [
+    {
+      "pid": 47178,
+      "ppid": 2003,
+      "pgid": 47178,
+      "started": "Sat Oct 17 12:20:56 2026",
+      "command": "node target/completion170/runner/native170-v1.mjs configuration-active.json"
+    },
+    {
+      "pid": 47179,
+      "ppid": 47178,
+      "pgid": 47178,
+      "started": "Sat Oct 17 12:20:56 2026",
+      "command": "/usr/bin/caffeinate -i node target/completion170/runner/native170-v1.mjs configuration-active.json"
+    },
+    {
+      "pid": 47723,
+      "ppid": 47178,
+      "pgid": 47178,
+      "started": "Sat Oct 17 12:21:43 2026",
+      "command": "node scripts/native.mjs cargo fmt --all --check"
+    },
+    {
+      "pid": 47725,
+      "ppid": 47723,
+      "pgid": 47178,
+      "started": "Sat Oct 17 12:21:43 2026",
+      "command": "/Users/suryasriramduvvuri/.rustup/toolchains/stable-aarch64-apple-darwin/bin/cargo-fmt fmt --all --check"
+    },
+    {
+      "pid": 47727,
+      "ppid": 47725,
+      "pgid": 47178,
+      "started": "Sat Oct 17 12:21:43 2026",
+      "command": "/Users/suryasriramduvvuri/.rustup/toolchains/stable-aarch64-apple-darwin/bin/rustfmt /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/build.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/lib.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/main.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/examples/dispatch_fixture.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/examples/mixed_project_performance.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/examples/outer_codex_app_server_v1.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/examples/outer_codex_app_server_v2.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/examples/outer_codex_app_server_v3.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/examples/outer_codex_app_server_v4.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/examples/outer_codex_app_server_v5.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/examples/outer_sandbox_canary_v1.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/examples/outer_sandbox_canary_v2.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/examples/performance_harness.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/examples/supervisor_dispatch_fixture.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/src/lib.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/tests/admission.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/tests/backup_recovery.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/tests/capture_archive.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/tests/capture_desktop.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/tests/connections.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/tests/context.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/tests/context_delivery.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/tests/coordination.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/tests/execution.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/tests/managed_workspace.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/tests/native_transport.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/tests/persistence.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/tests/plans.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/tests/project_diff_desktop.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/tests/qualification_canary_contract.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/tests/qualification_fixture_contract.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/tests/supervisor_context_delivery.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/tests/supervisor_execution.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/tests/workspace_observation.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/tests/workspace_storage.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers/build.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers/examples/inspect_runtime.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers/examples/probe.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers/src/lib.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers/tests/codex_named_permissions.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers/tests/codex_supervisor_reads.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers/tests/codex_worker_context_reads.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers/tests/session_input_answers.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers/tests/session_questions.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers/tests/sessions.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner/src/lib.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner/src/main.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner/tests/anchored.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner/tests/client.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner/tests/duplex.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner/tests/egress_canary.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner/tests/egress_canary_v2.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner/tests/qualification_canary.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner/tests/qualification_experiment_protocol.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner/tests/runtime_probe_protocol.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner/tests/startup_canary.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner/tests/watchdog.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage/examples/crash_harness.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage/src/lib.rs /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace/src/lib.rs --edition 2021 --check"
+    }
+  ]
+}

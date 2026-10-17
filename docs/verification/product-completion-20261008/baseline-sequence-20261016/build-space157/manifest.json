@@ -1,0 +1,30 @@
+{
+  "recordedAt": "2026-10-15T19:34:24.748342+00:00",
+  "files": [
+    {
+      "path": "assessment.json",
+      "bytes": 10347,
+      "sha256": "a6efc750072d81e7f61140befe6107953dee959b7cd84572b242b103abf9006e"
+    },
+    {
+      "path": "old-msrv-flat-measurements.json",
+      "bytes": 6010,
+      "sha256": "84a29360a836498577ede0f7872517b799161dc2ff8be179653bfda0c53ba8c1"
+    },
+    {
+      "path": "quiescent-archive-procedure-addendum.json",
+      "bytes": 7299,
+      "sha256": "0bdf26978399ab0ed9a371465e4ac176c21d8a70943f5722556781b7e243694b"
+    },
+    {
+      "path": "secondary-cache-inventory.json",
+      "bytes": 7845,
+      "sha256": "e636f66e739c2ed66ddfbc6a53b82154e8c3abd62d8719e22041268d06ce7349"
+    },
+    {
+      "path": "shallow-cache-inventory.json",
+      "bytes": 9903,
+      "sha256": "26ff8eeb14d253b34218225802133c8a93139878c94b9d71af87151c21837697"
+    }
+  ]
+}

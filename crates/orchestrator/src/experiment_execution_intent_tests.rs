@@ -846,16 +846,11 @@ fn actual_intent_original_index_inventory_and_stop_remain_metadata_only() {
         value(&stopped.record).unwrap()
     );
     assert_eq!(snapshot(&f).unwrap(), Some(stopped));
-    let inventory = f
-        .service
-        .store
-        .project_deletion_inventory(&Uuid::new_v4().to_string())
-        .unwrap();
-    let resource = inventory
-        .resources
-        .iter()
-        .find(|r| r.resource.identity == configuration::configuration_key(id))
-        .unwrap();
+    let resources = crate::experiment_workspace::tests::application_resources(
+        &f.service.store,
+        &[configuration::configuration_key(id)],
+    );
+    let resource = &resources[0];
     assert_eq!(
         resource.resource.kind,
         InventoryResourceKind::ManagedResource

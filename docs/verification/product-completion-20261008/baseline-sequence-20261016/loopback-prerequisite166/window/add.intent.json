@@ -1,0 +1,31 @@
+{
+  "kind": "approved temporary loopback addition",
+  "at": "2026-10-16T13:56:13.108Z",
+  "owner": {
+    "pid": 23139,
+    "ppid": 2003
+  },
+  "authorization": "User explicitly approved temporary127.0.0.2/32 and ownedcleanup; credentials only in native macOS authorization dialog.",
+  "command": [
+    "/usr/bin/osascript",
+    "-l",
+    "AppleScript",
+    "-s",
+    "e",
+    "-e",
+    "do shell script \"/sbin/ifconfig lo0 inet 127.0.0.2 netmask 0xffffffff alias\" with administrator privileges with prompt \"CodeSwitchOS: temporarily add 127.0.0.2/32 for the approved local tests.\""
+  ],
+  "rollback": [
+    "/usr/bin/osascript",
+    "-l",
+    "AppleScript",
+    "-s",
+    "e",
+    "-e",
+    "do shell script \"/sbin/ifconfig lo0 inet 127.0.0.2 -alias\" with administrator privileges with prompt \"CodeSwitchOS: remove only the temporary 127.0.0.2 test address added by this operation.\""
+  ],
+  "beforeSha256": "319f2e765e175d3cbcd125b61c55890bb989f2c6b7cc6864bf1e8d79fde3812b",
+  "sourceSha256": "2c18d180818ccf1bb9f3f4c5d4ee1266b05e386b4d2530976617c795725f2d1d",
+  "executablesSha256": "6de7774a9dff25e463384a53e25cc22a8bd22adc32c9e89c0f21ae1dbfcfc0c9",
+  "automaticRetry": false
+}

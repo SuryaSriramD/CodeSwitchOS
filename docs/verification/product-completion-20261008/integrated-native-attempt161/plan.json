@@ -1,0 +1,725 @@
+{
+  "scope": "Step1 BASE-03 isolated protected historical project acknowledgment repair.23 exact cases; no capacity instrumentation or other increment.",
+  "previousHarnessSha256": "21a485f694133b86c93491b7cf75760b8f57564a9ed5fd828f95c1dc7e6809c4",
+  "packagePins": {
+    "changes.patch": "e7cda948baa84904f6034483580a8c71b393eecdab8132af42d15458ce330a76",
+    "manifest.json": "b4d38d46079c51a640473f9fc1b1343a09d32502a6520022c7f304c5f9841426",
+    "independent-review.json": "c5e839e6fbf52b2a24a89753f16f3a4ee55a0561eb4bbf4aff0c918cb6f99ec8",
+    "focused-scope.json": "e411495f604b93009b86ea80a07c32d9a68fe22f05c5baadc4e039087559225b"
+  },
+  "increments": [
+    {
+      "path": "crates/orchestrator/src/projects.rs",
+      "baseSha256": "9e0a13fa299daeb7db1938c2b7ff63bb5cbb3bd9d20ae08c26b78a65f2435229",
+      "baseBytes": 29551,
+      "newSha256": "207bc099487ea475e759864a7dc487517a049a0d5e3627ba0ac99dd55574414a",
+      "newBytes": 29633
+    },
+    {
+      "path": "crates/orchestrator/src/projects_history_tests.rs",
+      "baseSha256": null,
+      "baseBytes": null,
+      "newSha256": "38e19ffb694af8247048c85cb54b00b6548277e4c8aea08a0f6f8478a5eec1f8",
+      "newBytes": 8933
+    },
+    {
+      "path": "crates/orchestrator/src/projects_tests.rs",
+      "baseSha256": "ded0f187b3af6bd0bbd5c849d9689758d619b1849b11e021f7bec09006c344f6",
+      "baseBytes": 29293,
+      "newSha256": "c2d8e2b361a8dd371493309647ec1bfe1e354e9b277ba5012b30bcf48d95a76d",
+      "newBytes": 29351
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+      "baseSha256": "ca46df5b0533262da69a73510baeccfa266fb1036872a9283dfa1ca2828c12f9",
+      "baseBytes": 23127,
+      "newSha256": "b57c966f27bf1b974a5047a7493d89705ebbce9691ac99f097e34a625cef9429",
+      "newBytes": 23248
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection_history.rs",
+      "baseSha256": null,
+      "baseBytes": null,
+      "newSha256": "ea1ec66cef875994261a3dcf14971f9dd9c599fd2dddd1ce78f9eaadfb66649d",
+      "newBytes": 3269
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection_history_tests.rs",
+      "baseSha256": null,
+      "baseBytes": null,
+      "newSha256": "6fcaac0007946fbceaeae89164604ccc29d28aa03f7086d5bf06b06ff97f9795",
+      "newBytes": 7704
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection_tests.rs",
+      "baseSha256": "878a1cce6aee6241330236ca3ded78b8841d49485ec11abf49446457c58410f2",
+      "baseBytes": 21067,
+      "newSha256": "36556df8e8c82e443cbd6ca343a92615b8ec4908ca3e0945a2b4209f90fbdede",
+      "newBytes": 21153
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "baseSha256": "17189ba4a255b5ebf0ea86f0aa393e90c6e606b8c12b694fafbb9a1aaff69de4",
+      "baseBytes": 49413,
+      "newSha256": "61d188e8bbca455c8e0f6286c78efa974ab87ee44f218019efae4d8b9dba0133",
+      "newBytes": 49453
+    }
+  ],
+  "cases": [
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_does_not_classify_damaged_public_inventory",
+      "purpose": "New protected-history and paired strict refusal controls"
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_requires_intact_original_and_protected_witnesses",
+      "purpose": "New protected-history and paired strict refusal controls"
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_rejects_foreign_original_and_effectful_receipt",
+      "purpose": "New protected-history and paired strict refusal controls"
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_honors_the_original_evidence_read_scope",
+      "purpose": "New protected-history and paired strict refusal controls"
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::tests::history_tests::legacy_history_ack_survives_overwritten_companions_and_reopened_store",
+      "purpose": "New genuine legacy recovery after overwritten companions and encrypted reopen"
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::selection::tests::fixed_birth_requires_archive_phase_and_actual_lifecycle_absence",
+      "purpose": "Unchanged strict original and fresh selection boundaries"
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::selection::tests::stopped_or_expired_fresh_write_has_no_effect_but_original_survives_cold_store",
+      "purpose": "Unchanged strict original and fresh selection boundaries"
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::selection::tests::modified_companion_and_foreign_owner_never_publish",
+      "purpose": "Unchanged strict original and fresh selection boundaries"
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::selection::tests::actual_lifecycle_write_invalidates_frozen_source_before_selection",
+      "purpose": "Unchanged strict original and fresh selection boundaries"
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::selection::tests::missing_original_never_becomes_an_unused_selection",
+      "purpose": "Unchanged strict original and fresh selection boundaries"
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::tests::legacy_exact_response_is_readable_without_retrofit_but_cannot_supply_fresh_currentness",
+      "purpose": "Unchanged separate ACTIVE legacy discriminator and damage refusal"
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::tests::erased_inventory_missing_private_and_forged_primary_never_become_legacy_originals",
+      "purpose": "Unchanged separate ACTIVE legacy discriminator and damage refusal"
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+      "purpose": "Original legacy receipt, later selection and strict archive controls"
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::tests::saved_command_reconciliation_never_reselects_or_rereads_an_old_directory",
+      "purpose": "Original legacy receipt, later selection and strict archive controls"
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::tests::encrypted_reopen_preserves_catalog_and_saved_project_without_replaying_selection",
+      "purpose": "Original legacy receipt, later selection and strict archive controls"
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::tests::changed_archived_metadata_is_not_restored_from_an_unauthenticated_projection",
+      "purpose": "Original legacy receipt, later selection and strict archive controls"
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::tests::an_intact_older_archive_cannot_replace_newer_authenticated_project_history",
+      "purpose": "Original legacy receipt, later selection and strict archive controls"
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::selection::tests::fresh_selection_requires_actual_source_archive_lifecycle_pages",
+      "purpose": "Original retained owner, lost result, Stop/Core/source/lifecycle boundaries"
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::selection::tests::lost_fixed_commit_result_recovers_original_without_another_write",
+      "purpose": "Original retained owner, lost result, Stop/Core/source/lifecycle boundaries"
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::selection::tests::original_recovery_precedes_stopped_expired_owner_checks",
+      "purpose": "Original retained owner, lost result, Stop/Core/source/lifecycle boundaries"
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::selection::tests::stopped_selection_does_not_publish_or_reopen_same_owner",
+      "purpose": "Original retained owner, lost result, Stop/Core/source/lifecycle boundaries"
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::selection::tests::changed_source_rejects_original_owner_without_rebuilding_it",
+      "purpose": "Original retained owner, lost result, Stop/Core/source/lifecycle boundaries"
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::selection::tests::actual_lifecycle_deletion_before_selection_publisher_blocks_write",
+      "purpose": "Original retained owner, lost result, Stop/Core/source/lifecycle boundaries"
+    }
+  ],
+  "launchEnabled": true,
+  "previousDirectory": "integrated-native-attempt160-retry2",
+  "predecessorRequirement": "Await a newly reviewed complete27-test ACK pass; original160 prelaunch refusal and160-retry1(26pass1fail) are not qualifying predecessors.",
+  "newFileModes": {
+    "crates/orchestrator/src/projects_history_tests.rs": 448,
+    "crates/storage/src/execution_receipts_desktop_selection_history.rs": 448,
+    "crates/storage/src/execution_receipts_desktop_selection_history_tests.rs": 448
+  },
+  "suite": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ]
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--keep-going",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ]
+    },
+    {
+      "name": "minimum-rust",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "+1.88.0",
+        "check",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked"
+      ]
+    },
+    {
+      "name": "history-01",
+      "exactTest": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_does_not_classify_damaged_public_inventory",
+      "crate": "codeswitch-storage",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_does_not_classify_damaged_public_inventory",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ]
+    },
+    {
+      "name": "history-02",
+      "exactTest": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_requires_intact_original_and_protected_witnesses",
+      "crate": "codeswitch-storage",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_requires_intact_original_and_protected_witnesses",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ]
+    },
+    {
+      "name": "history-03",
+      "exactTest": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_rejects_foreign_original_and_effectful_receipt",
+      "crate": "codeswitch-storage",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_rejects_foreign_original_and_effectful_receipt",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ]
+    },
+    {
+      "name": "history-04",
+      "exactTest": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_honors_the_original_evidence_read_scope",
+      "crate": "codeswitch-storage",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_honors_the_original_evidence_read_scope",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ]
+    },
+    {
+      "name": "history-05",
+      "exactTest": "service::projects::tests::history_tests::legacy_history_ack_survives_overwritten_companions_and_reopened_store",
+      "crate": "codeswitch-orchestrator",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "service::projects::tests::history_tests::legacy_history_ack_survives_overwritten_companions_and_reopened_store",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ]
+    },
+    {
+      "name": "history-06",
+      "exactTest": "commit_engine::execution_receipts::desktop_project::selection::tests::fixed_birth_requires_archive_phase_and_actual_lifecycle_absence",
+      "crate": "codeswitch-storage",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "commit_engine::execution_receipts::desktop_project::selection::tests::fixed_birth_requires_archive_phase_and_actual_lifecycle_absence",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ]
+    },
+    {
+      "name": "history-07",
+      "exactTest": "commit_engine::execution_receipts::desktop_project::selection::tests::stopped_or_expired_fresh_write_has_no_effect_but_original_survives_cold_store",
+      "crate": "codeswitch-storage",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "commit_engine::execution_receipts::desktop_project::selection::tests::stopped_or_expired_fresh_write_has_no_effect_but_original_survives_cold_store",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ]
+    },
+    {
+      "name": "history-08",
+      "exactTest": "commit_engine::execution_receipts::desktop_project::selection::tests::modified_companion_and_foreign_owner_never_publish",
+      "crate": "codeswitch-storage",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "commit_engine::execution_receipts::desktop_project::selection::tests::modified_companion_and_foreign_owner_never_publish",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ]
+    },
+    {
+      "name": "history-09",
+      "exactTest": "commit_engine::execution_receipts::desktop_project::selection::tests::actual_lifecycle_write_invalidates_frozen_source_before_selection",
+      "crate": "codeswitch-storage",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "commit_engine::execution_receipts::desktop_project::selection::tests::actual_lifecycle_write_invalidates_frozen_source_before_selection",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ]
+    },
+    {
+      "name": "history-10",
+      "exactTest": "commit_engine::execution_receipts::desktop_project::selection::tests::missing_original_never_becomes_an_unused_selection",
+      "crate": "codeswitch-storage",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "commit_engine::execution_receipts::desktop_project::selection::tests::missing_original_never_becomes_an_unused_selection",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ]
+    },
+    {
+      "name": "history-11",
+      "exactTest": "commit_engine::execution_receipts::desktop_project::tests::legacy_exact_response_is_readable_without_retrofit_but_cannot_supply_fresh_currentness",
+      "crate": "codeswitch-storage",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "commit_engine::execution_receipts::desktop_project::tests::legacy_exact_response_is_readable_without_retrofit_but_cannot_supply_fresh_currentness",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ]
+    },
+    {
+      "name": "history-12",
+      "exactTest": "commit_engine::execution_receipts::desktop_project::tests::erased_inventory_missing_private_and_forged_primary_never_become_legacy_originals",
+      "crate": "codeswitch-storage",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "commit_engine::execution_receipts::desktop_project::tests::erased_inventory_missing_private_and_forged_primary_never_become_legacy_originals",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ]
+    },
+    {
+      "name": "history-13",
+      "exactTest": "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+      "crate": "codeswitch-orchestrator",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ]
+    },
+    {
+      "name": "history-14",
+      "exactTest": "service::projects::tests::saved_command_reconciliation_never_reselects_or_rereads_an_old_directory",
+      "crate": "codeswitch-orchestrator",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "service::projects::tests::saved_command_reconciliation_never_reselects_or_rereads_an_old_directory",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ]
+    },
+    {
+      "name": "history-15",
+      "exactTest": "service::projects::tests::encrypted_reopen_preserves_catalog_and_saved_project_without_replaying_selection",
+      "crate": "codeswitch-orchestrator",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "service::projects::tests::encrypted_reopen_preserves_catalog_and_saved_project_without_replaying_selection",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ]
+    },
+    {
+      "name": "history-16",
+      "exactTest": "service::projects::tests::changed_archived_metadata_is_not_restored_from_an_unauthenticated_projection",
+      "crate": "codeswitch-orchestrator",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "service::projects::tests::changed_archived_metadata_is_not_restored_from_an_unauthenticated_projection",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ]
+    },
+    {
+      "name": "history-17",
+      "exactTest": "service::projects::tests::an_intact_older_archive_cannot_replace_newer_authenticated_project_history",
+      "crate": "codeswitch-orchestrator",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "service::projects::tests::an_intact_older_archive_cannot_replace_newer_authenticated_project_history",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ]
+    },
+    {
+      "name": "history-18",
+      "exactTest": "service::projects::selection::tests::fresh_selection_requires_actual_source_archive_lifecycle_pages",
+      "crate": "codeswitch-orchestrator",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "service::projects::selection::tests::fresh_selection_requires_actual_source_archive_lifecycle_pages",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ]
+    },
+    {
+      "name": "history-19",
+      "exactTest": "service::projects::selection::tests::lost_fixed_commit_result_recovers_original_without_another_write",
+      "crate": "codeswitch-orchestrator",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "service::projects::selection::tests::lost_fixed_commit_result_recovers_original_without_another_write",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ]
+    },
+    {
+      "name": "history-20",
+      "exactTest": "service::projects::selection::tests::original_recovery_precedes_stopped_expired_owner_checks",
+      "crate": "codeswitch-orchestrator",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "service::projects::selection::tests::original_recovery_precedes_stopped_expired_owner_checks",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ]
+    },
+    {
+      "name": "history-21",
+      "exactTest": "service::projects::selection::tests::stopped_selection_does_not_publish_or_reopen_same_owner",
+      "crate": "codeswitch-orchestrator",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "service::projects::selection::tests::stopped_selection_does_not_publish_or_reopen_same_owner",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ]
+    },
+    {
+      "name": "history-22",
+      "exactTest": "service::projects::selection::tests::changed_source_rejects_original_owner_without_rebuilding_it",
+      "crate": "codeswitch-orchestrator",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "service::projects::selection::tests::changed_source_rejects_original_owner_without_rebuilding_it",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ]
+    },
+    {
+      "name": "history-23",
+      "exactTest": "service::projects::selection::tests::actual_lifecycle_deletion_before_selection_publisher_blocks_write",
+      "crate": "codeswitch-orchestrator",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "service::projects::selection::tests::actual_lifecycle_deletion_before_selection_publisher_blocks_write",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ]
+    }
+  ],
+  "sourceSha256": "db2765f46a3c17b286863b6c4cf35deb20ca82400e2258716bafbb27dada21c5",
+  "sourceIdentitySha256": "b453b46137717a0ee54e5d0cc3f9108a54e0cdceb643ab3149c5f948917ac25b",
+  "exclusions": [],
+  "boundaries": "One integrated change and one native lane. No automatic retry, deadline adjustment, provider/installed qualification or next increment."
+}

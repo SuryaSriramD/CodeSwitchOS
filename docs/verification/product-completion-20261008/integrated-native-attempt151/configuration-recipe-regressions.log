@@ -1,0 +1,37 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "execution_receipts::experiment::configuration_tests::recipe_tests::"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.22s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 8 tests
+test commit_engine::execution_receipts::experiment::configuration_tests::recipe_tests::actual_scope_interruption_between_candidates_stays_sticky ... ok
+test commit_engine::execution_receipts::experiment::configuration_tests::recipe_tests::coherent_wrong_guards_events_inventory_and_payload_never_match ... ok
+test commit_engine::execution_receipts::experiment::configuration_tests::recipe_tests::every_legal_configuration_guard_matches_unchanged_compiler_with_one_constant_preparation ... ok
+test commit_engine::execution_receipts::experiment::configuration_tests::recipe_tests::first_later_and_final_charges_refuse_and_keep_aggregate_accounting ... ok
+test commit_engine::execution_receipts::experiment::configuration_tests::recipe_tests::maximum_configuration_body_keeps_existing_real_scope_and_row_limits ... ok
+test commit_engine::execution_receipts::experiment::configuration_tests::recipe_tests::original_sensitive_and_byte_bounds_remain_compiler_equivalent ... ok
+test commit_engine::execution_receipts::experiment::configuration_tests::recipe_tests::prospective_continuity_reserve_does_not_add_a_read_time_commit_cap ... ok
+test commit_engine::execution_receipts::experiment::configuration_tests::recipe_tests::real_original_reads_reprepare_and_respect_configuration_byte_preflight ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 1096 filtered out; finished in 11.09s
+

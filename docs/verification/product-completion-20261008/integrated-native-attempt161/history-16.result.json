@@ -1,0 +1,53 @@
+{
+  "name": "history-16",
+  "exactTest": "service::projects::tests::changed_archived_metadata_is_not_restored_from_an_unauthenticated_projection",
+  "crate": "codeswitch-orchestrator",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "service::projects::tests::changed_archived_metadata_is_not_restored_from_an_unauthenticated_projection",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--exact",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-16T11:49:01.145Z",
+  "finishedAt": "2026-10-16T11:49:02.644Z",
+  "durationMs": 1499,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logBytes": 1017,
+  "logSha256": "dc0016f72474a54ffd945d538d37e302aa0ab6a2ade4d436da634a56c5aa1bcd",
+  "nativeResults": {
+    "expected": "service::projects::tests::changed_archived_metadata_is_not_restored_from_an_unauthenticated_projection",
+    "announced": [
+      1
+    ],
+    "selected": [
+      "service::projects::tests::changed_archived_metadata_is_not_restored_from_an_unauthenticated_projection"
+    ],
+    "summaries": [
+      {
+        "outcome": "ok",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0,
+        "measured": 0,
+        "filtered": 2466,
+        "duration": "1.01s"
+      }
+    ],
+    "passed": true
+  },
+  "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+}

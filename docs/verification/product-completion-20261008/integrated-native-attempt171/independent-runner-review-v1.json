@@ -1,0 +1,38 @@
+{
+  "schema": "codeswitch.diagnostic171.independent-runner-review.v1",
+  "createdAt": "2026-10-17T07:08:07.917570+00:00",
+  "reviewer": "startup_recovery",
+  "verdict": "no-blocking-source-finding",
+  "scope": "Disabled BASE-03 runner source-only review; no execution",
+  "pins": [
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion171/runner/native171-v1.mjs",
+      "sha256": "f101456869866efbd16da03d58522959892013694a4d1d2eed9b97d69fd17868"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion171/runner/configuration-v1.json",
+      "sha256": "2d7d5cecd4150624ab458ecd66b694ed125cd9ece8fe5ff85c3be4382119c1f9"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion171/runner/preparation-v1.json",
+      "sha256": "0f6eb9d027f469b3d9df327c9b9f7117e0147471d5a5543c1c26da6ae114a36a"
+    }
+  ],
+  "sourceReviewSha256": "ec5d063c7da1a8cd6a8d3a7f7eb1c7b626f961cc5521c44bed0d39bb102daca9",
+  "checks": [
+    "Disabled flag precedes output/dispatch. All accepted170-retry1 source/result/verification/settlement pins and actual field predicates independently read and matched, including outer0, stable source, eight passed commands/five exact passes and no-owner observation. Prior fence is absent.",
+    "Exactly formatting check, strict workspace/all-target Clippy, actual Rust1.88 and one original167 --lib --exact --test-threads=1 case;2469 total and2468 filtered. Offline/locked and one Cargo job required; no retry.",
+    "Single reviewed native_worker.rs before/after hash, bytes and mode match accepted predecessor and current integrated source. Only that clean-to-M Git entry is admitted; dependencies/toolchain/full input vector remain guarded.",
+    "Existing account function is byte-identical to reviewed170 except the intentional diagnostic-prefix refusal. New grammar matches fixed source field order/types and includes numeric phase fallback0. Exact announced/status/footer/summary and0/101 exit required; missing/unknown/ambiguous status cannot imply pass.",
+    "Raw terminal results and log hashes are saved before accounting. Any nonzero prerequisite/test exit, compiler refusal, unknown/spawn/signal/interrupted terminal or parser refusal stops further dispatch. Remaining commands explicitly record not-run or started/incomplete.",
+    "Exactly two sourceSnapshot call sites, before and final, as scoped for this single-test increment. No intermediate expensive source scan. Final source drift or absent initial capture refuses acceptance.",
+    "Final result uses synchronous exclusive write, then exit assignment and finally removes both signal handlers without another await. Activity fence remains and qualificationAccepted stays false; actual outer result/descendant settlement remain separate."
+  ],
+  "limits": [
+    "No runner/parser/syntax/compiler/native execution or process observation by reviewer. Author-reported syntax pass is in pinned preparation artifact.",
+    "Existing runCommand stops its direct child; it does not independently certify descendants. Lead enforces the sole lane and owner settlement.",
+    "Before/final source equality does not replace the lead frozen-source rule during execution.",
+    "A passing diagnostic case without emitted timeout remains an unattributed prior failure, not a demonstrated repair or complete baseline."
+  ],
+  "activation": "Preserve disabled files; lead may create a fresh config differing only by enabled:true after its integration/owner checks. Ordinary existing-cache tool permission remains necessary; this review launches nothing."
+}

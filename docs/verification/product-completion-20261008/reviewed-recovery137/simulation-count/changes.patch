@@ -1,0 +1,105 @@
+--- a/apps/desktop/src-tauri/src/native_activity_simulation_command_tests.rs
++++ b/apps/desktop/src-tauri/src/native_activity_simulation_command_tests.rs
+@@ -61,6 +61,17 @@
+             },
+         }
+     }
++    fn original_count(&self, command: Uuid) -> u64 {
++        let c = rusqlite::Connection::open(self._dir.path().join("projects.db")).unwrap();
++        c.pragma_update(None, "key", format!("x'{}'", "da".repeat(32)))
++            .unwrap();
++        c.query_row(
++            "SELECT count(*) FROM commands WHERE command_id=?1",
++            [command.to_string()],
++            |r| r.get(0),
++        )
++        .unwrap()
++    }
+     fn commands(&self) -> u64 {
+         let c = rusqlite::Connection::open(self._dir.path().join("projects.db")).unwrap();
+         c.pragma_update(None, "key", format!("x'{}'", "da".repeat(32)))
+@@ -108,14 +119,16 @@
+     let view = joined(&task);
+     assert!(view.error.is_none(), "{:?}", view.error);
+     assert_eq!(view.snapshot.as_ref().unwrap().revision, 2);
+-    assert_eq!(f.commands(), before + 1);
++    assert_eq!(f.commands(), before + 3);
++    assert_eq!(f.original_count(task.request.command_id), 1);
+     assert!(Arc::ptr_eq(
+         &task,
+         &admit(&f.activity, &f.runtime, request.clone()).unwrap()
+     ));
+     task.spawn().unwrap();
+     assert_eq!(joined(&task).request_digest, request.digest().unwrap());
+-    assert_eq!(f.commands(), before + 1);
++    assert_eq!(f.commands(), before + 3);
++    assert_eq!(f.original_count(task.request.command_id), 1);
+     let mut changed = request.clone();
+     changed.operation = SimulationOperation::StopTeam;
+     assert!(admit(&f.activity, &f.runtime, changed).is_err());
+@@ -126,7 +139,8 @@
+     let historical = joined(&original);
+     assert!(historical.error.is_none());
+     assert_eq!(historical.snapshot.unwrap().revision, 2);
+-    assert_eq!(f.commands(), before + 1);
++    assert_eq!(f.commands(), before + 3);
++    assert_eq!(f.original_count(task.request.command_id), 1);
+ }
+ #[test]
+ fn stopped_before_release_and_replaced_source_never_apply_a_new_transition() {
+@@ -310,9 +324,11 @@
+         let view = joined(&task);
+         assert!(view.error.is_none(), "{:?}", view.error);
+         assert_eq!(view.snapshot.unwrap().revision, 2);
+-        assert_eq!(f.commands(), before + 1);
++        assert_eq!(f.commands(), before + 3);
++        assert_eq!(f.original_count(task.request.command_id), 1);
+         task.spawn().unwrap();
+-        assert_eq!(f.commands(), before + 1);
++        assert_eq!(f.commands(), before + 3);
++        assert_eq!(f.original_count(task.request.command_id), 1);
+     }
+ }
+ #[test]
+--- a/crates/orchestrator/src/simulation_commands_tests.rs
++++ b/crates/orchestrator/src/simulation_commands_tests.rs
+@@ -63,6 +63,17 @@
+     c.query_row("SELECT count(*) FROM commands", [], |r| r.get(0))
+         .unwrap()
+ }
++fn original_count(dir: &std::path::Path, command: Uuid) -> u64 {
++    let c = rusqlite::Connection::open(dir.join("projects.db")).unwrap();
++    c.pragma_update(None, "key", format!("x'{}'", "db".repeat(32)))
++        .unwrap();
++    c.query_row(
++        "SELECT count(*) FROM commands WHERE command_id=?1",
++        [command.to_string()],
++        |r| r.get(0),
++    )
++    .unwrap()
++}
+ #[test]
+ fn actual_prepared_transition_recovers_exact_request_and_records_project_inventory() {
+     let (dir, service, session, _lock) = fixture();
+@@ -76,7 +87,9 @@
+         .commit()
+         .unwrap();
+     assert_eq!(result.revision, 2);
+-    assert_eq!(count(dir.path()), before + 1);
++    // One public original plus its private footprint and continuity receipt.
++    assert_eq!(count(dir.path()), before + 3);
++    assert_eq!(original_count(dir.path(), request.command_id), 1);
+     assert!(service
+         .simulation_command_dispatch(&session, &mut owner, &stop)
+         .is_err());
+@@ -90,7 +103,9 @@
+         .commit()
+         .unwrap();
+     assert_eq!(saved.revision, 2);
+-    assert_eq!(count(dir.path()), before + 1);
++    // One public original plus its private footprint and continuity receipt.
++    assert_eq!(count(dir.path()), before + 3);
++    assert_eq!(original_count(dir.path(), request.command_id), 1);
+     let proof = service
+         .store
+         .authenticated_latest_projection(crate::service::PROJECTION_KEY)

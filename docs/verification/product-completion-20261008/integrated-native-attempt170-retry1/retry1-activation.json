@@ -1,0 +1,10 @@
+{
+  "at": "2026-10-17T06:53:38.128200+00:00",
+  "sourceUnchangedFrom170": true,
+  "originalSettled": true,
+  "originalSettlementSha256": "13e0c8fa5345fbef75c657e7efc7400f94c399d046b175710472726249d0f77d",
+  "runnerSha256": "02868d5ae2a0f68c058d39ed62e251c505ac4282b2f63a3247d30b628ba949c0",
+  "change": "Only fresh exclusive output path170 to170-retry1; inverse-byte equality verified against independently reviewed original runner",
+  "commandPermission": "Existing ordinary build-cache write access via require_escalated; no system administrator dialog or network mutation",
+  "activeConfigSha256": "de05c616c8faf0f2c95667668ed4c5734497c5b7b102ecb3825f48100a764a92"
+}

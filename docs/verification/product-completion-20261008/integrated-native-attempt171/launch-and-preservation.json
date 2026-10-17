@@ -1,0 +1,68 @@
+{
+  "at": "2026-10-17T07:08:54.895771+00:00",
+  "actualOuterSession": 3372,
+  "launchChunk": "b69571",
+  "artifacts": [
+    {
+      "original": "target/completion171/runner/native171-v1.mjs",
+      "preserved": "native171-v1.mjs",
+      "sha256": "f101456869866efbd16da03d58522959892013694a4d1d2eed9b97d69fd17868"
+    },
+    {
+      "original": "target/completion171/runner/configuration-v1.json",
+      "preserved": "configuration-v1.json",
+      "sha256": "2d7d5cecd4150624ab458ecd66b694ed125cd9ece8fe5ff85c3be4382119c1f9"
+    },
+    {
+      "original": "target/completion171/runner/configuration-active.json",
+      "preserved": "configuration-active.json",
+      "sha256": "4b5798ecdcd1059857ca34957f26ebb8cf7fd1549ef058c241db1ae4c07604ae"
+    },
+    {
+      "original": "target/completion171/runner/activation.json",
+      "preserved": "activation.json",
+      "sha256": "be731bbae9a60b19dad7614de3adedc686ee7a8730e131c3e37bf21ae9eb5686"
+    },
+    {
+      "original": "target/completion171/runner/independent-runner-review-v1.json",
+      "preserved": "independent-runner-review-v1.json",
+      "sha256": "80e7441e6764fa5581e9e239f1d923530f2519df28b1135dc1f39771bff13883"
+    },
+    {
+      "original": "target/completion171/runner/preparation-v1.json",
+      "preserved": "preparation-v1.json",
+      "sha256": "0f6eb9d027f469b3d9df327c9b9f7117e0147471d5a5543c1c26da6ae114a36a"
+    },
+    {
+      "original": "target/completion171/initialization-diagnostics/manifest-v2.json",
+      "preserved": "manifest-v2.json",
+      "sha256": "649ff294fc8b54ff37773e7048e0244b7f51f185afebc830ff858496e0ff9139"
+    },
+    {
+      "original": "target/completion171/initialization-diagnostics/initialization-diagnostics-v2.patch",
+      "preserved": "initialization-diagnostics-v2.patch",
+      "sha256": "16c17e1119b729f075974012d1f995c9426f70edbc21acb4bf6d9a6ff0e5461c"
+    },
+    {
+      "original": "target/completion171/initialization-diagnostics/independent-review-v1.json",
+      "preserved": "independent-review-v1.json",
+      "sha256": "a8ca3e966f651ddb807976614e2d2b9e8400f9054a41a666926d6dbfc2e597da"
+    },
+    {
+      "original": "target/completion171/initialization-diagnostics/independent-review-v2.json",
+      "preserved": "independent-review-v2.json",
+      "sha256": "ec5d063c7da1a8cd6a8d3a7f7eb1c7b626f961cc5521c44bed0d39bb102daca9"
+    },
+    {
+      "original": "target/completion171/initialization-diagnostics/integration-v2.json",
+      "preserved": "integration-v2.json",
+      "sha256": "f972f4e8b1d65567f1913262a0099ce7f8887558235ec784e790d2024986b60b"
+    },
+    {
+      "original": "target/completion171/initialization-diagnostics/format-v2.result.json",
+      "preserved": "format-v2.result.json",
+      "sha256": "9b91a4110769636004c0b58bd73f57996d9372f5e5e3ef96b9fe7bc61e1e1c43"
+    }
+  ],
+  "ordinaryExistingCacheAccess": true
+}

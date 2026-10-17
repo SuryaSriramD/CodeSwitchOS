@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "scope": "Final bounded source-only review of one-shot operational profile preservation; no harness execution, profile/process/Keychain access, Cargo/tests, restore or root source edit.",
+  "harness": {
+    "path": "target/completion155/preserve-profile.py",
+    "sha256": "22110d8d4a0921583045b841b40a4b63fd9a0455508e0b637287c6cecead2700"
+  },
+  "previousReview": {
+    "path": "target/completion155/preserve-profile-review.json",
+    "sha256": "05fea35ccbdc92f9aad4526dc321270275ecc5e2baef3b196e981e34aeb93c69"
+  },
+  "verdict": "CLEAR for the stated reversible, lock-held byte preservation operation. No further correction requested. Runtime success remains unverified.",
+  "verifiedCorrections": [
+    "Result explicitly distinguishes sqliteConnectionOpened:false from rawFilesReadForHashing:true.",
+    "Source/destination comparison labels now name entry bytes/modes/xattrs; root/lock identity is separately named. Scope excludes cold process settlement and native ownership.",
+    "Limits explicitly leave timestamps/ACLs/full metadata and destination crash durability unqualified.",
+    "Upgrade backup sibling is the exact profile-name sibling. Each existing guard check now calls lstat: any existing entry, including a broken symlink, refuses; only FileNotFoundError counts as absent, while other errors fail closed. It neither opens/copies nor modifies that sibling.",
+    "The pass label says sibling absent at guard checks, accurately bounded rather than claiming continuous absence. Existing application flock/root identity/copy/manifest checks remain unchanged."
+  ],
+  "remainingLimits": [
+    "Actual sibling absence was reported by the lead and was not independently inspected here.",
+    "Advisory flock and lsof do not settle unknown descendants or external effects.",
+    "No crash-durable backup, restore, automatic migration or installed acceptance is qualified."
+  ],
+  "findings": [],
+  "parentRecording": "Lead records this review and any actual execution outcome in Progress.md."
+}

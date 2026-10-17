@@ -1,0 +1,30 @@
+{
+  "activeDeliveryStep": 1,
+  "workItem": "BASE-03",
+  "status": "failed",
+  "sourceStable": true,
+  "passed": 38,
+  "failed": 1,
+  "ignored": 0,
+  "compilation": "format, strict workspace/all-target Clippy and actual Rust1.88 all passed",
+  "readReuse": "All26 lower-reader/budget cases passed; new counters prove local Q reuse and fresh invocation authentication. No public authority or cache added.",
+  "runtime": "Eight of nine source-control cases passed. Original no-outer-EOF three-second assertion still fails.",
+  "historicalCases": "All four selected native136 stopped-history failures passed. Thirty native134 failures remain without a later observed execution; other full-workspace and endpoint scopes remain open.",
+  "failureDiagnostic": {
+    "currentLiveCalls": 9,
+    "totalSeconds": 3.038392291,
+    "maximumMilliseconds": 348.634458,
+    "transportGapSeconds": 2.703582374,
+    "inputWrites": 3,
+    "inputEofAttempted": false,
+    "terminalObserved": false,
+    "transportErrors": 0
+  },
+  "limits": [
+    "Single measured run is not a statistical performance comparison.",
+    "Earlier intermittent positive prerequisite is not declared causally resolved.",
+    "No fullworkspace, completeapplication, browser, packaged or installed acceptance in this run.",
+    "No step exit or later feature activation."
+  ],
+  "next": "Keep step1 active. Diagnose remaining duplicate dependency authentication inside each actual transaction, preserve all checks, then verify remaining baseline cohorts before full candidate qualification."
+}

@@ -1,0 +1,216 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "execution_receipts::",
+    "evidence_read_budget::tests::"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.07s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 173 tests
+test commit_engine::execution_receipts::admission::tests::legacy_and_new_originals_stay_authenticated_without_retrofitting_ownership ... ok
+test commit_engine::execution_receipts::admission::tests::legacy_guarded_approval_original_authenticates_events_and_companions_without_inventory ... ok
+test commit_engine::execution_receipts::admission::tests::missing_public_original_with_retained_witness_and_changed_head_fail_closed ... ok
+test commit_engine::execution_receipts::archive_exclusion::tests::archive_primary_and_source_families_never_receive_exclusion ... ok
+test commit_engine::execution_receipts::archive_exclusion::tests::archive_publication_event_cannot_hide_behind_unrelated_primary ... ok
+test commit_engine::execution_receipts::archive_exclusion::tests::changed_original_key_body_or_event_never_uses_retained_old_q ... ok
+test commit_engine::execution_receipts::archive_exclusion::tests::exact_uninventoried_changed_and_unchanged_originals_have_read_only_exclusion ... ok
+test commit_engine::execution_receipts::archive_exclusion::tests::failed_inventory_proof_is_not_masked_by_continuity ... ok
+test commit_engine::execution_receipts::archive_exclusion::tests::foreign_primary_archive_companion_survives_lost_mutable_head ... ok
+test commit_engine::execution_receipts::archive_exclusion::tests::genuine_pre_schema_nine_membership_does_not_attest_unrecorded_write_set ... ok
+test commit_engine::execution_receipts::archive_exclusion::tests::global_budget_refusal_precedes_large_source_interpretation ... ok
+test commit_engine::execution_receipts::archive_exclusion::tests::independent_raw_original_without_q_cannot_gain_exclusion_from_current_name ... ok
+test commit_engine::execution_receipts::archive_exclusion::tests::missing_or_changed_protected_q_cannot_exclude_original ... ok
+test commit_engine::execution_receipts::archive_exclusion::tests::missing_private_footprint_or_changed_execution_source_remains_unproven ... ok
+test commit_engine::execution_receipts::artifact_consumption::tests::all_five_owned_originals_and_exact_final_companion_survive_later_core_and_cold_open ... ok
+test commit_engine::execution_receipts::artifact_consumption::tests::exact_future_original_probe_is_read_only_and_bounded_to_five_steps ... ok
+test commit_engine::execution_receipts::artifact_consumption::tests::historical_companion_survives_current_damage_but_private_original_is_still_required ... ok
+test commit_engine::execution_receipts::artifact_consumption::tests::later_inventoried_repository_write_preserves_cold_original_and_rejects_wrong_reconstruction ... ok
+test commit_engine::execution_receipts::artifact_consumption::tests::later_private_witness_cannot_be_hidden_by_an_older_public_head ... ok
+test commit_engine::execution_receipts::artifact_consumption::tests::legacy_original_bytes_stay_unowned_and_later_owned_steps_do_not_retrofit_them ... ok
+test commit_engine::execution_receipts::artifact_consumption::tests::missing_public_or_private_original_and_erased_declared_inventory_refuse_without_writes ... ok
+test commit_engine::execution_receipts::baseline::tests::baseline_duplicate_hash_cannot_replace_a_different_command_or_content ... ok
+test commit_engine::execution_receipts::baseline::tests::baseline_manifest_rejects_empty_root_count_height_and_fresh_relabeling ... ok
+test commit_engine::execution_receipts::desktop_project::selection::tests::actual_lifecycle_write_invalidates_frozen_source_before_selection ... ok
+test commit_engine::execution_receipts::desktop_project::selection::tests::empty_heads_are_unavailable_until_actual_two_source_scan_completes ... ok
+test commit_engine::execution_receipts::desktop_project::selection::tests::existing_selected_project_without_catalogue_does_not_create_fresh_learning_state ... ok
+test commit_engine::execution_receipts::desktop_project::selection::tests::fixed_birth_requires_archive_phase_and_actual_lifecycle_absence ... ok
+test commit_engine::execution_receipts::desktop_project::selection::tests::missing_original_never_becomes_an_unused_selection ... ok
+test commit_engine::execution_receipts::desktop_project::selection::tests::modified_companion_and_foreign_owner_never_publish ... ok
+test commit_engine::execution_receipts::desktop_project::selection::tests::stopped_or_expired_fresh_write_has_no_effect_but_original_survives_cold_store ... ok
+test commit_engine::execution_receipts::desktop_project::tests::actual_primary_inspection_fixed_transition_and_historical_retry_keep_exact_inventory ... ok
+test commit_engine::execution_receipts::desktop_project::tests::deleting_deleted_wrong_project_and_foreign_gate_all_refuse_new_metadata ... ok
+test commit_engine::execution_receipts::desktop_project::tests::erased_inventory_missing_private_and_forged_primary_never_become_legacy_originals ... ok
+test commit_engine::execution_receipts::desktop_project::tests::legacy_exact_response_is_readable_without_retrofit_but_cannot_supply_fresh_currentness ... ok
+test commit_engine::execution_receipts::desktop_project::tests::native_hydration_page_charges_borrowed_bytes_before_allocating_and_respects_frozen_watermark ... ok
+test commit_engine::execution_receipts::desktop_project::tests::navigation_companion_is_an_exact_current_source_but_not_a_coordinator_original ... ok
+test commit_engine::execution_receipts::desktop_project::tests::protected_later_original_refuses_old_head_even_after_public_successor_locator_removal ... ok
+test commit_engine::execution_receipts::desktop_project::tests::saved_native_core_guard_refuses_rotation_at_apply_and_history_never_adopts_current_core ... ok
+test commit_engine::execution_receipts::experiment::configuration_tests::configuration_evidence_refuses_terminal_or_aggregate_budget_exhaustion ... ok
+test commit_engine::execution_receipts::experiment::configuration_tests::configuration_next_read_refuses_changed_q_or_complete_footprint ... ok
+test commit_engine::execution_receipts::experiment::configuration_tests::configuration_q_reuse_is_local_to_each_fresh_original_read ... ok
+test commit_engine::execution_receipts::experiment::configuration_tests::exact_legacy_and_new_configuration_guards_survive_later_workspace_core_and_head ... ok
+test commit_engine::execution_receipts::experiment::configuration_tests::fixed_configuration_original_probe_never_treats_current_head_as_new_receipt ... ok
+test commit_engine::execution_receipts::experiment::configuration_tests::missing_original_q_private_and_erased_or_corrupt_new_inventory_refuse ... ok
+test commit_engine::execution_receipts::experiment::configuration_tests::original_guard_outside_closed_source_to_eight_domain_cannot_match ... ok
+test commit_engine::execution_receipts::experiment::configuration_tests::recipe_tests::actual_scope_interruption_between_candidates_stays_sticky ... ok
+test commit_engine::execution_receipts::experiment::configuration_tests::recipe_tests::coherent_wrong_guards_events_inventory_and_payload_never_match ... ok
+test commit_engine::execution_receipts::experiment::configuration_tests::recipe_tests::every_legal_configuration_guard_matches_unchanged_compiler_with_one_constant_preparation ... ok
+test commit_engine::execution_receipts::experiment::configuration_tests::recipe_tests::first_later_and_final_charges_refuse_and_keep_aggregate_accounting ... ok
+test commit_engine::execution_receipts::experiment::configuration_tests::recipe_tests::maximum_configuration_body_keeps_existing_real_scope_and_row_limits ... ok
+test commit_engine::execution_receipts::experiment::configuration_tests::recipe_tests::original_sensitive_and_byte_bounds_remain_compiler_equivalent ... ok
+test commit_engine::execution_receipts::experiment::configuration_tests::recipe_tests::prospective_continuity_reserve_does_not_add_a_read_time_commit_cap ... ok
+test commit_engine::execution_receipts::experiment::configuration_tests::recipe_tests::real_original_reads_reprepare_and_respect_configuration_byte_preflight ... 
+thread 'commit_engine::execution_receipts::experiment::configuration_tests::recipe_tests::real_original_reads_reprepare_and_respect_configuration_byte_preflight' (834086) panicked at crates/storage/src/execution_receipts_experiment_configuration_recipe_tests.rs:385:14:
+called `Result::unwrap()` on an `Err` value: SqliteFailure(Error { code: ConstraintViolation, extended_code: 275 }, Some("CHECK constraint failed: json_valid(projection_json)"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test commit_engine::execution_receipts::experiment::intent::tests::exact_first_guards_and_stopped_guard_domain_refuse_other_native_recipes ... ok
+test commit_engine::execution_receipts::experiment::intent::tests::exact_new_original_probe_does_not_treat_existing_mutable_head_as_occupied ... ok
+test commit_engine::execution_receipts::experiment::intent::tests::intent_pair_tests::intent_pair_does_not_replace_public_index_inventory_relations ... ok
+test commit_engine::execution_receipts::experiment::intent::tests::intent_pair_tests::intent_pair_keeps_derived_index_accounting_and_final_budget_rejection ... ok
+test commit_engine::execution_receipts::experiment::intent::tests::intent_pair_tests::intent_pair_reauthenticates_the_entire_footprint_after_unrelated_write_damage ... ok
+test commit_engine::execution_receipts::experiment::intent::tests::intent_pair_tests::intent_pair_rejects_noncanonical_or_mismatched_primary_fields ... ok
+test commit_engine::execution_receipts::experiment::intent::tests::intent_pair_tests::intent_pair_requires_the_exact_mandatory_index_in_a_coherent_original ... ok
+test commit_engine::execution_receipts::experiment::intent::tests::legacy_first_index_and_owned_stop_are_original_history_after_source_and_core_advance ... ok
+test commit_engine::execution_receipts::experiment::intent::tests::missing_protected_receipt_or_erased_declared_inventory_never_becomes_legacy ... ok
+test commit_engine::execution_receipts::experiment::metadata::tests::all_originals_legacy_index_and_later_workspace_guard_survive_core_and_cold_read ... ok
+test commit_engine::execution_receipts::experiment::metadata::tests::fixed_source_identity_and_exact_future_probe_are_not_authority_or_namespace_absence ... ok
+test commit_engine::execution_receipts::experiment::metadata::tests::missing_dependency_or_outside_finite_workspace_guard_never_matches_original_recipe ... ok
+test commit_engine::execution_receipts::experiment::metadata::tests::source_private_original_index_and_erased_inventory_damage_refuse_without_writes ... ok
+test commit_engine::execution_receipts::experiment::positive::tests::legacy_claim_and_owned_stopped_original_index_survive_later_core_and_cold_read ... ok
+test commit_engine::execution_receipts::experiment::positive::tests::missing_private_sources_index_or_all_declared_inventory_cannot_become_legacy ... ok
+test commit_engine::execution_receipts::experiment::positive::tests::phase_specific_original_guard_recipe_never_accepts_missing_or_extra_source_guards ... ok
+test commit_engine::execution_receipts::experiment::positive::tests::unknown_original_is_only_an_exact_receipt_probe_and_wrong_source_event_refuses ... ok
+test commit_engine::execution_receipts::experiment::restricted::tests::dependency_reuse_tests::restricted_dependency_pair_keeps_all_restricted_intent_links ... ok
+test commit_engine::execution_receipts::experiment::restricted::tests::dependency_reuse_tests::restricted_dependency_pair_refuses_missing_original_after_a_successful_read ... ok
+test commit_engine::execution_receipts::experiment::restricted::tests::dependency_reuse_tests::restricted_dependency_pair_uses_one_aggregate_budget_and_final_interruption_check ... ok
+test commit_engine::execution_receipts::experiment::restricted::tests::legacy_claim_and_owned_stopped_original_index_survive_later_core_and_cold_read ... ok
+test commit_engine::execution_receipts::experiment::restricted::tests::missing_private_sources_index_or_all_declared_inventory_cannot_become_legacy ... ok
+test commit_engine::execution_receipts::experiment::restricted::tests::phase_specific_original_guard_recipe_never_accepts_missing_or_extra_source_guards ... ok
+test commit_engine::execution_receipts::experiment::restricted::tests::q_reuse_tests::authenticated_q_is_not_returned_after_terminal_or_byte_budget_rejection ... ok
+test commit_engine::execution_receipts::experiment::restricted::tests::q_reuse_tests::next_fixed_read_refuses_changed_primary_or_standalone_positive_intent_q ... ok
+test commit_engine::execution_receipts::experiment::restricted::tests::q_reuse_tests::q_reuse_is_local_and_next_fixed_read_authenticates_every_dependency_again ... ok
+test commit_engine::execution_receipts::experiment::restricted::tests::stopped_positive_or_reused_original_request_identity_never_satisfies_fixed_sources ... ok
+test commit_engine::execution_receipts::experiment::restricted::tests::unknown_original_is_only_an_exact_receipt_probe_and_wrong_source_event_refuses ... ok
+test commit_engine::execution_receipts::experiment::tests::changed_original_body_and_matching_event_cannot_replace_protected_identity ... ok
+test commit_engine::execution_receipts::experiment::tests::erased_or_corrupt_new_inventory_never_becomes_legacy ... ok
+test commit_engine::execution_receipts::experiment::tests::fixed_command_probes_do_not_confuse_later_unused_revision_with_mutable_head ... ok
+test commit_engine::execution_receipts::experiment::tests::legacy_and_owned_workspace_originals_survive_later_heads_and_execution_revisions ... ok
+test commit_engine::execution_receipts::experiment::tests::missing_exact_public_original_q_or_private_witness_refuses_without_repair ... ok
+test commit_engine::execution_receipts::experiment::tests::workspace_next_read_refuses_changed_q_or_complete_footprint ... ok
+test commit_engine::execution_receipts::experiment::tests::workspace_q_return_refuses_terminal_or_aggregate_budget_exhaustion ... ok
+test commit_engine::execution_receipts::experiment::tests::workspace_q_reuse_is_local_to_each_fresh_original_read ... ok
+test commit_engine::execution_receipts::guarded_budget::tests::changed_original_still_authenticates_its_exact_private_execution_source ... ok
+test commit_engine::execution_receipts::guarded_budget::tests::every_independent_invocation_spends_the_full_original_charge ... ok
+test commit_engine::execution_receipts::guarded_budget::tests::exact_command_witness_lookup_does_not_confuse_an_older_mutable_head_with_new_original ... ok
+test commit_engine::execution_receipts::guarded_budget::tests::final_budget_refusal_is_not_lost_after_successful_authentication ... ok
+test commit_engine::execution_receipts::guarded_budget::tests::legacy_membership_remains_duplicate_history_only_without_a_guarded_q_witness ... ok
+test commit_engine::execution_receipts::guarded_budget::tests::missing_or_corrupt_original_q_anchor_footprint_and_schema_still_refuse ... ok
+test commit_engine::execution_receipts::guarded_budget::tests::original_charged_read_survives_later_head_and_historical_guard_without_writes ... ok
+test commit_engine::execution_receipts::guarded_budget::tests::same_original_receipts_do_not_authenticate_a_different_guard_event_or_inventory_recipe ... ok
+test commit_engine::execution_receipts::integration_workspace::tests::all_five_owned_originals_and_first_binding_survive_later_head_core_and_cold_reads ... ok
+test commit_engine::execution_receipts::integration_workspace::tests::exact_later_original_probe_refuses_missing_public_receipt_behind_old_head ... ok
+test commit_engine::execution_receipts::integration_workspace::tests::missing_original_private_footprints_and_declared_inventory_are_not_absence_or_legacy ... ok
+test commit_engine::execution_receipts::integration_workspace::tests::omitted_legacy_marker_and_original_are_not_retrofitted_by_owned_successor ... ok
+test commit_engine::execution_receipts::integration_workspace::tests::unknown_fixed_future_probe_is_read_only_and_cannot_authenticate_foreign_identity ... ok
+test commit_engine::execution_receipts::integration_workspace::tests::unknown_marker_and_erased_binding_inventory_refuse_exact_original_without_writes ... ok
+test commit_engine::execution_receipts::learning_review::submission_tests::submission_original_private_receipt_damage_is_not_valid_history_or_unused ... ok
+test commit_engine::execution_receipts::learning_review::submission_tests::submission_original_survives_later_head_and_missing_public_original_refuses ... ok
+test commit_engine::execution_receipts::learning_review::submission_tests::submission_payload_revision_mismatch_refuses_without_publishing_a_repair ... ok
+test commit_engine::execution_receipts::lifecycle::tests::exact_first_inventory_remains_historical_after_later_head ... ok
+test commit_engine::execution_receipts::lifecycle::tests::legacy_absence_stays_original_shared_history_without_retrofit ... ok
+test commit_engine::execution_receipts::lifecycle::tests::repository_attribution_requires_exact_protected_original_source ... ok
+test commit_engine::execution_receipts::lifecycle::tests::unknown_or_missing_declared_inventory_never_downgrades_to_legacy ... ok
+test commit_engine::execution_receipts::qualification::tests::actual_owned_original_and_event_survive_revocation_without_head_substitution ... ok
+test commit_engine::execution_receipts::qualification::tests::changed_same_public_record_and_event_cannot_replace_protected_original ... ok
+test commit_engine::execution_receipts::qualification::tests::genuine_legacy_original_stays_historical_after_new_owned_revocation ... ok
+test commit_engine::execution_receipts::qualification::tests::original_missing_public_private_or_changed_event_never_repairs_or_becomes_unused ... ok
+test commit_engine::execution_receipts::tests::all_originals_get_dense_changed_or_unchanged_receipts_without_rewriting_p ... ok
+test commit_engine::execution_receipts::tests::baseline_bodyless_membership_remains_occupied_after_locator_loss ... ok
+test commit_engine::execution_receipts::tests::baseline_missing_page_or_replaced_anchor_never_means_absent ... ok
+test commit_engine::execution_receipts::tests::canonical_closed_companion_producer_is_storage_attested ... ok
+test commit_engine::execution_receipts::tests::changed_snapshot_is_private_content_and_q_is_only_a_commitment ... ok
+test commit_engine::execution_receipts::tests::concurrent_originals_publish_one_dense_transition_for_the_winning_revision ... ok
+test commit_engine::execution_receipts::tests::empty_preexisting_schema_eight_remains_legacy_unproven ... ok
+test commit_engine::execution_receipts::tests::event_only_tail_blocks_even_after_original_and_q_are_removed ... ok
+test commit_engine::execution_receipts::tests::exact_duplicate_returns_original_without_any_new_q_or_snapshot ... ok
+test commit_engine::execution_receipts::tests::exact_event_inventory_and_outbox_linkage_are_rechecked ... ok
+test commit_engine::execution_receipts::tests::faults_during_p_private_source_q_and_before_commit_rollback_everything ... ok
+test commit_engine::execution_receipts::tests::footprint_tests::bounded_wide_unchanged_footprint_is_quoted_and_overwide_refuses_without_writes ... ok
+test commit_engine::execution_receipts::tests::footprint_tests::footprint_failure_rolls_back_primary_companions_and_q_together ... ok
+test commit_engine::execution_receipts::tests::footprint_tests::generic_other_primary_lost_companion_heads_remain_in_exact_original_footprint ... ok
+test commit_engine::execution_receipts::tests::footprint_tests::missing_footprint_is_never_complete_and_original_duplicate_never_regenerates_it ... ok
+test commit_engine::execution_receipts::tests::footprint_tests::multi_original_bound_counts_distinct_private_sources_and_shared_q_head ... ok
+test commit_engine::execution_receipts::tests::footprint_tests::private_routing_source_is_bound_without_copying_key_names_or_values_into_q ... ok
+test commit_engine::execution_receipts::tests::footprint_tests::source_only_survivor_cannot_be_reused_after_original_and_q_loss ... ok
+test commit_engine::execution_receipts::tests::footprint_tests::tampered_private_footprint_and_changed_requested_companion_are_refused ... ok
+test commit_engine::execution_receipts::tests::full_original_event_schema_and_bytes_are_bound ... ok
+test commit_engine::execution_receipts::tests::generated_receipt_budget_refuses_new_commit_but_recovers_large_legacy_duplicate ... ok
+test commit_engine::execution_receipts::tests::genuine_schema_three_and_eight_migration_never_fabricates_genesis ... ok
+test commit_engine::execution_receipts::tests::global_orphan_overflow_refuses_instead_of_clipping ... ok
+test commit_engine::execution_receipts::tests::incremental_original_event_budget_refuses_corrupt_large_range ... ok
+test commit_engine::execution_receipts::tests::legacy_baseline_pages_preserve_more_than_4096_originals_without_lifetime_migration_cap ... ok
+test commit_engine::execution_receipts::tests::legacy_duplicate_requires_exact_paged_baseline_membership_and_content ... ok
+test commit_engine::execution_receipts::tests::lost_commit_ack_recovers_original_p_and_dense_q_once ... ok
+test commit_engine::execution_receipts::tests::missing_or_wrong_version_and_anchor_refuse_keyed_reopen ... ok
+test commit_engine::execution_receipts::tests::missing_original_private_content_or_extra_generic_p_never_reports_complete ... ok
+test commit_engine::execution_receipts::tests::multi_original_transaction_cannot_publish_partial_continuity ... ok
+test commit_engine::execution_receipts::tests::native_schema_zero_bootstrap_is_the_only_fresh_anchor ... ok
+test commit_engine::execution_receipts::tests::occupied_q_and_legacy_orphan_commitments_survive_loss_of_original_locators ... ok
+test commit_engine::execution_receipts::tests::older_encrypted_snapshot_is_history_and_never_revalidates_a_live_capture ... ok
+test commit_engine::execution_receipts::tests::original_duplicate_authenticates_private_source_and_unchanged_absence ... ok
+test commit_engine::execution_receipts::tests::original_duplicate_refuses_missing_or_corrupt_q_without_any_writes ... ok
+test commit_engine::execution_receipts::tests::original_duplicate_remains_historical_after_later_execution_transition ... ok
+test commit_engine::execution_receipts::tests::private_quote_covers_actual_serialized_receipts_without_altering_original_hash ... ok
+test commit_engine::execution_receipts::tests::private_snapshot_above_metadata_cap_uses_existing_aggregate_budget ... ok
+test commit_engine::execution_receipts::tests::q_tail_loss_with_surviving_original_refuses_reopen_and_new_mutation ... ok
+test commit_engine::execution_receipts::tests::reserved_continuity_keys_and_commands_have_no_generic_writer ... ok
+test commit_engine::execution_receipts::tests::retained_inventory_or_commit_only_p_without_q_cannot_become_absence ... ok
+test commit_engine::execution_receipts::tests::sealed_capture_rejects_changed_store_foreign_guard_and_reopen_instance ... ok
+test commit_engine::execution_receipts::tests::unchanged_and_changed_quotes_include_all_generated_bytes_and_dependencies ... ok
+test commit_engine::execution_receipts::tests::unkeyed_inventory_republication_cannot_forge_q_authentication ... ok
+test commit_engine::execution_receipts::tests::unknown_and_malformed_execution_producers_are_refused_atomically ... ok
+test commit_engine::execution_receipts::tool_approval::tests::erased_new_tool_inventory_cannot_fall_back_to_a_legacy_recipe ... ok
+test commit_engine::execution_receipts::tool_approval::tests::fixed_tool_originals_keep_legacy_bytes_and_exact_owned_scope_after_later_writes ... ok
+test commit_engine::execution_receipts::tool_approval::tests::forged_public_original_and_missing_protected_tool_witnesses_never_return_evidence_or_write ... ok
+test commit_engine::execution_receipts::tool_approval::tests::legacy_policy_original_reconstructs_all_three_historical_workspace_guards ... ok
+test evidence_read_budget::tests::aggregate_text_is_charged_before_allocation_and_exhaustion_is_sticky ... ok
+test evidence_read_budget::tests::corrupt_earlier_event_and_command_are_bounded_before_legacy_ledger_parse ... ok
+test evidence_read_budget::tests::corrupt_later_head_cannot_allocate_before_exact_observation_validation ... ok
+test evidence_read_budget::tests::deadline_and_oversized_single_text_are_sticky_without_time_sleep ... ok
+test evidence_read_budget::tests::expired_connection_wait_refuses_without_waiting_for_a_held_mutex ... ok
+test evidence_read_budget::tests::inventory_text_participates_in_same_aggregate_budget ... ok
+test evidence_read_budget::tests::panic_restores_settings_even_when_connection_mutex_is_poisoned ... 
+thread 'evidence_read_budget::tests::panic_restores_settings_even_when_connection_mutex_is_poisoned' (835980) panicked at crates/storage/src/evidence_read_budget_tests.rs:283:9:
+fixture unwind while native evidence connection is held
+ok
+test evidence_read_budget::tests::progress_handler_interrupts_vm_work_and_is_removed_after_failure ... ok
+test evidence_read_budget::tests::scope_is_exact_non_nested_and_restores_existing_limit ... ok
+test evidence_read_budget::tests::unchanged_read_scope_detects_same_connection_and_external_writes_stickily ... ok
+
+failures:
+
+failures:
+    commit_engine::execution_receipts::experiment::configuration_tests::recipe_tests::real_original_reads_reprepare_and_respect_configuration_byte_preflight
+
+test result: FAILED. 172 passed; 1 failed; 0 ignored; 0 measured; 931 filtered out; finished in 47.29s
+
+error: test failed, to rerun pass `-p codeswitch-storage --lib`

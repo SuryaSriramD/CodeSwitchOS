@@ -1,0 +1,180 @@
+{
+  "scope": "Active step1 BASE-03: reviewed test fixture corrections and bounded current-inspection/census/source-stage diagnostics; original predicates and deadlines unchanged. Minimum Rust passed preceding production C source; test-only increment not full candidate qualification.",
+  "status": "failed",
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-15T14:26:51.576Z",
+      "finishedAt": "2026-10-15T14:27:49.188Z",
+      "durationMs": 57611,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--keep-going",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "startedAt": "2026-10-15T14:27:49.219Z",
+      "finishedAt": "2026-10-15T14:28:39.410Z",
+      "durationMs": 50190,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "759e012d238a3478526609fe2ac65771ff3d6eca9e6db3ae37ee81805157d8aa",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "orchestrator-census-and-deadline",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture",
+        "worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease",
+        "experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof",
+        "experiment_workspace::native::restricted_canary::tests::live_source_"
+      ],
+      "startedAt": "2026-10-15T14:28:39.415Z",
+      "finishedAt": "2026-10-15T14:30:18.031Z",
+      "durationMs": 98616,
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "7398883dbc7624fc3c9d20cec2c8955cb1c10bd6c03f81b71d4617d44cbdf6cb",
+      "filterCoverage": [
+        {
+          "filter": "worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease",
+          "selected": 1
+        },
+        {
+          "filter": "experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof",
+          "selected": 1
+        },
+        {
+          "filter": "experiment_workspace::native::restricted_canary::tests::live_source_",
+          "selected": 3
+        }
+      ],
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "integration-admission-repairs",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--test",
+        "admission",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture",
+        "tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts",
+        "tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision",
+        "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+        "tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect",
+        "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+        "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+        "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+        "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+        "tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once",
+        "tool_approvals::user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply"
+      ],
+      "startedAt": "2026-10-15T14:30:18.062Z",
+      "finishedAt": "2026-10-15T14:35:29.469Z",
+      "durationMs": 311405,
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "67c6444440db8aba31f664636bfbfed3be0e808922c9e3b082ac066c79a734f7",
+      "filterCoverage": [
+        {
+          "filter": "tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once",
+          "selected": 1
+        },
+        {
+          "filter": "tool_approvals::user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply",
+          "selected": 1
+        }
+      ],
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    }
+  ],
+  "notRun": []
+}

@@ -25,6 +25,13 @@ pub(super) struct TerminalEvidence {
     receipt: NativeProcessReceipt,
     pending: VecDeque<AppendNativeProcessObservation>,
     detail: Option<String>,
+    review: Option<ReviewDelivery>,
+}
+struct ReviewDelivery {
+    backend: Backend,
+    registry: Arc<review_enqueue::Registry>,
+    resources: Option<Arc<crate::native_activity::resources::Resources>>,
+    parent_stop: Arc<AtomicBool>,
 }
 impl TerminalEvidence {
     pub(super) fn prepare(backend: &Backend, input: &PrepareNativeProcess) -> Result<Self, String> {
@@ -42,7 +49,37 @@ impl TerminalEvidence {
             receipt: batch.receipt,
             pending: VecDeque::new(),
             detail: None,
+            review: None,
         })
+    }
+    pub(super) fn attach_reviews(
+        &mut self,
+        backend: &Backend,
+        registry: Arc<review_enqueue::Registry>,
+        original: &OriginalStart,
+    ) {
+        let resources = match original
+            .activity
+            .as_ref()
+            .map(|owner| owner.resources())
+            .transpose()
+        {
+            Ok(resources) => resources,
+            Err(_) => return, // Optional metadata must not fail process persistence.
+        };
+        let Ok(lock) = backend._lock.try_clone() else {
+            return;
+        };
+        self.review = Some(ReviewDelivery {
+            backend: Backend {
+                service: Arc::clone(&backend.service),
+                session: Arc::clone(&backend.session),
+                _lock: lock,
+            },
+            registry,
+            resources,
+            parent_stop: Arc::clone(&original.stop),
+        });
     }
     pub(super) fn run_id(&self) -> Uuid {
         self.receipt.process_run_id
@@ -87,6 +124,22 @@ impl TerminalEvidence {
             };
             match result {
                 Ok(receipt) => {
+                    if matches!(
+                        input.data,
+                        NativeProcessData::LeaderExited { .. }
+                            | NativeProcessData::LaunchNotStarted { .. }
+                            | NativeProcessData::SpawnFailed { .. }
+                    ) {
+                        if let Some(review) = &self.review {
+                            // Optional capacity/error cannot delay process evidence publication.
+                            let _optional_review = review.registry.submit(
+                                &review.backend,
+                                review.resources.clone(),
+                                Arc::clone(&review.parent_stop),
+                                &receipt,
+                            );
+                        }
+                    }
                     self.receipt = receipt;
                     self.pending.pop_front();
                 }

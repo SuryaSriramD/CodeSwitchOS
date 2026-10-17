@@ -1,0 +1,21 @@
+{
+  "name": "frontend",
+  "command": [
+    "pnpm",
+    "test"
+  ],
+  "scope": "Desktop frontend tests; installed UI is not exercised",
+  "startedAt": "2026-10-16T07:00:07.358Z",
+  "host": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      4.47998046875,
+      3.8251953125,
+      4.03466796875
+    ],
+    "freeMemoryBytes": 181567488,
+    "totalMemoryBytes": 25769803776
+  }
+}

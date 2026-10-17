@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-16T12:57:49.766498+00:00",
+  "workItem": "BASE-03",
+  "status": "bounded design before implementation; source review pending",
+  "scope": "Repair only the disposable original two fileport-custody tests and their malformed-transfer controls. No production qualification/activation or egress-control change.",
+  "inputs": [
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+      "bytes": 19723,
+      "sha256": "98fe78579724f0b8918c80ae5176e15f4891875c4fcc4d07d364ab5aa127db60"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers/src/ordinary_endpoint_fileport_probe.c",
+      "bytes": 5353,
+      "sha256": "8c515049cdcb06dd5a507e76ba03691c6d30b9226a717dc05de7e8605e9b5f65"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers/src/ordinary_endpoint_fileport_probe.rs",
+      "bytes": 15862,
+      "sha256": "22c109db2857a6ce5f93e29bba3a40cd87246ebc630cfaa6bc7f0bb015263ccc"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers/build.rs",
+      "bytes": 2056,
+      "sha256": "3351aef3a0809b9b3013c567bafa3072e2e6337aaa06bcfc3743ac3a9d4e6ca8"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow164/runtime/result.json",
+      "bytes": 8330,
+      "sha256": "4e626c9f20ec866885415608b88ceb33f408827544e1d82702e1b864d3f99c83"
+    }
+  ],
+  "currentProtocol": {
+    "fixture": "ordinary_endpoint_fileport_fixture.c",
+    "version": 2,
+    "frameBytes": 16,
+    "rights": 1,
+    "identity": "Peer audit PID equals exact successfully spawned unreaped child and EUID equals current effective user. Received FD converts to one fileport; desktop FD closes; child must be SIGKILL-reaped; exact socket/PCB/generation and LISTEN/port/flags rechecked.",
+    "acceptance": "Modes0/1 assert the same six occupied EADDRINUSE binds and six released successful binds. Mode1 preserves fileport_makefd proof that it is a usable socket capability. Mode2 requires wrong-version refusal.",
+    "bounds": "One private AF_UNIX peer, shared3000ms IPC interval; same child-death3000ms and Rust-owned outer9000ms. Original owner/grace/diagnostic cleanup stays."
+  },
+  "proposedProtocol": {
+    "version": 3,
+    "resources": 3,
+    "frame": "Fixed six uint32_t fields: kind,version,port,reserved(0),resource_count(3),assigned_ipv4(network order). Exactly24 bytes plus EOF and exactly3 SCM_RIGHTS descriptors, no fallback to v2 or variable count.",
+    "roles": [
+      "Index0: original wildcard AF_INET/TCP LISTEN, SO_REUSEADDR=0/SO_REUSEPORT=0",
+      "Index1: exact127.0.0.1, same port, LISTEN, SO_REUSEADDR=1/SO_REUSEPORT=0",
+      "Index2: exact selected assignedIPv4, same port, LISTEN, SO_REUSEADDR=1/SO_REUSEPORT=0"
+    ],
+    "assignedAddress": "Parent freezes current assigned IPv4 before spawn using unchanged1024-entry/last-nonzero-non127 selector. Child independently selects using same function and includes its selection in fixed frame; parent requires exact equality. Interface drift refuses; no fallback/reselection/host mutation.",
+    "creationAndSend": "Child creates all3 sockets in fixed order using the successful shadow164 topology, retaining original socket identity and flags. One sendmsg contains all3 original FDs once; short/failed send never retries. Peer SHUT_WR remains control-channel EOF only; child holds all3 until parent kills/reaps it.",
+    "receive": "Keep bounded control buffer and fixed payload+1 byte guard. Collect exactly3 descriptors in fixed order; close every extra installed descriptor, reject unknown ancillary data/truncation/wrong frame/EOF/count; close all retained descriptors on any rejected frame. A close failure is not accepted as an intended malformed refusal. No caller-chosen count or larger-message retry.",
+    "custody": "Convert all3 received FDs to separate fileports, close every received FD successfully before child death. Validate every fileport with proc_pidfileportinfo: exact family/type/protocol/LISTEN/address/port/reuse-mask and nonzero socket/PCB/generation. Require all3 identity tuples distinct. Record each tuple before death and revalidate same tuple and full metadata after exact child SIGKILL/reap.",
+    "capability": "Mode1 still materializes the original wildcard fileport and verifies its endpoint. It may additionally check each shadow, but original primary assertion is mandatory. Any temporary FD closes before fileport release; failed close remains failure.",
+    "release": "Deallocate every original fileport reference successfully before running the unchanged six released binds. Partial conversion/validation failures clean every acquired descriptor/right exactly once, kill/reap the same child, and preserve failure. No success if resource cleanup is uncertain."
+  },
+  "faultCoverage": {
+    "unchanged": "Original mode2 wrong-version check and original mode0/1 death/exclusion/release assertions remain enabled.",
+    "added": "Fixed modes3 missing descriptor,4 extra descriptor,5 duplicate socket identity,6 wrong role/order,7 declared assigned-address drift. The same trusted child owns the full3-resource set in every mode. Deliberate send/frame alteration causes an exact named rejection, never custody acceptance; complete cleanup and child reap are still prerequisites to a passing negative control.",
+    "rust": "Keep original test names/assertions/probe(0..2). Add focused test(s) for exact new modes, without new ignores or deadline changes.",
+    "failureClassification": "Add fixed new resource-set diagnostic stages as needed, extend launcher accepted diagnostic-code range and Rust decoder bound only for those codes; retain every old code meaning and old diagnostic regression."
+  },
+  "plannedFiles": [
+    "crates/providers/src/ordinary_endpoint_fileport_fixture.c (fixed protocol/resource arrays, identity and cleanup)",
+    "crates/providers/src/ordinary_endpoint_fileport_probe.c (only diagnostic code forwarding if required; owner/deadlines unchanged)",
+    "crates/providers/src/ordinary_endpoint_fileport_probe.rs (new fixed stage names and focused malformed tests; original tests preserved)"
+  ],
+  "acceptanceRequiredAfterReview": [
+    "Exact copied-source patch/base/after hashes and source review; no root edit by specialist",
+    "Lead integration as one isolated increment after settled predecessor",
+    "Strict native build/format/Clippy as appropriate and original two tests plus all malformed/diagnostic tests, with exact counts/no empty filters",
+    "Every occupied/released test retains original EADDRINUSE/result0 predicates; original child-death and fileport_makefd evidence must actually run",
+    "Record failures/unknown exits and separate native owner settlement; fresh full candidate/installed and other three endpoint gates remain open"
+  ],
+  "notAuthorizedNow": [
+    "Compilation, Cargo/test/runtime/probes",
+    "Root source/Progress edits",
+    "Network/interface/account changes",
+    "Production capability switch or V1/V2 egress qualification"
+  ],
+  "limitations": [
+    "Shadow164 proves only one-process topology on one chosen assigned address. Fileport resource-set custody remains untested until original tests run.",
+    "No all-interface coverage, churn, IPv6, inherited provider resources, arbitrary descendants or durable custody claimed.",
+    "The old one-right v2 fixture and all original failures remain preserved in base/evidence; new protocol is explicit, not a relaxed count check."
+  ]
+}

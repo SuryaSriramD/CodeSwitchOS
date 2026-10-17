@@ -1,0 +1,53 @@
+{
+  "name": "capacity",
+  "exactTest": "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+  "crate": "codeswitch-orchestrator",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--exact",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-16T12:04:36.782Z",
+  "finishedAt": "2026-10-16T12:25:10.089Z",
+  "durationMs": 1233302,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logBytes": 1513,
+  "logSha256": "e38c74aa382af54df25ae4a5c2fc092fb61e210e47095d16808137be4d662b23",
+  "nativeResults": {
+    "expected": "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+    "announced": [
+      1
+    ],
+    "selected": [
+      "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files"
+    ],
+    "summaries": [
+      {
+        "outcome": "ok",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0,
+        "measured": 0,
+        "filtered": 2466,
+        "duration": "1172.72s"
+      }
+    ],
+    "passed": true
+  },
+  "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+}

@@ -1,0 +1,102 @@
+[
+  {
+    "path": "docs/verification/product-completion-20261008/baseline-sequence-20261015/endpoint-review154/review.json",
+    "bytes": 10231,
+    "sha256": "4c9858b67921b247b628d8e53e0dd3e78828a877eaa0a734674d442096e206a6"
+  },
+  {
+    "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-compiler157/inspection.json",
+    "bytes": 11533,
+    "sha256": "4bae4879de1b9e10aa132d3acec6c3730e9b931923ba6155e3f5ab9dd399c3a1"
+  },
+  {
+    "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-native-parser157/network-filter-routine-review.json",
+    "bytes": 13859,
+    "sha256": "a187be38cabc166d5c75122f4e56e1d845b9a4cfb54daf1b4b90bbdecbfe7f3f"
+  },
+  {
+    "path": "docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-production-gates157/evidence-note-v2.json",
+    "bytes": 13790,
+    "sha256": "12179af12bcf7dd027f227eeba09b166bd109e181ed46320da7937af6f967746"
+  },
+  {
+    "path": "crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+    "bytes": 19723,
+    "sha256": "98fe78579724f0b8918c80ae5176e15f4891875c4fcc4d07d364ab5aa127db60"
+  },
+  {
+    "path": "crates/providers/src/ordinary_endpoint_fileport_probe.c",
+    "bytes": 5353,
+    "sha256": "8c515049cdcb06dd5a507e76ba03691c6d30b9226a717dc05de7e8605e9b5f65"
+  },
+  {
+    "path": "crates/providers/src/ordinary_endpoint_fileport_probe.rs",
+    "bytes": 15862,
+    "sha256": "22c109db2857a6ce5f93e29bba3a40cd87246ebc630cfaa6bc7f0bb015263ccc"
+  },
+  {
+    "path": "target/completion143/endpoint-fd-control/fd-control-fixture.c",
+    "bytes": 18910,
+    "sha256": "9290d5f1cfcf86b13385770fd40587ff51fa238e5df2696c743b582b663b72ce"
+  },
+  {
+    "path": "target/completion143/endpoint-fd-control/run-1/probe.log",
+    "bytes": 77,
+    "sha256": "ffa0af4f7816d67335de7c8e487ea02b30aec7e21f39ee62131d398dc2c5ad0f"
+  },
+  {
+    "path": "target/completion143/endpoint-fd-control/run-1/result.json",
+    "bytes": 5300,
+    "sha256": "d340850eda17318375c93e535c34f9498f8af81dc6514b28b754d2101e0ef947"
+  },
+  {
+    "path": "crates/providers/src/ordinary_guarded_launch.rs",
+    "bytes": 18457,
+    "sha256": "09747580640257b0124f9022998e50e7fddb99d924873bd9d180d29a9b29a23c"
+  },
+  {
+    "path": "crates/providers/src/ordinary_coordinator_guard.sb",
+    "bytes": 2065,
+    "sha256": "7509bacada141a87aab795c6b09a2890f3e013b432fbe096a8900f35729bf4f0"
+  },
+  {
+    "path": "crates/providers/src/ordinary_coordinator_recipe.rs",
+    "bytes": 3296,
+    "sha256": "209b40abff2e5ace2a80ddb0f001bc3fa03617e366f83b338091025ec9a65afd"
+  },
+  {
+    "path": "crates/runner/tests/egress_canary.rs",
+    "bytes": 10145,
+    "sha256": "574e104874fb453f1259273d2b19ed815d2420594a07bcbc76d6429ef523acd6"
+  },
+  {
+    "path": "crates/runner/src/egress_canary_v2_collector.rs",
+    "bytes": 4989,
+    "sha256": "d4b7a7739e019acc7437dcbda5ecf1c73e70396ddbf688759fdfd957083dc372"
+  },
+  {
+    "path": "crates/runner/src/startup_canary.rs",
+    "bytes": 10763,
+    "sha256": "253628eb761a2385f354aa585b8a6453d37312f76bd92212f6f6a62795f5e5f6"
+  },
+  {
+    "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/socket.h",
+    "bytes": 32635,
+    "sha256": "14405cbcbbdf72944e0425f95e5f3627b534f25eefd0e93ba9544a31c9f85cd7"
+  },
+  {
+    "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/share/man/man2/getsockopt.2",
+    "bytes": 13866,
+    "sha256": "8ac0b6185395e5b2988ab9b41d6dbe7ec01c73cd5ac9d66a83b364172f09aa40"
+  },
+  {
+    "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/share/man/man2/setsockopt.2",
+    "bytes": 22,
+    "sha256": "8fbf6b0dddedfa5cbaee994898aa2468464da3182a63b546ae215c3b7efa93f4"
+  },
+  {
+    "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/share/man/man2/bind.2",
+    "bytes": 5394,
+    "sha256": "f3103fd536f13e833e3b301c528c6962418cc9fc9c35248b1cf5590333fd32df"
+  }
+]

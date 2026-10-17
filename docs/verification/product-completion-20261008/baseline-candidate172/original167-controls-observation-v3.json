@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "at": "2026-10-17T09:39:21.077091+00:00",
+  "workItem": "BASE-03",
+  "kind": "Partial eight-control follow-up; original run continues",
+  "priorObservation": {
+    "path": "docs/verification/product-completion-20261008/baseline-candidate172/original167-controls-observation-v2.json",
+    "sha256": "4de79fc72e51731c9a4596e2f2e209bc4ce2039f8bcbab4f78f99aa3861645c6"
+  },
+  "priorPrefixUnchanged": true,
+  "currentEvidence": {
+    "path": "docs/verification/product-completion-20261008/baseline-candidate172/native.log",
+    "prefixBytes": 485765,
+    "prefixSha256": "31d7642bb9ae75e22555217c10786b73a039ce8b2122d8324f9c2bc1353db33b",
+    "completeLines": 4051,
+    "trailingIncompleteBytesExcluded": 145
+  },
+  "counts": {
+    "passed": 7,
+    "failed": 0,
+    "ignored": 0,
+    "absentPending": 1
+  },
+  "cases": [
+    {
+      "name": "supervisor_instructions::tests::accepted_failed_review_is_explicitly_reselected_after_delivery_and_decided_once",
+      "current172": {
+        "state": "explicit-terminal",
+        "status": "ok",
+        "line": 3752,
+        "rawLine": "test supervisor_instructions::tests::accepted_failed_review_is_explicitly_reselected_after_delivery_and_decided_once ... ok"
+      }
+    },
+    {
+      "name": "supervisor_instructions::tests::exact_retry_preserves_original_receipt_and_successful_action_is_single_use",
+      "current172": {
+        "state": "explicit-terminal",
+        "status": "ok",
+        "line": 3756,
+        "rawLine": "test supervisor_instructions::tests::exact_retry_preserves_original_receipt_and_successful_action_is_single_use ... ok"
+      }
+    },
+    {
+      "name": "supervisor_instructions::tests::large_decided_backlog_advances_in_bounded_bookkeeping_without_model_decisions",
+      "current172": {
+        "state": "explicit-terminal",
+        "status": "ok",
+        "line": 3758,
+        "rawLine": "test supervisor_instructions::tests::large_decided_backlog_advances_in_bounded_bookkeeping_without_model_decisions ... ok"
+      }
+    },
+    {
+      "name": "supervisor_instructions_desktop::tests::nested_summary_string_and_evidence_bounds_are_independent",
+      "current172": {
+        "state": "explicit-terminal",
+        "status": "ok",
+        "line": 3767,
+        "rawLine": "test supervisor_instructions_desktop::tests::nested_summary_string_and_evidence_bounds_are_independent ... ok"
+      }
+    },
+    {
+      "name": "supervisor_instructions_desktop::tests::pagination_authenticates_fixed_bounds_target_and_current_progress",
+      "current172": {
+        "state": "explicit-terminal",
+        "status": "ok",
+        "line": 3769,
+        "rawLine": "test supervisor_instructions_desktop::tests::pagination_authenticates_fixed_bounds_target_and_current_progress ... ok"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation",
+      "current172": {
+        "state": "explicit-terminal",
+        "status": "ok",
+        "line": 3990,
+        "rawLine": "test worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation ... ok"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming",
+      "current172": {
+        "state": "explicit-terminal",
+        "status": "ok",
+        "line": 4043,
+        "rawLine": "test worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming ... ok"
+      }
+    },
+    {
+      "name": "workspace_jobs::recovery_desktop::tests::old_scope_cannot_use_historical_fast_path_and_fresh_core_can_inspect",
+      "current172": {
+        "state": "absent-pending",
+        "status": null,
+        "line": null
+      }
+    }
+  ],
+  "qualificationAccepted": false,
+  "targetAccepted": false,
+  "finalSourceOrOwnerSettlementVerified": false,
+  "limitations": [
+    "Exact selected inline outcomes only; absent original stale-scope case remains pending.",
+    "Execution-timeout pass supports assembled behavior of the accepted169 repair; it does not qualify all workspace checks.",
+    "Final native/later-suite results, source integrity and independent owner settlement remain pending."
+  ]
+}

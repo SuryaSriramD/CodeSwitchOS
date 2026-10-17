@@ -1,0 +1,21 @@
+{
+  "files": [
+    {
+      "file": "map.json",
+      "sha256": "63c58b9658722e6e558d0064676a1fd4e9940e2930ff9493ec23312d8c503194",
+      "bytes": 17874
+    },
+    {
+      "file": "source-manifest.json",
+      "sha256": "fcac8c51e96f8a01f2ab2e338f8229107ce3cea3861b5930f7c7f9756b55b156",
+      "bytes": 3629
+    },
+    {
+      "file": "observe-startup-processes.mjs",
+      "sha256": "be729136b9c678896722fd2bce23e864aa4c4a305765d7a193b6eb706f0f19fe",
+      "bytes": 5207
+    }
+  ],
+  "sourceIntegration": false,
+  "runtimeTests": false
+}

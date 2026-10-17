@@ -24,8 +24,10 @@ mod latest_command;
 mod namespace_initialization;
 mod native_check_search;
 pub use namespace_initialization::current::{
+    NativeDesktopSelectionInspection, NativeDesktopSelectionRead, NativeDesktopSelectionTarget,
     NativeNamespaceCurrent, NativeNamespaceCurrentProgress, NativeProjectLifecycleInspection,
-    NativeProjectLifecycleRead, NativeProjectLifecycleState,
+    NativeProjectLifecycleRead, NativeProjectLifecycleState, NativeProviderAdmissionCurrent,
+    NativeProviderAdmissionRead,
 };
 pub use namespace_initialization::memory::{
     learning_memory_next_state, NativeMemoryCandidate, NativeMemoryControlRecord,
@@ -63,6 +65,9 @@ pub use backup::{
 };
 pub use blobs::{BlobRef, BlobStore};
 pub use command_ids::{CommandIdEntry, CommandIdPage};
+pub use commit_engine::execution_receipts::desktop_project::selection::{
+    NativeDesktopSelectionHistory, NativeDesktopSelectionTransition,
+};
 pub use commit_engine::execution_receipts::desktop_project::NativeDesktopProjectTransition;
 pub use commit_engine::execution_receipts::{
     ExecutionContinuityAnchorKind, ExecutionContinuityClassification,
@@ -102,8 +107,8 @@ pub use redaction::{redact_text, redact_value, screen_bytes};
 pub use release_cohort::{CurrentReleaseCohort, ReleaseCohortEnrollment, ReleaseCohortObservation};
 pub use request_claims::{
     FreshRequestClaim, FreshReviewerClaim, RequestClaimCommit, RequestClaimInspection,
-    RequestClaimSpec, ReviewerAttemptReservation, ReviewerBackfillProgress,
-    ReviewerNamespaceCensus, ReviewerNamespaceProgress, ReviewerRequestDomain,
+    RequestClaimSpec, ReviewerAttemptReservation, ReviewerBackfillProgress, ReviewerEnqueueControl,
+    ReviewerJobWrite, ReviewerNamespaceCensus, ReviewerNamespaceProgress, ReviewerRequestDomain,
     ReviewerRequestIdentity, ReviewerRequestInspection, ReviewerReservationSpec,
     SUPPORTED_REQUEST_CLAIM_ARCHIVE_FORMATS,
 };

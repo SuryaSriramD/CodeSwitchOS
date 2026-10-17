@@ -1,0 +1,68 @@
+{
+  "sourceStable": true,
+  "passed": 6,
+  "failed": 9,
+  "ignored": 0,
+  "checks": [
+    {
+      "name": "format",
+      "status": "passed",
+      "testSummaries": []
+    },
+    {
+      "name": "clippy",
+      "status": "passed",
+      "testSummaries": []
+    },
+    {
+      "name": "orchestrator-census-and-deadline",
+      "status": "failed",
+      "testSummaries": [
+        [
+          3,
+          2,
+          0
+        ]
+      ],
+      "failedCases": [
+        "experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof",
+        "worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease"
+      ]
+    },
+    {
+      "name": "integration-admission-repairs",
+      "status": "failed",
+      "testSummaries": [
+        [
+          3,
+          7,
+          0
+        ]
+      ],
+      "failedCases": [
+        "tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts",
+        "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+        "tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision",
+        "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+        "tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once",
+        "tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect",
+        "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent"
+      ]
+    }
+  ],
+  "historicalRepairedCases": [
+    "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+    "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+    "tool_approvals::user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply"
+  ],
+  "remaining": {
+    "admission": {
+      "finalCurrentSnapshotAfterRevoke": 1,
+      "genuineCensusStillIncompleteAt1000": 6
+    },
+    "artifactCensusIntegrity": 1,
+    "originalDeadline": 1,
+    "separateEndpointFailuresNotRerun": 5
+  },
+  "limits": "Focused BASE-03 test repairs/diagnostics only. No minimum-Rust rerun on test-only source, full candidate, installed, provider or later-step acceptance."
+}

@@ -1,0 +1,49 @@
+{
+  "name": "storage-q-reuse-and-budget",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "execution_receipts::experiment::intent::tests::",
+    "execution_receipts::experiment::positive::tests::",
+    "execution_receipts::experiment::restricted::tests::",
+    "evidence_read_budget::tests::"
+  ],
+  "startedAt": "2026-10-15T13:10:22.762Z",
+  "finishedAt": "2026-10-15T13:10:59.386Z",
+  "durationMs": 36623,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "d6ab9b6e3ac91a43f1b63c0a406662f9e6f13e72023acabb577005caba732a4b",
+  "filterCoverage": [
+    {
+      "filter": "execution_receipts::experiment::intent::tests::",
+      "selected": 4
+    },
+    {
+      "filter": "execution_receipts::experiment::positive::tests::",
+      "selected": 4
+    },
+    {
+      "filter": "execution_receipts::experiment::restricted::tests::",
+      "selected": 8
+    },
+    {
+      "filter": "evidence_read_budget::tests::",
+      "selected": 10
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

@@ -1,0 +1,62 @@
+{
+  "baseRevision": "7a675ffb",
+  "sourceFiles": [
+    {
+      "path": "crates/orchestrator/src/learning_review.rs",
+      "beforeSha256": "b1ed11890a633dc6a0f12eb9c52db061155355b41641765640b45e7a1c236e55",
+      "afterSha256": "4be591faa2db3482d4367828dbc9fa4b7f23500ccdb25170b8a42fddffb7ea0c"
+    },
+    {
+      "path": "crates/orchestrator/src/learning_review_enqueue.rs",
+      "beforeSha256": null,
+      "afterSha256": "ea65d8642c1ffc273351cb0461b2deb692c08ba865e16ebd5faeee724391fe2f"
+    },
+    {
+      "path": "crates/orchestrator/src/learning_review_enqueue_tests.rs",
+      "beforeSha256": null,
+      "afterSha256": "faff498da085620668d877656b1ef4dfa918f3a852f5fcd7c6986c161aaed370"
+    },
+    {
+      "path": "crates/orchestrator/src/learning_review_journal.rs",
+      "beforeSha256": "79d6cf1c6894dcf87b880da794924fc4f81ad3de4e897c8bef4c3954da9765df",
+      "afterSha256": "89b349c30558b5a36b49e76b2cb5eb496d746ae39971fa0b40d00c55c2ffa589"
+    },
+    {
+      "path": "crates/orchestrator/src/learning_review_tests.rs",
+      "beforeSha256": "99a27e3091ea7b25e6ba29f6a8b7ed630ff64ed23706dcab749fb0b92966249a",
+      "afterSha256": "e6b2d7c4e3262a518c1ba060a471d8b3cd8f5db05044f1375cf9227a09f65517"
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "beforeSha256": "40287145870c6c6d2d2ea70d6453dfe21872f5663cc88f11dce31b2664a7ebb5",
+      "afterSha256": "eda950a5744ae34c904eeb9063b032790bc7007cdb1a7d41cdd63ccb5063e3cc"
+    },
+    {
+      "path": "crates/storage/src/request_claim_reviewer_import_tests.rs",
+      "beforeSha256": "e97818b1b825c158586236e9c950378b9e7b702eebd27150f7d1118dc35a5680",
+      "afterSha256": "3ce2c5ea095907572d681e7064078a92fcf19d340a5411a914e0216061edb8ff"
+    },
+    {
+      "path": "crates/storage/src/request_claim_reviewer_queue.rs",
+      "beforeSha256": "f11f2a88fddc97e141e246c0054da2cc7f0f005142bacfc417a91c3d60dce1f9",
+      "afterSha256": "f82d20b06c3074264ae84fd019e49953d8ed2b514cddf173b9bca5b27138d5fd"
+    },
+    {
+      "path": "crates/storage/src/request_claim_reviewer_queue_settings_tests.rs",
+      "beforeSha256": "2fd3ef1cbc143cee95ca0795a35e7c2317b4454652e5dd0e58c0722c7083da50",
+      "afterSha256": "6cd22809a64d6c4a4db92ab755c19af9342e0605af837a8cdca9d2f11879109c"
+    },
+    {
+      "path": "crates/storage/src/request_claims.rs",
+      "beforeSha256": "68aa9ca5a8ecdbc912a68ad985920dd252707fc638c45b2ac00e301172a1c051",
+      "afterSha256": "68a53d7f7c95ec08a2d058bb382d93dd15c11940182507cdbfa6489e17dd8dd6"
+    }
+  ],
+  "patchSha256": "eb9a5351aef7d6d096b4661801529bede7292d41ceacbb5eceedeabd94b8a1e6",
+  "validation": {
+    "rustfmt": "passed",
+    "cargo": "not run; parent owns Cargo",
+    "tests": "written; not run"
+  },
+  "activation": "No provider/reviewer inference, migration, automatic promotion or process settlement added."
+}

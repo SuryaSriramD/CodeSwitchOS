@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "at": "2026-10-17T09:16:14.007419+00:00",
+  "workItem": "BASE-03",
+  "package": 175,
+  "manifestSha256": "3ee9ec5457742860d253bf61418646b53bc8135db6bcd31e35f80ce04eb2b091",
+  "reviewSha256": "cb0d1a786441c1e603426e515112a5c644c7ee214f86921e95ceefa5453456f9",
+  "referencedPinsChecked": [
+    "target/completion175/review-readiness/base/apps/desktop/src-tauri/src/native_activity_learning_review.rs",
+    "target/completion175/review-readiness/base/apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs",
+    "target/completion175/review-readiness/checkout.json",
+    "target/completion175/review-readiness/manifest-v1.json",
+    "target/completion175/review-readiness/manifest-v2.json",
+    "target/completion175/review-readiness/review-readiness-v2.patch",
+    "target/completion175/review-readiness/source-v2/apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs",
+    "target/completion175/review-readiness/static-validation-v2.json",
+    "target/completion175/review-readiness/v1-to-v2.patch"
+  ],
+  "rootFileStillExactBase": {
+    "path": "apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs",
+    "sha256": "7b0bdd618888b8c7b8c6ddce1fe63cf86c7cc8ba441285f956553b8b154abc10",
+    "bytes": 19611,
+    "mode": 448
+  },
+  "files": [
+    {
+      "source": {
+        "path": "target/completion175/review-readiness/base/apps/desktop/src-tauri/src/native_activity_learning_review.rs",
+        "sha256": "569ec96ba0b292e82cd91d61a2308a08c889e67b0ba91fcdebfc259165f27d84",
+        "bytes": 17619,
+        "mode": 448
+      },
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175/base/apps/desktop/src-tauri/src/native_activity_learning_review.rs"
+    },
+    {
+      "source": {
+        "path": "target/completion175/review-readiness/base/apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs",
+        "sha256": "7b0bdd618888b8c7b8c6ddce1fe63cf86c7cc8ba441285f956553b8b154abc10",
+        "bytes": 19611,
+        "mode": 448
+      },
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175/base/apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs"
+    },
+    {
+      "source": {
+        "path": "target/completion175/review-readiness/checkout.json",
+        "sha256": "d77c2d5f469040b12db2b636b075abaf3b64e8e3badd75f720781aebbcc48110",
+        "bytes": 1905,
+        "mode": 448
+      },
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175/checkout.json"
+    },
+    {
+      "source": {
+        "path": "target/completion175/review-readiness/independent-review-v2.json",
+        "sha256": "cb0d1a786441c1e603426e515112a5c644c7ee214f86921e95ceefa5453456f9",
+        "bytes": 5314,
+        "mode": 448
+      },
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175/independent-review-v2.json"
+    },
+    {
+      "source": {
+        "path": "target/completion175/review-readiness/manifest-v1.json",
+        "sha256": "6a9141243a159a277b54b2e47f3790d28491d2420ff42768a7d1ec389bfc51f2",
+        "bytes": 2927,
+        "mode": 448
+      },
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175/manifest-v1.json"
+    },
+    {
+      "source": {
+        "path": "target/completion175/review-readiness/manifest-v2.json",
+        "sha256": "3ee9ec5457742860d253bf61418646b53bc8135db6bcd31e35f80ce04eb2b091",
+        "bytes": 3404,
+        "mode": 448
+      },
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175/manifest-v2.json"
+    },
+    {
+      "source": {
+        "path": "target/completion175/review-readiness/review-readiness-v1.patch",
+        "sha256": "56aad0624c9970cc350950c32592ca4785b9c14245a1e606f91c3149dc8f332a",
+        "bytes": 1983,
+        "mode": 448
+      },
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175/review-readiness-v1.patch"
+    },
+    {
+      "source": {
+        "path": "target/completion175/review-readiness/review-readiness-v2.patch",
+        "sha256": "48cbac6aa4ac97e22bb6d6ac982ef00b069f2ad5876a3a80d57cef943862861e",
+        "bytes": 2245,
+        "mode": 448
+      },
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175/review-readiness-v2.patch"
+    },
+    {
+      "source": {
+        "path": "target/completion175/review-readiness/source-v1/apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs",
+        "sha256": "6404fe7e0c39141fd11333f088ab436845492d27484d164348b95dd51435cd4c",
+        "bytes": 20155,
+        "mode": 448
+      },
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175/source-v1/apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs"
+    },
+    {
+      "source": {
+        "path": "target/completion175/review-readiness/source-v2/apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs",
+        "sha256": "f6a4f0d224665579780639cfca3a412fdb59fb3be4a9907ad1e9bcdb864af936",
+        "bytes": 20360,
+        "mode": 448
+      },
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175/source-v2/apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs"
+    },
+    {
+      "source": {
+        "path": "target/completion175/review-readiness/static-validation-v1.json",
+        "sha256": "f2cec911e5937b24022f6c6ef25d691cbad01e056a27c79012a205b4b12d6306",
+        "bytes": 4442,
+        "mode": 448
+      },
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175/static-validation-v1.json"
+    },
+    {
+      "source": {
+        "path": "target/completion175/review-readiness/static-validation-v2.json",
+        "sha256": "9d2eca9f11d64e0c0b8a67272551d117cba66330d50e63db55903e745816c48b",
+        "bytes": 5133,
+        "mode": 448
+      },
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175/static-validation-v2.json"
+    },
+    {
+      "source": {
+        "path": "target/completion175/review-readiness/v1-to-v2.patch",
+        "sha256": "13372f219941fa60a867be9e6c184f5eeaf800254024889f27080afabf92e63a",
+        "bytes": 862,
+        "mode": 448
+      },
+      "copy": "docs/verification/product-completion-20261008/baseline-sequence-20261017/review-readiness175/v1-to-v2.patch"
+    }
+  ],
+  "count": 13,
+  "sourceOnly": true,
+  "integrationPerformed": false,
+  "runtimeAccepted": false,
+  "limitations": [
+    "Canonical formatting, compilation and focused runtime validation pending.",
+    "Historical exact refusal/lock-holder branch remains unproven.",
+    "Original172 source and owners remain active; integrate only after settlement and each preceding focused acceptance:173 then174 then175.",
+    "Preserves named package payload bytes and modes; generated AppleDouble metadata, timestamps and xattrs are excluded.",
+    "175 adds two stricter deadline assertions; manifest no-assertion-change wording means no original assertion removed or weakened."
+  ]
+}

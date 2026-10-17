@@ -1,0 +1,20 @@
+{
+  "artifact": "direct-preparation-restart-design-v2.md",
+  "sha256": "d2f65dad97714889ee351456b793cc7db45716d24e30911a260a32518ba8cfcb",
+  "date": "2026-10-15",
+  "author": "/root/review_recovery",
+  "independentReviewer": "/root/git_recovery",
+  "review": "Source/design clear after revision 2",
+  "correctedReviewFindings": [
+    "Persist canonical request digest/version with original marker before submission; legacy identity-only history is separately typed and cannot claim matching-input validation.",
+    "Durable ACK metadata publication uses actual retained async worker outside activity/reply locks; synchronous IPC only observes bounded state."
+  ],
+  "reviewedInvariants": [
+    "Original command/turn/conversation/materialization linkage precedes effects",
+    "Protected original exact-read oracle",
+    "Missing/corrupt evidence never implies no effect or unused identity",
+    "History and restored records never reconstruct native capabilities"
+  ],
+  "validation": "Source inspection only; no implementation, Cargo, runtime tests, provider execution or activation",
+  "progressRecording": "Parent integration lead to record in Progress.md"
+}

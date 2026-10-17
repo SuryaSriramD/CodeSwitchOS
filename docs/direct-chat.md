@@ -1,6 +1,6 @@
 # Direct coding conversations
 
-Current guide · 4 October 2026. The [product tracker](../PRODUCT_TRACKER.md) owns completion and exact-candidate qualification.
+Current guide · 4 October 2026. The [product tracker](../Progress.md) owns completion and exact-candidate qualification.
 
 ## Normal flow
 
@@ -26,4 +26,4 @@ Native-tool chats do not supply the planned isolated-effects proof. The app-cont
 
 Chats, activity and original request receipts use encrypted local storage. Reopening retains interrupted work without resending it. Existing journals and UI projections are bounded; canonical evidence, paged historical backfill/search/export and lifecycle controls are in progress. Saved display history is not proof that every original provider byte was retained.
 
-For current installed acceptance, implemented code, automated evidence and remaining limitations, use the [completion register](../PRODUCT_TRACKER.md#detailed-completion-register). Earlier direct-chat verification documents describe their original source and candidate only.
+For current installed acceptance, implemented code, automated evidence and remaining limitations, use the [completion register](../Progress.md#detailed-completion-register). Earlier direct-chat verification documents describe their original source and candidate only.

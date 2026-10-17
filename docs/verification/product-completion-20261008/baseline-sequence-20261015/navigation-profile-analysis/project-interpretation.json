@@ -1,0 +1,67 @@
+{
+  "analysis": {
+    "path": "target/completion153/project-profile-review/analysis.json",
+    "sha256": "87fc0370435a72a7f67b9866bbf76e2eb89c7936654e1bedc2bd91ad8971e663"
+  },
+  "finding": "Lower desktop/lifecycle scan work dominates the sampled project-open subtree; the earlier count of repeated Core checks alone did not establish the dominant cost.",
+  "guidance": [
+    "Prioritize eliminating repeated complete physical/authenticated census traversal under a closed retained-owner contract; do not weaken source integrity, absence, lifecycle, Core, Stop or deadline checks. This profile provides a reason to investigate lower scan duplication rather than reducing Core validation based only on its high static invocation count.",
+    "The two post-write refreshes outside project-open remain material. Optimizing only selected project-open wrappers leaves those actual scans unchanged.",
+    "Source-level fixed-record or physical-row subtrees are nested within the reported lower component; use the storage agent's separate exclusive/frontier analysis before claiming their scope. No upper-bound sample share is a measured speedup.",
+    "A bounded selected-key cohort is a design question requiring separate source/ownership review. No implementation or skipping of existing proof checks is authorized by this analysis."
+  ],
+  "kind": "source-and-retained-profile-interpretation",
+  "limitations": [
+    "Single failed diagnostic run, sampling may perturb timing.",
+    "No milliseconds inferred from sample counts; no causal savings, confidence interval, pass or broad stability claim.",
+    "Aggregated stack sample cannot establish each scan invocation, per-key chronology, unsampled short work or earliest failing predicate beyond recorded source/log evidence."
+  ],
+  "outsideProjectOpen": {
+    "otherSamples": 144,
+    "preApprovalQualificationSamples": 953,
+    "refresh1Samples": 468,
+    "refresh2Samples": 609,
+    "sourceBoundaries": "The refresh roots map to exact test call sites 2239 and 2268. Qualification at line2152 precedes the original20s approval at2200, so its 953 samples are whole-test setup cost, not measured consumption of that approval window. One unknown unwind sample remains in other.",
+    "testThreadSamples": 4167,
+    "totalOutsideProjectSamples": 2174
+  },
+  "projectOpen": {
+    "coreSharePercent": 17.21,
+    "coreSnapshotSamples": 343,
+    "details": "Core wrapper cross-check is 254 selection current_core plus 89 lifecycle check_core, all accounted for by the actual snapshot_observing frontier. The remainder is 71 dispatch_guard, 14 validate_dispatch_guard and 7 other. These are disjoint, not additive to nested census/fixed counts.",
+    "lowerCombinedSamples": 1558,
+    "lowerCombinedSharePercent": 78.17,
+    "lowerDesktopSamples": 966,
+    "lowerLifecycleSamples": 592,
+    "otherSamples": 92,
+    "totalSamples": 1993
+  },
+  "recordedWallDiagnostics": {
+    "failure": "Original20s approval expired;0 passed,1 failed. Project-open already ends after original deadline; second refresh adds more work. Samples and wall elapsed are separate measurements.",
+    "firstRefreshUs": 5667486,
+    "projectOpenUs": 24219160,
+    "secondAvailabilityStartUs": 37372962,
+    "secondRefreshUs": 7319098,
+    "source": "test.log only; no sample-to-time conversion"
+  },
+  "schema": 1,
+  "sourceManifest": [
+    {
+      "path": "crates/orchestrator/tests/admission/tool_approvals.rs",
+      "sha256": "901d12f912e3be7d666a960b8a37907538c21260d6750762f46315db419eb5f3"
+    },
+    {
+      "path": "crates/orchestrator/tests/support/project_selection.rs",
+      "sha256": "97fbb983fafbf93bd1c5c03a31700e4b9a522400c013aa10ce5a8354c95b97fa"
+    },
+    {
+      "path": "target/completion152/project-selection-read-audit/audit.json",
+      "sha256": "9ef35ef330941227d9ebc0c3bc41726243c3a7f1aeee1ef506d4b17431e9e968"
+    }
+  ],
+  "validation": {
+    "offlineParser": "58,570 nodes parsed; each child-count sum <= parent; each tree depth step exactly two; all disjoint frontiers conserve the4167 test-thread denominator and1993 project denominator. Recursive-total summary and main-thread samples are excluded.",
+    "resultRecord": "Retained result.json reports test exit101, sample exit0, sourceStable/binaryStable/helperStable true. Diagnostic exact binary identity only; native152 did not record a binary hash.",
+    "runtime": "No new tests, Cargo, sampler/probes or production source changes by this audit."
+  }
+}

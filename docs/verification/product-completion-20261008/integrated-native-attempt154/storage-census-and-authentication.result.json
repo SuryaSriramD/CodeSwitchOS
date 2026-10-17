@@ -1,0 +1,44 @@
+{
+  "name": "storage-census-and-authentication",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "execution_receipts::",
+    "namespace_initialization::",
+    "evidence_read_budget::tests::"
+  ],
+  "startedAt": "2026-10-15T16:49:42.379Z",
+  "finishedAt": "2026-10-15T16:51:53.264Z",
+  "durationMs": 130884,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "07f0aa322870cf7e8e87cfbdfa7899c277116f17c6afd76ceeb5c23611d646e9",
+  "filterCoverage": [
+    {
+      "filter": "execution_receipts::",
+      "selected": 166
+    },
+    {
+      "filter": "namespace_initialization::",
+      "selected": 93
+    },
+    {
+      "filter": "evidence_read_budget::tests::",
+      "selected": 10
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

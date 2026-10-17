@@ -1,4 +1,5 @@
 use super::DesktopState;
+use crate::native_activity::project_selection as selection;
 use codeswitch_orchestrator::{
     execution::CoreSession,
     service::{projects::*, CoordinatorService},
@@ -55,10 +56,8 @@ pub async fn open_local_project(
     state: State<'_, DesktopState>,
     request: OpenProjectRequest,
 ) -> Result<ProjectOpenReceipt, String> {
-    run(state, move |service, session| {
-        service.open_project(session, &request)
-    })
-    .await
+    let runtime = state.startup.runtime()?;
+    selection::open(&state.native_activity, &runtime, request).await
 }
 #[tauri::command]
 pub async fn get_project_open_receipt(
@@ -117,3 +116,45 @@ mod tests {
         assert_eq!(maximum.load(Ordering::SeqCst), 1);
     }
 }
+
+#[tauri::command]
+pub(crate) fn submit_project_selection(
+    state: State<'_, DesktopState>,
+    request: OpenProjectRequest,
+) -> Result<selection::View, String> {
+    let runtime = state.startup.runtime()?;
+    selection::submit(&state.native_activity, &runtime, request)
+}
+#[tauri::command]
+pub(crate) fn get_project_selection(
+    state: State<'_, DesktopState>,
+    request: selection::Identity,
+) -> Result<selection::View, String> {
+    selection::status(&state.native_activity, request)
+}
+#[tauri::command]
+pub(crate) fn list_project_selections(
+    state: State<'_, DesktopState>,
+) -> Result<Vec<selection::View>, String> {
+    selection::list(&state.native_activity)
+}
+#[tauri::command]
+pub(crate) fn stop_project_selection(
+    state: State<'_, DesktopState>,
+    request: selection::Identity,
+) -> Result<selection::View, String> {
+    selection::stop(&state.native_activity, request)
+}
+#[tauri::command]
+pub(crate) fn acknowledge_project_selection(
+    state: State<'_, DesktopState>,
+    request: selection::Acknowledge,
+) -> Result<(), String> {
+    selection::acknowledge(&state.native_activity, request)
+}
+
+#[cfg(test)]
+#[path = "../../../../crates/orchestrator/tests/support/project_selection.rs"]
+mod project_selection_fixture;
+#[cfg(test)]
+pub(crate) use project_selection_fixture::ProjectSelectionFixture;

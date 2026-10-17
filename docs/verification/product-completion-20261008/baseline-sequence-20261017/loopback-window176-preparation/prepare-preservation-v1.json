@@ -1,0 +1,52 @@
+{
+  "at": "2026-10-17T10:43:20.519110+00:00",
+  "workItem": "BASE-03",
+  "files": [
+    {
+      "source": "target/completion176/loopback-window-preparation/prepare176-v1.mjs",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/loopback-window176-preparation/prepare176-v1.mjs",
+      "bytes": 12872,
+      "mode": 448,
+      "sha256": "40e4dfe964b0bd85d4eeaf23ee5387ea8e81ad9997860aac5e83f32a2166a004"
+    },
+    {
+      "source": "target/completion176/loopback-window-preparation/configuration-v1.json",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/loopback-window176-preparation/configuration-v1.json",
+      "bytes": 841,
+      "mode": 448,
+      "sha256": "f95fd41e0c5c6522e4e82ccabf660394d1c03b484d4890ac5ee29f9b323eb4b7"
+    },
+    {
+      "source": "target/completion176/loopback-window-preparation/preparation-v1.json",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/loopback-window176-preparation/preparation-v1.json",
+      "bytes": 5464,
+      "mode": 448,
+      "sha256": "39b2533326bf25c066862edc75a504dd8a79c95ddc194de166babe98df1e0503"
+    },
+    {
+      "source": "target/completion176/loopback-window-preparation/independent-prepare-review-v1.json",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/loopback-window176-preparation/independent-prepare-review-v1.json",
+      "bytes": 8514,
+      "mode": 448,
+      "sha256": "601bf17680df4cba6f084aeb9110d1a685f8b6d4508baee9bbac21934242e402"
+    },
+    {
+      "source": "target/completion176/loopback-window-preparation/syntax-v1.json",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/loopback-window176-preparation/syntax-v1.json",
+      "bytes": 338,
+      "mode": 448,
+      "sha256": "5e1e4511453021df51aa8dca4a64720bf88472da3e56631c8c2e359a5a36c85d"
+    },
+    {
+      "source": "target/completion176/loopback-window-preparation/lead-prepare-verification-v1.json",
+      "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/loopback-window176-preparation/lead-prepare-verification-v1.json",
+      "bytes": 1494,
+      "mode": 448,
+      "sha256": "e3e25965becbce0d555a41a4f0adf9aaf4675737fc27d3bededc0a28ad3825ad"
+    }
+  ],
+  "exactBytesSizeAndModeVerified": true,
+  "originalsUnchanged": true,
+  "launchEnabled": false,
+  "limits": "Six regular prepare/review artifacts only; generated sidecars, timestamps and xattrs excluded. No compile, tests, host mutation or final172 acceptance."
+}

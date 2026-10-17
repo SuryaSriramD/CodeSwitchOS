@@ -1,0 +1,34 @@
+{
+  "scope": "BASE-03 minimal correction of native145 diagnostic compile error",
+  "patchSha256": "6f0819a2c1066df61785d72655635f1a7486ed92742a1d3c0f7bf61748271806",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/artifact_consumption_census_diagnostic.rs",
+      "baseSha256": "900668e1d82a2ee969f32519e5b87f4de4caa5e2b9031c371f23146acef98aeb",
+      "sourceSha256": "e48c59537b66028219a025ce0dcc78c35a989fecf07bde60f38756602faefac7"
+    }
+  ],
+  "cause": "Test diagnostic used hex crate even though codeswitch-orchestrator does not declare it. Source review missed this; native145 Clippy rejected both calls before tests.",
+  "changes": [
+    "SHA256 output uses existing Sha256 digest LowerHex formatting, preserving64 lowercase hex characters including leading zeros.",
+    "The exact existing static fixture KEY uses existing per-byte zero-padded lowercase std formatting and collect::<String>(), preserving the SQLCipher hex key bytes.",
+    "No dependency, query, diagnostic field, identifier hash recipe, original assertion, deadline, page limit, error path or production code changes."
+  ],
+  "verification": {
+    "rustfmt": "passed",
+    "rootBeforeHash": "matched",
+    "applyCheck": "passed: git apply --check --whitespace=error-all",
+    "independentReview": "source review clear",
+    "cargo": "not run",
+    "runtime": "not run",
+    "rootEdits": false
+  },
+  "existingPatterns": [
+    "crates/orchestrator/src/supervisor_instructions.rs:1255",
+    "crates/orchestrator/src/artifact_check_requests_tests.rs:858"
+  ],
+  "independentReview": {
+    "path": "independent-review-git.json",
+    "sha256": "11117717509148327590b4cf587484a1906f9014fd8d434a0fd0cdac480707d0"
+  }
+}

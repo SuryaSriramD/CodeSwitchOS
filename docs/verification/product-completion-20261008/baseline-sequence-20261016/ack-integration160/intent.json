@@ -1,0 +1,10 @@
+{
+  "createdAt": "2026-10-16T10:48:06.876259+00:00",
+  "file": "crates/orchestrator/tests/workspace_observation/inventory.rs",
+  "baseSha256": "5f1dc1bc1febaeddb87d5d4e42e4197787825b0793773aa8b27b0b7f3d3b3103",
+  "newSha256": "46d2855a86b90fbb02a2c17a2fae5568a7a976a4a45d7df40c53e3e36b1b19fd",
+  "patchSha256": "c42c5f7bd0f21f81360e6aea7b6a168410b2f0296a7abd8f1a9ba938b9ee823e",
+  "priorResultSha256": "f2cdd0f67867f14171d9c018de3e83a93dd9eb9e7225f98504413aa391764c1f",
+  "priorSettlementSha256": "e8107a5ec1e8a093980a9b6cc988cd412591a7e43b85e207b6f3320b11ddeb6b",
+  "scope": "One test fixture only; exact first ACK settlement changes and full second ACK equality."
+}

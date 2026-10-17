@@ -1,0 +1,53 @@
+{
+  "name": "history-05",
+  "exactTest": "service::projects::tests::history_tests::legacy_history_ack_survives_overwritten_companions_and_reopened_store",
+  "crate": "codeswitch-orchestrator",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "service::projects::tests::history_tests::legacy_history_ack_survives_overwritten_companions_and_reopened_store",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--exact",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-16T11:47:16.561Z",
+  "finishedAt": "2026-10-16T11:48:51.349Z",
+  "durationMs": 94788,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logBytes": 1236,
+  "logSha256": "69599891a0b752952c11c9ff2e05d0bc1d92a1a4f85a5811d4a3468b1308fd06",
+  "nativeResults": {
+    "expected": "service::projects::tests::history_tests::legacy_history_ack_survives_overwritten_companions_and_reopened_store",
+    "announced": [
+      1
+    ],
+    "selected": [
+      "service::projects::tests::history_tests::legacy_history_ack_survives_overwritten_companions_and_reopened_store"
+    ],
+    "summaries": [
+      {
+        "outcome": "ok",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0,
+        "measured": 0,
+        "filtered": 2466,
+        "duration": "0.12s"
+      }
+    ],
+    "passed": true
+  },
+  "sourceVerification": "Source before first command and after last; lead owns no concurrent source writes and sole native lane."
+}

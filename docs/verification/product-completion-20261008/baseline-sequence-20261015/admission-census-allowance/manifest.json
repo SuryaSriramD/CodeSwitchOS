@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "scope": "BASE-03: admission-only fixture-derived finite census effort allowance and final post-revoke current read",
+  "patchSha256": "1c1ffd983c172a823fcfe630800b86342c15bcba361aeed4ddf639a311858dc7",
+  "sourceFiles": [
+    {
+      "path": "crates/orchestrator/tests/admission.rs",
+      "baseSha256": "01b4f1e2cc53bf72aa5620ab172da75c25653ed6c11f999c73f0ec33358f0c23",
+      "sourceSha256": "9b4b5fad5a52c278584bf820ca6681d574b6030e4347d8d5a1e768baeee59120",
+      "rootMatchesBase": true
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/tool_approvals.rs",
+      "baseSha256": "3aa26ba6fb7ecfc1cb63b3840d26a8d6fb20dedb38a7539a509c189d94caa76a",
+      "sourceSha256": "a38b5b1adc862e4b9061c2e52ac87d4eb61574b5d5ac70d10d4604b22e7debd2",
+      "rootMatchesBase": true
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/census_allowance.rs",
+      "baseSha256": null,
+      "sourceSha256": "e7bf785228a76d8111cf23f14398341a57c9f064023dc792d8fba993dd08c45d",
+      "rootMatchesBase": true
+    }
+  ],
+  "allowance": {
+    "formula": "checked N + P + 1, fallible usize conversion",
+    "N": "COUNT commands WHERE projection_key = execution.continuity.head.v1",
+    "P": "sum fixed eight physical tables in one SQLITE_OPEN_READ_ONLY deferred transaction",
+    "use": "Count once after each actual original inspection is prepared. End count transaction before any native advance. Counts are only an effort allowance; actual retained owner completion and !interrupted required. No retry, replacement owner, rebudget or source-stamp bypass."
+  },
+  "callsiteChanges": [
+    "inspect_positive_scope_context uses explicit fixture-bounded Provider and Admission variants.",
+    "inspect_after_independent_fixture_write keeps both exact stale-proof assertions and opts its actual Store warm into the fixture bound.",
+    "save_scope final positive-publication Store warm opts in; this is the warm reached by qualified_exact_effect_without_real_user_scope.",
+    "actual_pipe ApproveOnce only refreshes after all existing Written/resolution/invalidated/reply/effect/context assertions. Deny has no refresh."
+  ],
+  "unchanged": [
+    "No production source, schema, native policy, approval/native/test deadline, or existing behavior assertion changes.",
+    "support/provider_current.rs remains unchanged, as do its default1000 helpers and all unrelated callers.",
+    "Original per-page budget, actual owner, Core/session, errors, source stamp and final completion checks remain required."
+  ],
+  "tests": [
+    "fixture_sized_census_completes_beyond_default_thousand_pages",
+    "allowance_minus_one_is_incomplete_until_the_original_final_advance",
+    "frozen_allowance_cannot_recover_an_original_interrupted_by_a_source_write"
+  ],
+  "verification": {
+    "rustfmt": "passed on three isolated files with skip_children=true",
+    "applyCheck": "passed with --check --whitespace=error-all; final comment/ignored-result-only delta also checked",
+    "durationExpressions": "all existing tool_approvals Duration expressions exactly match in original order",
+    "cargo": "not run; parent serial lane",
+    "runtime": "not run; no claim that affected original live deadlines pass"
+  },
+  "unchangedDefaultHelperSha256": "ed651ee418382381fb0720469450439612153ee05777959d106c571cba2a3167",
+  "audit": {
+    "path": "target/completion146/census-allowance-audit/audit.json",
+    "sha256": "122a0ab203affbb3756d8c61b8285b296c9e7dbf9aa25f53f1addc45a97cf2e5"
+  },
+  "remaining": "Independent review; parent integration and focused real fixture/affected admission tests. No scalability/product gate closure. Parent records increment in Progress.md."
+}

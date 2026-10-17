@@ -1,0 +1,25 @@
+{
+  "at": "2026-10-16T12:27:14.960Z",
+  "kind": "native162 separate owner settlement",
+  "outerSession": {
+    "id": 34373,
+    "exitCode": 0
+  },
+  "originalOwnersAbsent": [
+    61893,
+    61894,
+    64733,
+    65209
+  ],
+  "matchingNativeOwners": [],
+  "observation": "Separate approved ps query after outer exit: no exact owners and no matching Cargo/compiler/Clippy/orchestrator/storage processes.",
+  "signalsSent": [],
+  "knownInterruptions": [],
+  "allCommandsClosedWithoutSignal": true,
+  "verificationSha256": "6f6daca5fa44accc6825b39338dd0595f12267f7f0b1deed21b6a6a55efe2e25",
+  "resultSha256": "8347a0a43a66e6b1c3d42733ee63a4cb511b762b2b0896c14efabe49c3a55762",
+  "sourceSha256": "9b8b6f1d3dadf880701ae14cff8fca9f69ca563ab4726006f25d1acdfe3e2f84",
+  "sourceIdentitySha256": "c7197ad0d22bd67a967daba88cc71f9496dceec016dc19c68ca3d99f888cd1d6",
+  "fence": "active-native",
+  "fenceRemoval": "after durable settlement record, empty directory only"
+}

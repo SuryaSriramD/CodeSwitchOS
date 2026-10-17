@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-15T20:01:25.237653+00:00",
+  "scope": "Only the completed codeswitch-desktop library target section in the still-active baseline-candidate157 native command; no whole-native/candidate completion inferred.",
+  "verdict": "Completed desktop target independently matches1506 unique passes, zero failures and10 unique ignored cases. All17 worker-scope cases and exact release-cohort repair pass once.",
+  "inputSection": {
+    "path": "docs/verification/product-completion-20261008/baseline-candidate157/native.log",
+    "startByteInclusive": 918,
+    "endByteExclusive": 185425,
+    "bytes": 184507,
+    "startLine": 28,
+    "endLineInclusive": 1548,
+    "sha256": "b271bf43ad59c17a04e736a75a34632f12abd77c16e972b6bb75a2d025d84d76",
+    "firstLine": "     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-1dae2e316e83a75f)",
+    "lastLine": "test result: ok. 1506 passed; 0 failed; 10 ignored; 0 measured; 0 filtered out; finished in 1630.78s",
+    "exactSectionReadbackMatched": true,
+    "sameOpenFileIdentity": true,
+    "fileSizeBefore": 200966,
+    "fileSizeAfter": 200966,
+    "logMayContinueGrowing": true,
+    "fullLiveLogCopied": false
+  },
+  "summary": {
+    "status": "ok",
+    "passed": 1506,
+    "failed": 0,
+    "ignored": 10,
+    "measured": 0,
+    "filteredOut": 0,
+    "durationSeconds": "1630.78",
+    "announced": 1516
+  },
+  "independentCounts": {
+    "totalResultLines": 1516,
+    "uniqueNames": 1516,
+    "passed": 1506,
+    "failed": 0,
+    "ignored": 10,
+    "duplicates": {},
+    "allResultLinesParsed": true,
+    "matchesSummary": true,
+    "orderedResultRecordsSha256": "59bb348f4a7f4f0a2120986937ffe3b3b4e46773547fafb0c42493fa85e695a1"
+  },
+  "repairCoverage": {
+    "workerExpected": 17,
+    "workerObserved": 17,
+    "startupExpected": 1,
+    "startupObserved": 1,
+    "allOnceAndPassed": true,
+    "results": [
+      {
+        "name": "worker_tool_scope::tests::native_wire_bounds_count_escaped_utf8_and_reject_unsafe_integer_tokens",
+        "status": "ok"
+      },
+      {
+        "name": "worker_tool_scope::tests::renderer_cannot_supply_actor_qualification_or_executable_authority",
+        "status": "ok"
+      },
+      {
+        "name": "worker_tool_scope::tests::abandoned_mutation_keeps_lock_and_permit_while_status_and_exact_lookup_remain_independent",
+        "status": "ok"
+      },
+      {
+        "name": "worker_tool_scope::tests::durable_ack_can_be_recovered_while_original_worker_still_retains_its_permit",
+        "status": "ok"
+      },
+      {
+        "name": "worker_tool_scope::tests::queued_shutdown_prevents_service_entry_and_keeps_exact_uncertain_status",
+        "status": "ok"
+      },
+      {
+        "name": "worker_tool_scope::tests::failed_worker_redacts_errors_and_requires_exact_absence_before_another_save",
+        "status": "ok"
+      },
+      {
+        "name": "worker_tool_scope::tests::panic_unwind_releases_original_lock_and_permit_without_claiming_absence",
+        "status": "ok"
+      },
+      {
+        "name": "worker_tool_scope::tests::abandoned_read_retains_lock_and_read_permit_without_excluding_recovery",
+        "status": "ok"
+      },
+      {
+        "name": "worker_tool_scope::tests::absence_sampled_before_any_operation_cannot_settle_a_new_same_command_attempt",
+        "status": "ok"
+      },
+      {
+        "name": "worker_tool_scope::tests::stale_absence_cannot_settle_a_new_completed_exact_retry",
+        "status": "ok"
+      },
+      {
+        "name": "worker_tool_scope::tests::replaced_core_refuses_original_queued_mutation_without_a_scope_record",
+        "status": "ok"
+      },
+      {
+        "name": "worker_tool_scope::tests::receipt_from_different_original_request_is_refused_by_native_boundary",
+        "status": "ok"
+      },
+      {
+        "name": "worker_tool_scope::tests::oversized_read_response_is_refused_and_releases_its_original_permit",
+        "status": "ok"
+      },
+      {
+        "name": "worker_tool_scope::tests::same_command_changed_payload_cannot_recover_or_replace_original_scope",
+        "status": "ok"
+      },
+      {
+        "name": "worker_tool_scope::tests::encrypted_scope_journey_exports_actual_native_wire",
+        "status": "ok"
+      },
+      {
+        "name": "worker_tool_scope::tests::restart_conflict_is_authenticated_rejection_and_does_not_block_a_later_valid_save",
+        "status": "ok"
+      },
+      {
+        "name": "worker_tool_scope::tests::malformed_scope_is_refused_before_native_mutation_retention",
+        "status": "ok"
+      },
+      {
+        "name": "startup::release_cohort::tests::actual_startup_creation_cohort_and_blob_join_prepares_without_freezing_consumers",
+        "status": "ok"
+      }
+    ]
+  },
+  "ignoredCases": [
+    {
+      "name": "direct_chat::models::tests::installed_model_discovery_uses_official_metadata_without_turns",
+      "status": "ignored",
+      "reason": "read-only official runtime metadata qualification; no coding turn is submitted"
+    },
+    {
+      "name": "direct_chat::provider::claude::tests::installed_claude_edits_checks_resumes_and_stops",
+      "status": "ignored",
+      "reason": "Uses the signed-in Claude subscription in a disposable local project"
+    },
+    {
+      "name": "direct_chat::tests::installed_codex_acknowledges_an_automatic_context_boundary",
+      "status": "ignored",
+      "reason": "controlled installed Codex steering qualification; set CODESWITCH_VERIFY_LIVE_CODEX=1"
+    },
+    {
+      "name": "direct_chat::tests::installed_codex_edits_checks_resumes_after_reopen_and_stops",
+      "status": "ignored",
+      "reason": "controlled installed Codex account verification; set CODESWITCH_VERIFY_LIVE_CODEX=1"
+    },
+    {
+      "name": "direct_chat::tests::installed_independent_conversations_share_context_without_enabling_delegation",
+      "status": "ignored",
+      "reason": "controlled installed Codex parallel project verification; set CODESWITCH_VERIFY_LIVE_CODEX=1"
+    },
+    {
+      "name": "direct_chat::tests::installed_selected_model_edit_check_and_default_reset_after_reopen",
+      "status": "ignored",
+      "reason": "controlled actual Codex model selection and same-session default-reset qualification"
+    },
+    {
+      "name": "direct_chat::tests::provider_acceptance::installed_claude_broker_edits_checks_reopens_and_stops",
+      "status": "ignored",
+      "reason": "controlled Claude2.1.283 subscription broker qualification; set CODESWITCH_VERIFY_LIVE_CLAUDE=1"
+    },
+    {
+      "name": "direct_chat::tests::provider_acceptance::installed_metadata_requires_both_qualified_provider_accounts",
+      "status": "ignored",
+      "reason": "read-only exact runtime/account/model qualification for both providers; set CODESWITCH_VERIFY_MODEL_CATALOGUE=1"
+    },
+    {
+      "name": "direct_chat::tests::qualification::installed_helpers_integrate_reviewed_results_preserving_user_edits",
+      "status": "ignored",
+      "reason": "controlled installed Codex helper/integration verification; set CODESWITCH_VERIFY_LIVE_CODEX=1"
+    },
+    {
+      "name": "direct_chat::tests::qualification::installed_paired_learning_has_actual_checks_reviewed_promotion_and_rollback",
+      "status": "ignored",
+      "reason": "controlled installed Codex paired learning verification; set CODESWITCH_VERIFY_LIVE_CODEX=1"
+    }
+  ],
+  "originalNineSourceStopDeadlineControls": {
+    "owningPackage": "codeswitch-orchestrator",
+    "desktopOwned": false,
+    "desktopOccurrences": 0,
+    "inventorySource": "docs/verification/product-completion-20261008/integrated-native-attempt154/orchestrator-source-controls.log",
+    "inventorySourceSha256": "7ee765e16bb5dd7581a4b62eb1ae89134ff8e0528734087ac94dafe295109af3",
+    "names": [
+      "experiment_workspace::native::positive_control::tests::deadline_uses_original_sticky_token_and_cannot_be_reset_by_claim_ack_retry",
+      "experiment_workspace::native::positive_control::tests::fixed_real_runner_control_has_exact_full_native_stream_and_no_input_or_authority_changes",
+      "experiment_workspace::native::positive_control::tests::post_read_stop_and_file_substitution_are_rechecked_before_spawn",
+      "experiment_workspace::native::restricted_canary::tests::expired_original_stage_budget_never_spawns_or_rearms",
+      "experiment_workspace::native::restricted_canary::tests::live_source_bundle_is_fresh_at_every_boundary",
+      "experiment_workspace::native::restricted_canary::tests::live_source_reuse_keeps_last_stop_check_before_transport",
+      "experiment_workspace::native::restricted_canary::tests::live_source_reuse_refuses_raw_write_after_last_read_before_transport",
+      "experiment_workspace::native::restricted_canary::tests::original_owner_fixed_sequence_has_actual_pipe_receipts_eof_and_outer_terminal_only",
+      "experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof"
+    ],
+    "current157Status": "Not assessed in this desktop-only observation. Their earlier native154 passes establish names/ownership only; they must be checked in the completed orchestrator target/current native result."
+  },
+  "initialRunIdentity": {
+    "planPath": "docs/verification/product-completion-20261008/baseline-candidate157/plan.json",
+    "planSha256": "3cef956fb1bf9b54bd5455087ebabfcb6ce0f9108e415ef919f99c58cac928d3",
+    "sourceSha256": "228145bc858d799e3c3f5498be207836b43d97b99ad456191de18b5b654e24ae",
+    "sourceIdentitySha256": "34052b92bf0b6f2cbaaa12c6a2264b0c952ed018043cfb28063f1667af8537a0",
+    "finalSourceVerifiedByThisReview": false
+  },
+  "sourceReferences": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "5dd31c5223accebb3c1b6e6adb3346607d811d0b26b8fbc81e29f32f785688f4"
+    },
+    {
+      "path": "Progress.md",
+      "sha256": "0a2cfdafca741858a2e34d94c94ad6ac91a5acfa365ba277206c99b054aaf717"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs",
+      "sha256": "efc0759d62b1a25af60737e91eb2267e450955b9abf1f3170ccc5e63fbe7f061"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/release_cohort_startup_tests.rs",
+      "sha256": "e72d3aa8a54f501d05694d4fda4bf22f277f710f4eb019d679f2f557acc97432"
+    }
+  ],
+  "limits": [
+    "Completed target observation only; native command and full candidate are still pending.",
+    "Ten ignored cases are not qualified passes.",
+    "No final native result/source-after verification, installed acceptance, provider qualification or endpoint pass is inferred.",
+    "No Cargo/test/probe/process inspection/source edit/Progress mutation; only bounded log/source reads and this immutable observation."
+  ]
+}

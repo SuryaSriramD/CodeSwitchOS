@@ -25,7 +25,7 @@ impl Fixture {
         let core = Arc::new(service.begin_execution_lifecycle().unwrap());
         let catalog = service.project_catalog(&core).unwrap();
         let opened = service
-            .open_project(
+            .open_project_fixture(
                 &core,
                 &OpenProjectRequest {
                     command_id: Uuid::new_v4().to_string(),

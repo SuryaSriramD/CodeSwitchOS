@@ -1,0 +1,27 @@
+{
+  "name": "case-03",
+  "test": "native_activity::learning_review::tests::independent_stop_remains_available_with_runtime_store_and_activity_locks_held",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "native_activity::learning_review::tests::independent_stop_remains_available_with_runtime_store_and_activity_locks_held",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-17T12:30:51.916Z",
+  "finishedAt": "2026-10-17T12:30:52.960Z",
+  "durationMs": 1044,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "logBytes": 1401,
+  "logSha256": "a566bca5a3954c432880215fd1cbaadba03748eff6d2a4d64aeeb17f4fb378fa"
+}

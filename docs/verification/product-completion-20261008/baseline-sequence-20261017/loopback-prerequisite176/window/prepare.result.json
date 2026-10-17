@@ -1,0 +1,36 @@
+{
+  "kind": "loopback176 prepare result",
+  "at": "2026-10-17T11:19:54.974Z",
+  "status": "prepared",
+  "interrupted": false,
+  "interruptSignals": [],
+  "build": {
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-runner",
+      "--test",
+      "egress_canary",
+      "--no-run",
+      "--offline",
+      "--locked",
+      "--message-format=json-render-diagnostics"
+    ],
+    "exitCode": 0,
+    "signal": null,
+    "interrupted": false,
+    "logBytes": 57080,
+    "logSha256": "3fad125d2351d36d4494c34ee15c648f7aa1000ea569195850f7cba41711cba2",
+    "complete": true
+  },
+  "sourceSha256": "7cc573269367f58f9549a79ede9073b7c9466e2a0361ce445e7b2167bb2971ab",
+  "sourceIdentitySha256": "8abe41dce73ceb4035350cb413bbffa82473665d941a7008485562c311647394",
+  "aliasAttempted": false,
+  "testsExecuted": false,
+  "activityFenceRetained": true,
+  "qualificationAccepted": false,
+  "limitation": "Compile-only evidence. Lead must retain actual outer exit, independently settle build owners, recheck source/executables before later dispatch and separately settle the approved host window/cleanup before clearing its fence."
+}

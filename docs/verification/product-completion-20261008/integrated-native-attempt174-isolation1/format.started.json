@@ -1,0 +1,12 @@
+{
+  "name": "format",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "fmt",
+    "--all",
+    "--check"
+  ],
+  "startedAt": "2026-10-17T12:18:09.009Z"
+}

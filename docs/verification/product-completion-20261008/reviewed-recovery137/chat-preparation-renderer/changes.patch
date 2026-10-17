@@ -1,0 +1,653 @@
+--- a/apps/desktop/src/DirectConversation.tsx
++++ b/apps/desktop/src/DirectConversation.tsx
+@@ -121,7 +121,7 @@
+   const currentOwner = useRef({ owner, active, preferredWorkingCopyId });
+   currentOwner.current = { owner, active, preferredWorkingCopyId };
+   const [checkingFiles, setCheckingFiles] = useState(false);
+-  const { historyObservation, value, draft, busy, stopPending, error, uncertain, pending, provider, parallelEnabled, selectedSkill, recall, settings } = useSyncExternalStore(owner.subscribe, owner.snapshot, owner.snapshot);
++  const { preparation, historyObservation, value, draft, busy, stopPending, error, uncertain, pending, provider, parallelEnabled, selectedSkill, recall, settings } = useSyncExternalStore(owner.subscribe, owner.snapshot, owner.snapshot);
+   const providerLabel = provider === "claude" ? "Claude Code" : "Codex";
+   const authBlocked = useClaudeAuthenticationBlocked(provider === "claude" && value?.runtimeAvailable ? api.claudeLogin : undefined);
+   const conversation = value?.conversation;
+@@ -334,6 +334,15 @@
+           <p className="dc-progress" role="status">{uncertain ? "Recovering your message…" : "Sending…"}</p></section>}
+       </div>}
+       {questionHistory.enabled && <div className="dc-question-history" aria-label="Saved question history">
++        {preparation && <section className="dc-turn" aria-label="Original message preparation">
++          <p role="status">{preparation.stopping ? "Stopping message preparation…" : preparation.ready ? "Your original message is ready to send." : "Preparing your original message…"}</p>
++          <button type="button" disabled={busy || stopPending} onClick={() => void owner.refresh()}>Check preparation</button>
++          {preparation.ready && <button type="button" disabled={busy || stopPending || checkingFiles || !!writeBlockReason || authBlocked} onClick={async () => {
++            if (beforeSend) { setCheckingFiles(true); try { if (!await beforeSend()) return; } finally { setCheckingFiles(false); } }
++            await owner.continuePreparation();
++          }}>Continue prepared message</button>}
++          <button type="button" disabled={stopPending || preparation.stopping} onClick={() => void owner.stopPreparation()}>Stop preparation</button>
++        </section>}
+         {questionHistory.busy && <p className="dc-progress" role="status">Reading saved questions…</p>}
+         {questionHistory.error && <p className="dc-error" role="alert">{questionHistory.error}</p>}
+         {questionHistory.unavailableCount > 0 && <p className="dc-progress">Some saved messages could not be checked for questions.</p>}
+--- a/apps/desktop/src/direct-chat-api.ts
++++ b/apps/desktop/src/direct-chat-api.ts
+@@ -1,3 +1,4 @@
++import type { DirectPreparationApi } from "./direct-chat-preparation";
+ import type { OriginalProfileAuthorization } from "./direct-chat-profile-consent";
+ import type { RecallSelection, RecallManifest } from "./recall";
+ import type { ChatArchiveApi } from "@codeswitchos/shared";
+@@ -111,6 +112,7 @@
+   activation?: { commandId: string; conversationId: string } | null;
+ }
+ export interface DirectChatApi {
++  preparation?: DirectPreparationApi;
+   searchRecallEvidence?: ChatArchiveApi["searchChatEvidence"];
+   readRecallEvidence?: ChatArchiveApi["readChatEvidenceEvent"];
+   historyPage?(request: DirectHistoryRequest): Promise<DirectHistoryPage>;
+@@ -163,7 +165,15 @@
+     status: request => invoke<DirectChatStatus>("get_direct_chat_status", { request }),
+     models: request => invoke<ChatModelCatalog>("get_direct_chat_models", { request }),
+     catalogue: request => invoke<ChatCataloguePage>("get_direct_chat_catalogue", { request }),
+-    prepare: request => invoke<PreparedDirectMessage>("prepare_direct_chat_message", { request }),
++    preparation: {
++      session: () => invoke("get_direct_chat_preparation_session"),
++      submit: request => invoke("submit_direct_chat_preparation", { request }),
++      status: request => invoke("get_direct_chat_preparation", { request }),
++      list: () => invoke("list_direct_chat_preparations"),
++      stop: request => invoke("stop_direct_chat_preparation", { request }),
++      acknowledge: request => invoke("acknowledge_direct_chat_preparation", { request }),
++    },
++    prepare: async () => { throw Error("Use the original native message preparation request."); },
+     send: ({ intentId, ...input }) => invoke<DirectChatStatus>("send_direct_chat_message", { request: { intentId, input } }),
+     stop: request => invoke<DirectChatStatus>("stop_direct_chat_turn", { request }),
+     skills:request=>invoke("get_direct_chat_skills",{request}),
+--- a/apps/desktop/src/direct-chat-owner.ts
++++ b/apps/desktop/src/direct-chat-owner.ts
+@@ -1,3 +1,4 @@
++import { RetainedDirectPreparation, preparationUuid, validatePreparation, type DirectPreparationIdentity, type DirectPreparationView } from "./direct-chat-preparation";
+ import { originalProfileAuthorization, profileConsentKey } from "./direct-chat-profile-consent";
+ import { sameRecall, type RecallSelection } from "./recall";
+ import type { DirectQuestionEvidenceGroup } from "./direct-async-question-api";
+@@ -7,7 +8,7 @@
+ 
+ type PendingMessage = { commandId: string; intentId: string; prompt: string; provider: ChatProvider; parallelEnabled: boolean; settings: ChatExecutionSettings; workingCopyId?:string; selectedSkill?:SkillVersionRef; recall?: RecallSelection };
+ export type DirectHistoryObservation = { valid: boolean; generation: number };
+-type State = { historyObservation: DirectHistoryObservation; value: DirectChatStatus | null; draft: string; busy: boolean; stopPending: boolean; error: string | null; uncertain: boolean; pending: PendingMessage | null; provider: ChatProvider; parallelEnabled: boolean; selectedSkill:SkillVersionRef|null; recall: RecallSelection | null; settings: ChatExecutionSettings };
++type State = { preparation: { ready: boolean; stopping: boolean } | null; historyObservation: DirectHistoryObservation; value: DirectChatStatus | null; draft: string; busy: boolean; stopPending: boolean; error: string | null; uncertain: boolean; pending: PendingMessage | null; provider: ChatProvider; parallelEnabled: boolean; selectedSkill:SkillVersionRef|null; recall: RecallSelection | null; settings: ChatExecutionSettings };
+ const owners = new WeakMap<DirectChatApi, Map<string, DirectChatOwner>>();
+ const key = (scope: DirectChatScope) => JSON.stringify([scope.projectId, scope.conversationId]);
+ const defaultSettings = (): ChatExecutionSettings => ({ model: null, effort: null });
+@@ -155,6 +156,8 @@
+   viewState = { scrollTop: 0, followBottom: true };
+   private listeners = new Set<() => void>();
+   private reading = false;
++  private nativePreparation: RetainedDirectPreparation | null = null;
++  private preparationDiscovery = false;
+   private acknowledgedStop: { commandId: string; turnId: string } | null = null;
+   private generation = 0;
+   private connectionReadGeneration = 0;
+@@ -169,7 +172,7 @@
+   private profileReply: { key: string; commandId: string; response: DirectRequestReply; send: NonNullable<DirectChatApi["reply"]> } | null = null;
+   private replies = new Map<string, { commandId: string; response: DirectRequestReply }>();
+   constructor(private readonly api: DirectChatApi, private readonly scope: DirectChatScope, private readonly registry: Map<string, DirectChatOwner>) {
+-    this.state = { historyObservation: { valid: false, generation: 0 }, value: null, draft: "", busy: false, stopPending: false, error: null, uncertain: false, pending: null, provider: "codex", parallelEnabled: false, selectedSkill: null, recall: null,
++    this.state = { preparation: null, historyObservation: { valid: false, generation: 0 }, value: null, draft: "", busy: false, stopPending: false, error: null, uncertain: false, pending: null, provider: "codex", parallelEnabled: false, selectedSkill: null, recall: null,
+       settings: loadSettings(scope, "codex") ?? defaultSettings() };
+   }
+   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
+@@ -342,6 +345,10 @@
+       }
+     }
+     if (observedId) {
++      if (accepted && this.nativePreparation) {
++        localStorage.setItem(`codeswitchos.chat-preparation.v1:${key({ projectId: this.scope.projectId, conversationId: observedId })}`,
++          JSON.stringify({ sessionId: this.nativePreparation.request.sessionId, requestId: this.nativePreparation.request.requestId }));
++      }
+       this.registry.set(key({ projectId: this.scope.projectId, conversationId: observedId }), this);
+       if (this.scope.conversationId === null && this.registry.get(key(this.scope)) === this) this.registry.delete(key(this.scope));
+     }
+@@ -381,6 +388,17 @@
+       && source.turn === view.active.request.turnId && source.command === view.active.request.commandId ? source : null;
+   }
+   async refresh() {
++    if (this.api.preparation && !this.state.busy && !this.state.stopPending && !this.reading) {
++      if (this.nativePreparation?.acknowledgmentAttempted) {
++        try { await this.retirePreparation(); this.update({ uncertain: false, error: null }); }
++        catch { this.update({ error: "Could not confirm preparation cleanup. Refresh retries only its exact acknowledgment." }); return; }
++      }
++      if (this.nativePreparation && !this.nativePreparation.sendAttempted) { await this.refreshPreparation(); return; }
++      if (!this.nativePreparation && !this.preparationDiscovery) {
++        try { if (await this.discoverPreparation()) { await this.refreshPreparation(); return; } }
++        catch { this.update({ uncertain: true, preparation: { ready: false, stopping: false }, error: "The original message preparation is unavailable. Check its status before preparing another message." }); return; }
++      }
++    }
+     if (this.reading || (this.state.busy && !this.profileSending) || this.state.stopPending) return;
+     this.reading = true;
+     const generation = this.generation;
+@@ -399,6 +417,10 @@
+           throw new Error("The connection observation belongs to another provider.");
+         }
+         this.accept(value, !!connectionRefresh);
++        if (this.nativePreparation?.sendAttempted && !this.state.pending) {
++          await this.nativePreparation.status();
++          if (this.nativePreparation.view?.consumed) await this.retirePreparation();
++        }
+       }
+     } catch {
+       if (generation === this.generation && connectionGeneration === this.connectionReadGeneration) {
+@@ -433,6 +455,27 @@
+     this.update({ busy: true, error: null });
+     let submitted = false;
+     try {
++      if (this.api.preparation) {
++        if (await this.discoverPreparation()) { await this.refreshPreparation(); return; }
++        const session = await this.api.preparation.session();
++        if (!preparationUuid(session.sessionId)) throw Error("The native preparation session is unavailable.");
++        const original = new RetainedDirectPreparation(this.api.preparation, { sessionId: session.sessionId, requestId: crypto.randomUUID(), request: input });
++        // Retain the original identity before native submission, including across
++        // renderer reload. No prompt or provider credential enters this marker.
++        localStorage.setItem(this.preparationKey(), JSON.stringify({ sessionId: original.request.sessionId, requestId: original.request.requestId }));
++        this.nativePreparation = original;
++        this.update({ preparation: { ready: false, stopping: false }, uncertain: true });
++        const began = performance.now();
++        await original.submit();
++        while (!original.view?.joined && !original.view?.recoveryRequired && !original.stopRequested
++          && performance.now() - began < 120_000) {
++          await new Promise(resolve => setTimeout(resolve, 150));
++          await original.status();
++        }
++        if (original.ready()) await this.sendPreparedOriginal();
++        else await this.incorporatePreparation();
++        return;
++      }
+       const prepared = await this.api.prepare(input);
+       const frozen = prepared?.input;
+       if (!prepared || !nativeIdentity(prepared.intentId) || !frozen || !nativeIdentity(frozen.commandId)
+@@ -455,12 +498,160 @@
+         else this.update({ uncertain: true, error: "Waiting to recover your message. Refresh will check its status without sending it again." });
+       }
+     } catch {
++      if (this.nativePreparation || this.state.preparation) {
++        this.update({ uncertain: true, error: "The preparation reply was interrupted. Refresh checks the original request without preparing or sending another message." });
++        return;
++      }
+       this.update(submitted
+         ? { uncertain: true, error: "The send reply was interrupted. Refresh to recover your message; it will not be sent twice." }
+         : { pending: null, uncertain: false, error: "Message preparation failed. Your message was not submitted; you can try preparing it again." });
+     } finally { this.update({ busy: false }); }
+   }
++  private preparationKey() { return `codeswitchos.chat-preparation.v1:${key(this.scope)}`; }
++  private async discoverPreparation(): Promise<boolean> {
++    if (!this.api.preparation || this.nativePreparation) return this.nativePreparation !== null;
++    if (this.preparationDiscovery) return true;
++    this.preparationDiscovery = true;
++    try {
++      const saved = localStorage.getItem(this.preparationKey());
++      let views: DirectPreparationView[];
++      if (saved !== null) {
++        const id = JSON.parse(saved) as DirectPreparationIdentity & { publication?: string; originConversationId?: string | null };
++        if (!preparationUuid(id?.sessionId) || !preparationUuid(id?.requestId)) throw Error("Invalid original preparation identity");
++        if (id.publication !== undefined) {
++          if (!preparationUuid(id.publication) || !(id.originConversationId === null || preparationUuid(id.originConversationId))) throw Error("Invalid original acknowledgment");
++          await this.api.preparation.acknowledge({ sessionId: id.sessionId, requestId: id.requestId, publication: id.publication });
++          localStorage.removeItem(this.preparationKey());
++          localStorage.removeItem(`codeswitchos.chat-preparation.v1:${key({ projectId: this.scope.projectId, conversationId: id.originConversationId })}`);
++          this.update({ preparation: null, uncertain: false, error: null });
++          return false;
++        }
++        views = [await this.api.preparation.status({ sessionId: id.sessionId, requestId: id.requestId })];
++        if (views[0]?.sessionId !== id.sessionId || views[0]?.requestId !== id.requestId) throw Error("Different preparation original");
++      } else views = await this.api.preparation.list();
++      if (!Array.isArray(views) || views.length > 64) throw Error("Preparation catalogue is unavailable");
++      const selected = views.filter(view => view?.request?.projectId === this.scope.projectId
++        && ((view.request.conversationId ?? null) === this.scope.conversationId
++          || (saved !== null && view.consumed && view.result !== null)));
++      if (selected.length === 0 && saved === null && this.scope.conversationId !== null) {
++        // A first Send may create a conversation before its reply reaches the
++        // renderer. Match only through that consumed original's exact receipt.
++        for (const candidate of views) {
++          if (candidate?.request?.projectId !== this.scope.projectId || candidate.request.conversationId != null
++            || !candidate.consumed || candidate.result === null) continue;
++          const checked = await validatePreparation(candidate, candidate);
++          const input = checked.result!.input;
++          const receipt = await this.api.status({ projectId: input.projectId, conversationId: this.scope.conversationId,
++            provider: input.provider, commandId: input.commandId });
++          validateViewState(receipt);
++          if (directChatConversationId(receipt) === this.scope.conversationId
++            && (receipt.viewState?.projectId ?? receipt.conversation?.projectId) === this.scope.projectId
++            && directChatRequestedTurn(receipt, input.commandId)?.commandId === input.commandId) selected.push(checked);
++        }
++      }
++      if (selected.length > 1 || (saved !== null && selected.length !== 1)) throw Error("Original preparation needs recovery");
++      if (selected.length === 0) return false;
++      const view = selected[0];
++      const original = new RetainedDirectPreparation(this.api.preparation, view);
++      original.view = await validatePreparation(view, original.request);
++      original.submitted = true;
++      localStorage.setItem(this.preparationKey(), JSON.stringify({ sessionId: view.sessionId, requestId: view.requestId }));
++      this.nativePreparation = original;
++      this.update({ uncertain: true, preparation: { ready: !!original.ready(), stopping: view.stopped } });
++      return true;
++    } finally { this.preparationDiscovery = false; }
++  }
++  private async retirePreparation() {
++    const original = this.nativePreparation;
++    if (!original) return;
++    if (!original.view?.publication) throw Error("Original preparation acknowledgment is unavailable");
++    const marker = JSON.stringify({ sessionId: original.request.sessionId, requestId: original.request.requestId,
++      publication: original.view.publication, originConversationId: original.request.request.conversationId ?? null });
++    // Persist only after incorporation, before the exact metadata ACK. A lost
++    // ACK can retire native status; its original token still recovers the ACK.
++    localStorage.setItem(this.preparationKey(), marker);
++    for (const conversationId of [original.request.request.conversationId, directChatConversationId(this.state.value)]) {
++      if (conversationId !== undefined) localStorage.setItem(`codeswitchos.chat-preparation.v1:${key({ projectId: this.scope.projectId, conversationId })}`, marker);
++    }
++    await original.acknowledge();
++    localStorage.removeItem(this.preparationKey());
++    for (const conversationId of [original.request.request.conversationId, directChatConversationId(this.state.value)]) {
++      if (conversationId !== undefined) localStorage.removeItem(`codeswitchos.chat-preparation.v1:${key({ projectId: this.scope.projectId, conversationId })}`);
++    }
++    this.nativePreparation = null;
++    this.update({ preparation: null });
++  }
++  private async incorporatePreparation() {
++    const original = this.nativePreparation;
++    if (!original) return;
++    const view = original.view;
++    if (view?.consumed && view.result) {
++      // A consumed preparation can only recover its original Send receipt.
++      // Discovery and Refresh never re-submit it.
++      original.sendAttempted = true;
++      const input = view.result.input;
++      this.update({ pending: { ...input, intentId: view.result.intentId, provider: input.provider ?? "codex", parallelEnabled: input.parallelEnabled ?? false, settings: input.settings ?? defaultSettings() }, uncertain: true, preparation: null });
++      const result = await this.api.status({ projectId: input.projectId, conversationId: input.conversationId, provider: input.provider, commandId: input.commandId });
++      this.accept(result);
++      if (!this.state.pending) await this.retirePreparation();
++      return;
++    }
++    if (original.terminalWithoutSend()) {
++      await this.retirePreparation();
++      this.update({ uncertain: false, error: view?.error ?? null });
++      return;
++    }
++    this.update({ uncertain: true, preparation: { ready: !!original.ready(), stopping: original.stopRequested || !!view?.stopped },
++      error: original.ready() ? null : view?.recoveryRequired ? "Message preparation needs native recovery. Its original request is retained." : "Your message is being prepared. Refresh checks the same request." });
++  }
++  async refreshPreparation() {
++    if (!this.nativePreparation || this.reading) return;
++    this.reading = true;
++    try { await this.nativePreparation.status(); await this.incorporatePreparation(); }
++    catch { this.update({ uncertain: true, error: "Could not recover the original message preparation. Refresh will check it again without submitting work." }); }
++    finally { this.reading = false; }
++  }
++  async continuePreparation() {
++    if (this.state.busy || !this.nativePreparation?.ready()) return;
++    this.update({ busy: true, error: null });
++    try { await this.nativePreparation.status(); if (this.nativePreparation.ready()) await this.sendPreparedOriginal(); else await this.incorporatePreparation(); }
++    catch { this.update({ uncertain: true, error: "The original message needs recovery. Refresh checks its status without sending it again." }); }
++    finally { this.update({ busy: false }); }
++  }
++  private async sendPreparedOriginal() {
++    const original = this.nativePreparation;
++    if (!original) return;
++    const prepared = original.takeForSend();
++    const input = prepared.input;
++    const pending: PendingMessage = { ...input, intentId: prepared.intentId, provider: input.provider ?? "codex", parallelEnabled: input.parallelEnabled ?? false, settings: input.settings ?? defaultSettings() };
++    this.update({ pending, uncertain: false, preparation: { ready: false, stopping: original.stopRequested } });
++    try {
++      const result = await this.api.send({ ...input, intentId: prepared.intentId });
++      this.accept(result);
++      if (this.state.pending) {
++        const refusal = result.submissionRefusal;
++        if (refusal?.projectId === input.projectId && refusal.commandId === input.commandId && refusal.intentId === prepared.intentId && result.error) this.update({ pending: null });
++        else this.update({ uncertain: true, error: "Waiting to recover your original message. Refresh checks its status without sending again." });
++      }
++      await original.status();
++      if (original.view?.consumed) this.update({ preparation: null });
++      if (!this.state.pending && original.view?.consumed) await this.retirePreparation();
++    } catch { this.update({ uncertain: true, error: "The send reply was interrupted. Refresh to recover your original message; it will not be sent twice." }); }
++  }
++  async stopPreparation() {
++    const original = this.nativePreparation;
++    if (!original || original.acknowledged || this.state.stopPending) return;
++    this.update({ stopPending: true });
++    try {
++      await original.stop();
++      if (!original.sendAttempted) await this.incorporatePreparation();
++      else this.update({ preparation: original.view?.consumed ? null : { ready: false, stopping: true } });
++    }
++    catch { this.update({ uncertain: true, error: "Stop confirmation is unavailable. The original preparation remains held." }); }
++    finally { this.update({ stopPending: false }); }
++  }
+   async stop() {
++    if (this.nativePreparation && !directChatStopTarget(this.state.value)) { await this.stopPreparation(); return; }
+     const target = directChatStopTarget(this.state.value);
+     const turn = directChatActiveTurn(this.state.value);
+     const view = this.state.value?.viewState;
+--- a/apps/desktop/src/direct-chat-preparation-api.test.ts
++++ b/apps/desktop/src/direct-chat-preparation-api.test.ts
+@@ -4,13 +4,21 @@
+ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
+ beforeEach(() => vi.clearAllMocks());
+ 
+-it("prepares through a distinct native command without supplying the execution UUID", async () => {
++it("uses caller-retained preparation identity for all native controls", async () => {
+   const api = createDirectChatApi(true);
+-  const input = { projectId: "project", conversationId: null, prompt: "Implement", provider: "codex" as const };
+-  const prepared = { intentId: "native-intent", input: { ...input, commandId: "native-command" } };
+-  vi.mocked(invoke).mockResolvedValueOnce(prepared);
+-  expect(await api.prepare(input)).toEqual(prepared);
+-  expect(invoke).toHaveBeenCalledExactlyOnceWith("prepare_direct_chat_message", { request: input });
++  const identity = { sessionId: "session", requestId: "original" };
++  const request = { ...identity, request: { projectId: "project", conversationId: null, prompt: "Implement", provider: "codex" as const } };
++  await api.preparation!.session(); await api.preparation!.submit(request); await api.preparation!.status(identity);
++  await api.preparation!.list(); await api.preparation!.stop(identity); await api.preparation!.acknowledge({ ...identity, publication: "publication" });
++  expect(vi.mocked(invoke).mock.calls).toEqual([
++    ["get_direct_chat_preparation_session"], ["submit_direct_chat_preparation", { request }],
++    ["get_direct_chat_preparation", { request: identity }], ["list_direct_chat_preparations"],
++    ["stop_direct_chat_preparation", { request: identity }], ["acknowledge_direct_chat_preparation", { request: { ...identity, publication: "publication" } }],
++  ]);
++});
++it("cannot fall back to the old native preparation route", async () => {
++  await expect(createDirectChatApi(true).prepare({ projectId: "project", conversationId: null, prompt: "Implement" })).rejects.toThrow(/original native/);
++  expect(invoke).not.toHaveBeenCalled();
+ });
+ 
+ it("submits the retained native handle separately from frozen input exactly once", async () => {
+--- /dev/null
++++ b/apps/desktop/src/direct-chat-preparation.ts
+@@ -0,0 +1,123 @@
++import type { DirectChatInput, PreparedDirectMessage } from "./direct-chat-api";
++
++export interface DirectPreparationIdentity { sessionId: string; requestId: string; }
++export interface DirectPreparationRequest extends DirectPreparationIdentity { request: DirectChatInput; }
++export interface DirectPreparationView extends DirectPreparationRequest {
++  requestDigest: string;
++  returned: boolean;
++  joined: boolean;
++  stopped: boolean;
++  recoveryRequired: boolean;
++  result: PreparedDirectMessage | null;
++  error: string | null;
++  publication: string | null;
++  consumed: boolean;
++}
++export interface DirectPreparationApi {
++  session(): Promise<{ sessionId: string }>;
++  submit(request: DirectPreparationRequest): Promise<DirectPreparationView>;
++  status(request: DirectPreparationIdentity): Promise<DirectPreparationView>;
++  list(): Promise<DirectPreparationView[]>;
++  stop(request: DirectPreparationIdentity): Promise<DirectPreparationView>;
++  acknowledge(request: DirectPreparationIdentity & { publication: string }): Promise<void>;
++}
++export const preparationUuid = (value: unknown): value is string => typeof value === "string"
++  && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(value);
++function canonical(value: unknown): unknown {
++  if (Array.isArray(value)) return value.map(canonical);
++  if (value !== null && typeof value === "object") return Object.fromEntries(Object.entries(value)
++    .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([key, value]) => [key, canonical(value)]));
++  return value;
++}
++export function preparationInput(input: DirectChatInput): unknown[] {
++  return [input.projectId, input.conversationId ?? null, input.prompt, input.provider ?? "codex", input.parallelEnabled ?? false,
++    input.workingCopyId ?? null, canonical(input.selectedSkill ?? null), canonical(input.recall ?? null),
++    input.settings == null ? null : canonical({ model: input.settings.model ?? null, effort: input.settings.effort ?? null })];
++}
++export function preparationCodec(request: DirectPreparationRequest): string {
++  return JSON.stringify([1, request.sessionId, request.requestId, ...preparationInput(request.request)]);
++}
++export async function preparationDigest(request: DirectPreparationRequest): Promise<string> {
++  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(preparationCodec(request)));
++  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
++}
++const invalid = () => Error("The original message preparation could not be verified. Check its status before continuing.");
++export async function validatePreparation(value: DirectPreparationView, original: DirectPreparationRequest): Promise<DirectPreparationView> {
++  // Freeze before hashing: a mutable response cannot change after verification.
++  const view = structuredClone(value);
++  if (!view || !preparationUuid(view.sessionId) || !preparationUuid(view.requestId)
++    || view.sessionId !== original.sessionId || view.requestId !== original.requestId
++    || !view.request || preparationCodec(view) !== preparationCodec(original)
++    || view.requestDigest !== await preparationDigest(original)
++    || [view.returned, view.joined, view.stopped, view.recoveryRequired, view.consumed].some(flag => typeof flag !== "boolean")
++    || !(view.error === null || typeof view.error === "string")
++    || !(view.publication === null || preparationUuid(view.publication))
++    || (view.joined && !view.returned) || (view.result !== null && (!view.joined || view.recoveryRequired))
++    || (view.consumed && view.result === null)) throw invalid();
++  if (view.result !== null) {
++    const prepared = view.result;
++    if (!prepared || !preparationUuid(prepared.intentId) || !prepared.input || !preparationUuid(prepared.input.commandId)
++      || JSON.stringify(preparationInput(prepared.input)) !== JSON.stringify(preparationInput(original.request))) throw invalid();
++  }
++  if (view.joined && !view.recoveryRequired && view.publication === null) throw invalid();
++  return view;
++}
++
++/** One caller-owned original. Reads and Stop never submit or replace it. */
++export class RetainedDirectPreparation {
++  readonly request: DirectPreparationRequest;
++  view: DirectPreparationView | null = null;
++  submitted = false;
++  sendAttempted = false;
++  stopRequested = false;
++  acknowledged = false;
++  acknowledgmentAttempted = false;
++  constructor(private readonly api: DirectPreparationApi, request: DirectPreparationRequest) {
++    if (!preparationUuid(request.sessionId) || !preparationUuid(request.requestId)) throw invalid();
++    this.request = structuredClone(request);
++  }
++  private identity(): DirectPreparationIdentity { return { sessionId: this.request.sessionId, requestId: this.request.requestId }; }
++  private async accept(value: DirectPreparationView): Promise<DirectPreparationView> {
++    const view = await validatePreparation(value, this.request);
++    if ((this.view?.consumed && !view.consumed) || (this.view?.joined && !view.joined)
++      || (this.view?.stopped && !view.stopped)
++      || (this.view?.publication && view.publication !== this.view.publication)
++      || (this.view?.result && JSON.stringify(this.view.result) !== JSON.stringify(view.result))) throw invalid();
++    this.view = view;
++    return view;
++  }
++  async submit(): Promise<DirectPreparationView> {
++    if (this.submitted) return this.status();
++    this.submitted = true; // Latch before IPC; a lost reply is status-only.
++    return this.accept(await this.api.submit(structuredClone(this.request)));
++  }
++  async status(): Promise<DirectPreparationView> { return this.accept(await this.api.status(this.identity())); }
++  async stop(): Promise<DirectPreparationView> {
++    this.stopRequested = true;
++    return this.accept(await this.api.stop(this.identity()));
++  }
++  ready(): PreparedDirectMessage | null {
++    const view = this.view;
++    return !this.sendAttempted && !this.stopRequested && view?.joined && !view.stopped && !view.recoveryRequired
++      && !view.consumed && view.error === null && view.publication !== null ? view.result : null;
++  }
++  takeForSend(): PreparedDirectMessage {
++    const prepared = this.ready();
++    if (!prepared) throw invalid();
++    this.sendAttempted = true;
++    return structuredClone(prepared);
++  }
++  terminalWithoutSend(): boolean {
++    const view = this.view;
++    return !this.sendAttempted && !!view?.joined && !view.recoveryRequired && !view.consumed
++      && (view.stopped || (view.result === null && view.error !== null));
++  }
++  async acknowledge(): Promise<void> {
++    const view = this.view;
++    if (this.acknowledged) return;
++    if (!view?.joined || view.recoveryRequired || !view.publication || (!view.consumed && !this.terminalWithoutSend())) throw invalid();
++    this.acknowledgmentAttempted = true;
++    await this.api.acknowledge({ ...this.identity(), publication: view.publication });
++    this.acknowledged = true;
++  }
++}
+--- /dev/null
++++ b/apps/desktop/src/direct-chat-retained-preparation.test.ts
+@@ -0,0 +1,172 @@
++import { webcrypto } from "node:crypto";
++import { afterEach, beforeEach, expect, it, vi } from "vitest";
++import type { DirectChatApi, DirectChatStatus, DirectChatSubmission } from "./direct-chat-api";
++import { directChatOwner } from "./direct-chat-owner";
++import { preparationCodec, preparationDigest, RetainedDirectPreparation, type DirectPreparationApi, type DirectPreparationRequest, type DirectPreparationView } from "./direct-chat-preparation";
++const sessionId = "11111111-1111-4111-8111-111111111111";
++const scope = { projectId: "22222222-2222-4222-8222-222222222222", conversationId: null };
++const conversationId = "33333333-3333-4333-8333-333333333333";
++const ready = (): DirectChatStatus => ({ runtimeAvailable: true, signedIn: true, runtimeVersion: "test", provider: "codex", error: null, conversations: [], conversation: null });
++function accepted(input: DirectChatSubmission): DirectChatStatus {
++  return { ...ready(), conversation: { id: conversationId, projectId: scope.projectId, title: "Original", updatedAt: 1, provider: "codex", turns: [{ id: "turn", commandId: input.commandId, prompt: input.prompt, phase: "completed", events: [], usage: null, error: null }] } };
++}
++async function publication(request: DirectPreparationRequest): Promise<DirectPreparationView> {
++  return { ...structuredClone(request), requestDigest: await preparationDigest(request), returned: true, joined: true, stopped: false, recoveryRequired: false, error: null, publication: crypto.randomUUID(), consumed: false,
++    result: { intentId: crypto.randomUUID(), input: { ...structuredClone(request.request), commandId: crypto.randomUUID() } } };
++}
++function fixture() {
++  let view: DirectPreparationView | null = null;
++  let receipt = ready();
++  const preparation = {
++    session: vi.fn<DirectPreparationApi["session"]>().mockResolvedValue({ sessionId }),
++    submit: vi.fn<DirectPreparationApi["submit"]>().mockImplementation(async request => structuredClone(view = await publication(request))),
++    status: vi.fn<DirectPreparationApi["status"]>().mockImplementation(async () => { if (!view) throw Error("Missing original"); return structuredClone(view); }),
++    list: vi.fn<DirectPreparationApi["list"]>().mockImplementation(async () => view ? [structuredClone(view)] : []),
++    stop: vi.fn<DirectPreparationApi["stop"]>().mockImplementation(async () => { if (!view) throw Error("Missing original"); view.stopped = true; return structuredClone(view); }),
++    acknowledge: vi.fn<DirectPreparationApi["acknowledge"]>().mockResolvedValue(undefined),
++  };
++  const api = { preparation,
++    prepare: vi.fn<DirectChatApi["prepare"]>().mockRejectedValue(Error("Legacy path forbidden")),
++    send: vi.fn<DirectChatApi["send"]>().mockImplementation(async input => { view!.consumed = true; receipt = accepted(input); return receipt; }),
++    status: vi.fn<DirectChatApi["status"]>().mockImplementation(async () => receipt),
++    stop: vi.fn<DirectChatApi["stop"]>().mockResolvedValue(ready()),
++  };
++  const owner = directChatOwner(api, scope); owner.adopt(ready()); owner.setDraft("Original task");
++  return { api, owner, preparation, get view() { return view; }, set view(value) { view = value; }, set receipt(value) { receipt = value; } };
++}
++beforeEach(() => { vi.stubGlobal("crypto", webcrypto); localStorage.clear(); });
++afterEach(() => vi.unstubAllGlobals());
++
++it("sends one joined native result and ACKs only after exact Send incorporation", async () => {
++  const f = fixture();
++  f.preparation.acknowledge.mockImplementation(async () => { expect(f.owner.snapshot().pending).toBeNull(); expect(f.owner.snapshot().value?.conversation?.id).toBe(conversationId); });
++  await f.owner.send();
++  expect(f.api.prepare).not.toHaveBeenCalled(); expect(f.preparation.submit).toHaveBeenCalledOnce(); expect(f.api.send).toHaveBeenCalledOnce();
++  expect(f.preparation.acknowledge).toHaveBeenCalledExactlyOnceWith({ sessionId, requestId: f.view!.requestId, publication: f.view!.publication });
++  expect(f.owner.snapshot()).toMatchObject({ pending: null, preparation: null, uncertain: false, draft: "" });
++  expect(localStorage.getItem(`codeswitchos.chat-preparation.v1:${JSON.stringify([scope.projectId, null])}`)).toBeNull();
++});
++it("recovers a lost preparation reply without resubmission and requires explicit Continue", async () => {
++  const f = fixture();
++  f.preparation.submit.mockImplementationOnce(async request => { f.view = await publication(request); throw Error("lost reply"); });
++  await f.owner.send(); const original = f.preparation.submit.mock.calls[0][0];
++  await f.owner.send(); await f.owner.refresh();
++  expect(f.owner.snapshot()).toMatchObject({ preparation: { ready: true }, uncertain: true, pending: null });
++  expect(f.preparation.submit).toHaveBeenCalledOnce(); expect(f.api.send).not.toHaveBeenCalled();
++  expect(f.preparation.status).toHaveBeenLastCalledWith({ sessionId, requestId: original.requestId });
++  f.owner.setDraft("New unsent draft"); await f.owner.continuePreparation();
++  expect(f.api.send).toHaveBeenCalledOnce(); expect(f.api.send.mock.calls[0][0].prompt).toBe("Original task");
++  expect(f.owner.snapshot().draft).toBe("New unsent draft");
++});
++it("does not send a returned result until its original worker has joined", async () => {
++  const f = fixture();
++  f.preparation.submit.mockImplementationOnce(async request => {
++    const complete = await publication(request); f.view = complete;
++    return { ...complete, returned: true, joined: false, result: null, publication: null };
++  });
++  const sending = f.owner.send();
++  await vi.waitFor(() => expect(f.preparation.submit).toHaveBeenCalledOnce());
++  expect(f.api.send).not.toHaveBeenCalled(); expect(f.preparation.acknowledge).not.toHaveBeenCalled();
++  await sending; expect(f.api.send).toHaveBeenCalledOnce(); expect(f.preparation.status).toHaveBeenCalled();
++});
++it("Stop remains available while Send IPC is unresolved before a turn appears", async () => {
++  const f = fixture(); let resolve!: (v: DirectChatStatus) => void;
++  f.api.send.mockImplementationOnce(() => new Promise(done => { resolve = done; }));
++  const sending = f.owner.send(); await vi.waitFor(() => expect(f.api.send).toHaveBeenCalledOnce());
++  await f.owner.stop(); expect(f.preparation.stop).toHaveBeenCalledExactlyOnceWith({ sessionId, requestId: f.view!.requestId });
++  expect(f.api.stop).not.toHaveBeenCalled(); expect(f.preparation.acknowledge).not.toHaveBeenCalled();
++  const input = f.api.send.mock.calls[0][0]; f.view!.consumed = true; resolve(accepted(input)); await sending;
++  expect(f.api.send).toHaveBeenCalledOnce();
++});
++it("joined stopped preparation releases metadata without sending or clearing the draft", async () => {
++  const f = fixture();
++  f.preparation.submit.mockImplementationOnce(async request => { f.view = { ...await publication(request), returned: false, joined: false, publication: null, result: null }; return structuredClone(f.view); });
++  f.preparation.stop.mockImplementationOnce(async () => {
++    f.view = { ...f.view!, returned: true, joined: true, stopped: true, error: "Preparation stopped", publication: crypto.randomUUID() }; return structuredClone(f.view);
++  });
++  const sending = f.owner.send();
++  await vi.waitFor(() => expect(f.preparation.submit).toHaveBeenCalledOnce());
++  await f.owner.stopPreparation(); await sending;
++  expect(f.api.send).not.toHaveBeenCalled(); expect(f.preparation.acknowledge).toHaveBeenCalledOnce();
++  expect(f.owner.snapshot()).toMatchObject({ preparation: null, uncertain: false, draft: "Original task" });
++});
++it.each(["scope", "input", "digest", "unjoined"])("refuses a mismatched %s without Send or ACK", async mode => {
++  const f = fixture();
++  f.preparation.submit.mockImplementationOnce(async request => {
++    const view = await publication(request); f.view = view;
++    if (mode === "scope") view.request.projectId = crypto.randomUUID();
++    if (mode === "input") view.result!.input.prompt = "Changed task";
++    if (mode === "digest") view.requestDigest = "0".repeat(64);
++    if (mode === "unjoined") view.joined = false;
++    return structuredClone(view);
++  });
++  await f.owner.send(); expect(f.api.send).not.toHaveBeenCalled(); expect(f.preparation.acknowledge).not.toHaveBeenCalled();
++  expect(f.owner.snapshot().uncertain).toBe(true); await f.owner.send(); expect(f.preparation.submit).toHaveBeenCalledOnce();
++});
++it("recovers consumed Send through status and never sends the preparation again", async () => {
++  const f = fixture();
++  f.api.send.mockImplementationOnce(async input => { f.view!.consumed = true; f.receipt = accepted(input); throw Error("lost send reply"); });
++  await f.owner.send(); await f.owner.refresh(); await f.owner.continuePreparation();
++  expect(f.api.send).toHaveBeenCalledOnce(); expect(f.preparation.submit).toHaveBeenCalledOnce();
++  expect(f.preparation.acknowledge).toHaveBeenCalledOnce(); expect(f.owner.snapshot().pending).toBeNull();
++});
++it("a stale app-session original never falls back to a new preparation", async () => {
++  const f = fixture();
++  localStorage.setItem(`codeswitchos.chat-preparation.v1:${JSON.stringify([scope.projectId, null])}`, JSON.stringify({ sessionId: crypto.randomUUID(), requestId: crypto.randomUUID() }));
++  await f.owner.refresh(); await f.owner.send(); await f.owner.refresh();
++  expect(f.preparation.session).not.toHaveBeenCalled(); expect(f.preparation.submit).not.toHaveBeenCalled(); expect(f.api.send).not.toHaveBeenCalled();
++  expect(f.owner.snapshot().uncertain).toBe(true);
++});
++it("reload on an accepted new conversation recovers and ACKs its original preparation", async () => {
++  const f = fixture(); f.preparation.acknowledge.mockRejectedValueOnce(Error("lost ACK"));
++  await f.owner.send();
++  const api = { ...f.api }; const reopened = directChatOwner(api, { ...scope, conversationId });
++  await reopened.refresh();
++  expect(f.api.send).toHaveBeenCalledOnce(); expect(f.preparation.submit).toHaveBeenCalledOnce();
++  expect(f.preparation.acknowledge).toHaveBeenCalledTimes(2);
++  expect(reopened.snapshot()).toMatchObject({ pending: null, preparation: null, uncertain: false });
++});
++it("same-identity helper retries only status and rejects changed publications", async () => {
++  const f = fixture();
++  const request = { sessionId, requestId: crypto.randomUUID(), request: { ...scope, prompt: "Original" } };
++  const owner = new RetainedDirectPreparation(f.preparation, request);
++  request.request.prompt = "Mutated caller";
++  await owner.submit(); await owner.submit(); expect(f.preparation.submit).toHaveBeenCalledOnce();
++  expect(f.view!.request.prompt).toBe("Original");
++  f.view!.publication = crypto.randomUUID(); await expect(owner.status()).rejects.toThrow(/original message preparation/);
++  expect(f.preparation.acknowledge).not.toHaveBeenCalled();
++});
++
++it("matches the native canonical codec for Unicode and nested typed fields", async () => {
++  const original: DirectPreparationRequest = { sessionId,
++    requestId: "22222222-2222-4222-8222-222222222222",
++    request: { projectId: "33333333-3333-4333-8333-333333333333", conversationId: null, prompt: "hello\n世界", provider: "codex", parallelEnabled: false,
++      recall: { maxBytes: 1024, items: [] }, settings: { model: "x", effort: null } } };
++  expect(preparationCodec(original)).toBe(JSON.stringify([1, sessionId, original.requestId, original.request.projectId, null, "hello\n世界", "codex", false, null, null, { items: [], maxBytes: 1024 }, { effort: null, model: "x" }]));
++  expect(await preparationDigest(original)).toBe("3caf4fd00d5f1aa01e8c05af931fb28410b650a98163cc73197a876a9cc801df");
++});
++
++it("discovers a consumed first Send after a lost reply without a conversation alias", async () => {
++  const f = fixture();
++  f.api.send.mockImplementationOnce(async input => { f.view!.consumed = true; f.receipt = accepted(input); throw Error("lost first Send reply"); });
++  await f.owner.send();
++  expect(localStorage.getItem(`codeswitchos.chat-preparation.v1:${JSON.stringify([scope.projectId, conversationId])}`)).toBeNull();
++  const reopened = directChatOwner({ ...f.api }, { ...scope, conversationId });
++  await reopened.refresh();
++  expect(f.api.send).toHaveBeenCalledOnce(); expect(f.preparation.submit).toHaveBeenCalledOnce();
++  expect(f.preparation.acknowledge).toHaveBeenCalledOnce();
++  expect(reopened.snapshot()).toMatchObject({ pending: null, preparation: null, uncertain: false });
++});
++
++it("retries a lost metadata ACK after native status has already retired", async () => {
++  const f = fixture();
++  f.preparation.acknowledge.mockImplementationOnce(async () => { f.preparation.status.mockRejectedValue(Error("retired")); throw Error("lost ACK reply"); });
++  await f.owner.send();
++  const statusCalls = f.preparation.status.mock.calls.length;
++  const reopened = directChatOwner({ ...f.api }, { ...scope, conversationId });
++  await reopened.refresh();
++  expect(f.preparation.status).toHaveBeenCalledTimes(statusCalls);
++  expect(f.preparation.acknowledge).toHaveBeenCalledTimes(2);
++  expect(f.api.send).toHaveBeenCalledOnce(); expect(f.preparation.submit).toHaveBeenCalledOnce();
++  expect(reopened.snapshot().uncertain).toBe(false);
++});

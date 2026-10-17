@@ -1,0 +1,40 @@
+{
+  "scope": "Design clarification only; no implementation/root edit/Cargo",
+  "auditSha256": "63cae797e2d54a6c9d0d8b7244f851d9e273b527d85becb9a94aa851d2c32d0e",
+  "recommendedEntryPoint": "Private intent-one-only combined helper accepting &rusqlite::Transaction, key, experiment UUID, exact primary Projection and original aggregate charge callback; returns historical Receipt only.",
+  "transactionSignatureThreading": [
+    "intent::read_original: &Connection to &Transaction",
+    "positive::read_original: &Connection to &Transaction",
+    "positive::read_original_with_intent: &Connection to &Transaction"
+  ],
+  "callerInventory": "Production Store entry points already open Deferred transactions. Positive intent dependency and B closed restricted dependency can pass those same transactions. One direct intent budget test already passes &tx. No general Store/public API or history rewrite needed.",
+  "selectors": "Derive canonical intent primary key, experiment-execution-intent:<uuid>:1 command and execution-intent-index key internally. No arbitrary companion key, optional index or caller proof input. Reject wrong revision/identity; bind supplied primary to actual protected original before treating its contents as authenticated.",
+  "indexDerivation": {
+    "commandId": "/binding/context/request/commandId via existing exact UUID validation",
+    "attemptId": "/binding/context/request/attemptId via existing exact UUID validation",
+    "bindingDigest": "/binding/bindingDigest with existing fixed hash format",
+    "projectionRevision": 1,
+    "footprintRole": "non-primary; same protected original; exact value digest"
+  },
+  "proofCustody": "Complete proof/footprint stays local to this one combined helper. Prefer local fixed selection logic over an exported proof owner; if an internal proof container is factored, it remains private and unretained. Existing Receipt serialization/Clone semantics are unchanged historical data, never a new authority type.",
+  "preserved": "Whole footprint, original/current private equality, anchor/Q/ownership/content-or-absence, both selected writes, fixed original recipe/index companion, declared public index inventory/resource relations, aggregate retained-read charges and final interruption check. Intent2 and other family own indexes unchanged.",
+  "verification": "Caller inventory and source inspection only; implementation awaits independent design review and parent authorization.",
+  "sources": [
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_intent.rs",
+      "sha256": "9f7e2d75065aa2517eb74b6784d1654bffc5dd98c3da5242be6b4fd8e962a998"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_positive.rs",
+      "sha256": "542a3c595945e6521782374598df02e5a9ea777b8280bd7fcbf535c6d24c2912"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_restricted.rs",
+      "sha256": "49a222aa572a1dde03ff7d6d301325116389027598e8d77a291c98b76386df4a"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_dependency_reuse_tests.rs",
+      "sha256": "12ae6ddbd5435fe1accafbf35460b4ce176066fe0b7c78e4bf54bec25bf123bc"
+    }
+  ]
+}

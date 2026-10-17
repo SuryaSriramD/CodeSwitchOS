@@ -1,0 +1,66 @@
+{
+  "format": 1,
+  "scope": "BASE-01/02 source-only review of one-shot reversible byte copy. No harness execution, profile/process/Keychain access, SQLite connection, Cargo/test, source edit or production backup implementation.",
+  "harness": {
+    "path": "target/completion155/preserve-profile.py",
+    "sha256": "16c29bd99a072f20627516a64a04d3e533cdff7720f259211d6aa6a4fd09e242"
+  },
+  "priorReview": {
+    "path": "target/completion155/profile-preservation-review.json",
+    "sha256": "232673da228b5226a2787232776f5be95ce42e02c95c2db9d0240a09ea297ac1"
+  },
+  "verdict": "No source-mutation/data-loss or cooperating-lock blocker found. Tighten result claims before execution; the operation is verified byte preservation, not a proof of cold process settlement or qualified recovery.",
+  "requiredEvidenceCorrections": [
+    {
+      "lines": [
+        87,
+        126
+      ],
+      "finding": "databaseOpened:false is ambiguous/incorrect for file access: inventory opens every regular source/destination file, including projects.db and sidecars, with read-only descriptors. It opens no SQLite connection and reads no key.",
+      "minimumChange": "Use sqliteConnectionOpened:false and rawFilesReadForHashing:true (or equivalent exact wording)."
+    },
+    {
+      "lines": [
+        84,
+        124,
+        126
+      ],
+      "finding": "sourceUnchanged:true exceeds the comparison. Manifest equality covers relative entry set/type, file bytes, modes and xattrs. It does not compare all source inode/mtime/ctime/ACL/flags/ownership metadata across whole inventories, and read access can affect atime. Root/lock identity is separately rechecked.",
+      "minimumChange": "Use sourceEntryBytesModesXattrsUnchanged:true and originalRootAndLockIdentityUnchanged:true; qualify preservedMatches to the same manifest coverage. Do not infer cold/native-process settlement from lsof plus advisory flock. The existing explicit limit may remain, with scope described as lock-held verified byte preservation rather than unconditional cold proof."
+    }
+  ],
+  "reviewedProperties": [
+    "Source is a fixed known profile path; resolution rejects redirected anchors before access. No source create/truncate/delete/rename, SQLite checkpoint, migration, restore or Keychain operation is present.",
+    "Existing application.lock is opened O_RDONLY|O_NOFOLLOW without creation/truncation and held with flock LOCK_EX|LOCK_NB. This matches repository libc::flock coordination. Original root/path/lock descriptor identity are repeatedly checked; no lock-file or root replacement occurs.",
+    "Fresh mkdtemp under the internal cache plus mode0700 avoids overwriting prior snapshots; destination is a new child. Copy errors preserve partial destination and do not mutate source.",
+    "Entry inventory rejects symlinks, special files, foreign owners and hardlinked regular files; regular reads use O_NOFOLLOW and before/after descriptor/path identity checks. Whole manifests before/after/copy compare bytes, modes and xattrs. Bounds are 10000 entries/1GiB.",
+    "lsof diagnostics/nonstandard return or another visible PID refuse acceptance. This is an observational holder check, not proof that an unknown process cannot later open/write.",
+    "Evidence files use exclusive creation and fsync individually. Failure result retains recorded destination where available; successful status is reached only after all content comparisons and final guard check."
+  ],
+  "limits": [
+    "Only cooperating app lock exclusion is established by the harness; unresolved descendants, mounts and external effects are not settled. Keep original unknown permission turn unreplayed.",
+    "The routine is not a hostile-concurrent-writer traversal primitive; cold/noncooperating-writer assumptions must not be silently promoted into proof.",
+    "Destination file/directory fsync is not performed, so do not claim separately verified crash durability. This does not block a routine reversible byte copy with the stated limits.",
+    "ACLs, file flags, timestamps and full hardlink topology are not qualified by the manifest; source symlinks/hardlinks are refused rather than preserved.",
+    "No restore or later app launch is authorized or performed by this harness review."
+  ],
+  "supportingSources": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "5dd31c5223accebb3c1b6e6adb3346607d811d0b26b8fbc81e29f32f785688f4"
+    },
+    {
+      "path": "Progress.md",
+      "sha256": "0cb0ba272ffaa7c6d423e3b432ee2fdc42ad6c9eca2e0d8b2a812f34032abdf5"
+    },
+    {
+      "path": "crates/storage/src/backup.rs",
+      "sha256": "80982e29a25b0594afad5b8a416b0e2b8288a204529b2771e47b7a9db0dbdd12"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/application_profile.rs",
+      "sha256": "200bf40153ddeef32e46eeb3ee4eefee8d0ea3df02c2b1bc2b6f3c42ca8a851b"
+    }
+  ],
+  "parentRecording": "Lead records review/corrections and any future execution result in Progress.md."
+}

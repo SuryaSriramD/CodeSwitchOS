@@ -18,7 +18,7 @@ test('evidence detects modified, deleted and untracked source while excluding ge
   const original = await sourceSnapshot(root);
   await mkdir(join(root, 'apps/generated'));
   await writeFile(join(root, 'apps/generated/output.js'), 'generated');
-  await writeFile(join(root, 'PRODUCT_TRACKER.md'), 'new evidence');
+  await writeFile(join(root, 'Progress.md'), 'new evidence');
   unchanged(original, await sourceSnapshot(root));
   await writeFile(join(root, 'apps/main.ts'), 'changed');
   const modified = await sourceSnapshot(root);
@@ -42,7 +42,7 @@ test('source-scoped discovery retains every source category including untracked 
     'extension-fixtures/a.vsix', 'Cargo.toml', 'Cargo.lock', 'package.json', 'pnpm-lock.yaml',
     'pnpm-workspace.yaml', 'pnpm-extra/nested', '.cargo/config.toml', 'rust-toolchain', 'rust-toolchain.toml',
     'docs/fixtures/wire.json', '.github/workflows/source.yml'];
-  for (const path of [...expected, 'docs/verification/result.json', 'PRODUCT_TRACKER.md', 'apps/._main.ts']) {
+  for (const path of [...expected, 'docs/verification/result.json', 'Progress.md', 'apps/._main.ts']) {
     await mkdir(dirname(join(root, path)), { recursive: true });
     await writeFile(join(root, path), path === 'package.json' ? '{}' : path === 'rust-toolchain' ? 'stable' : path === 'rust-toolchain.toml' ? '[toolchain]\nchannel = "stable"\n' : 'fixture');
   }

@@ -1,0 +1,12 @@
+{
+  "scope": "Step1 BASE-03 navigation diagnostic only; no timing repair",
+  "patchSha256": "faac7d3a03f3c2dc9eefe7bb4a8d4040a81bbaaad273023be6ea8f7af40cf11c",
+  "reviewSha256": "dc2618f868de33ed385546de5893493e40ad2d611f944b733cce2735b4ebaf01",
+  "decision": "integrated after native151 final stable snapshot; two separately reviewed pieces of one bounded admission regression increment",
+  "checks": {
+    "exactBaseAndDependencyHashes": "passed",
+    "strictApply": "passed",
+    "exactIntegratedHashes": "passed"
+  },
+  "runtime": "pending native152 original three cases, finite-scan and protected-original regressions"
+}

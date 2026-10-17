@@ -1,0 +1,64 @@
+{
+  "workItem": "BASE-03",
+  "activeDeliveryStep": 1,
+  "scope": "Candidate B only: closed same-transaction intent/positive dependency read for existing restricted originals.",
+  "rootHead": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+  "patchSha256": "b740017dc442dd56b7a13f3af71a3cf3611ea842a10ae94c7b3d8fba69957efa",
+  "files": [
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_dependency_reuse_tests.rs",
+      "baseSha256": null,
+      "sourceSha256": "12ae6ddbd5435fe1accafbf35460b4ce176066fe0b7c78e4bf54bec25bf123bc"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_positive.rs",
+      "baseSha256": "a12a76dcfa679c92ce35423f69caa399432ed5dd15c3ae0f31637b80080856eb",
+      "sourceSha256": "542a3c595945e6521782374598df02e5a9ea777b8280bd7fcbf535c6d24c2912"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_q_reuse_tests.rs",
+      "baseSha256": "72cb2ab66947b3e1e78be2906732454d9735c317bc7f6a78986d33f1aa54cd25",
+      "sourceSha256": "ba797e1e198eca292367d6f2fe7eff9b04a9f6687197be8fd7842cea1bd82124"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_restricted.rs",
+      "baseSha256": "a6061158f3fddfe06a23318be0245c879b2a60fa2ce26f6809504756765bc266",
+      "sourceSha256": "49a222aa572a1dde03ff7d6d301325116389027598e8d77a291c98b76386df4a"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_restricted_tests.rs",
+      "baseSha256": "1acf45f04a46bdf58d6a5be4516d1282788e860497a7f5b901985c0fa5c5fc99",
+      "sourceSha256": "a3a45c1d07250899359301e38b539143054dc64818c689d74a1ac3e47911387b"
+    }
+  ],
+  "contract": [
+    "New restricted dependency helper requires the actual rusqlite Transaction, fixes positive revision two, and accepts no evidence/proof/skip flag.",
+    "Existing positive full reader performs all original positive authentication and its own intent read with the same aggregate callback; it returns both values privately. Standalone positive discards the intent only after full success.",
+    "Restricted retains every original intent and positive binding, identity, event, phase, recipe and inventory comparison. Its redundant separate intent read is removed.",
+    "No cache, cross-call reuse, source-stamp change, deadline/Stop change, schema or native authority change. Candidate C remains out of scope."
+  ],
+  "orderingChange": "Positive authentication now completes before restricted-vs-intent comparisons. Missing or malformed positive evidence may fail earlier than a restricted intent-link error; all predicates remain, the same aggregate budget bounds the work, and no partial evidence is returned.",
+  "testChanges": [
+    "Existing exact Q lookup regression now expects one freshly authenticated intent primary+index pair per restricted original (two lookups rather than four); repeated calls and standalone positive retain mandatory fresh dependency authentication.",
+    "Existing next-call Q corruption cases extended to restricted intent and positive dependencies.",
+    "New restricted-link mismatch, missing-original-after-success, aggregate-byte and final-interruption regression groups."
+  ],
+  "verification": {
+    "rustfmt": "passed",
+    "applyCheck": "passed including whitespace=error-all",
+    "independentReview": "source clear; Cargo/runtime/performance not run",
+    "cargo": "not run",
+    "runtimeTests": "not run",
+    "performance": "unmeasured",
+    "rootSourcesUntouched": true
+  },
+  "limitations": [
+    "Native142 original no-outer-EOF deadline remains failed until fresh runtime evidence.",
+    "No full workspace/candidate/installed gate is closed.",
+    "Parent owns Progress.md and native lane."
+  ],
+  "independentReview": {
+    "path": "independent-review.json",
+    "sha256": "2d7315a31f5ba8e80d85787af875cff103ed47d287373821f61bf4a4292ece46"
+  }
+}

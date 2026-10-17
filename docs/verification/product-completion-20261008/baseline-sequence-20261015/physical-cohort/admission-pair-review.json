@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "reviewer": "git_recovery",
+  "scope": "BASE-03 fixture adopter for the reviewed actual fixed provider/admission pair. Source-only dependent review.",
+  "patch": {
+    "path": "target/completion154/admission-pair/patch.diff",
+    "sha256": "8c6e7ba6477750243f6b4f9ae0fd91f6fc63d659925471cbaa04781c657b92e6"
+  },
+  "manifestSha256": "c4c1a0c87a2f4d596d769e32b35d52eed3ba4c02f49498167fd6b13011f9ef9d",
+  "status": "Clear by source inspection, conditional on implementation of the exact reviewed native pair contract; compilation/runtime pending.",
+  "blockingFindings": [],
+  "verified": [
+    {
+      "path": "crates/orchestrator/tests/admission/census_allowance.rs",
+      "baseMatchesRoot": true,
+      "baseAndSourceHashesMatch": true,
+      "orderedDurationExpressionsIdentical": true
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/tool_approvals.rs",
+      "baseMatchesRoot": true,
+      "baseAndSourceHashesMatch": true,
+      "orderedDurationExpressionsIdentical": true
+    }
+  ],
+  "structuralChecks": [
+    "Entire original standalone inner helper and all three original allowance tests are byte-identical.",
+    "Original standalone public helper, allowance query and other preexisting helper bodies preceding the replaced timing wrapper are byte-identical.",
+    "Entire original navigation function including all assertions, Duration expressions and trace call order is byte-identical.",
+    "Only the affected independent-write helper switches to the real pair; its stale-proof prechecks remain. Existing standalone disconnect and other helpers are untouched."
+  ],
+  "reasoning": [
+    "Checked arithmetic derives the exact reviewed actual-work allowance 2*N+P+1: separate original passes, one shared physical walk and actual terminal advance. The readonly count is taken after genuine owner preparation; count mismatch cannot authorize completion.",
+    "Each iteration advances only the retained pair owner and preserves failure via unwrap. Final assertion requires complete and not interrupted; no count or timing report marks an owner complete.",
+    "Optional diagnostic borrow stays local, retains the original two-slot allocation, requires both slots initially empty, writes only slot zero named provider+admission and emits no extra or synthetic second scan.",
+    "Error reporting records the actual retained owner progress; success/attempt counts increment only at the real call boundary. No extra native read/scan is introduced for diagnostics.",
+    "Native pair reads and cache closure remain subject to the lower implementation review. This adopter cannot settle whether the future implementation realizes the promised 2*N+P+1 shape or compiles."
+  ],
+  "limits": [
+    "No Cargo, compiler, runtime test, probe or root source mutation performed.",
+    "No deadline repair or performance pass claimed. Lead must compile the combined APIs and run original navigation plus existing standalone and corruption controls."
+  ]
+}

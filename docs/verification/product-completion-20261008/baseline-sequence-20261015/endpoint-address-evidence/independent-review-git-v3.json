@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "reviewer": "git_recovery",
+  "scope": "Narrow retained-source/local-SDK citation and claim-boundary review; no new external research or probes",
+  "auditSha256": "363e01f79812401ca0e1955385022bac07eda009e4f293f2a9978fec8cf06c86",
+  "sourceManifestSha256": "6f7cf21044f2ca3640502850209c923b3fc9ee8e7bd0af6d5e3ddf5685a75ae4",
+  "result": "clear_within_local_source_scope",
+  "blockingFindings": [],
+  "verified": [
+    "All21 local manifest hashes and byte lengths match. V3 embedded sourceManifest path/hash now resolves exactly. Earlier audit/manifest versions remain intact. Host product/build fields match inspected plist; this does not establish historical runtime equivalence.",
+    "Native55 log explicitly records numeric-host parser rejection before restricted process control. Native131 records alternate assigned IPv4 success in initial/afterSelfExec while alternate port/IPv6/UDP/Unix deny. Current V2 source still supplies localhost:<port> with tcp4 and collector requires every alternative Denied. No failed predicate is reinterpreted as pass/unavailable.",
+    "Local sandbox header states deprecation/unsupported sandbox_init and reserved non-named flags; sandbox-exec manual marks deprecated. Audit limits conclusion to lack of an evidenced supported current SBPL fix and expressly avoids proving universal absence of private selectors.",
+    "Corrected shipped-profile statement matches CommCenter localhost exclusion, container631 denial and AssetCache62078 allow. Unmanifested application-profile claim was removed. Examples are explicitly not an exhaustive grammar or enforcement guarantee.",
+    "NENetworkRule local public headers document address (not hostname), network prefix, port, protocol and direction, explicit loopback matching, macOS15 endpoint forms and corresponding deprecations. Exact IPv4/32 is labelled an inference; no instantiated/enforced object is claimed.",
+    "NEFilterSettings local header explicitly says loopback default Allow cannot be changed, requiring specific FilterData rules to filter loopback. Unsupported NEFilterManager entitlement citation was removed; entitlement/Developer ID claims are now attributed only to author cited external Apple documentation.",
+    "Different Network Extension API remains an unqualified research lead outside current SBPL path, with process/descendant, loopback, denied-result, port lifecycle, full matrix and deployment prerequisites explicitly unresolved. No policy implementation, host change, feature activation or gate closure follows."
+  ],
+  "reviewLimits": [
+    "External Apple webpage contents and research-tool outcomes were not independently reopened in this local citation review; their attribution remains author research provenance. The local SDK supplies reviewed matcher/loopback/support contracts.",
+    "No independent exhaustive grammar search, network/parser/socket probe, build, Cargo, runtime or new qualification result. The audit does not justify an endpoint policy patch."
+  ],
+  "validation": {
+    "localFilesVerified": 21,
+    "rootEdited": false,
+    "cargoRun": false,
+    "networkProbesRun": false,
+    "externalWebReopened": false,
+    "manifestResolution": "pass"
+  },
+  "correctedPriorFindings": [
+    "Removed wrong NEFilterManager lines96\u2013110 entitlement attribution.",
+    "Narrowed shipped profile examples to manifested exact lines.",
+    "Corrected embedded manifest hash to actual named v2 manifest."
+  ]
+}

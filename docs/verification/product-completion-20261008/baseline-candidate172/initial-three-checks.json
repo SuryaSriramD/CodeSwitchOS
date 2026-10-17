@@ -1,0 +1,95 @@
+{
+  "at": "2026-10-17T07:28:39.912137+00:00",
+  "status": "partial",
+  "actualOuterSession": 71041,
+  "outerStillLive": true,
+  "liveObservationChunk": "bbb2c5",
+  "checks": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "status": "passed",
+      "actualExit": 0,
+      "durationMs": 25718,
+      "resultSha256": "2417988838ae194d3181874d315cb49a0a1a3ac3ff5ab3a2d4e1b0e9b30978d4",
+      "evidence": [
+        {
+          "path": "docs/verification/product-completion-20261008/baseline-candidate172/format.log",
+          "sha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662"
+        }
+      ]
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "status": "passed",
+      "actualExit": 0,
+      "durationMs": 19864,
+      "resultSha256": "ca2070eefcb5b135afdce5d23e0b8b3a7e335e69846ba6c7c6606881fc3ff274",
+      "evidence": [
+        {
+          "path": "docs/verification/product-completion-20261008/baseline-candidate172/clippy.log",
+          "sha256": "b07946aee3860d12f5029458e264b2747b3ae4db9b22aac005fdacb13c35933e"
+        }
+      ]
+    },
+    {
+      "name": "msrv",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "+1.88.0",
+        "check",
+        "--workspace",
+        "--all-targets",
+        "--locked"
+      ],
+      "status": "passed",
+      "actualExit": 0,
+      "durationMs": 10083,
+      "resultSha256": "dfb20149b56c412241600560859ace45e7bb5cba7d95f392150319bc4c5e688e",
+      "evidence": [
+        {
+          "path": "docs/verification/product-completion-20261008/baseline-candidate172/msrv.log",
+          "sha256": "7d5d60298ec6284def7416fce08c9812abf78975692c60d6201e46b1a6d67ee5"
+        }
+      ]
+    }
+  ],
+  "nativeStartedAt": "2026-10-17T07:27:22.661Z",
+  "nativeCommand": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "--workspace",
+    "--no-fail-fast",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "sourceSha256": "7cc573269367f58f9549a79ede9073b7c9466e2a0361ce445e7b2167bb2971ab",
+  "sourceIdentitySha256": "8abe41dce73ceb4035350cb413bbffa82473665d941a7008485562c311647394",
+  "qualificationAccepted": false,
+  "limits": "Native and remaining six suites still pending. Final source/outer/owner settlement and installed acceptance not established."
+}

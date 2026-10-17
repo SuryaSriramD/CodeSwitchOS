@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "status": "prepared only; independent source review pending",
+  "files": [
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion163/endpoint-shadow-feasibility/shadow_feasibility.c",
+      "bytes": 11562,
+      "sha256": "2f14cf1b726670ea5a398d55d2b49a466af0bebeae011359cfc15b1bd633014b"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion163/endpoint-shadow-feasibility/shadow_feasibility_v2.c",
+      "bytes": 12516,
+      "sha256": "fd0087ed06ae9b435c37d6092d44019f8063c269663106e68a8946f3ee49f19e"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion163/endpoint-shadow-feasibility/shadow-v1-to-v2.patch",
+      "bytes": 2783,
+      "sha256": "db62a256c0cd2319986c8ab3ee26b485ac30004e5e4fe5b327d161b1321cb69d"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion163/endpoint-shadow-feasibility/boolean-option-review-v2.json",
+      "bytes": 5192,
+      "sha256": "63fcb2b8963998832e1efc1b8c10dd5cf6c238b5f7e71683321db3c93af13d56"
+    }
+  ]
+}

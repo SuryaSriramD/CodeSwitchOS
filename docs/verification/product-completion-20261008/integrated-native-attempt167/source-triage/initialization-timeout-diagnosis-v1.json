@@ -1,0 +1,197 @@
+{
+  "kind": "BASE-03 completed-footer source diagnosis; no repair prepared",
+  "recordedAt": "2026-10-17T05:25:02.317624+00:00",
+  "case": "worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation",
+  "originalEvidence": {
+    "log": {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/integrated-native-attempt167/orchestrator.log",
+      "bytes": 349114,
+      "sha256": "f3c7fb166b2b4e72bede8ad31123acb973d55ca9c2ff80a42b8164006add6eb8"
+    },
+    "startLine": 2799,
+    "endLine": 2803,
+    "exactBlock": [
+      "---- worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation stdout ----",
+      "",
+      "thread 'worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation' (3989218) panicked at crates/orchestrator/src/worker_artifact/../artifact_consumption_tests.rs:1183:6:",
+      "called `Result::unwrap()` on an `Err` value: Permission(\"Native initialization timed out\")",
+      ""
+    ],
+    "capturedPanicCount": 1,
+    "targetSummary": [
+      "test result: FAILED. 2456 passed; 8 failed; 3 ignored; 0 measured; 0 filtered out; finished in 10285.17s"
+    ],
+    "wrapperSourceAfterAndOwnerAcceptance": "Still separate lead obligations; not verified here."
+  },
+  "supportedDiagnosis": [
+    "The exact current error is Permission(Native initialization timed out), propagated through prepare_with_admission at test1085\u20131093 to outer unwrap1183.",
+    "No nested primary panic appears in this block. The current failure is not the earlier131 interrupted-owner wrapper/cutover error.",
+    "Preparation returned before hook-count assertions1096, directed acknowledgment1104, invalidator thread1135, native.drive1150 and final Stop/drain assertions1164. Therefore this run did not exercise the intended post-input invalidation/drain stage.",
+    "The3-second absolute deadline is created once at native_worker.rs412 after helper launch/transport attachment and shared across Initialize, Initialized and OpenSession. Initialization failure requests transport.cancel465 and returns the same error466 before model-turn frame preparation469."
+  ],
+  "unresolvedCause": "The error identifies expiry, not its phase or source of elapsed time. Poll, test hooks, fresh guard work, writes/sleeps and scheduling share the interval; no per-phase timings are retained. No guarded-check removal, deadline extension or optimization is justified by this record alone.",
+  "deadlineSites": [
+    {
+      "source": "crates/orchestrator/src/native_worker.rs:653",
+      "branch": "Before polling, after cancellation check; may be first or later loop/stage."
+    },
+    {
+      "source": "crates/orchestrator/src/native_worker.rs:700",
+      "branch": "After bounded transport poll and BeforePoll/AfterPoll hooks; before fresh guard."
+    },
+    {
+      "source": "crates/orchestrator/src/native_worker.rs:715",
+      "branch": "After prepared_control_guard and AfterGuard hook; before write."
+    }
+  ],
+  "guardPath": [
+    {
+      "source": "crates/orchestrator/src/native_worker.rs:706",
+      "details": "One fresh exact control guard on every successful loop, including silence and completed response; original absolute deadline checked after it."
+    },
+    {
+      "source": "crates/orchestrator/src/admission.rs:440",
+      "details": "Validate launch; workspace.preflight447; acquire dispatch guard448; verify_prepared_launch449."
+    },
+    {
+      "source": "crates/orchestrator/src/managed_workspace.rs:628",
+      "details": "Preflight calls source.verify_execution_binding through verify666. It runs before dispatch guard; does not replace later current-authority validation."
+    },
+    {
+      "source": "crates/orchestrator/src/admission.rs:453",
+      "details": "current_run460 authenticates current Core/run/lease/context/plan/dependency; snapshot/profile/policy/capacity and exact launch digest/binding follow. verify_current512 validates held source/scope; profile expiry513 has a distinct error."
+    },
+    {
+      "source": "crates/orchestrator/src/managed_workspace.rs:641",
+      "details": "Exact preflight/source/current-projection binding is rechecked under retained dispatch gate before control write."
+    },
+    {
+      "source": "crates/orchestrator/src/artifact_consumption_tests.rs:1067",
+      "details": "Existing hook additionally acquires/drops dispatch_guard at BeforePoll1072 and AfterPoll1076 to prove polling is outside the gate. Counts only are retained, and skipped on preparation Err; these checks must remain."
+    }
+  ],
+  "earlierTimingEvidence": {
+    "componentRecord": {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/artifact-consumption-component-20260917.json",
+      "bytes": 47463,
+      "sha256": "605aaabd40f69418f8416b2b16429dd1f4ca413fdb041646be753756234a917c"
+    },
+    "contract": {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/artifact-consumption.md",
+      "bytes": 10453,
+      "sha256": "5d2ca0bf1881ae872238f2d4b0844bf75a22a266eda2a0cfa07c4f2fe229a85a"
+    },
+    "recordedRefinement": "docs/artifact-consumption.md initialization polling refinement already removes duplicate within-iteration authentication while retaining one fresh guard per successful iteration; current code contains this design.",
+    "referencedArtifacts": [
+      {
+        "metadata": {
+          "path": "/tmp/codeswitchos-artifact-consumption-startup-analysis-20260917.md",
+          "sha256": "f5bc96c9789ce5c863af33e6fecbafdb233f37112bd4b21e9826a545b7a72c85"
+        },
+        "available": false
+      },
+      {
+        "metadata": {
+          "label": "silent-diagnostic",
+          "path": "/tmp/codeswitchos-artifact-consumption-silent-diagnostic-20260917.log",
+          "sha256": "12eb49e4dec0e9c35514923733075171ecd6e7b4dd1680db8cd0cbdbe9542c5b",
+          "bytes": 1477,
+          "results": [
+            {
+              "result": "FAILED",
+              "passed": 0,
+              "failed": 1,
+              "ignored": 0
+            }
+          ],
+          "note": null
+        },
+        "available": false
+      },
+      {
+        "metadata": {
+          "label": "silent-dedup",
+          "path": "/tmp/codeswitchos-artifact-consumption-silent-dedup-20260917.log",
+          "sha256": "3b998333c94d1fc316598acda32fc949f6b49a951141a16f012225caae8330b1",
+          "bytes": 1478,
+          "results": [
+            {
+              "result": "FAILED",
+              "passed": 0,
+              "failed": 1,
+              "ignored": 0
+            }
+          ],
+          "note": null
+        },
+        "available": false
+      },
+      {
+        "metadata": {
+          "path": "/tmp/codeswitchos-artifact-consumption-silent-final1-20260917.json",
+          "sha256": "eed722302bc0448ffca9057ee6854aa6f96e3bbcabd61bd47c46c63b745e922d",
+          "step": "silent",
+          "exit_code": 0,
+          "passed": 1,
+          "elapsed_seconds": 46.986063718795776,
+          "log": "/tmp/codeswitchos-artifact-consumption-silent-final1-20260917.log",
+          "log_sha256": "0e6cf60d70a0b12c0cb4dceb8d14ccac1865ecfbcfc9d8ee913c38dc702d2dfe",
+          "source_checkpoint": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+          "source_checkpoint_sha256": "942ca8adce29f8522bad2ed20415403fefaf57f7cad5a62f2ca417b63274eb68"
+        },
+        "available": false
+      }
+    ],
+    "limits": "The historical silent-final1 report records46.986s for its whole command, not handshake. Referenced /tmp stage-analysis/diagnostic/final artifacts are absent. Native148 exactcase pass and67-case349.73s summary also do not reveal initialization stage timing. Earlier outcomes cannot explain the current expiry."
+  },
+  "nextBoundedDiscriminator": {
+    "state": "Recommendation only, after original-run settlement and lead selection; no implementation or harness prepared.",
+    "scope": "One failure-only aggregate for this unchanged3-second handshake, using existing stage/hook locations.",
+    "fields": [
+      "operation enum Initialize/Initialized/OpenSession",
+      "timeout checkpoint before-poll/after-poll/after-guard",
+      "elapsed microseconds from the single original start",
+      "iteration and actual frame-write counts",
+      "written/response flags",
+      "aggregate/max poll, hook and fresh-guard elapsed microseconds"
+    ],
+    "constraints": [
+      "Preserve every deadline read and comparison, original error, fresh authority check, control-frame count and all test assertions.",
+      "No input/response content, path, account, credential, UUID or extra database reads.",
+      "Use bounded fixed numeric/enum output only on failure; evidence failure cannot replace primary timeout.",
+      "If guard time dominates, only then split preflight, current_run and remaining policy/binding work before selecting any optimization.",
+      "Do not attribute this failure to whole-suite duration, current CPU activity, earlier timing gaps or helper hang scenario."
+    ]
+  },
+  "inputs": [
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/src/artifact_consumption_tests.rs",
+      "bytes": 74530,
+      "sha256": "54cc73e56abb76554c634e4a31c1100abe69fefd42b15d887134da7ac2c0bedb"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/src/native_worker.rs",
+      "bytes": 34208,
+      "sha256": "27f23b1df3b6eafb46ecd1da031723b606b06e7d7c89a71a5a98420ea160ca82"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/src/admission.rs",
+      "bytes": 92204,
+      "sha256": "16c2ef02572d0c5678618e966d7a7b9fc7f59dfee7ce3627eb98b34ec713d09c"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/src/managed_workspace.rs",
+      "bytes": 58376,
+      "sha256": "cc98ada55bd36c9d8a3344efe83e190de81e04c0ae7bd3a64d308e43c4e92697"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/src/worker_request_tests.rs",
+      "bytes": 69983,
+      "sha256": "92ab8e30bca3281c7c1b9c8ae0c7f5152da18f1d70744c1617a322652a829023"
+    }
+  ],
+  "limits": [
+    "Source-only reads and immutable technical JSON only. No source/Progress edit, native/Cargo/compiler/browser/process/host action, runtime audit or repair package.",
+    "The original3-second limit and all existing assertions remain untouched."
+  ]
+}

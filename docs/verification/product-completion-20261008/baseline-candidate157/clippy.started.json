@@ -1,0 +1,29 @@
+{
+  "name": "clippy",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "scope": "Strict Rust workspace lint checks",
+  "startedAt": "2026-10-15T19:26:59.849Z",
+  "host": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      3.4951171875,
+      3.86279296875,
+      4.14794921875
+    ],
+    "freeMemoryBytes": 2040299520,
+    "totalMemoryBytes": 25769803776
+  }
+}

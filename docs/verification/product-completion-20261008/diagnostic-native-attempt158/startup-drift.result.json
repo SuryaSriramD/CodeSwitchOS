@@ -1,0 +1,12 @@
+{
+  "id": "startup-drift",
+  "name": "ordinary_history::append::send_origin::startup::tests::same_process_account_or_configuration_drift_retains_stage_and_sends_no_frame",
+  "externalCeilingMs": 600000,
+  "startedAt": "2026-10-16T08:03:26.513Z",
+  "finishedAt": "2026-10-16T08:05:59.974Z",
+  "status": "incomplete",
+  "phase": "prelaunch blocked",
+  "error": "Checkout or toolchain changed after capture. Capture a fresh source snapshot.",
+  "childStarted": false,
+  "activityFenceRetained": true
+}

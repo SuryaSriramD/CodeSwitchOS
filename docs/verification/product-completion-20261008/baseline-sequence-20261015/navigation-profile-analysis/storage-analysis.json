@@ -1,0 +1,162 @@
+{
+  "format": 1,
+  "scope": "BASE-03: existing own-child profile153; deterministic analysis only; no production edits, Cargo, new probes or timing qualification",
+  "method": {
+    "input": "docs/verification/product-completion-20261008/navigation-profile153/sample.txt",
+    "sha256": "cb1a2e99150f597033d9f987146ccadd4db31309b5e70ebd2c571232942afaa7",
+    "parsedNodes": 58570,
+    "treeOnly": true,
+    "exclusiveResidual": "node count minus sum of immediate-child counts; every residual assigned once per disjoint partition",
+    "checks": [
+      "Every parsed nonblank call-tree line matched",
+      "No negative residual",
+      "Each thread residual sum equals its root count",
+      "Project-open plus outside-project-open equals worker",
+      "Disjoint branch/fixed/stage partitions conserve their parent metric"
+    ],
+    "symbolRule": "Match actual leading Rust function path, never an embedded closure or caller name",
+    "sampleUnit": "counted stack-sample weight; not milliseconds or operation invocation counts",
+    "scopeLimit": "Whole worker includes setup, refreshes, project selection and final assertion; project-open is only exact open_project_fixture ancestry. Main waiting thread excluded. Sampling can perturb elapsed duration."
+  },
+  "counts": {
+    "worker": {
+      "total": 4167,
+      "physical": 3102,
+      "scan_total": 3459,
+      "fixed_total": 875,
+      "inventory_proof_total": 555,
+      "inventory_under_fixed_total": 342,
+      "scan_fixed_total": 863,
+      "scan_inventory_total": 549,
+      "scan_inventory_under_fixed_total": 338,
+      "original_page_read_page": 239,
+      "scan_other": 65,
+      "original_page_post_read": 53,
+      "outside_scan": 708
+    },
+    "project_open": {
+      "total": 1993,
+      "physical": 1338,
+      "scan_total": 1488,
+      "fixed_total": 363,
+      "inventory_proof_total": 246,
+      "inventory_under_fixed_total": 152,
+      "scan_fixed_total": 363,
+      "scan_inventory_total": 246,
+      "scan_inventory_under_fixed_total": 152,
+      "original_page_read_page": 94,
+      "scan_other": 30,
+      "original_page_post_read": 26,
+      "outside_scan": 505
+    },
+    "outside_project_open": {
+      "total": 2174,
+      "physical": 1764,
+      "scan_total": 1971,
+      "fixed_total": 512,
+      "scan_fixed_total": 500,
+      "inventory_proof_total": 309,
+      "inventory_under_fixed_total": 190,
+      "scan_inventory_total": 303,
+      "scan_inventory_under_fixed_total": 186,
+      "original_page_read_page": 145,
+      "scan_other": 35,
+      "original_page_post_read": 27,
+      "outside_scan": 203
+    }
+  },
+  "physicalPartition": {
+    "worker": {
+      "physical_private_control": 1113,
+      "physical_ordinary_original": 1029,
+      "physical_event_relation": 382,
+      "physical_public_inventory": 293,
+      "physical_projection_second_proof": 273,
+      "physical_other": 12,
+      "original_page_read_page": 239,
+      "scan_other": 65,
+      "original_page_post_read": 53,
+      "outside_scan": 708
+    },
+    "project_open": {
+      "physical_private_control": 465,
+      "physical_ordinary_original": 444,
+      "physical_event_relation": 163,
+      "physical_public_inventory": 131,
+      "physical_projection_second_proof": 129,
+      "physical_other": 6,
+      "original_page_read_page": 94,
+      "scan_other": 30,
+      "original_page_post_read": 26,
+      "outside_scan": 505
+    },
+    "outside_project_open": {
+      "physical_private_control": 648,
+      "physical_ordinary_original": 585,
+      "physical_public_inventory": 162,
+      "physical_event_relation": 219,
+      "physical_projection_second_proof": 144,
+      "original_page_read_page": 145,
+      "scan_other": 35,
+      "original_page_post_read": 27,
+      "outside_scan": 203,
+      "physical_other": 6
+    }
+  },
+  "independentCrossCheck": {
+    "projectOpenRoots": [
+      48,
+      25207,
+      25279
+    ],
+    "projectOpenTotal": 1993,
+    "reviewer": "review_recovery",
+    "desktopLowerAdvance": 966,
+    "lifecycleLowerAdvance": 592,
+    "coreNestedWrappers": 343,
+    "other": 92,
+    "relation": "Our Scan 1488 is a subset of desktop+lifecycle 1558; remaining lower non-Scan weight is 70."
+  },
+  "headroom": {
+    "worker": {
+      "total": 4167,
+      "scan": 3459,
+      "physical": 3102,
+      "allScanFixed": 863,
+      "allScanInventoryUnderFixed": 338,
+      "allScanInventoryStagesBAndC": 230,
+      "immediateOriginalPostReadFixed": 24,
+      "immediateOriginalPostReadInventoryBAndC": 8
+    },
+    "projectOpen": {
+      "total": 1993,
+      "scan": 1488,
+      "physical": 1338,
+      "allScanFixed": 363,
+      "allScanInventoryUnderFixed": 152,
+      "allScanInventoryStagesBAndC": 96,
+      "immediateOriginalPostReadFixed": 11,
+      "immediateOriginalPostReadInventoryBAndC": 3
+    },
+    "interpretation": [
+      "Physical traversal dominates sampled census work: 3102/3459 worker and 1338/1488 project-open Scan weight.",
+      "Even all current inventory B+C subtrees under census fixed readers comprise 230/4167 worker (5.52%) and 96/1993 project-open (4.82%). These are observed subtree weights, not wholly removable costs: retained proof checks and ordered budget replay remain mandatory.",
+      "The smallest immediate original-post-read footprint adoption covers only 24/4167 worker fixed weight and 11/1993 project-open fixed weight; candidate B+C subset is 8 and 3 respectively.",
+      "Neither that tiny adoption nor the full fixed inventory candidate provides evidence for the approximately 50% whole-path reduction needed at the unprofiled native152 observation. No implementation or timing gain follows."
+    ]
+  },
+  "actionableDesignAlternative": {
+    "selectedByLead": "Design only: frozen small-selection cohort under one actual retained owner",
+    "measuredBasis": "Repeated physical scans account for 74.44% worker and 67.13% project-open sample weight; unlike the tiny inventory micro-change, sharing a full physical walk across pre-bound members addresses this dominant repeated path.",
+    "conservativeFirstDesign": "Retain every member original-page read/routing authentication separately; after all original cursors close, authenticate each shared physical row once in the actual page Transaction and feed the authenticated tuple into every pre-bound chain. All eight surfaces and final checks remain. This reduces physical duplication without changing protected original reader factorization.",
+    "notYetSelected": "Sharing original-chain reads once for all members may be a later separately reviewed design variant; it is unnecessary to establish material physical-walk headroom.",
+    "limits": [
+      "No source-stamp-only authority or omitted proof",
+      "No imported owner, cross-owner proof, serialized/restored completion or caller-selected arbitrary namespace",
+      "No additions after cohort capture; a later resolution phase freezes a new cohort before its first page",
+      "Per-member candidate/latest/absence/bootstrap/related-write/domain checks remain",
+      "Actual gain must be measured on original unchanged deadline after implementation and focused corruption/Stop/budget checks"
+    ]
+  },
+  "qualification": "Read-only profile/source analysis. No production implementation, native tests, installed acceptance or performance pass."
+}

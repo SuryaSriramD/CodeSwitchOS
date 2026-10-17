@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-17T07:24:53.645469+00:00",
+  "reviewer": "/root/capacity_recovery",
+  "runnerSha256": "ba6ec71c77dec0baa78eb2691d190172ec344e59719ad36c055a956cf5def522",
+  "status": "source-review-clear",
+  "findings": [
+    "Explicit ten suites include actual Rust1.88; native selection unfiltered and serial.",
+    "Fixed diagnostic interleaving does not break aggregate native summary parsing; independent exact target/case accounting remains required.",
+    "Sticky abort on uncertain outcomes and native-test exits outside0/101; outer evidence overrides a late signal.",
+    "Fence retained for separate original outer/descendant settlement."
+  ],
+  "executionPerformedByReviewer": false
+}

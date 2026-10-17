@@ -1,0 +1,164 @@
+{
+  "at": "2026-10-17T05:26:53.733657+00:00",
+  "status": "settled-complete-target-failed",
+  "qualificationAccepted": false,
+  "originalOuterSession": 40897,
+  "actualOuterExit": 1,
+  "nativeExit": 101,
+  "originalRunnerRetained": true,
+  "strictParserRefusalRetained": true,
+  "independentAccountingComplete": true,
+  "counts": {
+    "passed": 2456,
+    "failed": 8,
+    "ignored": 3
+  },
+  "selected": 2467,
+  "nonpassing": [
+    {
+      "name": "file_operations::crash_campaign::file_entry_crash_child",
+      "status": "ignored",
+      "ignoredReason": "Private original child entry; invoke through the seeded file-entry campaign",
+      "startLine": 977,
+      "statusLine": 977,
+      "diagnosticLines": []
+    },
+    {
+      "name": "file_operations::crash_campaign::seeded_file_entry_crash_campaign",
+      "status": "ignored",
+      "ignoredReason": "Opt-in seeded Explorer SIGKILL campaign; retains all disposable original fixtures",
+      "startLine": 978,
+      "statusLine": 978,
+      "diagnosticLines": []
+    },
+    {
+      "name": "native_qualification_experiment::tests::experiment_crash_child",
+      "status": "ignored",
+      "ignoredReason": "child-process entry point used by the bounded crash test",
+      "startLine": 1311,
+      "statusLine": 1311,
+      "diagnosticLines": []
+    },
+    {
+      "name": "supervisor_instructions::tests::accepted_failed_review_is_explicitly_reselected_after_delivery_and_decided_once",
+      "status": "FAILED",
+      "startLine": 2180,
+      "statusLine": 2180,
+      "diagnosticLines": []
+    },
+    {
+      "name": "supervisor_instructions::tests::exact_retry_preserves_original_receipt_and_successful_action_is_single_use",
+      "status": "FAILED",
+      "startLine": 2184,
+      "statusLine": 2184,
+      "diagnosticLines": []
+    },
+    {
+      "name": "supervisor_instructions::tests::large_decided_backlog_advances_in_bounded_bookkeeping_without_model_decisions",
+      "status": "FAILED",
+      "startLine": 2186,
+      "statusLine": 2186,
+      "diagnosticLines": []
+    },
+    {
+      "name": "supervisor_instructions_desktop::tests::nested_summary_string_and_evidence_bounds_are_independent",
+      "status": "FAILED",
+      "startLine": 2195,
+      "statusLine": 2195,
+      "diagnosticLines": []
+    },
+    {
+      "name": "supervisor_instructions_desktop::tests::pagination_authenticates_fixed_bounds_target_and_current_progress",
+      "status": "FAILED",
+      "startLine": 2197,
+      "statusLine": 2197,
+      "diagnosticLines": []
+    },
+    {
+      "name": "worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation",
+      "status": "FAILED",
+      "startLine": 2414,
+      "statusLine": 2414,
+      "diagnosticLines": []
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming",
+      "status": "FAILED",
+      "startLine": 2467,
+      "statusLine": 2467,
+      "diagnosticLines": []
+    },
+    {
+      "name": "workspace_jobs::recovery_desktop::tests::old_scope_cannot_use_historical_fast_path_and_fresh_core_can_inspect",
+      "status": "FAILED",
+      "startLine": 2717,
+      "statusLine": 2717,
+      "diagnosticLines": []
+    }
+  ],
+  "sourceUnchanged": true,
+  "owners": {
+    "originalPids": [
+      84272,
+      84273,
+      86176,
+      86200,
+      86201
+    ],
+    "knownPidCheck": {
+      "toolChunk": "bd7273",
+      "exitCode": 1,
+      "outputEmpty": true
+    },
+    "broaderCheck": {
+      "toolChunk": "37e773",
+      "observedUtc": "2026-10-17T05:26:13Z",
+      "psExit": 0,
+      "matches": [],
+      "scope": "original PGID84272, exact native binary, original runner, matching orchestrator cargo command"
+    }
+  },
+  "binary": {
+    "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b",
+    "bytes": 230089720,
+    "sha256": "b003f0c0eaf6f27d7610ad799d656c7c8e281b395c6294c362eb8920eb31ab62"
+  },
+  "evidence": [
+    {
+      "path": "result.json",
+      "bytes": 1657,
+      "sha256": "e1a75574fb18236b6c9498bc31fdc6e228d1437941958a378e7cfafce13cef79"
+    },
+    {
+      "path": "orchestrator.result.json",
+      "bytes": 485,
+      "sha256": "046656e3d440036ee5ef9df5f4eaa0e3ccc4d3581c687a43b201c91907e3c6ee"
+    },
+    {
+      "path": "orchestrator.log",
+      "bytes": 349114,
+      "sha256": "f3c7fb166b2b4e72bede8ad31123acb973d55ca9c2ff80a42b8164006add6eb8"
+    },
+    {
+      "path": "source-before.json",
+      "bytes": 549217,
+      "sha256": "eebd2c535dc1efa0257c29c8b094629405ca15a3f6088219771830fd7faa1229"
+    },
+    {
+      "path": "source-after.json",
+      "bytes": 549217,
+      "sha256": "c972f97f36f75f0dac0926b91ca191686cbd7992c6a86a95c8941437c4389d66"
+    },
+    {
+      "path": "final-verifier.execution.json",
+      "bytes": 589,
+      "sha256": "7e761b5d5af24f101eab28bf7ade64f7888814520e4503bc52e5de8684003568"
+    },
+    {
+      "path": "final-verifier.stdout.json",
+      "bytes": 762947,
+      "sha256": "2771d3242346f9867047b26f8f69116fed99f8964a584caa7e1eb257731013fd"
+    }
+  ],
+  "limits": "Failed test evidence is complete; no target, workspace, endpoint, installed or later-step acceptance."
+}

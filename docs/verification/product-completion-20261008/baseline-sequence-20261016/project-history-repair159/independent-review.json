@@ -1,0 +1,99 @@
+{
+  "kind": "Independent source review of separate history-only project acknowledgment implementation",
+  "createdAtUtc": "2026-10-16T07:04:23.743427+00:00",
+  "reviewer": "/root/review_recovery",
+  "patch": {
+    "path": "changes.patch",
+    "sha256": "e7cda948baa84904f6034483580a8c71b393eecdab8132af42d15458ce330a76"
+  },
+  "manifest": {
+    "path": "manifest.json",
+    "sha256": "b4d38d46079c51a640473f9fc1b1343a09d32502a6520022c7f304c5f9841426"
+  },
+  "verdict": "Clear for source integration consideration. No blocking source or fixture issue found. Compilation and runtime validation remain lead-owned and unrun.",
+  "filesVerified": [
+    {
+      "path": "crates/orchestrator/src/projects.rs",
+      "baseRootAndSourceIdentitiesVerified": true
+    },
+    {
+      "path": "crates/orchestrator/src/projects_history_tests.rs",
+      "baseRootAndSourceIdentitiesVerified": true
+    },
+    {
+      "path": "crates/orchestrator/src/projects_tests.rs",
+      "baseRootAndSourceIdentitiesVerified": true
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+      "baseRootAndSourceIdentitiesVerified": true
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection_history.rs",
+      "baseRootAndSourceIdentitiesVerified": true
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection_history_tests.rs",
+      "baseRootAndSourceIdentitiesVerified": true
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection_tests.rs",
+      "baseRootAndSourceIdentitiesVerified": true
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "baseRootAndSourceIdentitiesVerified": true
+    }
+  ],
+  "mechanicalChecks": {
+    "strictSelectionFileReconstructedExactlyAfterOnlyModuleReexportRemoval": true,
+    "upperProjectsFileReconstructedExactlyAfterHistoryCallAndAccessorReversal": true,
+    "oldTestFilesExactPrefixes": [
+      "crates/storage/src/execution_receipts_desktop_selection_tests.rs",
+      "crates/orchestrator/src/projects_tests.rs"
+    ],
+    "orderedExistingDurationsAndIgnoreAttributesUnchanged": true,
+    "strictApplyCheck": {
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  },
+  "productionReview": [
+    "The new type has only one private original CommandEvidence field, no constructor or Serialize/Deserialize/Clone conversion, and borrowed explicitly historical catalogue/result/event accessors. It exports no source, lifecycle, ownership, writer or dispatch capability.",
+    "The Store method owns one actual Deferred transaction and the existing bounded original lookup, then closes it only after the full read and final budget check. Missing original with private witnesses cannot become None.",
+    "The closed history decoder requires the catalogue key, original catalogue/receipt shape, exact single application:projects/localProjectSelected event and payload equality. Stored duplicate=false and executionAvailable=false are retained.",
+    "The existing complete authenticate_primary executes in that same transaction, retaining P/Q/anchor/HMAC, complete footprint/original-primary binding, required execution content or absence, aggregate charges and terminal interruption. It does not consult mutable old companions or classify public original inventory.",
+    "Only service.project_original changes its reader/accessors. The exact canonical caller request digest, catalogue, original command/result/event validations remain equivalent. Its existing historical consumers cannot reach publication from an acknowledged receipt.",
+    "All strict selection/current/archive/publisher function bodies are byte-identical; the direct strict archive call and separate ACTIVE reader/damage controls are untouched. Existing fresh Core/source/lifecycle/Stop/deadline requirements are not changed."
+  ],
+  "fixtureReview": [
+    "Three actual SQL damage variants affect only original public inventory: full removal, malformed inventory JSON and one missing event attribution. Each pairs exact history result with strict original, duplicate publication and new-current-preparation refusal, then asserts zero connection total_changes and unchanged original evidence.",
+    "Nine protected-original/witness corruption variants assert exactly one actual affected row and subsequent history failure: missing P, changed requestDigest, missing Q, changed Q seal, missing footprint command, changed footprint projection, missing/changed event and changed anchor seal. FK suppression is limited to disposable test connections and restored before reads.",
+    "Foreign-primary and effectful stored receipt are produced by actual old Store commits and rejected. Wholly absent evidence remains None only; that result is not used to authorize fresh work.",
+    "A real evidence_read_budget is attached to the exact Store; a successful history read precedes a deliberately overflowing sticky charge, the same-scope read then refuses, and a new read after scope drop succeeds. All observed reads leave total_changes unchanged.",
+    "The upper fixture uses the unchanged legacy Store API for a real ordered selection sequence, including actual ACTIVE and archive writes/guarded restoration. It proves the first archive is overwritten, deletes the old empty directory, reopens the encrypted Store with a new current Core, and recovers the original receipt through direct and retained historical routes.",
+    "Upper requests with altered payload or another existing UUID refuse; an absent UUID produces no historical receipt or compatibility fresh selection. Original receipt, current selected project, ACTIVE/Core/archive and full deletion-inventory views remain unchanged after reads.",
+    "All existing test bodies remain exact prefixes. No old refusal, deadline, enabled case or assertion is weakened."
+  ],
+  "coverageLimits": [
+    "Direct archive restoration is not separately executed by the new public-inventory-damage fixture; its unchanged strict catalog_original dependency is source-verified, and existing archive corruption tests remain required in the focused run.",
+    "The new budget test verifies actual sticky aggregate interruption; it is not a new per-charge-position injection test. Existing full proof/budget regression families remain applicable.",
+    "Required execution-content corruption is not a new case here because this actual catalogue recipe only guards Core; that reused protected-proof branch remains unchanged.",
+    "Original157 panic payload remains unavailable until the separate diagnostic; source mismatch and proposed repair are not a claimed runtime diagnosis.",
+    "True pre-continuity originals without protected Q remain unavailable; this adds no baseline fallback, migration or ownership classification."
+  ],
+  "newTestNames": [
+    "historical_acknowledgment_does_not_classify_damaged_public_inventory",
+    "historical_acknowledgment_requires_intact_original_and_protected_witnesses",
+    "historical_acknowledgment_rejects_foreign_original_and_effectful_receipt",
+    "historical_acknowledgment_honors_the_original_evidence_read_scope",
+    "legacy_history_ack_survives_overwritten_companions_and_reopened_store"
+  ],
+  "notPerformed": [
+    "Root/Progress source edits",
+    "Cargo/build/test execution",
+    "Database/credential/user-data inspection",
+    "Provider/host/network changes"
+  ]
+}

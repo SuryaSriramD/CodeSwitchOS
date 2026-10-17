@@ -16,6 +16,9 @@ use uuid::Uuid;
 
 pub(crate) const KEY: &str = "desktop.project-catalog.v1";
 const MAX_PROJECTS: usize = 64;
+#[path = "projects_selection.rs"]
+mod selection;
+pub use selection::NativeProjectSelection;
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(
@@ -207,302 +210,15 @@ impl CoordinatorService {
         }))
     }
 
+    /// Compatibility recovery only. Fresh selection requires a retained native owner.
     pub fn open_project(
         &self,
         session: &CoreSession,
         request: &OpenProjectRequest,
     ) -> Result<ProjectOpenReceipt> {
-        validate_request(request)?;
-        let core_revision = self.project_core(session)?;
-        if let Some(mut receipt) = self.project_original(request)? {
-            self.project_core(session)?;
-            receipt.duplicate = true;
-            return Ok(receipt);
-        }
-        let active = self.project_active()?;
-        let selected_id = active
-            .snapshot
-            .project
-            .as_ref()
-            .map(|p| parse_id(&p.id))
-            .transpose()?;
-        if active.snapshot.revision != request.expected_project_revision
-            || selected_id != request.expected_project_id
-        {
-            return Err(changed());
-        }
-        let old_catalog = self.project_catalog_record()?;
-        let old_revision = old_catalog.as_ref().map_or(0, |c| c.revision);
-        if old_revision != request.expected_catalog_revision {
-            return Err(changed());
-        }
-        let (mut projects, mut removed_projects) = old_catalog
-            .map(|c| (c.projects, c.removed_projects))
-            .unwrap_or_default();
-        if let Some(p) = &active.snapshot.project {
-            if let Some(saved) = projects.get(&p.id) {
-                if json(saved)? != json(p)? {
-                    return Err(invalid());
-                }
-            }
-            projects.insert(p.id.clone(), p.clone());
-        }
-        let (destination, is_new) = match &request.operation {
-            ProjectOpenOperation::Register { name, root_path } => {
-                if !Path::new(root_path).is_absolute() {
-                    return Err(input("Choose an absolute project directory"));
-                }
-                let path = std::fs::canonicalize(root_path)
-                    .map_err(|_| input("Choose an existing project directory"))?;
-                if !path.is_dir() {
-                    return Err(input("Choose an existing project directory"));
-                }
-                let path = path
-                    .to_str()
-                    .filter(|s| s.len() <= 4096)
-                    .ok_or_else(|| input("Project path must be bounded UTF-8"))?;
-                if let Some(existing) = projects.values().find(|p| p.root_path == path) {
-                    (existing.clone(), false)
-                } else if let Some(existing) = removed_projects
-                    .values()
-                    .find(|p| p.root_path == path)
-                    .cloned()
-                {
-                    // Restoration keeps the same retained registration.
-                    removed_projects.remove(&existing.id);
-                    (existing, false)
-                } else {
-                    if projects.len() + removed_projects.len() >= MAX_PROJECTS {
-                        return Err(input("The retained project history limit has been reached"));
-                    }
-                    (
-                        Project {
-                            id: Uuid::new_v4().to_string(),
-                            name: redact_text(name.trim()),
-                            root_path: path.into(),
-                            created_at: chrono::Utc::now().to_rfc3339(),
-                        },
-                        true,
-                    )
-                }
-            }
-            ProjectOpenOperation::Select { project_id } => (
-                projects
-                    .get(&project_id.to_string())
-                    .cloned()
-                    .ok_or_else(|| input("That saved project is unavailable"))?,
-                false,
-            ),
-            ProjectOpenOperation::Remove { project_id } => {
-                if selected_id == Some(*project_id) {
-                    return Err(input(
-                        "Open another project before removing this project from the list",
-                    ));
-                }
-                let target = projects
-                    .get(&project_id.to_string())
-                    .ok_or_else(|| input("That saved project is unavailable"))?;
-                self.check_project_removal(target, core_revision)?;
-                let destination = active
-                    .snapshot
-                    .project
-                    .as_ref()
-                    .ok_or_else(invalid)?
-                    .clone();
-                let removed = projects
-                    .remove(&project_id.to_string())
-                    .ok_or_else(invalid)?;
-                removed_projects.insert(removed.id.clone(), removed);
-                (destination, false)
-            }
-        };
-        let destination_id = parse_id(&destination.id)?;
-        let mut updates = Vec::new();
-        let mut guards = vec![ProjectionGuard {
-            key: execution::KEY.into(),
-            expected_revision: core_revision,
-        }];
-        let mut archived_digest = None;
-        let mut next = if selected_id == Some(destination_id) {
-            active.clone()
-        } else {
-            if let Some(leaving) = &active.snapshot.project {
-                let key = archive_key(&leaving.id);
-                let revision = self
-                    .store
-                    .load_projection(&key)
-                    .map_err(persist)?
-                    .map_or(0, |r| r.revision);
-                let archive = Archive {
-                    revision: revision.checked_add(1).ok_or_else(invalid)?,
-                    command_id: request.command_id.clone(),
-                    state: active.clone(),
-                };
-                archived_digest = Some(digest(&archive)?);
-                updates.push(ProjectionUpdate {
-                    key,
-                    expected_revision: revision,
-                    value: json(&archive)?,
-                });
-            }
-            if is_new {
-                StoredState {
-                    snapshot: AppSnapshot {
-                        project: Some(destination.clone()),
-                        ..AppSnapshot::default()
-                    },
-                    last_command_digest: String::new(),
-                    event_watermark: 0,
-                }
-            } else {
-                let key = archive_key(&destination.id);
-                let record = self
-                    .store
-                    .load_projection(&key)
-                    .map_err(persist)?
-                    .ok_or_else(invalid)?;
-                let archive: Archive = serde_json::from_value(record.value).map_err(persist)?;
-                let proof = self
-                    .store
-                    .load_command_evidence(KEY, &archive.command_id)
-                    .map_err(persist)?
-                    .ok_or_else(invalid)?;
-                let original: Catalog =
-                    serde_json::from_value(proof.projection).map_err(persist)?;
-                validate_catalog(&original)?;
-                if archive.revision != record.revision
-                    || original.command_id != archive.command_id
-                    || proof.result.revision != original.revision
-                    || proof.events.len() != 1
-                    || proof.events[0].kind != "localProjectSelected"
-                    || proof.events[0].project_id != "application:projects"
-                    || proof.events[0].payload != json(&original.receipt)?
-                    || original.archived_digest.as_deref() != Some(digest(&archive)?.as_str())
-                    || archive
-                        .state
-                        .snapshot
-                        .project
-                        .as_ref()
-                        .map(json)
-                        .transpose()?
-                        != Some(json(&destination)?)
-                    || !archive.state.snapshot.events.is_empty()
-                {
-                    return Err(invalid());
-                }
-                guards.push(ProjectionGuard {
-                    key,
-                    expected_revision: record.revision,
-                });
-                archive.state
-            }
-        };
-        projects.insert(destination.id.clone(), destination.clone());
-        if projects.len() > MAX_PROJECTS {
-            return Err(invalid());
-        }
-        let next_revision = active
-            .snapshot
-            .revision
-            .checked_add(1)
-            .ok_or_else(invalid)?;
-        let catalog_revision = old_revision.checked_add(1).ok_or_else(invalid)?;
-        next.snapshot.revision = next_revision;
-        next.last_command_digest = digest(request)?;
-        let receipt = ProjectOpenReceipt {
-            command_id: request.command_id.clone(),
-            project_id: destination_id,
-            project_revision: next_revision,
-            catalog_revision,
-            duplicate: false,
-            execution_available: false,
-        };
-        let catalog = Catalog {
-            revision: catalog_revision,
-            command_id: request.command_id.clone(),
-            request_digest: digest(request)?,
-            projects,
-            removed_projects,
-            receipt: receipt.clone(),
-            archived_digest,
-        };
-        updates.push(ProjectionUpdate {
-            key: PROJECTION_KEY.into(),
-            expected_revision: active.snapshot.revision,
-            value: json(&next)?,
-        });
-        let learning_keys: std::collections::BTreeSet<String> = if is_new {
-            let mut learning = crate::learning_review::fresh_project_state(destination_id);
-            learning.push(crate::learning_evaluation::fresh_project_selection(
-                destination_id,
-            ));
-            let keys = learning.iter().map(|update| update.key.clone()).collect();
-            updates.extend(learning);
-            keys
-        } else {
-            Default::default()
-        };
-        let event = NewEvent::new(
-            "application:projects",
-            "localProjectSelected",
-            json(&receipt)?,
-        );
-        let retained_projects = catalog
-            .projects
-            .iter()
-            .chain(catalog.removed_projects.iter())
-            .map(|(id, project)| (id.clone(), project.clone()))
-            .collect();
-        let mut inventory = CommitInventory {
-            primary: catalog_inventory(&retained_projects),
-            command: catalog_inventory(&retained_projects),
-            companions: BTreeMap::new(),
-            events: vec![project_inventory(&destination)],
-        };
-        for update in &updates {
-            if learning_keys.contains(&update.key) {
-                inventory.companions.insert(
-                    update.key.clone(),
-                    InventoryAttribution {
-                        ownership: InventoryOwnership::project(destination_id.to_string()),
-                        resources: vec![],
-                    },
-                );
-                continue;
-            }
-            let project = if update.key == PROJECTION_KEY {
-                &destination
-            } else {
-                active.snapshot.project.as_ref().ok_or_else(invalid)?
-            };
-            inventory
-                .companions
-                .insert(update.key.clone(), project_inventory(project));
-        }
-        let committed = self.store.commit_with_inventory(
-            KEY,
-            old_revision,
-            &request.command_id,
-            &json(&catalog)?,
-            &[event],
-            &updates,
-            &guards,
-            &inventory,
-        );
-        match committed {
-            Ok(result) if !result.duplicate => Ok(receipt),
-            outcome => {
-                self.project_core(session)?;
-                if let Some(mut original) = self.project_original(request)? {
-                    original.duplicate = true;
-                    return Ok(original);
-                }
-                match outcome {
-                    Err(error) => Err(persist(error)),
-                    Ok(_) => Err(invalid()),
-                }
-            }
-        }
+        self.project_open_receipt(session, request)?.ok_or_else(|| {
+            input("Fresh project selection requires its retained native preparation")
+        })
     }
 
     fn check_project_removal(&self, project: &Project, expected_core_revision: u64) -> Result<()> {
@@ -588,20 +304,21 @@ impl CoordinatorService {
     fn project_original(&self, request: &OpenProjectRequest) -> Result<Option<ProjectOpenReceipt>> {
         let Some(proof) = self
             .store
-            .load_command_evidence(KEY, &request.command_id)
-            .map_err(persist)?
+            .read_native_desktop_selection_history(&request.command_id)
+            .map_err(|error| persist_storage(error))?
         else {
             return Ok(None);
         };
-        let catalog: Catalog = serde_json::from_value(proof.projection).map_err(persist)?;
+        let catalog: Catalog =
+            serde_json::from_value(proof.original_catalog().clone()).map_err(persist)?;
         validate_catalog(&catalog)?;
         if catalog.command_id != request.command_id
             || catalog.request_digest != digest(request)?
-            || proof.result.revision != catalog.revision
-            || proof.events.len() != 1
-            || proof.events[0].kind != "localProjectSelected"
-            || proof.events[0].project_id != "application:projects"
-            || proof.events[0].payload != json(&catalog.receipt)?
+            || proof.original_result().revision != catalog.revision
+            || proof.original_events().len() != 1
+            || proof.original_events()[0].kind != "localProjectSelected"
+            || proof.original_events()[0].project_id != "application:projects"
+            || proof.original_events()[0].payload != json(&catalog.receipt)?
         {
             return Err(invalid());
         }
@@ -837,6 +554,77 @@ fn json(value: &impl Serialize) -> Result<serde_json::Value> {
 fn persist(_: impl std::fmt::Display) -> Error {
     Error::Persistence("Local project records could not be verified".into())
 }
+
+// Diagnostic fixture builds report fixed error classes only, never record data.
+// The ordinary build uses the exact existing mapper.
+#[cfg(not(test))]
+#[track_caller]
+fn persist_storage(error: codeswitch_storage::Error) -> Error {
+    persist(error)
+}
+#[cfg(test)]
+#[track_caller]
+fn persist_storage(error: codeswitch_storage::Error) -> Error {
+    use codeswitch_storage::Error as StorageError;
+    let kind = match &error {
+        StorageError::Database(_) => "Database",
+        StorageError::Io(_) => "Io",
+        StorageError::Json(_) => "Json",
+        StorageError::EncryptionUnavailable => "EncryptionUnavailable",
+        StorageError::UnlockFailed => "UnlockFailed",
+        StorageError::UnsupportedSchema { .. } => "UnsupportedSchema",
+        StorageError::RevisionConflict { .. } => "RevisionConflict",
+        StorageError::GuardConflict { .. } => "GuardConflict",
+        StorageError::IdempotencyConflict => "IdempotencyConflict",
+        StorageError::InvalidInput => "InvalidInput",
+        StorageError::SensitiveData => "SensitiveData",
+        StorageError::LockPoisoned => "LockPoisoned",
+        StorageError::DispatchBusy => "DispatchBusy",
+        StorageError::DispatchGuardMismatch => "DispatchGuardMismatch",
+        StorageError::DispatchIdentityChanged => "DispatchIdentityChanged",
+        StorageError::IntegrityFailed => "IntegrityFailed",
+        StorageError::RequestClaimArchiveUnavailable => "RequestClaimArchiveUnavailable",
+        StorageError::LegacyArchiveSourceFrozen => "LegacyArchiveSourceFrozen",
+        StorageError::DestinationExists => "DestinationExists",
+        StorageError::BlobAuthenticationFailed => "BlobAuthenticationFailed",
+        StorageError::KeyMissing => "KeyMissing",
+        StorageError::InvalidKey => "InvalidKey",
+        StorageError::Keychain(_) => "Keychain",
+        StorageError::KeychainUnavailable => "KeychainUnavailable",
+    };
+    let caller = std::panic::Location::caller();
+    let _ = std::io::Write::write_fmt(
+        &mut std::io::stderr(),
+        format_args!(
+            "project selection storage failure: site={}:{} variant={kind}\n",
+            caller.file(),
+            caller.line()
+        ),
+    );
+    match &error {
+        StorageError::Database(error) => {
+            let _ = std::io::Write::write_fmt(
+                &mut std::io::stderr(),
+                format_args!(
+                    "project selection database code: {:?}\n",
+                    error.sqlite_error_code()
+                ),
+            );
+        }
+        StorageError::Io(error) => {
+            let _ = std::io::Write::write_fmt(
+                &mut std::io::stderr(),
+                format_args!(
+                    "project selection I/O code: kind={:?} os={:?}\n",
+                    error.kind(),
+                    error.raw_os_error()
+                ),
+            );
+        }
+        _ => {}
+    }
+    persist(error)
+}
 fn invalid() -> Error {
     input("Local project selection or saved records are inconsistent")
 }
@@ -918,7 +706,7 @@ mod inventory_authentication_tests {
                     .unwrap()
             } else {
                 service
-                    .open_project(
+                    .open_project_fixture(
                         &session,
                         &OpenProjectRequest {
                             command_id: "initial-navigation".into(),
@@ -971,7 +759,7 @@ mod inventory_authentication_tests {
         fn navigation(&self) {
             let view = self.service.project_catalog(&self.session).unwrap();
             self.service
-                .open_project(
+                .open_project_fixture(
                     &self.session,
                     &OpenProjectRequest {
                         command_id: "later-navigation".into(),

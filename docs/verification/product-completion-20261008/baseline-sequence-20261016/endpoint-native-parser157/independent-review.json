@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "kind": "independent-bounded-static-routine-review",
+  "recordedAt": "2026-10-15T20:01:58.226201+00:00",
+  "workItem": "BASE-03",
+  "reviewedReport": {
+    "path": "target/completion157/endpoint-native-parser/network-filter-routine-review.json",
+    "sha256": "a187be38cabc166d5c75122f4e56e1d845b9a4cfb54daf1b4b90bbdecbfe7f3f"
+  },
+  "verdict": "Static control-flow and bit-packing interpretation clear; physical line citations require correction before final source-clear record.",
+  "authorization": "Parent-authorized exact named routine only, relayed by git_recovery. No other routine or image was inspected; no sandbox/tool calls or probes were performed.",
+  "scope": {
+    "label": "___define_network_filter_block_invoke",
+    "start": "0x184E8116C",
+    "endExclusive": "0x184E815FC",
+    "instructions": 292,
+    "bytes": 1168
+  },
+  "verified": [
+    {
+      "claim": "The exact routine excerpt contains 292 contiguous four-byte instruction addresses in the authorized interval.",
+      "sha256": "a8638e374f0b82b937a816182868c9c69f247f68d6c32584710b13590c950f97"
+    },
+    {
+      "claim": "Argument-list handling, integer/nonzero first value, low8 protocol extraction, two host-comparison outcomes, explicit wildcard port and error paths match the report. External comparison/search/conversion implementations remain unresolved."
+    },
+    {
+      "claim": "At 0x184E81358..0x184E81380, low32 of x2 is hostvalue(0 or 1) | ((numericInput & 0xff) << 8) | (port << 16). The old upper32 is masked/preserved separately; it has no established semantics and is not needed for this low32 claim. The textual host is not passed in this value."
+    },
+    {
+      "claim": "At 0x184E81340..0x184E81348, x8=(p-65536) mod 2^64; CMN adds65536. B.LS rejects when carry=0 or zero=1. Complement is exactly 1<=p<=65535 for uint64 return values. This does not establish lexical conversion rules.",
+      "offlineArithmeticPointsChecked": 131079,
+      "boundaryValues": [
+        "0",
+        "1",
+        "65535",
+        "65536",
+        "2^63-1",
+        "2^63",
+        "2^64-1"
+      ]
+    },
+    {
+      "claim": "All 12 inspected diagnostic/string entries in physical LF lines5091..5102 have correct reported ASCII byte lengths and displayed-address-minus-length starts, matching the cited ADRP+ADD targets. The unix and slash raw entries fall outside the requested5091..5104 slice and were not independently inspected."
+    }
+  ],
+  "finding": {
+    "severity": "citation-correction",
+    "description": "sourceEntries.rawLine numbers for all12 inspected entries are two above physical LF lines. ASCII lengths and computed addresses are unaffected.",
+    "corrections": [
+      {
+        "text": "invalid argument",
+        "reportedLine": 5093,
+        "physicalLfLine": 5091
+      },
+      {
+        "text": "%s expects string argument",
+        "reportedLine": 5094,
+        "physicalLfLine": 5092
+      },
+      {
+        "text": "define_network_filter_block_invoke",
+        "reportedLine": 5095,
+        "physicalLfLine": 5093
+      },
+      {
+        "text": "parser->error != NULL",
+        "reportedLine": 5096,
+        "physicalLfLine": 5094
+      },
+      {
+        "text": "parse_network_address",
+        "reportedLine": 5097,
+        "physicalLfLine": 5095
+      },
+      {
+        "text": "is_string(arg)",
+        "reportedLine": 5098,
+        "physicalLfLine": 5096
+      },
+      {
+        "text": "port missing in network address: %s",
+        "reportedLine": 5099,
+        "physicalLfLine": 5097
+      },
+      {
+        "text": "port_str >= host_str",
+        "reportedLine": 5100,
+        "physicalLfLine": 5098
+      },
+      {
+        "text": "localhost",
+        "reportedLine": 5101,
+        "physicalLfLine": 5099
+      },
+      {
+        "text": "*",
+        "reportedLine": 5102,
+        "physicalLfLine": 5100
+      },
+      {
+        "text": "host must be * or localhost in network address",
+        "reportedLine": 5103,
+        "physicalLfLine": 5101
+      },
+      {
+        "text": "invalid port in network address",
+        "reportedLine": 5104,
+        "physicalLfLine": 5102
+      }
+    ],
+    "requiredAction": "Freeze a corrected report or label/reconcile the nonphysical line-number convention; preserve v1."
+  },
+  "limits": [
+    "No external helper target names or implementations were inferred as established facts.",
+    "No downstream sb_condition_network implementation, other routine, grammar, runtime acceptance, private API support or kernel enforcement was reviewed.",
+    "This does not prove absence of another exact-address selector or authorize policy syntax, probes, source changes or gate closure.",
+    "Full disassembly/source manifests were not revalidated; this review uses only the named excerpt, report and specified cstring line slice.",
+    "No Cargo, tests, network or OS changes, provider actions, root source or Progress edits."
+  ],
+  "cstringEvidence": {
+    "path": "target/completion157/endpoint-compiler-inspection/libsandbox-cstring.stdout.txt",
+    "sha256": "e708b02e01bab6009a70ce97fe519e3f9d5e3f5b9f5313e1a8cc0315e0e53577",
+    "physicalLfSlice": [
+      5091,
+      5104
+    ],
+    "sliceSha256": "1b89da4b23cf0d5db71423d7a2b428330216f6c7343bb184a88515cdefcbc97e"
+  },
+  "parentAction": "Record source review and exact final correction in Progress; endpoint acceptance remains unchanged."
+}

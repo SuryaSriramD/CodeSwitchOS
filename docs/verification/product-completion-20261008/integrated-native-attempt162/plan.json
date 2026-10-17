@@ -1,0 +1,266 @@
+{
+  "scope": "Step1 BASE-03 capacity diagnosis after accepted history161. Exact v5 seven-file failure-only diagnostic delta; original64-project case once. No cause or behavior repair claim.",
+  "launchEnabled": true,
+  "previousDirectory": "integrated-native-attempt161",
+  "previousHarnessSha256": "f5379d1ade99f2224b2f40baff095dd7e4b4d0c90544d22959a13a2602d2b8e7",
+  "previousSourceSha256": "db2765f46a3c17b286863b6c4cf35deb20ca82400e2258716bafbb27dada21c5",
+  "previousSourceIdentitySha256": "b453b46137717a0ee54e5d0cc3f9108a54e0cdceb643ab3149c5f948917ac25b",
+  "previousResultSha256": "aa0e506a604da08a4c86a23d68740a699f5c4d636ba48fe002a1c00a620031b5",
+  "packagePins": {
+    "diagnostic-v5.patch": "b4ed48721b84f8c1d8b2a7ded5ddb78d970876ab767a33592bc9cdfc7cfb77f8",
+    "diagnostic-v5-manifest.json": "1350301968922c8f8b71430a83e0e66d5e7935dacd67cc9dcf19bbfd0082c530",
+    "v5-checks.json": "3a8a67473e80e56158a33c6fcaaca200c997fd2593f5c28da20cb32b9ead585d"
+  },
+  "extraEvidencePins": {
+    "target/completion162/capacity-v5-review/review.json": "2af1083fb8490b5f9a7af4c9b50ce023795ae2406679c5172b45ca08fe312099",
+    "target/completion162/capacity-v5-review/inspection.json": "77ca6467fc21c93cde0f0b0fad3d6ea744f738d63e751172b4539db7ccf33867",
+    "crates/orchestrator/Cargo.toml": "111601ecd507be15c56abd365c9b2e14a23653866e4c046c8db2d29298b98c9c"
+  },
+  "increments": [
+    {
+      "path": "crates/orchestrator/src/projects.rs",
+      "baseSha256": "207bc099487ea475e759864a7dc487517a049a0d5e3627ba0ac99dd55574414a",
+      "baseBytes": 29633,
+      "newSha256": "03eadfb439f9e9ac82bcd20f30fd018dc5f3473de356df688ff732de6e96a84b",
+      "newBytes": 32581
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection.rs",
+      "baseSha256": "9a060e5209af014c8883323eca16690730dcc93df578a6691b8b846f2b4cba78",
+      "baseBytes": 26182,
+      "newSha256": "26de97003aa212f9bab641c72664bc3bd7d107f2ca5c9febc47cd2c487ba70d5",
+      "newBytes": 28035
+    },
+    {
+      "path": "crates/orchestrator/src/projects_tests.rs",
+      "baseSha256": "c2d8e2b361a8dd371493309647ec1bfe1e354e9b277ba5012b30bcf48d95a76d",
+      "baseBytes": 29351,
+      "newSha256": "45a78a5bcaed32679326f5984220b1e03b98766bbd2ec11455f2055d125299d5",
+      "newBytes": 29606
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_project.rs",
+      "baseSha256": "0deed00d0824f735f13616b4b00ced6109ce9df1b87c5777e8abddc9aabb7c4d",
+      "baseBytes": 24722,
+      "newSha256": "c50e7036e86948ac8b347a13f880dd29585f17636a475799e4a3730ce3642aee",
+      "newBytes": 25120
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+      "baseSha256": "b57c966f27bf1b974a5047a7493d89705ebbce9691ac99f097e34a625cef9429",
+      "baseBytes": 23248,
+      "newSha256": "878f4f0a2230a945b61b2a5df63de293a3c77e027920900fc93b40875626f2c2",
+      "newBytes": 23615
+    },
+    {
+      "path": "crates/storage/src/inventory.rs",
+      "baseSha256": "5abab2feac24377dc310eb71fc99faa9b0ddba5295d45a0a3c3a75366e6dc3c1",
+      "baseBytes": 50101,
+      "newSha256": "701a5f32f615d731bafcfc9193d6699417793c7139c484a1238e7940224654cd",
+      "newBytes": 50505
+    },
+    {
+      "path": "crates/storage/src/namespace_initialization.rs",
+      "baseSha256": "e598c118a0ff3ed6cb8c5be6faaa6e209dde2a29fef41900996925898ac4910b",
+      "baseBytes": 37021,
+      "newSha256": "0cf35b328c4fcb58cea6ab3b2de75d855e61e554c488f301dbb67417e02ed49a",
+      "newBytes": 37416
+    }
+  ],
+  "previousCases": [
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_does_not_classify_damaged_public_inventory",
+      "purpose": "New protected-history and paired strict refusal controls"
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_requires_intact_original_and_protected_witnesses",
+      "purpose": "New protected-history and paired strict refusal controls"
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_rejects_foreign_original_and_effectful_receipt",
+      "purpose": "New protected-history and paired strict refusal controls"
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::selection::tests::history_tests::historical_acknowledgment_honors_the_original_evidence_read_scope",
+      "purpose": "New protected-history and paired strict refusal controls"
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::tests::history_tests::legacy_history_ack_survives_overwritten_companions_and_reopened_store",
+      "purpose": "New genuine legacy recovery after overwritten companions and encrypted reopen"
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::selection::tests::fixed_birth_requires_archive_phase_and_actual_lifecycle_absence",
+      "purpose": "Unchanged strict original and fresh selection boundaries"
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::selection::tests::stopped_or_expired_fresh_write_has_no_effect_but_original_survives_cold_store",
+      "purpose": "Unchanged strict original and fresh selection boundaries"
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::selection::tests::modified_companion_and_foreign_owner_never_publish",
+      "purpose": "Unchanged strict original and fresh selection boundaries"
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::selection::tests::actual_lifecycle_write_invalidates_frozen_source_before_selection",
+      "purpose": "Unchanged strict original and fresh selection boundaries"
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::selection::tests::missing_original_never_becomes_an_unused_selection",
+      "purpose": "Unchanged strict original and fresh selection boundaries"
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::tests::legacy_exact_response_is_readable_without_retrofit_but_cannot_supply_fresh_currentness",
+      "purpose": "Unchanged separate ACTIVE legacy discriminator and damage refusal"
+    },
+    {
+      "crate": "codeswitch-storage",
+      "name": "commit_engine::execution_receipts::desktop_project::tests::erased_inventory_missing_private_and_forged_primary_never_become_legacy_originals",
+      "purpose": "Unchanged separate ACTIVE legacy discriminator and damage refusal"
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+      "purpose": "Original legacy receipt, later selection and strict archive controls"
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::tests::saved_command_reconciliation_never_reselects_or_rereads_an_old_directory",
+      "purpose": "Original legacy receipt, later selection and strict archive controls"
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::tests::encrypted_reopen_preserves_catalog_and_saved_project_without_replaying_selection",
+      "purpose": "Original legacy receipt, later selection and strict archive controls"
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::tests::changed_archived_metadata_is_not_restored_from_an_unauthenticated_projection",
+      "purpose": "Original legacy receipt, later selection and strict archive controls"
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::tests::an_intact_older_archive_cannot_replace_newer_authenticated_project_history",
+      "purpose": "Original legacy receipt, later selection and strict archive controls"
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::selection::tests::fresh_selection_requires_actual_source_archive_lifecycle_pages",
+      "purpose": "Original retained owner, lost result, Stop/Core/source/lifecycle boundaries"
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::selection::tests::lost_fixed_commit_result_recovers_original_without_another_write",
+      "purpose": "Original retained owner, lost result, Stop/Core/source/lifecycle boundaries"
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::selection::tests::original_recovery_precedes_stopped_expired_owner_checks",
+      "purpose": "Original retained owner, lost result, Stop/Core/source/lifecycle boundaries"
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::selection::tests::stopped_selection_does_not_publish_or_reopen_same_owner",
+      "purpose": "Original retained owner, lost result, Stop/Core/source/lifecycle boundaries"
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::selection::tests::changed_source_rejects_original_owner_without_rebuilding_it",
+      "purpose": "Original retained owner, lost result, Stop/Core/source/lifecycle boundaries"
+    },
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::selection::tests::actual_lifecycle_deletion_before_selection_publisher_blocks_write",
+      "purpose": "Original retained owner, lost result, Stop/Core/source/lifecycle boundaries"
+    }
+  ],
+  "cases": [
+    {
+      "crate": "codeswitch-orchestrator",
+      "name": "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+      "purpose": "Original invalid-directory,64 registrations,65th refusal and exact count assertions; one fresh diagnostic execution only."
+    }
+  ],
+  "existingDiagnosticFeature": "crates/orchestrator/Cargo.toml dev-dependency already enables codeswitch-storage fault-injection. --lib compiles orchestrator cfg(test); no added feature/dependency/timeout.",
+  "metadataAddendum": "Independent review supersedes stale ACK160-retry1 prerequisite in preserved v5 manifest: accepted160-retry2 and accepted stable161 plus separate owner settlement are required.",
+  "suite": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ]
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--keep-going",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ]
+    },
+    {
+      "name": "minimum-rust",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "+1.88.0",
+        "check",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked"
+      ]
+    },
+    {
+      "name": "capacity",
+      "exactTest": "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+      "crate": "codeswitch-orchestrator",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ]
+    }
+  ],
+  "sourceSha256": "9b8b6f1d3dadf880701ae14cff8fca9f69ca563ab4726006f25d1acdfe3e2f84",
+  "sourceIdentitySha256": "c7197ad0d22bd67a967daba88cc71f9496dceec016dc19c68ca3d99f888cd1d6",
+  "exclusions": [],
+  "boundaries": "One integrated change and one native lane. No automatic retry, deadline adjustment, provider/installed qualification or next increment."
+}

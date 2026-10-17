@@ -1,0 +1,9 @@
+{
+  "at": "2026-10-17T07:08:27.875292+00:00",
+  "change": "Only enabled false to true; inverse equality verified",
+  "runnerSha256": "f101456869866efbd16da03d58522959892013694a4d1d2eed9b97d69fd17868",
+  "configSha256": "4b5798ecdcd1059857ca34957f26ebb8cf7fd1549ef058c241db1ae4c07604ae",
+  "reviewSha256": "80e7441e6764fa5581e9e239f1d923530f2519df28b1135dc1f39771bff13883",
+  "allReviewPinsVerified": true,
+  "permission": "Ordinary existing Cargo-cache access, no administrator or host networking mutation"
+}

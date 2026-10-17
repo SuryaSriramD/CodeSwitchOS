@@ -351,32 +351,44 @@ fn new_format_two_job_and_global_leaf_commit_together_and_generic_bypass_refuses
     let gate = f.store.dispatch_guard().unwrap();
     let first = f
         .store
-        .commit_reviewer_job_with_dispatch(
+        .commit_reviewer_job_controlled_with_dispatch(
             &gate,
-            f.project,
-            &name,
-            0,
-            job,
-            &body,
-            &[],
-            &guards,
-            &owner,
+            crate::ReviewerJobWrite {
+                project: f.project,
+                name: &name,
+                revision: 0,
+                command: job,
+                value: &body,
+                updates: &[],
+                guards: &guards,
+                inventory: &owner,
+            },
+            &crate::ReviewerEnqueueControl::new(
+                &std::sync::atomic::AtomicBool::new(false),
+                std::time::Instant::now() + std::time::Duration::from_secs(120),
+            ),
         )
         .unwrap();
     assert!(!first.duplicate);
     let before = f.counts();
     let duplicate = f
         .store
-        .commit_reviewer_job_with_dispatch(
+        .commit_reviewer_job_controlled_with_dispatch(
             &gate,
-            f.project,
-            &name,
-            0,
-            job,
-            &body,
-            &[],
-            &guards,
-            &owner,
+            crate::ReviewerJobWrite {
+                project: f.project,
+                name: &name,
+                revision: 0,
+                command: job,
+                value: &body,
+                updates: &[],
+                guards: &guards,
+                inventory: &owner,
+            },
+            &crate::ReviewerEnqueueControl::new(
+                &std::sync::atomic::AtomicBool::new(false),
+                std::time::Instant::now() + std::time::Duration::from_secs(120),
+            ),
         )
         .unwrap();
     assert!(duplicate.duplicate);
@@ -392,31 +404,43 @@ fn new_format_two_job_and_global_leaf_commit_together_and_generic_bypass_refuses
     cancelled["phase"] = json!("cancelled");
     cancelled["revision"] = json!(2);
     f.store
-        .commit_reviewer_job_with_dispatch(
+        .commit_reviewer_job_controlled_with_dispatch(
             &gate,
-            f.project,
-            &name,
-            1,
-            Uuid::new_v4(),
-            &cancelled,
-            &[],
-            &guards,
-            &owner,
+            crate::ReviewerJobWrite {
+                project: f.project,
+                name: &name,
+                revision: 1,
+                command: Uuid::new_v4(),
+                value: &cancelled,
+                updates: &[],
+                guards: &guards,
+                inventory: &owner,
+            },
+            &crate::ReviewerEnqueueControl::new(
+                &std::sync::atomic::AtomicBool::new(false),
+                std::time::Instant::now() + std::time::Duration::from_secs(120),
+            ),
         )
         .unwrap();
     let before = f.counts();
     assert!(f
         .store
-        .commit_reviewer_job_with_dispatch(
+        .commit_reviewer_job_controlled_with_dispatch(
             &gate,
-            f.project,
-            &name,
-            1,
-            Uuid::new_v4(),
-            &cancelled,
-            &[],
-            &guards,
-            &owner
+            crate::ReviewerJobWrite {
+                project: f.project,
+                name: &name,
+                revision: 1,
+                command: Uuid::new_v4(),
+                value: &cancelled,
+                updates: &[],
+                guards: &guards,
+                inventory: &owner
+            },
+            &crate::ReviewerEnqueueControl::new(
+                &std::sync::atomic::AtomicBool::new(false),
+                std::time::Instant::now() + std::time::Duration::from_secs(120)
+            ),
         )
         .is_err());
     assert_eq!(f.counts(), before);
@@ -529,16 +553,22 @@ fn ordinary_claims_preserve_existing_leaf_bytes_after_typed_cutover() {
     let name = format!("learning.review.job.v1.{request}");
     assert!(f
         .store
-        .commit_reviewer_job_with_dispatch(
+        .commit_reviewer_job_controlled_with_dispatch(
             &gate,
-            f.project,
-            &name,
-            0,
-            request,
-            &value(f.project, request, &digest),
-            &[],
-            &[],
-            &owner
+            crate::ReviewerJobWrite {
+                project: f.project,
+                name: &name,
+                revision: 0,
+                command: request,
+                value: &value(f.project, request, &digest),
+                updates: &[],
+                guards: &[],
+                inventory: &owner
+            },
+            &crate::ReviewerEnqueueControl::new(
+                &std::sync::atomic::AtomicBool::new(false),
+                std::time::Instant::now() + std::time::Duration::from_secs(120)
+            ),
         )
         .is_err());
     assert_eq!(f.counts(), before);
@@ -724,6 +754,22 @@ fn warm_reviewer_current(store: &Store, project: Uuid, jobs: &[Uuid]) {
     }
 }
 fn warm_native_current(store: &Store, selection: crate::NativeNamespaceSelection) {
+    if let crate::NativeNamespaceSelection::LearningReviewSettings { project } = selection {
+        let gate = store.dispatch_guard().unwrap();
+        let mut owner = store
+            .prepare_native_project_lifecycle_inspection_with_dispatch(&gate, project)
+            .unwrap();
+        for _ in 0..1000 {
+            if owner.progress().complete {
+                break;
+            }
+            store
+                .advance_native_project_lifecycle_inspection_with_dispatch(&gate, &mut owner)
+                .unwrap();
+        }
+        assert!(owner.progress().complete);
+    }
+
     let gate = store.dispatch_guard().unwrap();
     let mut current = store
         .prepare_native_namespace_current_with_dispatch(&gate, selection)
@@ -984,16 +1030,22 @@ fn reviewer_queue_native_commits_and_original_duplicates_preserve_completed_curr
         for duplicate in [false, true] {
             let receipt = f
                 .store
-                .commit_reviewer_job_with_dispatch(
+                .commit_reviewer_job_controlled_with_dispatch(
                     &gate,
-                    f.project,
-                    &name,
-                    0,
-                    job,
-                    &body,
-                    &[],
-                    &guards,
-                    &inventory,
+                    crate::ReviewerJobWrite {
+                        project: f.project,
+                        name: &name,
+                        revision: 0,
+                        command: job,
+                        value: &body,
+                        updates: &[],
+                        guards: &guards,
+                        inventory: &inventory,
+                    },
+                    &crate::ReviewerEnqueueControl::new(
+                        &std::sync::atomic::AtomicBool::new(false),
+                        std::time::Instant::now() + std::time::Duration::from_secs(120),
+                    ),
                 )
                 .unwrap();
             assert_eq!(receipt.duplicate, duplicate);
@@ -1009,16 +1061,22 @@ fn reviewer_queue_native_commits_and_original_duplicates_preserve_completed_curr
         cancelled["revision"] = json!(2);
         cancelled["phase"] = json!("cancelled");
         f.store
-            .commit_reviewer_job_with_dispatch(
+            .commit_reviewer_job_controlled_with_dispatch(
                 &gate,
-                f.project,
-                &name,
-                1,
-                Uuid::new_v4(),
-                &cancelled,
-                &[],
-                &guards,
-                &inventory,
+                crate::ReviewerJobWrite {
+                    project: f.project,
+                    name: &name,
+                    revision: 1,
+                    command: Uuid::new_v4(),
+                    value: &cancelled,
+                    updates: &[],
+                    guards: &guards,
+                    inventory: &inventory,
+                },
+                &crate::ReviewerEnqueueControl::new(
+                    &std::sync::atomic::AtomicBool::new(false),
+                    std::time::Instant::now() + std::time::Duration::from_secs(120),
+                ),
             )
             .unwrap();
         assert_eq!(
@@ -1219,16 +1277,22 @@ fn format_two_current_disable_refuses_new_job_but_preserves_exact_old_queue_ack(
     let gate = f.store.dispatch_guard().unwrap();
     let first = f
         .store
-        .commit_reviewer_job_with_dispatch(
+        .commit_reviewer_job_controlled_with_dispatch(
             &gate,
-            f.project,
-            &name,
-            0,
-            job,
-            &body,
-            &[],
-            &guards,
-            &inventory,
+            crate::ReviewerJobWrite {
+                project: f.project,
+                name: &name,
+                revision: 0,
+                command: job,
+                value: &body,
+                updates: &[],
+                guards: &guards,
+                inventory: &inventory,
+            },
+            &crate::ReviewerEnqueueControl::new(
+                &std::sync::atomic::AtomicBool::new(false),
+                std::time::Instant::now() + std::time::Duration::from_secs(120),
+            ),
         )
         .unwrap();
     assert!(!first.duplicate);
@@ -1256,31 +1320,43 @@ fn format_two_current_disable_refuses_new_job_but_preserves_exact_old_queue_ack(
     let gate = f.store.dispatch_guard().unwrap();
     assert!(f
         .store
-        .commit_reviewer_job_with_dispatch(
+        .commit_reviewer_job_controlled_with_dispatch(
             &gate,
-            f.project,
-            &format!("learning.review.job.v1.{other_job}"),
-            0,
-            other_job,
-            &other,
-            &[],
-            &current_guards,
-            &inventory
+            crate::ReviewerJobWrite {
+                project: f.project,
+                name: &format!("learning.review.job.v1.{other_job}"),
+                revision: 0,
+                command: other_job,
+                value: &other,
+                updates: &[],
+                guards: &current_guards,
+                inventory: &inventory
+            },
+            &crate::ReviewerEnqueueControl::new(
+                &std::sync::atomic::AtomicBool::new(false),
+                std::time::Instant::now() + std::time::Duration::from_secs(120)
+            ),
         )
         .is_err());
     assert_eq!(f.counts(), before);
     let original = f
         .store
-        .commit_reviewer_job_with_dispatch(
+        .commit_reviewer_job_controlled_with_dispatch(
             &gate,
-            f.project,
-            &name,
-            0,
-            job,
-            &body,
-            &[],
-            &guards,
-            &inventory,
+            crate::ReviewerJobWrite {
+                project: f.project,
+                name: &name,
+                revision: 0,
+                command: job,
+                value: &body,
+                updates: &[],
+                guards: &guards,
+                inventory: &inventory,
+            },
+            &crate::ReviewerEnqueueControl::new(
+                &std::sync::atomic::AtomicBool::new(false),
+                std::time::Instant::now() + std::time::Duration::from_secs(120),
+            ),
         )
         .unwrap();
     assert!(original.duplicate);

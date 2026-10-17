@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-10-16T11:03:39.506772+00:00",
+  "workItem": "BASE-03",
+  "scope": "One test-only copied overlay; root source not modified; no Cargo/native/browser test or compiler run.",
+  "test": "inventory::exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills",
+  "base": {
+    "path": "target/completion160/ack-reference-repair/base/crates/orchestrator/tests/workspace_observation/inventory.rs",
+    "bytes": 29468,
+    "sha256": "46d2855a86b90fbb02a2c17a2fae5568a7a976a4a45d7df40c53e3e36b1b19fd"
+  },
+  "after": {
+    "path": "target/completion160/ack-reference-repair/source/crates/orchestrator/tests/workspace_observation/inventory.rs",
+    "bytes": 36925,
+    "sha256": "062b35dc9d2d48bfc48cfbad1edd27eb2061a24ac64b450fff9e77f12236d86a"
+  },
+  "patch": {
+    "path": "target/completion160/ack-reference-repair/repair.patch",
+    "bytes": 9712,
+    "sha256": "83d21164984f4b93255af4033f2ac456bd165ba847f4102d2d61b2c75ea9d64a"
+  },
+  "checks": {
+    "path": "target/completion160/ack-reference-repair/checks.json",
+    "bytes": 1947,
+    "sha256": "2debcebf698c10bee71693b405e7617bf59734956d1b42d9b1bca43b3f0b8bf1"
+  },
+  "rootCurrentBytesMatchBase": true,
+  "outsideSelectedTestByteIdentical": true,
+  "productionInputs": [
+    {
+      "path": "crates/orchestrator/src/workspace_lifecycle.rs",
+      "bytes": 59797,
+      "sha256": "18e4c55dfe97f25c21d4868e9cce6817d91565d9135fa484ad1bed8e15917089"
+    },
+    {
+      "path": "crates/orchestrator/src/workspace_observation.rs",
+      "bytes": 43680,
+      "sha256": "1ad5a614f74cfa06dead789c3653076812e686e7ca706dff4c91ae991e15407b"
+    },
+    {
+      "path": "crates/storage/src/commit_engine.rs",
+      "bytes": 19647,
+      "sha256": "e4a133d6bed2b4f9ef839f1526971172a5bede6df69525f6384934fed8cf316d"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts.rs",
+      "bytes": 43097,
+      "sha256": "915c5fbca791f0561ae7f4300f6fbb4198756cc30351624921de0eeb700a2e84"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_footprint.rs",
+      "bytes": 8444,
+      "sha256": "4b27bc3e1b90e9e4fc7d6c72286add7048718e26a68ebc04b88b6fb6cc6c5359"
+    },
+    {
+      "path": "crates/storage/src/inventory.rs",
+      "bytes": 50101,
+      "sha256": "5abab2feac24377dc310eb71fc99faa9b0ddba5295d45a0a3c3a75366e6dc3c1"
+    },
+    {
+      "path": "crates/storage/src/inventory_scan.rs",
+      "bytes": 28326,
+      "sha256": "6fece54d8fdfe520626f693707ad519cbfc296696e922af1b7369da937cb21bf"
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "bytes": 49413,
+      "sha256": "17189ba4a255b5ebf0ea86f0aa393e90c6e606b8c12b694fafbb9a1aaff69de4"
+    }
+  ],
+  "independentReviewRequired": true,
+  "integrationPrerequisites": [
+    "Independent source review",
+    "Browser final source capture and owner settlement",
+    "Lead exact-base verification"
+  ],
+  "runtimeValidation": "Not run; unchanged full 27-case workspace_observation target and formatting remain required."
+}

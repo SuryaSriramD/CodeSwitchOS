@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-17T10:36:21.715771+00:00",
+  "workItem": "BASE-03",
+  "source": "target/completion176/loopback-window-preparation/reuse-review-v1.json",
+  "destination": "docs/verification/product-completion-20261008/baseline-sequence-20261017/loopback-window176-preparation/reuse-review-v1.json",
+  "bytes": 12575,
+  "mode": 448,
+  "sha256": "85e298690031fe4397239da9f86f2a90ea5e3654c6dcd44f75aea514826b8eaa",
+  "all19ReferencedInputPinsVerified": true,
+  "sourceAndCopyUnchanged": true,
+  "leadReview": "Fixed command scope and canceled166 no-change evidence verified. Fresh176 must bind completed stable/settled172, capture current unprivileged executables, reject unknown outcomes, and retain independent owned cleanup. No old identity or absence proof may be reused.",
+  "launchEnabled": false,
+  "commandsExecuted": false,
+  "limits": "Files-only review/preservation; final172 pins, fresh runtime readbacks, executor preparation and actual176 window remain pending."
+}

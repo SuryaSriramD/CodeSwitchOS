@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "reviewedUtc": "2026-10-15T14:47:43.004205+00:00",
+  "reviewer": "git_recovery",
+  "scope": "Step1 BASE-03 fresh artifact-dependency ownership repair; no legacy attribution or census bypass",
+  "patchSha256": "3d2096bc790be421ec87daf90765b50781e1c9fd007b641942aa532babab350e",
+  "manifestSha256": "4a720169b653e97df2a2be7c931dba17c8995f19f3e5fff30252b87adefd495d",
+  "designSha256": "40ddf1299c1ca617809ba73de3619e2062c8a899c793cc11aa7b7d8ade0a43ce",
+  "status": "clear within stated scope",
+  "findings": [],
+  "checks": [
+    "All three manifest source/base/root or new-file-absence checks pass, as does git apply --check --whitespace=error-all. Design evidence hash matches final native146 library log.",
+    "The single production publisher now calls existing commit_with_inventory_with_dispatch using the same retained dispatch guard, key, expected revision, original command, record value, one event, unchanged guards and empty companion updates. Store routes both publishers through the common guarded transaction; no external operation is added.",
+    "validate_record still runs before inventory construction. Project identity comes from the validated command scope; Select authenticates artifact/job/capture project alignment and retains source guards, while Withdraw/Invalidate retain the exact validated selected lineage. All read_receipt/read_head/validation code is byte-identical, and change_user original-first branch is untouched.",
+    "Primary, original command and sole event share exact project attribution. Four canonical ManagedResource references use existing artifact journal, managed repository, capture and workspace-job key formats, deterministic ordering and bytes=None. Validated nonnil UUIDs bound the recipe; no BlobRef or physical ownership is inferred.",
+    "Legacy exact requests return through the existing original-first branch before constructing the new inventory-dependent fingerprint. No migration, backfill, changed original body, fabricated old ownership, public currentness fallback or census exemption is introduced.",
+    "New genuine fixture sequence covers Select, Withdraw, reselect and Invalidate. It checks each exact authenticated original and its own inventory resources, event ownership, project-exclusive command/event records, current head attribution and idempotent retry with unchanged table counts.",
+    "Legacy regression recreates the exact former guarded writer with actual selected/Core guards and protected continuity, rather than stripping new ownership. It verifies exact retry before/after owned successor, changed payload with same UUID refusal, retained old original bytes/counts, old original still unauthenticated as owned, explicit Unmapped command/event omissions, and genuine cold Admission inspection IntegrityFailed/interrupted without completion.",
+    "Existing G mutation/outbound/no-turn/Intent/census assertions and all original tests/deadlines remain byte-identical apart from registering the new child test module.",
+    "Test helpers are scoped under existing cfg(test) artifact_consumption; Fixture, KEY, dependency APIs and selected() visibility are available. SQL inspection connections are READ_ONLY and use the exact existing fixture key19 hex13. No key/content printing or undeclared hex dependency is added."
+  ],
+  "limits": [
+    "No Cargo/compiler/runtime tests by reviewer. The existing measured G regression must run after integration; static correspondence of two missing inventory writes does not itself establish repaired census completion.",
+    "Old legacy rows intentionally remain Unmapped and block cold authenticated census. This is a fresh-write fix, not a legacy migration or restored execution grant.",
+    "Logical source resources do not qualify physical blob reachability or cleanup; confirmation remains unavailable in the fixtures.",
+    "The existing generic publisher does not provide a universal lifecycle write fence. That separate parked acceptance gate remains incomplete; no deletion or execution authority expansion is claimed."
+  ],
+  "rootEdits": false,
+  "cargoRun": false,
+  "runtimeRun": false
+}

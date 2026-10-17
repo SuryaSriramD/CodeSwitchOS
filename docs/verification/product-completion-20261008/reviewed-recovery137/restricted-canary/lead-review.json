@@ -1,0 +1,19 @@
+{
+  "patchSha256": "a55526fe003a2e36dfcf66720522edc582ee2f493cec3510ad8d47b7d31662ee",
+  "integration": "Applied after successful git apply --check; root inspected full eight-file diff.",
+  "reviews": [
+    {
+      "agent": "storage_recovery",
+      "result": "source clear; original current-source authentication and negative consistency check preserved"
+    },
+    {
+      "agent": "review_recovery",
+      "result": "final exact hash source clear; explicit scope drop precedes final Stop/deadline check"
+    },
+    {
+      "agent": "root",
+      "result": "source clear; stack-only per-boundary values, protected lower reads retained, no cross-boundary cache"
+    }
+  ],
+  "verification": "Rustfmt by specialist; no runtime or timing qualification yet; native136 failures retained."
+}

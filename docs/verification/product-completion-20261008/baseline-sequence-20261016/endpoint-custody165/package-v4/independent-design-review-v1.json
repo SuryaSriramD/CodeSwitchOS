@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-16T12:59:59.087191+00:00",
+  "workItem": "BASE-03",
+  "reviewer": "browser_recovery",
+  "scope": "Source/design review before implementation; exact three-resource-set repair for disposable fileport tests only.",
+  "input": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion165/endpoint-resource-set/design-v1.json",
+    "bytes": 7652,
+    "sha256": "0630945e3bb26984c8dcf59d4093c22bb1e159c464afccad44977ef656ede3f0"
+  },
+  "sourcePinsVerified": [
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+      "bytes": 19723,
+      "sha256": "98fe78579724f0b8918c80ae5176e15f4891875c4fcc4d07d364ab5aa127db60"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers/src/ordinary_endpoint_fileport_probe.c",
+      "bytes": 5353,
+      "sha256": "8c515049cdcb06dd5a507e76ba03691c6d30b9226a717dc05de7e8605e9b5f65"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers/src/ordinary_endpoint_fileport_probe.rs",
+      "bytes": 15862,
+      "sha256": "22c109db2857a6ce5f93e29bba3a40cd87246ebc630cfaa6bc7f0bb015263ccc"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers/build.rs",
+      "bytes": 2056,
+      "sha256": "3351aef3a0809b9b3013c567bafa3072e2e6337aaa06bcfc3743ac3a9d4e6ca8"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow164/runtime/result.json",
+      "bytes": 8330,
+      "sha256": "4e626c9f20ec866885415608b88ceb33f408827544e1d82702e1b864d3f99c83"
+    }
+  ],
+  "verdict": "Proceed with isolated implementation incorporating the acknowledged clarifications below. No implementation/runtime/production acceptance is granted by this design review.",
+  "blockingDesignIssue": null,
+  "supportedDesign": [
+    "An explicit version3 fixed24-byte/three-right frame replaces the one-right fixture protocol without accepting variable cardinality or silently falling back. Local fixed field widths should be compile-time checked; assigned address remains network order and matched to the parent-frozen selector.",
+    "Three retained roles reproduce the separately observed shadow164 topology: wildcard flags0/0, exact loopback1/0 and selected assignedIPv4 1/0. That feasibility result supports attempting custody, but does not itself establish fileport transfer or survival across child death.",
+    "Exact successful child spawn/audit peer remains the trust boundary. Every received descriptor must be tracked until successful close, every converted fileport until successful deallocation. All received FDs close before original child death. Each resource requires nonzero exact kernel tuple and strict role/address/port/state/flag metadata before and after exact SIGKILL/reap.",
+    "All original six occupied EADDRINUSE and six released bind-success predicates, original wildcard capability materialization and malformed-version control remain mandatory. Every fileport release precedes released binds. IPC3000ms, child reap3000ms and outer9000ms bounds stay unchanged.",
+    "Mode0/1 original Rust assertions and names remain unchanged; new fixed fault modes3..7 add specific refusal coverage without ignores, fallback or deadlines. No production endpoint/connect-denial profile is activated."
+  ],
+  "requiredImplementationClarifications": [
+    {
+      "id": "distinct-before-role",
+      "requirement": "Collect minimally valid TCP socket identities for all three received fileports; reject duplicate tuples before enforcing role-specific metadata. Otherwise mode5 could be rejected only as a wrong-role error and never test its named distinct-identity guard. Mode6 must separately demonstrate wrong role/order after distinct identities.",
+      "authorAcknowledged": true
+    },
+    {
+      "id": "cleanup-before-negative-pass",
+      "requirement": "Separate expected malformed/cardinality rejection from descriptor-close, fileport-deallocation and original-child-reap failures. A matching negative-mode rejection is only provisional; every acquired/extra FD and fileport must be successfully cleaned and the exact child reaped before returning0. Retain primary and cleanup failure evidence.",
+      "authorAcknowledged": true
+    },
+    {
+      "id": "fixed-mode-range",
+      "requirement": "Update the fixed C launcher and fixture main mode range from0..2 to0..7 explicitly; preserve existing ownership, timing, old mode meanings and diagnostic meanings. New diagnostics and decoder range must be bounded to concrete new stages.",
+      "authorAcknowledged": true
+    }
+  ],
+  "implementationReviewFocus": [
+    "Fixed payload+1 overflow/EOF detection, bounded SCM_RIGHTS parsing and complete extra/partial/truncated FD cleanup",
+    "Partial fileport conversion failure and no double close/deallocation",
+    "Pairwise distinct tuples before strict role validation and same tuples after death",
+    "Every failure path preserves primary failure; expected negative only after cleanup/reap",
+    "Exact original predicate and deadline preservation plus old diagnostic regression"
+  ],
+  "limitations": [
+    "No implementation exists in the reviewed design artifact.",
+    "No compiler, Cargo, socket/browser probe, source snapshot, host action or root/Progress edit by reviewer.",
+    "Original two fileport tests and other three endpoint gates remain open until actual focused acceptance.",
+    "No all-interface/address-churn/IPv6/arbitrary-descendant or durable production custody conclusion."
+  ],
+  "progressRead": "Latest overview/workflow/baseline work log read; only Step1 active, browser163 and shadow164 settled, isolated resource-set prerequisite named in latest log."
+}

@@ -1,0 +1,221 @@
+{
+  "schema": 1,
+  "workItem": "BASE-03",
+  "kind": "immutable source-only triage; not a progress tracker",
+  "scope": "Two desktop supervisor failures reported by lead while original native167 is still live. No native167 live log, final result, process, test, compiler, Cargo or host access. No root source or Progress edits.",
+  "verdict": "No supported repair before original final panic location and full error payload. Current explicit desktop bounds and cursor guards implement the tested contracts; fixture and persistence failures remain possible earlier sites.",
+  "sourcePins": [
+    {
+      "path": "crates/orchestrator/src/supervisor_instructions_desktop_tests.rs",
+      "sha256": "c1cbee310973b770f411003dea66869fbeb55e8750d15fac7c98b40ca1bb46c1",
+      "bytes": 16062,
+      "mode": 448,
+      "matchesAccepted165": true
+    },
+    {
+      "path": "crates/orchestrator/src/supervisor_instructions_desktop.rs",
+      "sha256": "f7912e241b98703c5d28a8efd866273ae2f4c03896dbc15b7739a16af98ccee5",
+      "bytes": 17025,
+      "mode": 448,
+      "matchesAccepted165": true
+    },
+    {
+      "path": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "sha256": "f8d68d507626e218177ae92023470ee4062bc48486e8cca330c0b150041dac3c",
+      "bytes": 68227,
+      "mode": 448,
+      "matchesAccepted165": true
+    },
+    {
+      "path": "crates/orchestrator/src/supervisor_instructions.rs",
+      "sha256": "382060b75972af5eaa113241b5b3c1d66bf5cd81a1a3c191f0144b3d12338144",
+      "bytes": 52757,
+      "mode": 448,
+      "matchesAccepted165": true
+    },
+    {
+      "path": "crates/storage/src/projection_keys.rs",
+      "sha256": "e65431d682729b76813924011fd46995f1d55c1de915f6cc8c331fb121dbb19f",
+      "bytes": 11827,
+      "mode": 448,
+      "matchesAccepted165": true
+    }
+  ],
+  "tests": [
+    {
+      "name": "supervisor_instructions_desktop::tests::nested_summary_string_and_evidence_bounds_are_independent",
+      "entry": "crates/orchestrator/src/supervisor_instructions_desktop_tests.rs:336",
+      "sites": [
+        {
+          "line": 337,
+          "operation": "Fixture::new; shared initialization, profile registration, policies and current caches",
+          "meaning": "May panic inside shared fixture before review or desktop validation."
+        },
+        {
+          "line": 338,
+          "operation": "review(true,true,Succeeded)",
+          "meaning": "May panic during plan/context preparation, shared admission, synthetic submit/result or source/progress reads."
+        },
+        {
+          "line": 342,
+          "operation": "record_decision(...).unwrap()",
+          "meaning": "Requires authenticated successful source, current core/plan/account/policy, unused source and evidence; an error here is upstream of desktop bounds."
+        },
+        {
+          "line": 344,
+          "operation": "validate_decision(original).unwrap()",
+          "meaning": "Positive control: original record must satisfy every nested summary and instruction bound."
+        },
+        {
+          "line": 346,
+          "operation": "257-byte result command id must fail",
+          "meaning": "Production desktop validator lines402\u2013408 checks all three source command strings with text_bound(...,256)."
+        },
+        {
+          "line": 348,
+          "operation": "record.evidence[0] indexing",
+          "meaning": "Would panic only if evidence unexpectedly empty; successful positive validation344 already rejects empty evidence at validator411."
+        },
+        {
+          "line": 349,
+          "operation": "17 evidence records must fail",
+          "meaning": "Result command id is reset to valid nonempty text; validator412 independently rejects evidence len>16. This is local shape validation, not reauthentication of a mutated stored command."
+        }
+      ],
+      "contract": "Desktop string bounds: command IDs256, note2048, timestamp64; evidence1..16, source key/update ID512, source event kind128, both digests64, nonzero sequence/revision/event identity; instructions<=2 with bounded recipients, scope/guidance, execution_available=false and delivery_status=notQueued. No clock or expiry check in validate_decision."
+    },
+    {
+      "name": "supervisor_instructions_desktop::tests::pagination_authenticates_fixed_bounds_target_and_current_progress",
+      "entry": "crates/orchestrator/src/supervisor_instructions_desktop_tests.rs:353",
+      "sites": [
+        {
+          "lines": [
+            354,
+            355,
+            358,
+            368,
+            371
+          ],
+          "operation": "Fixture setup, two additional worker observations, two selected reviews/record_decision/close_review",
+          "meaning": "All can fail before read_page; shared helper precise panic and error are required."
+        },
+        {
+          "lines": [
+            373,
+            374,
+            375
+          ],
+          "operation": "scope and first decision page",
+          "meaning": "Authenticated two-record history should return limit1 and a continuation. Fixed UUID101/102 makes key ordering intentional."
+        },
+        {
+          "lines": [
+            377,
+            378,
+            379,
+            381
+          ],
+          "operation": "second decision page and cursor parsing",
+          "meaning": "Next authenticated decision is records[1], no later cursor; missing first cursor is a distinct unwrap site381; empty second decisions is index site378."
+        },
+        {
+          "line": 385,
+          "operation": "forged upper key must be rejected",
+          "meaning": "read_page304\u2013310 requires ordered boundaries and authenticates both existing decision keys; fresh random UUID has no record."
+        },
+        {
+          "lines": [
+            387,
+            389,
+            391,
+            392,
+            393
+          ],
+          "operation": "worker target and its two proposal pages",
+          "meaning": "Original decision must have instruction0; next proposal sequence2 with no remaining cursor. read_page242\u2013279 authenticates anchor, exact target, fixed through and linked original decisions."
+        },
+        {
+          "line": 396,
+          "operation": "changed worker generation must reject old cursor",
+          "meaning": "Entire cursor binding equality at read_page217 includes every worker, independent of which worker is selected."
+        },
+        {
+          "lines": [
+            398,
+            402
+          ],
+          "operation": "third selected review and decision recording",
+          "meaning": "May fail upstream; only after success can stale-progress checks403/404 be interpreted."
+        },
+        {
+          "lines": [
+            403,
+            404
+          ],
+          "operation": "both old decision and worker cursors must fail after new decision",
+          "meaning": "read_page220 pins current progress revision; worker branch additionally pins proposed_through. Final read_page348 checks no progress drift during a read."
+        }
+      ],
+      "contract": "Page limit1..16. Decision scans bound64 use fixed high key and lexical key order; source-key metadata never grants authority. Decision records authenticate immutable receipts/source/evidence; worker positions authenticate original instructions and exact recipient. Cursor binds core instance/generation, entire roster/team/selection binding, decision progress and target. Only captured_at uses Utc::now, after all validation; no cursor age/deadline exists."
+    }
+  ],
+  "sharedFixtureNotes": [
+    "Fixture::new creates its own temp directory/store and starts a new core; no real provider process or credentials are accessed.",
+    "review_selection at supervisor_instructions_tests.rs844\u2013858 prepares an approved review, admission request/frame, admits and synthetically submits. complete_review905/923/956 records included/provider-accepted/result evidence. All have unwrap sites.",
+    "Default profile lifetime is600000ms computed from now at fixture registration (tests55\u201356,170). This proves a fixture prerequisite exists, not that it expired. No failure attribution to duration or observation gap is supported.",
+    "close_review1015\u20131036 performs explicit synthetic supervisor reconciliation and reservation reconciliation; pagination calls it between selected decisions. The bounds test does not call it because it has one review.",
+    "Prior158 concurrency failure was specifically Store::open DispatchBusy inside a two-worker setup before Barrier::wait. These desktop tests do not create that barrier or concurrent worker setup; reuse of Fixture is insufficient to assign the old cause."
+  ],
+  "priorEvidence": {
+    "native157Log": {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/native.log",
+      "sha256": "9c24a7d0afe17c67c2328a59e53d90a8d28e2bfd762195a88f81841f9972e715",
+      "selectedNamesPresent": {
+        "supervisor_instructions_desktop::tests::nested_summary_string_and_evidence_bounds_are_independent": false,
+        "supervisor_instructions_desktop::tests::pagination_authenticates_fixed_bounds_target_and_current_progress": false
+      },
+      "meaning": "Neither desktop name occurs in retained original157 log. That interrupted target has589 cases without completed outcome; do not claim an old desktop pass or assign unrecorded named membership."
+    },
+    "native159FocusedCases": [
+      {
+        "name": "supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record",
+        "status": "passed",
+        "exitCode": 0
+      },
+      {
+        "name": "supervisor_instructions::tests::exact_retry_preserves_original_receipt_and_successful_action_is_single_use",
+        "status": "passed",
+        "exitCode": 0
+      },
+      {
+        "name": "supervisor_instructions::tests::changing_account_or_policy_after_review_fences_new_proposals",
+        "status": "passed",
+        "exitCode": 0
+      },
+      {
+        "name": "supervisor_instructions::tests::encrypted_reopen_keeps_history_but_new_core_cannot_reuse_source_authority",
+        "status": "passed",
+        "exitCode": 0
+      },
+      {
+        "name": "supervisor_instructions::tests::overwritten_decision_instruction_and_progress_projections_fail_authentication",
+        "status": "passed",
+        "exitCode": 0
+      }
+    ],
+    "native159Limit": "These focused checks exercised shared supervisor paths and the concurrency repair, not either desktop test. Their passes do not close current desktop failures."
+  },
+  "requiredBeforeRepair": [
+    "For each failed desktop test, the original completed native167 failure section with exact thread/test name, panic file:line:column, full unwrap error or assertion left/right, and any captured backtrace. Preserve byte-range/hash and original log bytes.",
+    "If the panic points into Fixture or shared helpers, retain the exact variant/message and helper line. Identify the specific construction/admit/submit/source-read/record/reconciliation operation before changing any desktop assertion or fixture lifetime.",
+    "If positive original validation344 or a positive page unwrap fails with generic unavailable, the panic alone identifies the boundary but may not identify a field. Any added diagnostic must be separately authorized, safe and narrowly tied to that boundary; do not guess or weaken checks.",
+    "Retain original final libtest summary, exact selected2467 names/statuses, completed command result/log digest and final source equality. Use reviewed offline accounting additively if original strict parser refuses split statuses.",
+    "Lead must establish actual outer exit and separate owner settlement before any source integration or focused rerun. An explicit test FAILED token is not target completion/settlement."
+  ],
+  "nextDecision": "Wait for original final panic/footer. Route fixture or service errors to the exact upstream boundary; propose a desktop repair only if the identified assertion/positive-read failure and authenticated source contract justify it.",
+  "limits": [
+    "Source-only inspection; no runtime reproduction or final native167 audit.",
+    "No source-supported causal claim about the long observation gap.",
+    "No assertion, limit, expiry, timeout or production behavior change proposed."
+  ]
+}

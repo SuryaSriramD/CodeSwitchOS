@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "reviewedUtc": "2026-10-15T14:18:56.493560+00:00",
+  "reviewer": "git_recovery",
+  "scope": "Step1 BASE-03 independent source review",
+  "patchSha256": "637c1c5f4794ba27b541111a7da30734f26c5a7bd4016b7ba8484540a6c110a8",
+  "status": "clear within stated scope",
+  "findings": [],
+  "checks": [
+    "Verified exact patch/source/base hashes. The base is the previously reviewed admission-fixtures source, not current root; apply-check passes against that isolated dependent base.",
+    "After removing only the new trace definition/calls, replacing the named cancel result with its original unwrap expression, and returning qualification to its original position, the complete source is byte-identical to the declared base.",
+    "The identical qualify(&f,&p,echo synthetic approval,0) prerequisite moves before actual native_session launch. It changes no policy, scope, request, effect, revision, admission or actual negative-revocation operation.",
+    "Exactly13 fixed trace.mark calls fit the16-entry stack array. Entries contain static label, elapsed milliseconds and optional conservative remaining-runtime milliseconds, with no payload or identifiers.",
+    "NativeTransport::remaining_runtime delegates to the immutable approval_runtime_deadline observation and cannot extend actual absolute/finish deadlines.",
+    "Trace output is emitted only from Drop after live operations or during unwind. Actual cancel is called once and its exact Result still must unwrap successfully; a FinishTimeout remains a failure.",
+    "All Duration expressions remain identical and in the same source order. The5s poll bound,4s live bound, runtime/heartbeat/grace policy, unknown/no-written/no-effect assertions and polling remain unchanged."
+  ],
+  "limitations": [
+    "Source review only: no Cargo/runtime tests and no claim that moving qualification resolves the failure.",
+    "remaining_runtime is a conservative launch-time bound, not the exact private absolute_deadline or finish_deadline. These metadata alone may not identify which deadline produced FinishTimeout.",
+    "Apply only after exact prerequisite admission-fixtures patch2eb08e5081899d6e09507fd2e09a3cd59e9ac19dec33fd725dd6b7215e7551f8."
+  ],
+  "rootEdits": false,
+  "cargoRun": false,
+  "runtimeRun": false
+}

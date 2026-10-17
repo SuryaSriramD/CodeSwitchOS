@@ -1,0 +1,1858 @@
+{
+  "schema": 1,
+  "workItem": "BASE-01",
+  "activeDeliveryStep": 1,
+  "reviewer": "/root/capacity_recovery",
+  "purpose": "Bounded source preservation classification for a future explicit recovery checkpoint after candidate172 source/owner settlement.",
+  "audit": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-candidate172/checkpoint-hygiene-review.json",
+    "sha256": "344de7b853abaf5ff0305779f445fa045de737a127a8e3b3e4f693c10745572e"
+  },
+  "snapshot": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/baseline-candidate172/source-before.json",
+    "sha256": "7ccd4e9435d526b6b6f37d46c0214a83cf914f50e892b7f73167d3d818f0d1d0",
+    "sourceSha256": "7cc573269367f58f9549a79ede9073b7c9466e2a0361ce445e7b2167bb2971ab",
+    "identitySha256": "8abe41dce73ceb4035350cb413bbffa82473665d941a7008485562c311647394",
+    "inputCount": 2314
+  },
+  "gitStatusExitCode": 0,
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_claude.rs.orig",
+      "classification": "preserved-source-backup",
+      "kind": "file",
+      "bytes": 94685,
+      "mode": 448,
+      "sha256": "d0e859250219b25fd1bfb42273ef1fcb78927a733cac3bd944f517b2c8dd4536",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 2107,
+      "checkpointDisposition": "Preserve exact historical backup bytes separately and explicitly; no deletion, movement, or staging decision made."
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_tests.rs.orig",
+      "classification": "preserved-source-backup",
+      "kind": "file",
+      "bytes": 104577,
+      "mode": 448,
+      "sha256": "7434f066a63d3eceecb9d3f57bb176e16beb751df3677b1cf3dd2459db3dbaa0",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 2462,
+      "checkpointDisposition": "Preserve exact historical backup bytes separately and explicitly; no deletion, movement, or staging decision made."
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/ide_review_enqueue.rs",
+      "classification": "application-or-library-source",
+      "kind": "file",
+      "bytes": 22106,
+      "mode": 448,
+      "sha256": "a19367e7e0ea25b5906a5b1ecc24e0aed2943e388ee078cc67e4a49053f0b2a0",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 619,
+      "contentMarkers": {
+        "path": "apps/desktop/src-tauri/src/ide_review_enqueue.rs",
+        "rustTestAttributes": 0,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 24,
+            "name": "ReviewEnqueueView"
+          },
+          {
+            "line": 39,
+            "name": "ResultState"
+          },
+          {
+            "line": 48,
+            "name": "Outcome"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "apps/desktop/src-tauri/src/ide_workspace.rs",
+          "line": 38,
+          "text": "#[path = \"ide_review_enqueue.rs\"]"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/ide_review_enqueue_tests.rs",
+      "classification": "test-source",
+      "kind": "file",
+      "bytes": 11020,
+      "mode": 448,
+      "sha256": "04aa600659bf4e5b37ca8892e15fae29d07d3244a8a3e6228a188ebdb6c77094",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 312,
+      "contentMarkers": {
+        "path": "apps/desktop/src-tauri/src/ide_review_enqueue_tests.rs",
+        "rustTestAttributes": 5,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 3,
+            "name": "receipt"
+          },
+          {
+            "line": 17,
+            "name": "until"
+          },
+          {
+            "line": 27,
+            "name": "joined"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "apps/desktop/src-tauri/src/ide_review_enqueue.rs",
+          "line": 573,
+          "text": "#[path = \"ide_review_enqueue_tests.rs\"]"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lib.rs.orig",
+      "classification": "preserved-source-backup",
+      "kind": "file",
+      "bytes": 63594,
+      "mode": 448,
+      "sha256": "c56063f4d4d04db2022168fdf016ff33b34f0ae3c52ad81b1aee96801148a551",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 1529,
+      "checkpointDisposition": "Preserve exact historical backup bytes separately and explicitly; no deletion, movement, or staging decision made."
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_direct_chat_preparation.rs",
+      "classification": "application-or-library-source",
+      "kind": "file",
+      "bytes": 23221,
+      "mode": 448,
+      "sha256": "9e797b14c895af763f8f2452531750cc231e42ef704653fbfe643f9eb57ce22b",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 629,
+      "contentMarkers": {
+        "path": "apps/desktop/src-tauri/src/native_activity_direct_chat_preparation.rs",
+        "rustTestAttributes": 0,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 27,
+            "name": "Request"
+          },
+          {
+            "line": 61,
+            "name": "canonical"
+          },
+          {
+            "line": 80,
+            "name": "View"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "apps/desktop/src-tauri/src/native_activity.rs",
+          "line": 101,
+          "text": "#[path = \"native_activity_direct_chat_preparation.rs\"]"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_direct_chat_preparation_tests.rs",
+      "classification": "test-source",
+      "kind": "file",
+      "bytes": 14006,
+      "mode": 448,
+      "sha256": "cfa54ecc234a3fc85b43d8faebbc7d65613f97d1813c72e248de82a8e7778f15",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 376,
+      "contentMarkers": {
+        "path": "apps/desktop/src-tauri/src/native_activity_direct_chat_preparation_tests.rs",
+        "rustTestAttributes": 11,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 4,
+            "name": "Fixture"
+          },
+          {
+            "line": 82,
+            "name": "completed"
+          },
+          {
+            "line": 98,
+            "name": "Pause"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "apps/desktop/src-tauri/src/native_activity_direct_chat_preparation.rs",
+          "line": 628,
+          "text": "#[path = \"native_activity_direct_chat_preparation_tests.rs\"]"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_project_selection.rs",
+      "classification": "application-or-library-source",
+      "kind": "file",
+      "bytes": 18718,
+      "mode": 448,
+      "sha256": "4451f0cef06c07b799080a375fc02342c6c9b6ba562531c7b76f1a844d1e7af0",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 520,
+      "contentMarkers": {
+        "path": "apps/desktop/src-tauri/src/native_activity_project_selection.rs",
+        "rustTestAttributes": 0,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 22,
+            "name": "Identity"
+          },
+          {
+            "line": 27,
+            "name": "Acknowledge"
+          },
+          {
+            "line": 33,
+            "name": "View"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "apps/desktop/src-tauri/src/native_activity.rs",
+          "line": 104,
+          "text": "#[path = \"native_activity_project_selection.rs\"]"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_project_selection_tests.rs",
+      "classification": "test-source",
+      "kind": "file",
+      "bytes": 10483,
+      "mode": 448,
+      "sha256": "160113bf90f517df2ac7f1199d2c60a5d60fbdad0f8e543c0cbe80f04e1464a8",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 307,
+      "contentMarkers": {
+        "path": "apps/desktop/src-tauri/src/native_activity_project_selection_tests.rs",
+        "rustTestAttributes": 9,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 4,
+            "name": "Fixture"
+          },
+          {
+            "line": 53,
+            "name": "completed"
+          },
+          {
+            "line": 65,
+            "name": "Pause"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "apps/desktop/src-tauri/src/native_activity_project_selection.rs",
+          "line": 519,
+          "text": "#[path = \"native_activity_project_selection_tests.rs\"]"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "apps/desktop/src/ReviewEnqueueMetadata.tsx",
+      "classification": "application-or-library-source",
+      "kind": "file",
+      "bytes": 3600,
+      "mode": 448,
+      "sha256": "813445a0c6e9edf41c228dca82139ae05bafc33b61a5ac049e98138f4e04d2ff",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 41,
+      "contentMarkers": {
+        "path": "apps/desktop/src/ReviewEnqueueMetadata.tsx",
+        "rustTestAttributes": 0,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 28,
+            "name": "ReviewEnqueueMetadata"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "apps/desktop/src/review-enqueue.test.tsx",
+          "line": 4,
+          "text": "import { ReviewEnqueueMetadata } from \"./ReviewEnqueueMetadata\";"
+        },
+        {
+          "path": "apps/desktop/src/LearningReviewQueue.tsx",
+          "line": 1,
+          "text": "import { ReviewEnqueueMetadata } from \"./ReviewEnqueueMetadata\";"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "apps/desktop/src/direct-chat-preparation.ts",
+      "classification": "application-or-library-source",
+      "kind": "file",
+      "bytes": 6891,
+      "mode": 448,
+      "sha256": "1c4289bdd1a21574bf4613288bc8e56f6595dc31a4112469d1badd27b999de3e",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 123,
+      "contentMarkers": {
+        "path": "apps/desktop/src/direct-chat-preparation.ts",
+        "rustTestAttributes": 0,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 3,
+            "name": "DirectPreparationIdentity"
+          },
+          {
+            "line": 4,
+            "name": "DirectPreparationRequest"
+          },
+          {
+            "line": 5,
+            "name": "DirectPreparationView"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "apps/desktop/src/direct-chat-retained-preparation.test.ts",
+          "line": 5,
+          "text": "import { preparationCodec, preparationDigest, RetainedDirectPreparation, type DirectPreparationApi, type DirectPreparationRequest, type DirectPreparationView } from \"./direct-chat-preparation\";"
+        },
+        {
+          "path": "apps/desktop/src/direct-chat-api.ts",
+          "line": 1,
+          "text": "import type { DirectPreparationApi } from \"./direct-chat-preparation\";"
+        },
+        {
+          "path": "apps/desktop/src/direct-chat-owner.ts",
+          "line": 1,
+          "text": "import { RetainedDirectPreparation, preparationUuid, validatePreparation, type DirectPreparationIdentity, type DirectPreparationView } from \"./direct-chat-preparation\";"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "apps/desktop/src/direct-chat-retained-preparation.test.ts",
+      "classification": "test-source",
+      "kind": "file",
+      "bytes": 13121,
+      "mode": 448,
+      "sha256": "9cc5a70a86d7a9a4ad135561842829575381c6b1d07d6d1e4c4b4fabcff95e47",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 172,
+      "contentMarkers": {
+        "path": "apps/desktop/src/direct-chat-retained-preparation.test.ts",
+        "rustTestAttributes": 0,
+        "jsTestCalls": 12,
+        "firstDeclarations": []
+      },
+      "references": [],
+      "discovery": {
+        "kind": "vitest-filename-convention",
+        "entrypoint": {
+          "path": "apps/desktop/package.json",
+          "line": 10,
+          "command": "vitest run"
+        },
+        "configuration": {
+          "path": "apps/desktop/vite.config.ts",
+          "startLine": 19,
+          "endLine": 31,
+          "includeOverride": false,
+          "exclusions": "configDefaults.exclude plus **/._* and src-tauri/resources/**"
+        },
+        "directImporterFound": false,
+        "runtimeEnumerationPerformed": false
+      },
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "apps/desktop/src/project-selection-owner.test.ts",
+      "classification": "test-source",
+      "kind": "file",
+      "bytes": 13143,
+      "mode": 448,
+      "sha256": "d152be4ed1c77130c903caa5876f665a90a1f3da32476d2f5527d6dfecd953b5",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 163,
+      "contentMarkers": {
+        "path": "apps/desktop/src/project-selection-owner.test.ts",
+        "rustTestAttributes": 0,
+        "jsTestCalls": 18,
+        "firstDeclarations": []
+      },
+      "references": [],
+      "discovery": {
+        "kind": "vitest-filename-convention",
+        "entrypoint": {
+          "path": "apps/desktop/package.json",
+          "line": 10,
+          "command": "vitest run"
+        },
+        "configuration": {
+          "path": "apps/desktop/vite.config.ts",
+          "startLine": 19,
+          "endLine": 31,
+          "includeOverride": false,
+          "exclusions": "configDefaults.exclude plus **/._* and src-tauri/resources/**"
+        },
+        "directImporterFound": false,
+        "runtimeEnumerationPerformed": false
+      },
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "apps/desktop/src/project-selection-owner.ts",
+      "classification": "application-or-library-source",
+      "kind": "file",
+      "bytes": 13719,
+      "mode": 448,
+      "sha256": "d6b1ca2cc701ac3a686391df2b6ecca255d61da3edc4c829b8208945fc238cd1",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 205,
+      "contentMarkers": {
+        "path": "apps/desktop/src/project-selection-owner.ts",
+        "rustTestAttributes": 0,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 3,
+            "name": "Api"
+          },
+          {
+            "line": 8,
+            "name": "selectionCodec"
+          },
+          {
+            "line": 21,
+            "name": "selectionDigest"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "apps/desktop/src/project-selection-owner.test.ts",
+          "line": 4,
+          "text": "import { ProjectSelectionOwner, selectionDigest } from \"./project-selection-owner\";"
+        },
+        {
+          "path": "apps/desktop/src/Projects.tsx",
+          "line": 1,
+          "text": "import { projectSelectionOwner, submitProjectSelection, recoverProjectSelection, incorporateProjectSelection } from \"./project-selection-owner\";"
+        },
+        {
+          "path": "apps/desktop/src/ProjectNavigation.tsx",
+          "line": 1,
+          "text": "import { projectSelectionOwner, submitProjectSelection, incorporateProjectSelection } from \"./project-selection-owner\";"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "apps/desktop/src/review-enqueue-api.ts",
+      "classification": "application-or-library-source",
+      "kind": "file",
+      "bytes": 1937,
+      "mode": 448,
+      "sha256": "6d54a49af6c492dacd290fd926a1a0512d24d3da34ac7337f1de425ed1b00838",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 29,
+      "contentMarkers": {
+        "path": "apps/desktop/src/review-enqueue-api.ts",
+        "rustTestAttributes": 0,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 2,
+            "name": "ReviewEnqueueScope"
+          },
+          {
+            "line": 3,
+            "name": "ReviewEnqueueReceipt"
+          },
+          {
+            "line": 7,
+            "name": "ReviewEnqueueView"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "apps/desktop/src/review-enqueue-retention.test.ts",
+          "line": 3,
+          "text": "import type { ReviewEnqueueApi, ReviewEnqueueItem, ReviewEnqueueView } from \"./review-enqueue-api\";"
+        },
+        {
+          "path": "apps/desktop/src/review-enqueue.test.tsx",
+          "line": 5,
+          "text": "import { createReviewEnqueueApi, type ReviewEnqueueApi, type ReviewEnqueueItem, type ReviewEnqueueView } from \"./review-enqueue-api\";"
+        },
+        {
+          "path": "apps/desktop/src/review-enqueue-validation.ts",
+          "line": 2,
+          "text": "import type { ReviewEnqueueItem, ReviewEnqueueScope, ReviewEnqueueView } from \"./review-enqueue-api\";"
+        },
+        {
+          "path": "apps/desktop/src/review-enqueue-owner.ts",
+          "line": 2,
+          "text": "import type { ReviewEnqueueItem, ReviewEnqueueView } from \"./review-enqueue-api\";"
+        },
+        {
+          "path": "apps/desktop/src/learning-owner.ts",
+          "line": 1,
+          "text": "import type { ReviewEnqueueApi } from \"./review-enqueue-api\";"
+        },
+        {
+          "path": "apps/desktop/src/learning-api.ts",
+          "line": 1,
+          "text": "import { createReviewEnqueueApi, type ReviewEnqueueApi } from \"./review-enqueue-api\";"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "apps/desktop/src/review-enqueue-owner.ts",
+      "classification": "application-or-library-source",
+      "kind": "file",
+      "bytes": 6594,
+      "mode": 448,
+      "sha256": "a882019643b553a5f985d8ced93fb9b0b211c57c453f703ab884270c38c4c2cb",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 105,
+      "contentMarkers": {
+        "path": "apps/desktop/src/review-enqueue-owner.ts",
+        "rustTestAttributes": 0,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 4,
+            "name": "PreparationRow"
+          },
+          {
+            "line": 8,
+            "name": "PreparationProject"
+          },
+          {
+            "line": 11,
+            "name": "reviewEnqueueOwner"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "apps/desktop/src/review-enqueue-retention.test.ts",
+          "line": 4,
+          "text": "import { ReviewEnqueueOwner } from \"./review-enqueue-owner\";"
+        },
+        {
+          "path": "apps/desktop/src/review-enqueue.test.tsx",
+          "line": 6,
+          "text": "import { ReviewEnqueueOwner, reviewEnqueueOwner } from \"./review-enqueue-owner\";"
+        },
+        {
+          "path": "apps/desktop/src/ReviewEnqueueMetadata.tsx",
+          "line": 3,
+          "text": "import { reviewEnqueueOwner, type PreparationRow, type ReviewEnqueueOwner } from \"./review-enqueue-owner\";"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "apps/desktop/src/review-enqueue-retention.test.ts",
+      "classification": "test-source",
+      "kind": "file",
+      "bytes": 7407,
+      "mode": 448,
+      "sha256": "8bf620f6f7d291792857eb44524c69efcb2e86dfa19a3f39006ac074bf4177fc",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 90,
+      "contentMarkers": {
+        "path": "apps/desktop/src/review-enqueue-retention.test.ts",
+        "rustTestAttributes": 0,
+        "jsTestCalls": 7,
+        "firstDeclarations": []
+      },
+      "references": [],
+      "discovery": {
+        "kind": "vitest-filename-convention",
+        "entrypoint": {
+          "path": "apps/desktop/package.json",
+          "line": 10,
+          "command": "vitest run"
+        },
+        "configuration": {
+          "path": "apps/desktop/vite.config.ts",
+          "startLine": 19,
+          "endLine": 31,
+          "includeOverride": false,
+          "exclusions": "configDefaults.exclude plus **/._* and src-tauri/resources/**"
+        },
+        "directImporterFound": false,
+        "runtimeEnumerationPerformed": false
+      },
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "apps/desktop/src/review-enqueue-validation.ts",
+      "classification": "application-or-library-source",
+      "kind": "file",
+      "bytes": 4747,
+      "mode": 448,
+      "sha256": "92ffa2325d9886ed5eeaf1530ac39a439a8f8521470813bdcb423717cbbfe84d",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 56,
+      "contentMarkers": {
+        "path": "apps/desktop/src/review-enqueue-validation.ts",
+        "rustTestAttributes": 0,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 13,
+            "name": "samePreparation"
+          },
+          {
+            "line": 19,
+            "name": "preparationKey"
+          },
+          {
+            "line": 29,
+            "name": "validatePreparation"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "apps/desktop/src/review-enqueue-retention.test.ts",
+          "line": 5,
+          "text": "import { preparationKey } from \"./review-enqueue-validation\";"
+        },
+        {
+          "path": "apps/desktop/src/review-enqueue.test.tsx",
+          "line": 7,
+          "text": "import { preparationKey, validatePreparation, validatePreparations } from \"./review-enqueue-validation\";"
+        },
+        {
+          "path": "apps/desktop/src/review-enqueue-owner.ts",
+          "line": 3,
+          "text": "import { preparationKey, samePreparation, validatePreparation, validatePreparations } from \"./review-enqueue-validation\";"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "apps/desktop/src/review-enqueue.test.tsx",
+      "classification": "test-source",
+      "kind": "file",
+      "bytes": 12908,
+      "mode": 448,
+      "sha256": "a77067b72c1880178c2afc2cdbf329281b0793bf808ca5ec61eeb40d5df21530",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 123,
+      "contentMarkers": {
+        "path": "apps/desktop/src/review-enqueue.test.tsx",
+        "rustTestAttributes": 0,
+        "jsTestCalls": 13,
+        "firstDeclarations": []
+      },
+      "references": [],
+      "discovery": {
+        "kind": "vitest-filename-convention",
+        "entrypoint": {
+          "path": "apps/desktop/package.json",
+          "line": 10,
+          "command": "vitest run"
+        },
+        "configuration": {
+          "path": "apps/desktop/vite.config.ts",
+          "startLine": 19,
+          "endLine": 31,
+          "includeOverride": false,
+          "exclusions": "configDefaults.exclude plus **/._* and src-tauri/resources/**"
+        },
+        "directImporterFound": false,
+        "runtimeEnumerationPerformed": false
+      },
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "crates/orchestrator/src/artifact_consumption_census_diagnostic.rs",
+      "classification": "test-diagnostic-source",
+      "kind": "file",
+      "bytes": 6601,
+      "mode": 448,
+      "sha256": "e48c59537b66028219a025ce0dcc78c35a989fecf07bde60f38756602faefac7",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 165,
+      "contentMarkers": {
+        "path": "crates/orchestrator/src/artifact_consumption_census_diagnostic.rs",
+        "rustTestAttributes": 0,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 20,
+            "name": "describe"
+          },
+          {
+            "line": 24,
+            "name": "digest"
+          },
+          {
+            "line": 27,
+            "name": "class"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "crates/orchestrator/src/artifact_consumption_tests.rs",
+          "line": 12,
+          "text": "#[path = \"artifact_consumption_census_diagnostic.rs\"]"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "crates/orchestrator/src/artifact_dependencies_inventory_tests.rs",
+      "classification": "test-source",
+      "kind": "file",
+      "bytes": 12022,
+      "mode": 448,
+      "sha256": "2048abe6606851d7874ec731e8acbe1bccdf14d8a4c627934e31d664d9d6e151",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 338,
+      "contentMarkers": {
+        "path": "crates/orchestrator/src/artifact_dependencies_inventory_tests.rs",
+        "rustTestAttributes": 2,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 8,
+            "name": "readonly_connection"
+          },
+          {
+            "line": 19,
+            "name": "counts"
+          },
+          {
+            "line": 34,
+            "name": "assert_owned"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "crates/orchestrator/src/artifact_consumption_tests.rs",
+          "line": 15,
+          "text": "#[path = \"artifact_dependencies_inventory_tests.rs\"]"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "crates/orchestrator/src/learning_review_enqueue.rs",
+      "classification": "application-or-library-source",
+      "kind": "file",
+      "bytes": 9494,
+      "mode": 448,
+      "sha256": "ea65d8642c1ffc273351cb0461b2deb692c08ba865e16ebd5faeee724391fe2f",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 263,
+      "contentMarkers": {
+        "path": "crates/orchestrator/src/learning_review_enqueue.rs",
+        "rustTestAttributes": 0,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 17,
+            "name": "LearningReviewEnqueuePreparation"
+          },
+          {
+            "line": 245,
+            "name": "running"
+          },
+          {
+            "line": 251,
+            "name": "omitted"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "crates/orchestrator/src/learning_review.rs",
+          "line": 20,
+          "text": "#[path = \"learning_review_enqueue.rs\"]"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "crates/orchestrator/src/learning_review_enqueue_tests.rs",
+      "classification": "test-source",
+      "kind": "file",
+      "bytes": 8523,
+      "mode": 448,
+      "sha256": "faff498da085620668d877656b1ef4dfa918f3a852f5fcd7c6986c161aaed370",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 233,
+      "contentMarkers": {
+        "path": "crates/orchestrator/src/learning_review_enqueue_tests.rs",
+        "rustTestAttributes": 4,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 7,
+            "name": "Fixture"
+          },
+          {
+            "line": 128,
+            "name": "ready"
+          },
+          {
+            "line": 141,
+            "name": "cold_original_publishes_one_metadata_job_and_recovery_does_not_dispatch"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "crates/orchestrator/src/learning_review_enqueue.rs",
+          "line": 262,
+          "text": "#[path = \"learning_review_enqueue_tests.rs\"]"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "crates/orchestrator/src/projects_history_tests.rs",
+      "classification": "test-source",
+      "kind": "file",
+      "bytes": 8933,
+      "mode": 448,
+      "sha256": "38e19ffb694af8247048c85cb54b00b6548277e4c8aea08a0f6f8478a5eec1f8",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 258,
+      "contentMarkers": {
+        "path": "crates/orchestrator/src/projects_history_tests.rs",
+        "rustTestAttributes": 1,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 5,
+            "name": "legacy_selection"
+          },
+          {
+            "line": 133,
+            "name": "legacy_history_ack_survives_overwritten_companions_and_reopened_store"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "crates/orchestrator/src/projects_tests.rs",
+          "line": 907,
+          "text": "#[path = \"projects_history_tests.rs\"]"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection.rs",
+      "classification": "application-or-library-source",
+      "kind": "file",
+      "bytes": 28035,
+      "mode": 448,
+      "sha256": "26de97003aa212f9bab641c72664bc3bd7d107f2ca5c9febc47cd2c487ba70d5",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 753,
+      "contentMarkers": {
+        "path": "crates/orchestrator/src/projects_selection.rs",
+        "rustTestAttributes": 0,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 17,
+            "name": "Resolved"
+          },
+          {
+            "line": 37,
+            "name": "Recipe"
+          },
+          {
+            "line": 45,
+            "name": "Source"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "crates/orchestrator/src/projects.rs",
+          "line": 19,
+          "text": "#[path = \"projects_selection.rs\"]"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection_tests.rs",
+      "classification": "test-source",
+      "kind": "file",
+      "bytes": 13354,
+      "mode": 448,
+      "sha256": "31a545c86b7578dc9ac3c757c86fa2e0d0f03229c08f711dd2855db69ee982eb",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 406,
+      "contentMarkers": {
+        "path": "crates/orchestrator/src/projects_selection_tests.rs",
+        "rustTestAttributes": 9,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 3,
+            "name": "Fixture"
+          },
+          {
+            "line": 50,
+            "name": "fresh_selection_requires_actual_source_archive_lifecycle_pages"
+          },
+          {
+            "line": 81,
+            "name": "lost_fixed_commit_result_recovers_original_without_another_write"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "crates/orchestrator/src/projects_selection.rs",
+          "line": 752,
+          "text": "#[path = \"projects_selection_tests.rs\"]"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/census_allowance.rs",
+      "classification": "integration-test-and-fixture-source",
+      "kind": "file",
+      "bytes": 19592,
+      "mode": 448,
+      "sha256": "7ec2cd71145b018a878a7e0e35e95e3c8960bc7b36fbcfc36b0f614efb8be5c6",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 506,
+      "contentMarkers": {
+        "path": "crates/orchestrator/tests/admission/census_allowance.rs",
+        "rustTestAttributes": 3,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 9,
+            "name": "FixtureAllowance"
+          },
+          {
+            "line": 15,
+            "name": "allowance"
+          },
+          {
+            "line": 71,
+            "name": "warm_provider_for_fixture"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "crates/orchestrator/tests/admission.rs",
+          "line": 23,
+          "text": "#[path = \"admission/census_allowance.rs\"]"
+        },
+        {
+          "path": "crates/orchestrator/tests/admission.rs",
+          "line": 24,
+          "text": "mod census_allowance;"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "crates/orchestrator/tests/support/project_selection.rs",
+      "classification": "test-support-source",
+      "kind": "file",
+      "bytes": 1136,
+      "mode": 448,
+      "sha256": "97fbb983fafbf93bd1c5c03a31700e4b9a522400c013aa10ce5a8354c95b97fa",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 30,
+      "contentMarkers": {
+        "path": "crates/orchestrator/tests/support/project_selection.rs",
+        "rustTestAttributes": 0,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 9,
+            "name": "ProjectSelectionFixture"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "crates/orchestrator/tests/workspace_observation.rs",
+          "line": 3,
+          "text": "#[path = \"support/project_selection.rs\"]"
+        },
+        {
+          "path": "crates/orchestrator/tests/admission.rs",
+          "line": 4,
+          "text": "#[path = \"support/project_selection.rs\"]"
+        },
+        {
+          "path": "crates/orchestrator/tests/capture_archive.rs",
+          "line": 2,
+          "text": "#[path = \"support/project_selection.rs\"]"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/projects.rs",
+          "line": 157,
+          "text": "#[path = \"../../../../crates/orchestrator/tests/support/project_selection.rs\"]"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "crates/providers/src/ordinary_runtime_owner.rs.orig",
+      "classification": "preserved-source-backup",
+      "kind": "file",
+      "bytes": 22808,
+      "mode": 448,
+      "sha256": "09a81a1ee8bfe4e98495227363c33f8d51f721cbc94511ff718b19b9ab647b3b",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 588,
+      "checkpointDisposition": "Preserve exact historical backup bytes separately and explicitly; no deletion, movement, or staging decision made."
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+      "classification": "application-or-library-source",
+      "kind": "file",
+      "bytes": 23615,
+      "mode": 448,
+      "sha256": "878f4f0a2230a945b61b2a5df63de293a3c77e027920900fc93b40875626f2c2",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 623,
+      "contentMarkers": {
+        "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+        "rustTestAttributes": 0,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 5,
+            "name": "history"
+          },
+          {
+            "line": 16,
+            "name": "NativeDesktopSelectionTransition"
+          },
+          {
+            "line": 28,
+            "name": "keys"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "crates/storage/src/execution_receipts_desktop_project.rs",
+          "line": 5,
+          "text": "#[path = \"execution_receipts_desktop_selection.rs\"]"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection_history.rs",
+      "classification": "application-or-library-source",
+      "kind": "file",
+      "bytes": 3269,
+      "mode": 448,
+      "sha256": "ea1ec66cef875994261a3dcf14971f9dd9c599fd2dddd1ce78f9eaadfb66649d",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 92,
+      "contentMarkers": {
+        "path": "crates/storage/src/execution_receipts_desktop_selection_history.rs",
+        "rustTestAttributes": 0,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 7,
+            "name": "NativeDesktopSelectionHistory"
+          },
+          {
+            "line": 22,
+            "name": "history"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+          "line": 4,
+          "text": "#[path = \"execution_receipts_desktop_selection_history.rs\"]"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection_history_tests.rs",
+      "classification": "test-source",
+      "kind": "file",
+      "bytes": 7704,
+      "mode": 448,
+      "sha256": "6fcaac0007946fbceaeae89164604ccc29d28aa03f7086d5bf06b06ff97f9795",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 183,
+      "contentMarkers": {
+        "path": "crates/storage/src/execution_receipts_desktop_selection_history_tests.rs",
+        "rustTestAttributes": 4,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 3,
+            "name": "changes"
+          },
+          {
+            "line": 7,
+            "name": "legacy"
+          },
+          {
+            "line": 16,
+            "name": "historical_acknowledgment_does_not_classify_damaged_public_inventory"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "crates/storage/src/execution_receipts_desktop_selection_tests.rs",
+          "line": 611,
+          "text": "#[path = \"execution_receipts_desktop_selection_history_tests.rs\"]"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_selection_tests.rs",
+      "classification": "test-source",
+      "kind": "file",
+      "bytes": 21153,
+      "mode": 448,
+      "sha256": "36556df8e8c82e443cbd6ca343a92615b8ec4908ca3e0945a2b4209f90fbdede",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 612,
+      "contentMarkers": {
+        "path": "crates/storage/src/execution_receipts_desktop_selection_tests.rs",
+        "rustTestAttributes": 10,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 3,
+            "name": "Fixture"
+          },
+          {
+            "line": 193,
+            "name": "empty_heads_are_unavailable_until_actual_two_source_scan_completes"
+          },
+          {
+            "line": 215,
+            "name": "fixed_birth_requires_archive_phase_and_actual_lifecycle_absence"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "crates/storage/src/execution_receipts_desktop_selection.rs",
+          "line": 622,
+          "text": "#[path = \"execution_receipts_desktop_selection_tests.rs\"]"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_configuration_recipe.rs",
+      "classification": "application-or-library-source",
+      "kind": "file",
+      "bytes": 7922,
+      "mode": 448,
+      "sha256": "104e57545b86ddefe4783ce97164dd8133d61c7f382f8e991a673a572d97f3d0",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 215,
+      "contentMarkers": {
+        "path": "crates/storage/src/execution_receipts_experiment_configuration_recipe.rs",
+        "rustTestAttributes": 0,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 5,
+            "name": "matches_original"
+          },
+          {
+            "line": 190,
+            "name": "counts"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "crates/storage/src/execution_receipts_experiment.rs",
+          "line": 480,
+          "text": "#[path = \"execution_receipts_experiment_configuration_recipe.rs\"]"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_configuration_recipe_tests.rs",
+      "classification": "test-source",
+      "kind": "file",
+      "bytes": 16905,
+      "mode": 448,
+      "sha256": "72844876ff42632604f8987d6916610e408a2f6085880d2643abc815ce0e1ede",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 479,
+      "contentMarkers": {
+        "path": "crates/storage/src/execution_receipts_experiment_configuration_recipe_tests.rs",
+        "rustTestAttributes": 8,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 6,
+            "name": "Case"
+          },
+          {
+            "line": 146,
+            "name": "every_legal_configuration_guard_matches_unchanged_compiler_with_one_constant_preparation"
+          },
+          {
+            "line": 183,
+            "name": "coherent_wrong_guards_events_inventory_and_payload_never_match"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_configuration_tests.rs",
+          "line": 311,
+          "text": "#[path = \"execution_receipts_experiment_configuration_recipe_tests.rs\"]"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_dependency_reuse_tests.rs",
+      "classification": "test-source",
+      "kind": "file",
+      "bytes": 4468,
+      "mode": 448,
+      "sha256": "12ae6ddbd5435fe1accafbf35460b4ce176066fe0b7c78e4bf54bec25bf123bc",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 131,
+      "contentMarkers": {
+        "path": "crates/storage/src/execution_receipts_experiment_dependency_reuse_tests.rs",
+        "rustTestAttributes": 3,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 5,
+            "name": "restricted_dependency_pair_keeps_all_restricted_intent_links"
+          },
+          {
+            "line": 30,
+            "name": "restricted_dependency_pair_refuses_missing_original_after_a_successful_read"
+          },
+          {
+            "line": 52,
+            "name": "restricted_dependency_pair_uses_one_aggregate_budget_and_final_interruption_check"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_restricted_tests.rs",
+          "line": 4,
+          "text": "#[path = \"execution_receipts_experiment_dependency_reuse_tests.rs\"]"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_intent_pair_tests.rs",
+      "classification": "test-source",
+      "kind": "file",
+      "bytes": 8543,
+      "mode": 448,
+      "sha256": "ac41c1135619ae196206a0bbcb4fdec7d5688abc9bb0884e8262c5e054f2e9bb",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 256,
+      "contentMarkers": {
+        "path": "crates/storage/src/execution_receipts_experiment_intent_pair_tests.rs",
+        "rustTestAttributes": 5,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 4,
+            "name": "index"
+          },
+          {
+            "line": 12,
+            "name": "write_recipe"
+          },
+          {
+            "line": 51,
+            "name": "pair"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_intent_tests.rs",
+          "line": 4,
+          "text": "#[path = \"execution_receipts_experiment_intent_pair_tests.rs\"]"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_q_reuse_tests.rs",
+      "classification": "test-source",
+      "kind": "file",
+      "bytes": 5024,
+      "mode": 448,
+      "sha256": "8ccff2354db323e0c1c51f601c9135a3c23fa9c25346a619850515cc0849873c",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 159,
+      "contentMarkers": {
+        "path": "crates/storage/src/execution_receipts_experiment_q_reuse_tests.rs",
+        "rustTestAttributes": 3,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 6,
+            "name": "Read"
+          },
+          {
+            "line": 12,
+            "name": "read"
+          },
+          {
+            "line": 25,
+            "name": "q_reuse_is_local_and_next_fixed_read_authenticates_every_dependency_again"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "crates/storage/src/execution_receipts_experiment_restricted_tests.rs",
+          "line": 6,
+          "text": "#[path = \"execution_receipts_experiment_q_reuse_tests.rs\"]"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_q_read_counts.rs",
+      "classification": "test-diagnostic-source",
+      "kind": "file",
+      "bytes": 1079,
+      "mode": 448,
+      "sha256": "f29b45f36c96626e74d85456e3f6eafe7116bb3dc7a2f27aa39c15f57b00613b",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 33,
+      "contentMarkers": {
+        "path": "crates/storage/src/execution_receipts_q_read_counts.rs",
+        "rustTestAttributes": 0,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 9,
+            "name": "record"
+          },
+          {
+            "line": 17,
+            "name": "capture"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "crates/storage/src/execution_receipts_original_companion.rs",
+          "line": 282,
+          "text": "#[path = \"execution_receipts_q_read_counts.rs\"]"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "crates/storage/src/namespace_cohort.rs",
+      "classification": "application-or-library-source",
+      "kind": "file",
+      "bytes": 16454,
+      "mode": 448,
+      "sha256": "210c8d04363f6d716b8c956647b122531449d11c397905c284595ac09dd9bc98",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 440,
+      "contentMarkers": {
+        "path": "crates/storage/src/namespace_cohort.rs",
+        "rustTestAttributes": 0,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 6,
+            "name": "CohortSources"
+          },
+          {
+            "line": 29,
+            "name": "closed"
+          },
+          {
+            "line": 46,
+            "name": "capture_cohort_in"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "crates/storage/src/namespace_current.rs",
+          "line": 18,
+          "text": "#[path = \"namespace_cohort.rs\"]"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "crates/storage/src/namespace_cohort_tests.rs",
+      "classification": "test-source",
+      "kind": "file",
+      "bytes": 27367,
+      "mode": 448,
+      "sha256": "dc862df80183eb7f9cf27884bc14f0a8e6b6c8fb78303aaf98e21ccad11ccc69",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 761,
+      "contentMarkers": {
+        "path": "crates/storage/src/namespace_cohort_tests.rs",
+        "rustTestAttributes": 14,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 4,
+            "name": "inventory"
+          },
+          {
+            "line": 12,
+            "name": "fixture"
+          },
+          {
+            "line": 95,
+            "name": "finish_pair"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "crates/storage/src/namespace_cohort.rs",
+          "line": 439,
+          "text": "#[path = \"namespace_cohort_tests.rs\"]"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "crates/storage/src/namespace_desktop_selection.rs",
+      "classification": "application-or-library-source",
+      "kind": "file",
+      "bytes": 11813,
+      "mode": 448,
+      "sha256": "d5d6c421fea55a1f747dd76de498061b8df3c137bbdb7e890a8a5618ef4b6cbc",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 287,
+      "contentMarkers": {
+        "path": "crates/storage/src/namespace_desktop_selection.rs",
+        "rustTestAttributes": 0,
+        "jsTestCalls": 0,
+        "firstDeclarations": [
+          {
+            "line": 5,
+            "name": "NativeDesktopSelectionRead"
+          },
+          {
+            "line": 13,
+            "name": "NativeDesktopSelectionTarget"
+          },
+          {
+            "line": 18,
+            "name": "NativeDesktopSelectionInspection"
+          }
+        ]
+      },
+      "references": [
+        {
+          "path": "crates/storage/src/namespace_current.rs",
+          "line": 13,
+          "text": "#[path = \"namespace_desktop_selection.rs\"]"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "scripts/editor-browser-deadline.cjs",
+      "classification": "browser-test-harness",
+      "kind": "file",
+      "bytes": 6497,
+      "mode": 448,
+      "sha256": "6cce4c0511417aa76764f52ad92a4ee1f6f2876bffab4ddbebd3ccc968495101",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 125,
+      "contentMarkers": {
+        "path": "scripts/editor-browser-deadline.cjs",
+        "rustTestAttributes": 0,
+        "jsTestCalls": 0,
+        "firstDeclarations": []
+      },
+      "references": [
+        {
+          "path": "scripts/editor-browser-smoke.cjs",
+          "line": 13,
+          "text": "const { FixtureDeadline, bounded, writeEvidence, checkpointBeforeCleanup } = require('./editor-browser-deadline.cjs');"
+        },
+        {
+          "path": "scripts/editor-browser-deadline.test.cjs",
+          "line": 8,
+          "text": "const { FixtureDeadline, bounded, writeEvidence, knownFailureChecks, checkpointBeforeCleanup } = require('./editor-browser-deadline.cjs');"
+        },
+        {
+          "path": "scripts/editor-browser-owner.cjs",
+          "line": 7,
+          "text": "const { bounded, writeEvidence } = require('./editor-browser-deadline.cjs');"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "scripts/editor-browser-deadline.test.cjs",
+      "classification": "test-source",
+      "kind": "file",
+      "bytes": 16959,
+      "mode": 448,
+      "sha256": "d5d21b1ddc665d22a78ce5066ba941325d4a7ddd0104bf7635ac8b20f5dcee89",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 250,
+      "contentMarkers": {
+        "path": "scripts/editor-browser-deadline.test.cjs",
+        "rustTestAttributes": 0,
+        "jsTestCalls": 19,
+        "firstDeclarations": []
+      },
+      "references": [
+        {
+          "path": "package.json",
+          "line": 11,
+          "kind": "explicit-node-test-command",
+          "text": "test:packaging explicitly invokes node --test scripts/editor-browser-deadline.test.cjs alongside existing packaging tests."
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "scripts/editor-browser-owner.cjs",
+      "classification": "browser-test-harness",
+      "kind": "file",
+      "bytes": 7122,
+      "mode": 448,
+      "sha256": "7d357cd3152275ac37faaa1a18831d60336118503a9e30c930c84d1071933c12",
+      "gitStatus": "??",
+      "included172": true,
+      "matches172": true,
+      "stableDuringRead": true,
+      "lineCount": 122,
+      "contentMarkers": {
+        "path": "scripts/editor-browser-owner.cjs",
+        "rustTestAttributes": 0,
+        "jsTestCalls": 0,
+        "firstDeclarations": []
+      },
+      "references": [
+        {
+          "path": "scripts/editor-browser-smoke.cjs",
+          "line": 14,
+          "text": "const { runOwnedFixture } = require('./editor-browser-owner.cjs');"
+        },
+        {
+          "path": "scripts/editor-browser-deadline.test.cjs",
+          "line": 9,
+          "text": "const { watchFixture } = require('./editor-browser-owner.cjs');"
+        }
+      ],
+      "checkpointDisposition": "Include current exact source/test/helper in future explicit source checkpoint, preserving parked work without activating its feature."
+    },
+    {
+      "path": "Progress.md",
+      "classification": "authoritative-project-progress",
+      "kind": "file",
+      "bytes": 1148671,
+      "mode": 448,
+      "sha256": "f46ff8ebe393aa22b098df016e1aa87cc4c223670cca9574b61ecd25957aec96",
+      "gitStatus": "??",
+      "included172": false,
+      "matches172": false,
+      "stableDuringRead": true,
+      "lineCount": 4978,
+      "checkpointDisposition": "Explicitly preserve authoritative root document; excluded from candidate source inputs, so source digest alone cannot recover it."
+    },
+    {
+      "path": "AGENTS.md",
+      "classification": "authoritative-project-instructions",
+      "kind": "file",
+      "bytes": 2094,
+      "mode": 448,
+      "sha256": "5dd31c5223accebb3c1b6e6adb3346607d811d0b26b8fbc81e29f32f785688f4",
+      "gitStatus": "??",
+      "included172": false,
+      "matches172": false,
+      "stableDuringRead": true,
+      "lineCount": 13,
+      "checkpointDisposition": "Explicitly preserve authoritative root document; excluded from candidate source inputs, so source digest alone cannot recover it."
+    }
+  ],
+  "sourceDirectoryFileCount": 45,
+  "sourceDirectoryBytes": 762869,
+  "classificationCounts": {
+    "preserved-source-backup": 4,
+    "application-or-library-source": 16,
+    "test-source": 19,
+    "test-diagnostic-source": 2,
+    "integration-test-and-fixture-source": 1,
+    "test-support-source": 1,
+    "browser-test-harness": 2
+  },
+  "checks": {
+    "exact45Unique": true,
+    "all45Untracked": true,
+    "all45Match172BytesModeHash": true,
+    "all45RegularFiles": true,
+    "all45Mode0700": true,
+    "all45StableDuringRead": true,
+    "all41NonBackupsHaveDirectReferenceOrDeclaredTestRoute": true
+  },
+  "credentialReview": {
+    "scope": "Heuristic private-key-header, common credential-token format, quoted/unquoted credential-assignment and long Bearer literal scan of the exact45 source-directory files. Only path/line/kind is retained; no values are emitted in this artifact.",
+    "findings": [
+      {
+        "path": "apps/desktop/src-tauri/src/direct_chat_claude.rs.orig",
+        "line": 1371,
+        "kind": "credential-token-format-in-redaction-or-sensitive-input-test"
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/direct_chat_claude.rs.orig",
+        "line": 1375,
+        "kind": "credential-token-format-in-redaction-or-sensitive-input-test"
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/direct_chat_claude.rs.orig",
+        "line": 1379,
+        "kind": "credential-token-format-in-redaction-or-sensitive-input-test"
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/direct_chat_claude.rs.orig",
+        "line": 1383,
+        "kind": "credential-token-format-in-redaction-or-sensitive-input-test"
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/direct_chat_claude.rs.orig",
+        "line": 1386,
+        "kind": "credential-token-format-in-redaction-or-sensitive-input-test"
+      },
+      {
+        "path": "crates/storage/src/execution_receipts_experiment_configuration_recipe_tests.rs",
+        "line": 239,
+        "kind": "credential-token-format-in-redaction-or-sensitive-input-test"
+      },
+      {
+        "path": "crates/storage/src/execution_receipts_experiment_configuration_recipe_tests.rs",
+        "line": 237,
+        "kind": "bearer-shaped-literal-in-redaction-or-sensitive-input-test"
+      },
+      {
+        "path": "crates/storage/src/execution_receipts_experiment_configuration_recipe_tests.rs",
+        "line": 238,
+        "kind": "credential-assignment-literal-in-redaction-or-sensitive-input-test"
+      }
+    ],
+    "conclusion": "The eight matches occur in redaction/sensitivity fixture contexts. No confirmed live credential identified; literal validity was not tested. This is not an exhaustive secret audit."
+  },
+  "exclusions": [
+    "No local signing configuration, keys, environment files, real application profile or database contents were read.",
+    "No target/evidence recursion or parked-package preservation sweep. Named input evidence and this output only.",
+    "No source/Progress/index/commit/move/delete/build/test/native/process/host/admin changes or feature activation."
+  ],
+  "limitations": [
+    "Current source172 remains under its original runtime owner; this review neither accepts nor settles that run.",
+    "Source hash manifest is not a payload backup. Exact45 and authoritative documents still need explicit recoverable preservation after settlement.",
+    "Four .orig files are included in172 source-before; relocating/removing them later changes source identity and requires deliberate handling.",
+    "Only bounded direct module/import references and local test entrypoints were inspected; no transitive module graph or runtime test discovery was executed.",
+    "Progress.md is mutable and omitted from source inputs; its recorded bytes/hash are point-in-time evidence, not an instruction to overwrite later updates.",
+    "Ignored target packages and .archify artifacts remain outside this bounded45-file review."
+  ],
+  "originalReadNote": "An initial metadata report exceeded the tool output budget; the bounded report was repeated read-only. The exact source reference search completed exit0 without interruption.",
+  "at": "2026-10-17T08:20:58.762783+00:00",
+  "final45Recheck": {
+    "sameBytesModesHashes": true,
+    "all47StillUntracked": true,
+    "authoritativeDocumentsRefreshedAtWrite": true
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "name": "build",
+  "command": [
+    "pnpm",
+    "build"
+  ],
+  "scope": "Desktop frontend production build; no signed application is produced",
+  "status": "passed",
+  "startedAt": "2026-10-17T12:38:39.165Z",
+  "finishedAt": "2026-10-17T12:40:39.287Z",
+  "recordedAt": "2026-10-17T12:40:39.287Z",
+  "durationMs": 120125,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "hostBefore": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      4.7412109375,
+      8.32958984375,
+      5.8701171875
+    ],
+    "freeMemoryBytes": 1792163840,
+    "totalMemoryBytes": 25769803776
+  },
+  "hostAfter": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      6.080078125,
+      7.24609375,
+      5.7353515625
+    ],
+    "freeMemoryBytes": 1623539712,
+    "totalMemoryBytes": 25769803776
+  },
+  "evidence": [
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-browser-build177/build.log",
+      "sha256": "ba7ec0ba0894507da29c852685db908e78556d8aaa63c5a3f1836e65af9e718a"
+    }
+  ]
+}

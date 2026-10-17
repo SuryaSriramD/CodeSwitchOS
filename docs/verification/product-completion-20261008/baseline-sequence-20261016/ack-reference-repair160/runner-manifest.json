@@ -1,0 +1,42 @@
+{
+  "createdAt": "2026-10-16T11:05:33.714333+00:00",
+  "parentRunnerSha256": "5cccc2ed68a4c5ff20e2d1adac7543b5ec5c7a71a04097c331638f2c249595cc",
+  "runnerSha256": "21a485f694133b86c93491b7cf75760b8f57564a9ed5fd828f95c1dc7e6809c4",
+  "combinedPatchSha256": "60c9ea1e6a7641edb0a31ad436ba5b1c52880d039e0a1b6e1b559837c552afd3",
+  "combinedPatchBaseSha256": "5f1dc1bc1febaeddb87d5d4e42e4197787825b0793773aa8b27b0b7f3d3b3103",
+  "combinedPatchAfterSha256": "062b35dc9d2d48bfc48cfbad1edd27eb2061a24ac64b450fff9e77f12236d86a",
+  "exactReplacements": [
+    {
+      "before": "directory !== 'integrated-native-attempt160-retry1'",
+      "after": "directory !== 'integrated-native-attempt160-retry2'"
+    },
+    {
+      "before": "46d2855a86b90fbb02a2c17a2fae5568a7a976a4a45d7df40c53e3e36b1b19fd",
+      "after": "062b35dc9d2d48bfc48cfbad1edd27eb2061a24ac64b450fff9e77f12236d86a"
+    },
+    {
+      "before": "\"newBytes\": 29468",
+      "after": "\"newBytes\": 36925"
+    },
+    {
+      "before": "c42c5f7bd0f21f81360e6aea7b6a168410b2f0296a7abd8f1a9ba938b9ee823e",
+      "after": "60c9ea1e6a7641edb0a31ad436ba5b1c52880d039e0a1b6e1b559837c552afd3"
+    },
+    {
+      "before": "target/completion159/legacy-final-ack-fixture/changes.patch",
+      "after": "target/completion160/ack-validation-followup/combined-ack.patch"
+    },
+    {
+      "before": "native160 first-ACK launch prerequisites",
+      "after": "native160-retry2 first-ACK launch prerequisites"
+    },
+    {
+      "before": "['native159Settled', 'soleNativeLane'",
+      "after": "['native159Settled', 'native160Retry1Settled', 'browser160Settled', 'soleNativeLane'"
+    }
+  ],
+  "sourceChanges": false,
+  "runtimeTests": false,
+  "syntaxExitCode": 0,
+  "limits": "Native159 result/hash/source and exact27case guards unchanged. Finalsource compares only this final one-file fixture from159. Original failed160 and160-retry1 remain untouched. Additional160-retry1/browser settlement are lead prerequisites, no browser pass required or inferred."
+}

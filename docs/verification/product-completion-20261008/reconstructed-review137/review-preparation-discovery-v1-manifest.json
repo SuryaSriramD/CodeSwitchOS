@@ -1,0 +1,27 @@
+{
+  "patch": "review-preparation-discovery-v1.patch",
+  "sha256": "3da647ad7e9a36c514fc4e7f6f2a02d6b332ed1b7413bd608923c710c58a0a4a",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/ide_review_enqueue.rs",
+      "beforeSha256": "05c0a3fc65a9437636331b1ad1abe8d4fcb095ae935fdb227fbaa3b0f5e6f45d",
+      "afterSha256": "a19367e7e0ea25b5906a5b1ecc24e0aed2943e388ee078cc67e4a49053f0b2a0"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/ide_services.rs",
+      "beforeSha256": "81b2dd2dd2483cf6cc23bdeb94677647ed5844af821b1d60f658e705b54f498b",
+      "afterSha256": "235cdf249f642ffcb86f7cf7d5a3deb451730e9ada96874d6370031c3ce8d226"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lib.rs",
+      "beforeSha256": "0d832d619d0c83917cc8f7503f7badb54101ef11611374c9a553ec1dba8456c7",
+      "afterSha256": "ceb8832ef6396400907c98f0366e38f6c8b497b979d194f88e44de05539cbc2d"
+    }
+  ],
+  "checks": {
+    "native": "not run; parent owns Cargo",
+    "frontend": "not applicable",
+    "rustfmt": "passed"
+  },
+  "scope": "Metadata discovery and original negative Stop/manual exact ACK only; no review inference, new trigger categories or process-writer release."
+}

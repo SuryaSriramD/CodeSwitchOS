@@ -1,0 +1,36 @@
+{
+  "at": "2026-10-17T11:10:55.116341+00:00",
+  "psExit": 0,
+  "command": [
+    "/bin/ps",
+    "-axo",
+    "pid=,ppid=,pgid=,lstart=,stat=,command="
+  ],
+  "originalGroup": 63650,
+  "recordedOwnerIds": [
+    63650,
+    63651,
+    65367,
+    65376,
+    62667,
+    59713,
+    59734,
+    59757,
+    61081,
+    61094
+  ],
+  "scopes": [
+    "target/completion172/launch.mjs",
+    "baseline-candidate172",
+    "codeswitch-editor-chromium-4XSMuU",
+    "/cargo-targets/bb476ba44205babd5604df5f/debug/deps/",
+    "scripts/editor-browser-smoke.cjs",
+    "scripts/editor-browser-owner.cjs",
+    "scripts/native.mjs",
+    "CodeSwitchOS/apps/desktop/node_modules/.bin/../vitest/vitest.mjs",
+    "CodeSwitchOS/node_modules/.pnpm/vitest@"
+  ],
+  "matches": [],
+  "signalsSent": [],
+  "limitation": "Read-only original-group, recorded-owner and bounded exact-command scope observation after actual outer session71041 exit1; unrelated process rows are not retained."
+}

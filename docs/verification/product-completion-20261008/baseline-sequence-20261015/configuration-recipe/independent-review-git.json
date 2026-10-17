@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "reviewer": "git_recovery",
+  "scope": "Independent source review, Step1 BASE-03 closed configuration recipe factorization",
+  "patchSha256": "17bd97ad0c464cd63a1bed74bd6b48f342ca34840aa2805beeb4f8fbf8f230b0",
+  "manifestSha256": "4e30055d27a0e8e8e3b8f2c5d7f7a7e480ee3825d537f78307f6bfac90d939b5",
+  "designSha256": "07105a2e9f01baaf2c557c1f4438dd4be697d21c970aebec641c1707a42d066b",
+  "result": "clear_within_stated_source_scope",
+  "blockingFindings": [],
+  "verified": [
+    "All four source/before hashes, five unchanged dependency hashes, design and patch hashes match. Strict git apply --check --whitespace=error-all succeeds. Existing configuration tests remain an exact byte prefix; only child-module registration is appended.",
+    "Production change is limited to actual Transaction typing, replacement of the finite configuration loop, and a private configuration matcher. Both production callers supply their actual Deferred transaction; all existing bounded original/event/source/identity, protected original/anchor/Q/whole-footprint/content, inventory and command/event relation checks remain in the fixed reader. No mutation, migration, new dispatch path or proof/cache escape is introduced.",
+    "First legal candidate still executes unchanged PreparedCommit::new with fixed0 additional bytes, no companions and exact two guards; the sorted-guard equality check confirms the fixed array agrees with the general compiler. This preserves invariant ID/shape/inventory/redaction/continuity preparation. General commit_engine and publishers are unchanged.",
+    "The prefix is serialization of a complete canonical five-element tuple, removing only its structural final array delimiter before appending separately canonicalized guard array. Payload text is never searched or replaced. Guard expected_revision retains snake_case; event objects retain actual Serde fields. All candidate guards remain in the same sorted order and source..=8 range.",
+    "Owned constants retain the unchanged preparer raw-projection binding map. Nested constants are canonicalized before final tuple serialization. First reconstructed base hash and fingerprint are compared to the actual preparer; source8 and every later candidate still perform full request/base screening, base/final/owned-sum bounds and fingerprint calculation.",
+    "The continuity reserve is checked-subtracted from first prepared commit_bytes using exact reconstructed first raw cost, then checked-added to every candidate raw cost. No new prospective continuity-inclusive MAX_COMMIT_BYTES cap is introduced. Exact-one matching occurs after the entire range; success cannot skip later checks.",
+    "First and later original4*projection_json.len charges remain. Two additional same-sized components plus32KiB are charged before extra scratch construction into the same callback; with outer192KiB body cap each component is at most768KiB, under existing1MiB per-charge bound. Prefix/base/request remain local; serialized payload-bearing byte buffers use Zeroizing. Final matcher callback is additional to unchanged reader final callback.",
+    "Privacy/import review confirms private matcher and child test module access are within ancestor visibility; all invoked dependencies already exist. No public arbitrary recipe API, PreparedCommit return or execution authority is added."
+  ],
+  "testReview": [
+    "288 algorithm cases:2 inventory modes *4 configuration revisions *sum(1..8)=288 valid source/candidate pairs. Each compares unchanged compiler fingerprint with matcher success and asserts one full preparation plus9-source fully checked candidates; escaped delimiter-looking strings, Unicode, nested objects and number kinds are included.",
+    "Coherent alternate fingerprints with missing/extra/out-of-domain guards, altered event/inventory and changed projection reject. These are algorithm tests, not forged durable authentication claims.",
+    "Sensitive values and over8MiB request inputs compare errors against unchanged compiler; exact raw-byte edge accepts prospective continuity reserve beyond apply-time cap. The latter intentionally bypasses public192KiB cap only at private algorithm-test level and does not claim readable large history.",
+    "Callback tests reject original first, additional scratch, later and final charges; cumulative sum exceeding maximum individual charge refuses. Source8 still invokes final callback. Actual EvidenceReadBudget overflow between candidates sticks and prevents a second matcher call.",
+    "Repeated real encrypted reads each reprepare; actual oversize corruption yields InvalidInput before matcher and keeps command count. Exact192KiB genuine inventoried record is read under real native scope/row limits with final unchanged-source check.",
+    "Existing full proof/currentness/corrupt Q/whole footprint/source-write/Stop/metadata cases remain necessary in lead runtime qualification. New negative scope test uses actual byte interruption, not wall-clock expiry; unchanged existing deadline checks still need runtime verification."
+  ],
+  "limitsAndTradeoffs": [
+    "Additional scratch charges conservatively reject earlier under scarce aggregate budget and can precede first compiler errors; this is explicitly documented, with no budget/deadline increase or broader acceptance.",
+    "First candidate is compiled and then reconstructed/screened again; counters describe successful unchanged preparations and checked candidate loop iterations, not total hashes or elapsed improvement. Source8 may gain no preparation saving.",
+    "Review is source-only. No Cargo, compiler, runtime, performance, source-stamp fault or actual three-second acceptance run was performed by reviewer. No deadline closure or full baseline pass is claimed."
+  ],
+  "validation": {
+    "strictApplyCheck": "pass",
+    "hashChecks": "pass",
+    "rootSourceEdited": false,
+    "cargoRun": false,
+    "compilerRun": false,
+    "runtimeRun": false
+  },
+  "reviewedFiles": [
+    {
+      "path": "crates/storage/src/execution_receipts_experiment.rs",
+      "beforeSha256": "5db0bee51dcafea9d52109a71da30bbc6654efe0b6e37c597c6158e53719ac02",
+      "afterSha256": "5745ce4d6a68e1ef0fc121e2aaeceb3e2052f527e9ed98565fb89383adb2df5a",
+      "rootMatchesBefore": true
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_configuration_recipe.rs",
+      "beforeSha256": null,
+      "afterSha256": "104e57545b86ddefe4783ce97164dd8133d61c7f382f8e991a673a572d97f3d0",
+      "rootMatchesBefore": true
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_configuration_tests.rs",
+      "beforeSha256": "ff1d2e085fb5442cdaebc8f3eff44576b46836e359b9dd597ae56a6314af62f4",
+      "afterSha256": "4ce92f3f23944a2408aebd2728fcfea8798f8e234dfac05cbea844466482e04e",
+      "rootMatchesBefore": true
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_configuration_recipe_tests.rs",
+      "beforeSha256": null,
+      "afterSha256": "cb292eaf6c46293d07d233f0b2df6af0ee295906af54407f758bccd2610f81b8",
+      "rootMatchesBefore": true
+    }
+  ],
+  "unchangedDependencies": [
+    {
+      "path": "crates/storage/src/commit_engine.rs",
+      "sha256": "e4a133d6bed2b4f9ef839f1526971172a5bede6df69525f6384934fed8cf316d"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts.rs",
+      "sha256": "915c5fbca791f0561ae7f4300f6fbb4198756cc30351624921de0eeb700a2e84"
+    },
+    {
+      "path": "crates/storage/src/inventory.rs",
+      "sha256": "5abab2feac24377dc310eb71fc99faa9b0ddba5295d45a0a3c3a75366e6dc3c1"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_metadata.rs",
+      "sha256": "afee3f67f7a88b0f53dcd28cf155d5bf856c397741014fe7a2377840ba1b75f0"
+    },
+    {
+      "path": "crates/storage/src/redaction.rs",
+      "sha256": "e9c156c15cb62018d5516a3e3ad0e32451ead3e461906822f529521d0157c14c"
+    }
+  ]
+}

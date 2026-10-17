@@ -1,3 +1,4 @@
+import { projectSelectionOwner, submitProjectSelection, incorporateProjectSelection } from "./project-selection-owner";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ChevronDown, ChevronRight, Ellipsis, Folder, FolderOpen, Plus, RefreshCw, Search, SquarePen } from "lucide-react";
 import type { AppSnapshot, CoordinatorApi, OpenProjectRequest, ProjectCatalogView } from "@codeswitchos/shared";
@@ -128,6 +129,8 @@ export function ProjectNavigation({ api, snapshot, onSnapshot, onOpened, onNewCh
     setLoading(true);
     setError(null);
     try {
+      const selection = projectSelectionOwner(api);
+      if (selection) { await selection.discover(); projectOwner.pending = selection.request; redraw(value => value + 1); }
       const next = await api.getProjectCatalog();
       if (!live(captured) || ticket !== sequence.current) return;
       validateProjectCatalog(next);
@@ -207,10 +210,11 @@ export function ProjectNavigation({ api, snapshot, onSnapshot, onOpened, onNewCh
     setError(null);
     notifyProjectCatalogOwner(projectOwner);
     try {
-      const receipt = await api.openLocalProject(request);
+      const receipt = await submitProjectSelection(api, request);
       validateProjectOpenReceipt(receipt, request);
       const latest = await api.getSnapshot();
       if (latest.revision < receipt.projectRevision) throw new Error("The saved selection needs a workspace refresh.");
+      await incorporateProjectSelection(api, request, receipt, latest);
       if (projectOwner.pending === request) projectOwner.pending = null;
       // Background workspace refreshes may advance the scope while opening. A
       // completed selection still applies if no different project took its place.
@@ -228,6 +232,7 @@ export function ProjectNavigation({ api, snapshot, onSnapshot, onOpened, onNewCh
       if (live(captured)) setError("The project change needs attention. Check its saved outcome in Projects.");
     } finally {
       projectOwner.running = false;
+      const selection = projectSelectionOwner(api); if (selection) projectOwner.pending = selection.request;
       notifyProjectCatalogOwner(projectOwner);
     }
   }

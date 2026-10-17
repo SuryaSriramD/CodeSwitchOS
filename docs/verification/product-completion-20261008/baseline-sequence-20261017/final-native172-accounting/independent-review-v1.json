@@ -1,0 +1,107 @@
+{
+  "createdAt": "2026-10-17T08:53:08.267187+00:00",
+  "reviewer": "/root",
+  "workItem": "BASE-03",
+  "scope": "Independent source review and preparation-pin checks only; offline final172 native accounting remains unexecuted",
+  "reviewedScript": {
+    "path": "target/completion172/final-accounting/final-native-accounting-v1.mjs",
+    "bytes": 24977,
+    "sha256": "9d673e635b395f20ce015bc8484db1a8409d19f0a32678ed92879f0e99c78838",
+    "mode": 448
+  },
+  "manifest": {
+    "path": "target/completion172/final-accounting/manifest-v1.json",
+    "bytes": 10971,
+    "sha256": "ec2c60661eb922a2bf21b8ab61d78dd1b5586839b225e58317f3dff025b0dcf6",
+    "mode": 448
+  },
+  "syntaxEvidence": {
+    "path": "target/completion172/final-accounting/syntax-v1.json",
+    "bytes": 449,
+    "sha256": "bc72b28bfcae729cd7b52a326ffbe6c894a09866022d439e915192c432b86fe6",
+    "mode": 448
+  },
+  "findings": [],
+  "resolvedDraftFindings": [
+    "Restore exact escaped target-header regex; original broken draft was never executed.",
+    "Remove replacement of literal backslash-n evidence text; only actual line boundaries are joined.",
+    "Unknown missing-target or unauthenticated announcement counts are null; parse-incomplete target counts remain distinct."
+  ],
+  "checks": [
+    {
+      "check": "50 ordered unique target identities independently rederived from original157 log",
+      "passed": true
+    },
+    {
+      "check": "Seven Cargo manifest records unchanged between157 and accepted171 snapshots",
+      "passed": true
+    },
+    {
+      "check": "All36 direct Rust integration-test entrypoint paths retained",
+      "passed": true
+    },
+    {
+      "check": "Original172 first1314 build-prelude bytes match preserved digest",
+      "passed": true
+    },
+    {
+      "check": "Script, manifest, initial draft, diff, syntax and old167 parser pins match",
+      "passed": true
+    },
+    {
+      "check": "Original172 launcher and both imported qualification/evidence helper pins match",
+      "passed": true
+    },
+    {
+      "check": "Final result, checks, source-after, native result and outer result are required before native log read",
+      "passed": true
+    },
+    {
+      "check": "Explicit unique case outcomes, announcement/footer equality and zero measured/filtered cases required per target",
+      "passed": true
+    },
+    {
+      "check": "Failed case diagnostic headers/names and Cargo per-target/final failed-target identities checked",
+      "passed": true
+    },
+    {
+      "check": "Only known167 and exact reviewed170/171 numeric/Boolean diagnostics recognized; unknown output refuses",
+      "passed": true
+    },
+    {
+      "check": "Source snapshots are validated and tied to accepted171; every read evidence digest rechecked before report",
+      "passed": true
+    },
+    {
+      "check": "Known complete native exit0/101 distinguished from unknown/interrupted result; command and original aggregate must agree",
+      "passed": true
+    },
+    {
+      "check": "No dispatch/mutation/process-settlement path; qualificationAccepted and ownerSettlementVerified remain false",
+      "passed": true
+    }
+  ],
+  "catalogueSnapshotInputs": [
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-candidate157/source-before.json",
+      "bytes": 545965,
+      "sha256": "a3cd8e03bdfcdf622e5152e51ac23d5ac02bfe2ddb57212896b468d0991cdb80",
+      "mode": 448
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/integrated-native-attempt171/source-after.json",
+      "bytes": 550267,
+      "sha256": "4c01c3578821fc16d67fda9381332db6ffcb44a4e1025b935f6f574b2f2c86f7",
+      "mode": 448
+    }
+  ],
+  "reviewOutcome": "source-review-clear-for-later-offline-use",
+  "verifierExecuted": false,
+  "limitations": [
+    "Node syntax only has run, not the accounting script or its parser on synthetic/current/historical output.",
+    "Exit0 from this script means complete native accounting, including a fully accounted failed run; it never accepts the candidate.",
+    "No fresh test enumeration is launched; original command, unique observed membership, announcement/footer, unchanged source and50-target catalogue together bound coverage.",
+    "Actual outer exit and descendant absence, final non-native results and full candidate/installed acceptance remain lead-owned.",
+    "Any newly encountered unknown output is retained and reviewed; no automatic generic grammar relaxation."
+  ]
+}

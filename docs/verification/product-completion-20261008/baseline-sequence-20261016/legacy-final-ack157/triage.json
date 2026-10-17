@@ -1,0 +1,279 @@
+{
+  "kind": "Completed target failure triage, read-only BASE-03",
+  "createdAtUtc": "2026-10-16T06:51:49.911699+00:00",
+  "inputSection": {
+    "path": "docs/verification/product-completion-20261008/baseline-candidate157/native.log",
+    "startByteInclusive": 448573,
+    "endByteExclusive": 452339,
+    "bytes": 3766,
+    "startLine": 3843,
+    "endLineInclusive": 3888,
+    "sha256": "b4e772fed0dcb4d3f74953375e687b2c7063455d29cfc0818d2188a3f532941d",
+    "header": "     Running tests/workspace_observation.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/workspace_observation-25b67b491d0b43a5)",
+    "summary": "test result: FAILED. 26 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.00s",
+    "exactSectionReadbackMatched": true,
+    "sameOpenFileIdentity": true,
+    "fullLiveLogCopied": false
+  },
+  "targetAccounting": {
+    "announced": 27,
+    "uniqueOutcomes": 27,
+    "passed": 26,
+    "failed": 1,
+    "ignored": 0,
+    "durationSeconds": "17.00",
+    "failedCase": "inventory::exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills",
+    "outcomes": [
+      {
+        "name": "corrupt_archive_is_rejected_after_intent_without_observing_edited_contents",
+        "status": "ok",
+        "line": 3846
+      },
+      {
+        "name": "current_core_and_held_root_are_rechecked_before_commit",
+        "status": "ok",
+        "line": 3847
+      },
+      {
+        "name": "different_store_or_changed_command_cannot_adopt_a_live_stage",
+        "status": "ok",
+        "line": 3848
+      },
+      {
+        "name": "edited_evidence_is_immutable_encrypted_and_does_not_restore_execution",
+        "status": "ok",
+        "line": 3849
+      },
+      {
+        "name": "encrypted_details_and_inline_summary_must_agree_on_reopen",
+        "status": "ok",
+        "line": 3850
+      },
+      {
+        "name": "existing_unadmitted_writer_and_mutation_intent_exclude_observation",
+        "status": "ok",
+        "line": 3851
+      },
+      {
+        "name": "failed_commit_keeps_exact_stage_for_explicit_retry_without_reobserving",
+        "status": "ok",
+        "line": 3852
+      },
+      {
+        "name": "inspection_after_core_restart_preserves_edits_without_recreating_execution_handle",
+        "status": "ok",
+        "line": 3853
+      },
+      {
+        "name": "inspection_authenticates_baseline_metadata_before_publishing_dirty_facts",
+        "status": "ok",
+        "line": 3854
+      },
+      {
+        "name": "inspection_cannot_read_under_an_unreleased_writer_or_mutation_fence",
+        "status": "ok",
+        "line": 3855
+      },
+      {
+        "name": "inspection_requires_original_root_and_settled_preparation_identity",
+        "status": "ok",
+        "line": 3856
+      },
+      {
+        "name": "inventory::authentic_historical_receipt_and_reference_inventory_survive_real_reopen",
+        "status": "ok",
+        "line": 3857
+      },
+      {
+        "name": "inventory::exact_intent_stage_and_final_rows_have_only_original_project_and_direct_blob",
+        "status": "ok",
+        "line": 3858
+      },
+      {
+        "name": "inventory::exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills",
+        "status": "FAILED",
+        "line": 3859
+      },
+      {
+        "name": "inventory::failed_blob_write_retains_expected_reference_and_blocks_reobservation",
+        "status": "ok",
+        "line": 3860
+      },
+      {
+        "name": "inventory::lost_prepared_owner_keeps_real_blob_reference_without_publication_or_restart_authority",
+        "status": "ok",
+        "line": 3861
+      },
+      {
+        "name": "inventory::navigating_to_another_project_does_not_relabel_prepared_observation",
+        "status": "ok",
+        "line": 3862
+      },
+      {
+        "name": "inventory::occupied_evidence_key_refuses_before_blob_write",
+        "status": "ok",
+        "line": 3863
+      },
+      {
+        "name": "inventory::replaced_latest_head_removes_only_its_old_resource_edge",
+        "status": "ok",
+        "line": 3864
+      },
+      {
+        "name": "inventory::storage_failure_retry_maps_original_bytes_once_without_tree_read",
+        "status": "ok",
+        "line": 3865
+      },
+      {
+        "name": "inventory::substituted_expected_or_intent_row_rejects_final_mapping",
+        "status": "ok",
+        "line": 3866
+      },
+      {
+        "name": "inventory::unavailable_original_capture_refuses_new_final_inventory_but_keeps_staged_ref",
+        "status": "ok",
+        "line": 3867
+      },
+      {
+        "name": "inventory::unclassified_existing_intent_is_not_backfilled_or_reobserved",
+        "status": "ok",
+        "line": 3868
+      },
+      {
+        "name": "latest_projection_cannot_substitute_for_the_exact_command_and_event_evidence",
+        "status": "ok",
+        "line": 3869
+      },
+      {
+        "name": "losing_stage_blocks_old_command_reobservation_across_core_restart",
+        "status": "ok",
+        "line": 3870
+      },
+      {
+        "name": "lost_ack_retry_does_not_read_changed_tree_or_append_another_event",
+        "status": "ok",
+        "line": 3871
+      },
+      {
+        "name": "transient_storage_path_failure_preserves_the_same_prepared_evidence",
+        "status": "ok",
+        "line": 3872
+      }
+    ]
+  },
+  "panic": {
+    "path": "target/completion157/legacy-final-ack-triage/panic.log",
+    "sha256": "e6242081d05037896f27fb0e834c27b649586cebdd7d5800149a029bfc11e935",
+    "startByteInclusive": 451094,
+    "endByteExclusive": 452133,
+    "source": "crates/orchestrator/tests/workspace_observation/inventory.rs:459:17",
+    "error": "assertion left == right failed for Application-owned lifecycle-operation Projection content_hash",
+    "recordId": "workspace.lifecycle-operation.v1.fd2ab867-fbc2-5df2-7c55-7e999f99d87e",
+    "leftAfterHash": "aa8615d1fd690c5e5e0aba815a61e9f969763319f54aa5728d37a6adb55297ee",
+    "rightBeforeHash": "f4924df73c96dd67a69f5325f43aec99283d5b8a0151fe478a0e0ea301d3c9b7",
+    "ownershipUnchangedInPanic": {
+      "application": true,
+      "projects": []
+    }
+  },
+  "sourceManifest": [
+    {
+      "path": "crates/orchestrator/tests/workspace_observation/inventory.rs",
+      "bytes": 27092,
+      "sha256": "5f1dc1bc1febaeddb87d5d4e42e4197787825b0793773aa8b27b0b7f3d3b3103",
+      "matches157InitialSource": true
+    },
+    {
+      "path": "crates/orchestrator/tests/workspace_observation.rs",
+      "bytes": 39117,
+      "sha256": "0fa2a68267b1b6eaf20e59d45707485211c23c899b3525c8d26802a4c2ef8e98",
+      "matches157InitialSource": true
+    },
+    {
+      "path": "crates/orchestrator/src/workspace_observation.rs",
+      "bytes": 43680,
+      "sha256": "1ad5a614f74cfa06dead789c3653076812e686e7ca706dff4c91ae991e15407b",
+      "matches157InitialSource": true
+    },
+    {
+      "path": "crates/orchestrator/src/workspace_lifecycle.rs",
+      "bytes": 59797,
+      "sha256": "18e4c55dfe97f25c21d4868e9cce6817d91565d9135fa484ad1bed8e15917089",
+      "matches157InitialSource": true
+    },
+    {
+      "path": "crates/storage/src/inventory.rs",
+      "bytes": 50101,
+      "sha256": "5abab2feac24377dc310eb71fc99faa9b0ddba5295d45a0a3c3a75366e6dc3c1",
+      "matches157InitialSource": true
+    }
+  ],
+  "cause": {
+    "status": "Proven for the emitted assertion by exact panic and current source; remaining later assertions did not execute.",
+    "finding": "The fixture requires unchanged full contents for every preexisting owned record except the continuity head, while the same first legacy acknowledgement deliberately settles the original read-only lifecycle operation. That settlement changes the Application-owned operation projection content hash, so the broad comparison contradicts the fixture's own required mutation.",
+    "notObserved": "This is not a legacy receipt lookup or fresh source authentication failure: commit returned duplicate=true and tree digest/continuity checks passed before line459. It is separate from the project legacy-reader mismatch."
+  },
+  "orderedBoundaries": [
+    {
+      "at": "inventory.rs:316\u2013373",
+      "event": "Prepare actual retained observation and manually commit exact legacy final observation through old Store commit_guarded; original lifecycle remains Started."
+    },
+    {
+      "at": "inventory.rs:374\u2013400",
+      "event": "Overwrite original capture, remove actual .git/index, then capture before inventory/references/continuity and exact observation row identities."
+    },
+    {
+      "at": "inventory.rs:401\u2013420",
+      "event": "Assert original phase Started; invoke first commit with cancelled options."
+    },
+    {
+      "at": "workspace_observation.rs:518\u2013525",
+      "event": "Exact stored receipt is authenticated and matches prepared record; retained permit.finish_observation runs before returning historical duplicate, before fresh namespace/native preflight at527\u2013528."
+    },
+    {
+      "at": "workspace_lifecycle.rs:754\u2013789",
+      "event": "If already Settled, exact original claim/core/evidence/origin/receipt agreement returns without new write. For this Started original, authenticate observation guards then persist_phase(Settled)."
+    },
+    {
+      "at": "workspace_lifecycle.rs:875\u2013918",
+      "event": "Increment operation revision, set Settled/evidence; remove exact active operation and increment aggregate lifecycle revision; commit operation primary plus workspace.lifecycle.v1 companion, event, exact guards and original inventory attribution."
+    },
+    {
+      "at": "workspace_lifecycle.rs:1023\u20131108",
+      "event": "Reuse authenticated original ownership and exact target resources; operation_inventory gives the mutable aggregate companion its existing Application ownership. No retrospective observation ownership inference is required."
+    },
+    {
+      "at": "inventory.rs:421\u2013444",
+      "event": "Duplicate/tree digest and continuity revision+1/exact lifecycle Settled command identity assertions pass before the observed failure."
+    },
+    {
+      "at": "inventory.rs:445\u2013465",
+      "event": "Only continuity-head Projection is allowed a changed content hash; generic owned-row equality erroneously includes the now-settled operation Projection and fails at459."
+    },
+    {
+      "at": "inventory.rs:468\u2013516",
+      "event": "Remaining resource/commit-count/settlement/second-ACK/legacy-Unmapped/changed-command assertions are present but not reached in this run. Lines499\u2013500 already intend full inventory equality after a second, already-settled duplicate ACK."
+    },
+    {
+      "at": "inventory.rs/storage::record_hash:938\u2013970",
+      "event": "Inventory content hash includes projection key, revision and value_json. Changing authenticated phase/revision necessarily changes the expected hash absent a hash collision; ownership preservation alone does not preserve the content hash."
+    }
+  ],
+  "repairBoundaryForLeadReview": {
+    "scope": "A test invariant/timing correction is indicated; no production authentication relaxation is justified by this panic. No patch prepared.",
+    "preserve": [
+      "First acknowledgement must still succeed from the exact legacy final bytes despite unavailable capture/index and cancelled native options.",
+      "Retain first acknowledgement's exact one-time original lifecycle settlement, unchanged claim/evidence identity, active-fence removal and protected continuity assertions.",
+      "Verify legacy observation command/event/projection and existing attribution/resources are not backfilled or relabelled.",
+      "Retain full exact inventory equality around the subsequent already-settled duplicate ACK; do not replace it with broad prefix exclusions.",
+      "No deadline/assertion weakening or history-only API change follows from this failure."
+    ],
+    "timingClarification": "The first ACK itself performs the expected settlement; there is no separate settlement before the existing before snapshot. A baseline for a literal zero-write ACK must be taken after that required first settlement and immediately before the subsequent duplicate. Preserve first-settlement evidence separately rather than pretending it was already complete.",
+    "additionalStaticCaution": "The same settlement also changes workspace.lifecycle.v1. If the generic comparison were only amended for the observed operation key, the aggregate mutable projection remains subject to the same contradictory unchanged-content rule; no second runtime failure is claimed."
+  },
+  "limits": [
+    "No rerun, Cargo, process action, database inspection, production/test source change or Progress edit.",
+    "Five endpoint failures are outside this triage and were not diagnosed here.",
+    "Only these five current source files were hash-matched to157 initial source; no whole-run final source verification or full-native completion is claimed."
+  ]
+}

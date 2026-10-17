@@ -1,0 +1,49 @@
+{
+  "name": "desktop-retained-owners",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "native_activity::project_selection::tests::",
+    "native_activity::direct_chat_preparation::tests::",
+    "ide_workspace::review_enqueue::tests::",
+    "native_activity::simulation_command::tests::"
+  ],
+  "startedAt": "2026-10-15T12:16:18.959Z",
+  "finishedAt": "2026-10-15T12:18:52.886Z",
+  "durationMs": 153925,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "66ece03fba20ae3ff9f57549bed12b531c83f7e70746d27d728ae7d77bb8b2ff",
+  "filterCoverage": [
+    {
+      "filter": "native_activity::project_selection::tests::",
+      "selected": 9
+    },
+    {
+      "filter": "native_activity::direct_chat_preparation::tests::",
+      "selected": 11
+    },
+    {
+      "filter": "ide_workspace::review_enqueue::tests::",
+      "selected": 5
+    },
+    {
+      "filter": "native_activity::simulation_command::tests::",
+      "selected": 9
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

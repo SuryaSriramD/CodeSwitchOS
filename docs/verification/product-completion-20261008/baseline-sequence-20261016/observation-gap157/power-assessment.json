@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "kind": "qualification-observation-gap-power-evidence-assessment",
+  "scope": "Step 1 BASE-03 only; read-only host power-event evidence for the parent-supplied observation gap.",
+  "requestedIntervalUtc": {
+    "startInclusive": "2026-10-15T20:46:00+00:00",
+    "endInclusive": "2026-10-16T06:06:00+00:00",
+    "precisionLimit": "Parent supplied minute-resolution endpoints; no more precise test-observation timestamps are inferred."
+  },
+  "documentedCommand": [
+    "/usr/bin/pmset",
+    "-g",
+    "log"
+  ],
+  "manual": {
+    "path": "/usr/share/man/man1/pmset.1",
+    "sha256": "927685d1fbedbbc8c8af993e01cb04dbf5a3a3db27a8ea50138c5477e03bd4f6",
+    "lines": "215-217",
+    "meaning": "pmset -g log displays history of sleeps, wakes and other power-management events."
+  },
+  "execution": {
+    "readOnlyInvocations": 2,
+    "exitCodes": [
+      0,
+      0
+    ],
+    "secondInvocationPurpose": "Correct exact event-column filtering; v1 also matched 84 reasonless Wake-prefix rows. Both original extracts and scripts are retained unchanged.",
+    "rawLogRetention": "None. Streamed rows outside selected event timestamps/reasons were discarded; stderr was discarded."
+  },
+  "findings": {
+    "hostSleepWakeOccurredWithinGap": true,
+    "eventCounts": {
+      "Sleep": 84,
+      "DarkWake": 83,
+      "Wake": 1
+    },
+    "reasonCounts": {
+      "Sleep: Clamshell Sleep": 1,
+      "DarkWake: NUB.SPMI0.SW3 nub-spmi0.0x02 rtc/Maintenance": 10,
+      "Sleep: Maintenance Sleep": 68,
+      "DarkWake: NUB.SPMI0.SW3 nub-spmi0.0x02 rtc/SleepService": 15,
+      "Sleep: Sleep Service Back to Sleep": 15,
+      "DarkWake: smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty/": 3,
+      "DarkWake: smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/": 54,
+      "DarkWake: NUB.SPMI0.SW3 nub-spmi0.0x02 nub-spmi-a0.0x25 rtc/Maintenance": 1,
+      "Wake: smc.sysState.Wake(0x70070000) USB-C_plug SMC.OutboxNotEmpty nub-spmi-a0.0x3F/UserActivity Assertion": 1
+    },
+    "firstSelected": {
+      "utc": "2026-10-15T20:48:57+00:00",
+      "loggedLocalTimestamp": "2026-10-16 02:18:57 +0530",
+      "event": "Sleep",
+      "reason": "Clamshell Sleep",
+      "reasonAvailable": true
+    },
+    "lastSelected": {
+      "utc": "2026-10-16T06:05:41+00:00",
+      "loggedLocalTimestamp": "2026-10-16 11:35:41 +0530",
+      "event": "Wake",
+      "reason": "smc.sysState.Wake(0x70070000) USB-C_plug SMC.OutboxNotEmpty nub-spmi-a0.0x3F/UserActivity Assertion",
+      "reasonAvailable": true
+    },
+    "interpretation": "The host entered clamshell sleep at 20:48:57Z, recorded repeated maintenance DarkWake/Sleep events, and a full Wake at 06:05:41Z. This is evidence of host interruption during the observation gap, not one uninterrupted sleep interval."
+  },
+  "extractionCrossCheck": {
+    "v2ExactlyEqualsReasonBearingV1Rows": true,
+    "excludedReasonlessV1PrefixRows": 84,
+    "allV2RowsHaveReason": true,
+    "eventColumnRule": "After the exact Sleep, Wake or DarkWake field, require two or more horizontal whitespace characters. This excludes the multiword Wake Requests field."
+  },
+  "causalConclusion": {
+    "canDistinguishUninterruptedHostFromInterruptedHost": true,
+    "canDistinguishIndividualTestRegressionFromSleepInterference": false,
+    "reason": "No per-test start/failure timestamps, native deadline clock observations, or aligned process events were collected by this task. An observation gap and host power transitions do not prove that a specific test overlapped sleep or that sleep caused its failure.",
+    "failureDisposition": "All nine reported new failures remain unresolved test evidence; no failure is reclassified, discounted or waived. Target summary and final source snapshot remain lead-owned and pending."
+  },
+  "limits": [
+    "Parent supplied endpoints only to the minute.",
+    "pmset output coverage is not a guarantee of complete power-event retention.",
+    "No sleep duration, scheduling duration, test execution duration or deadline-clock semantics are inferred from event counts.",
+    "No settings changes, process signals, tests, Cargo, socket/provider probes, credential/database access, or root-source/Progress edits occurred.",
+    "No deadline or assertion changes are proposed."
+  ],
+  "artifacts": [
+    {
+      "path": "target/completion157/qualification-time-gap/extract_pmset.py",
+      "sha256": "309accf57921187fe8ce5f03b61bacdd2bfcb4ce321f8d1cd884e309e676e896"
+    },
+    {
+      "path": "target/completion157/qualification-time-gap/pmset-observation.json",
+      "sha256": "2647a3387b7e57ec27d129d11ecd7314b689e875a4c615cfb33c39d5bef3f01f"
+    },
+    {
+      "path": "target/completion157/qualification-time-gap/extract_pmset_v2.py",
+      "sha256": "67c1ff36b4589d4025ef5a8703ea58c133bc6a1b0fe6300081deafb9f491c32a"
+    },
+    {
+      "path": "target/completion157/qualification-time-gap/pmset-observation-v2.json",
+      "sha256": "1ce4f7f65cf38f41659df72963aa7616ed86be8dfb597892799b7b6d0d011843"
+    }
+  ]
+}

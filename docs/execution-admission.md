@@ -102,7 +102,7 @@ duplicate receipts/permits, shared capacities, reconnects, expiry and uncertain
 submission. `admission_workspace.rs` tests actual directory identity changes.
 Storage gate tests cover cooperating handles/processes and crash release.
 
-See [implementation status](IMPLEMENTATION_STATUS.md) for the latest executed
+See [implementation status](../Progress.md#current-completion-baseline) for the latest executed
 checks. This service is a foundation for production transport, approval UI,
 mounted-workspace enforcement and live profile qualification; it does not prove
 the complete provider or parallel-agent journey.

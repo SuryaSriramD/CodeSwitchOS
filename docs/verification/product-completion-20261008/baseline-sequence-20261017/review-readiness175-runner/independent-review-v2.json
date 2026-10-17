@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "at": "2026-10-17T10:30:40.270421+00:00",
+  "workItem": "BASE-03",
+  "reviewer": "integration lead, independent of author",
+  "verdict": "source-review-ready; runtime acceptance pending",
+  "method": "Full source delta read against reviewed173 plus independent hash/membership/source comparisons; no runner or account function execution",
+  "runnerSha256": "ef7efc73cd9210e6c9941a65d3c3adb69c8eb36ddded6598bc3fd4e6b4e4654d",
+  "configurationSha256": "bc33abe0f4ae03dded130b1619e672fb81cd6553e22beffcebd81587b7bdd915",
+  "sourceValidationSha256": "3fba5a6dee9439e0f79bc253b21fd06e2f0452065fc99d4735b939987b6f421b",
+  "checkCount": 34,
+  "checks": [
+    "Runner v2 matches frozen author identity",
+    "Configuration matches frozen author identity",
+    "Source validation matches frozen author identity",
+    "Exact account function preserved",
+    "Disabled configuration",
+    "All future source/session/evidence pins unset",
+    "Exactly four future accounting pins",
+    "Unchanged helper scripts/qualification-run.mjs",
+    "Unchanged helper scripts/release-evidence.mjs",
+    "Unchanged helper scripts/native.mjs",
+    "Original desktop membership authenticated",
+    "All eleven current learning-review cases selected",
+    "All four predecessor workflow cases required",
+    "Exact reviewed package manifest-v2.json",
+    "Exact reviewed package review-readiness-v2.patch",
+    "Exact reviewed package independent-review-v2.json",
+    "Only reviewed test-file delta",
+    "Pinned image base",
+    "Pinned image after",
+    "Root test source remains original frozen base",
+    "Existing reviewer binds exact manifest and patch",
+    "Three predecessor fences",
+    "Explicit predecessor acceptance status",
+    "Actual predecessor session and zero exit",
+    "Successful independent process observation",
+    "All seven successful predecessor results",
+    "Recomputed original predecessor accounting",
+    "Only expected Git delta",
+    "Unknown terminal states refuse",
+    "Known failures capture unchanged source before continuation",
+    "Own fence retained for independent settlement",
+    "No candidate acceptance from focused pass",
+    "Predecessor fences rechecked before output and dispatch",
+    "No already-started175 run"
+  ],
+  "manualReview": [
+    "Seven predecessor command descriptors use identical property ordering to174; exact result/log/accounting/plan and settlement links required.",
+    "Fourteen serial commands preserve exact assertions/deadlines and1515 filtered tests per exact test.",
+    "Only reviewed175 base-to-after source bytes and clean-to-M Git entry permitted; all unrelated source/dependencies/toolchain entries remain exact.",
+    "Preflight, known101 continuation, unknown-outcome stop, final source capture, synchronous result write and signal cleanup preserve reviewed173 behavior.",
+    "No future acceptance is invented. Actual174 evidence and separately reviewed active configuration remain required."
+  ],
+  "syntax": {
+    "command": [
+      "node",
+      "--check",
+      "target/completion175/runner/native175-v2.mjs"
+    ],
+    "exitCode": 0,
+    "toolChunk": "d9e12a",
+    "output": ""
+  },
+  "limitations": [
+    "No runner, parser, compiler, formatter or tests executed.",
+    "Future174 hashes/session/source identity are null;175 remains disabled.",
+    "Final full172 source and owner settlement, then focused173 and174 acceptance, must precede175 integration.",
+    "Canonical Rust formatting and actual175 runtime results are pending."
+  ]
+}

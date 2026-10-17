@@ -1286,7 +1286,7 @@ fn saved_review_lost_intent_ack_rechecks_core_and_navigation_before_sampling() {
             git2::Repository::init(&other).unwrap();
             let catalog = f.service.project_catalog(&f.session).unwrap();
             f.service
-                .open_project(
+                .open_project_fixture(
                     &f.session,
                     &crate::service::projects::OpenProjectRequest {
                         command_id: "navigate-away".into(),

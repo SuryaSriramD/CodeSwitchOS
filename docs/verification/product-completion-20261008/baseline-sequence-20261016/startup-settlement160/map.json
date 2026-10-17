@@ -1,0 +1,276 @@
+{
+  "schema": 1,
+  "createdAt": "2026-10-16T07:55:55.631543+00:00",
+  "scope": "BASE-03 source-only startup settlement map and capacity evidence-recovery review; no fixture execution/process observation/source integration",
+  "sourceReference": {
+    "sha256": "228145bc858d799e3c3f5498be207836b43d97b99ad456191de18b5b654e24ae",
+    "identitySha256": "34052b92bf0b6f2cbaaa12c6a2264b0c952ed018043cfb28063f1667af8537a0",
+    "limitation": "Referenced frozen diagnostic plan; this specialist hashes listed source only, does not replace the lead complete source snapshot."
+  },
+  "commonFixture": {
+    "origin": "Fixture::with_provider_codec_consent uses ordinary_history::reads::tests::Fixture::provider_ready (startup_tests.rs:80); read fixture creates TempDir mode0700, projects.db, blobs, and project subdirectory (reads_tests.rs:30-49). connections_current_tests.rs:5 builds Store/lock/cohort metadata without a helper subprocess.",
+    "provider": "Codex synthetic local qualification; no actual provider login/request or production qualification. All seven selected cases use default Fixture::new -> with_provider Codex.",
+    "program": {
+      "configured": "canonicalize(/usr/bin/python3)",
+      "canonicalAtReview": "/usr/bin/python3",
+      "args": [
+        "-u",
+        "-c",
+        "exact embedded script at ordinary_history_send_startup_tests.rs:402-423",
+        "<TempDir>/project",
+        "<fault>"
+      ],
+      "environment": "empty BTreeMap; NativeRunner env_clear() then envs(spec.environment)",
+      "cwd": "<TempDir>/project",
+      "scriptMarkers": [
+        "joined-local-fixture",
+        "home,fault=sys.argv[1:]"
+      ],
+      "faults": [
+        "none",
+        "output-children",
+        "account",
+        "config"
+      ],
+      "scriptBehavior": "Imports json/os/sys, handles JSON stdin protocol, writes stdout; script contains no fork/spawn/exec/setsid. output-children emits two protocol JSON frames and does not create OS children. No temporary script or PID file is emitted."
+    },
+    "helper": "Pinned CODESWITCH_RUNNER_TEST_HELPER belongs to the diagnostic environment but these seven unguarded fixture recipes do not invoke codeswitch-runner. prepare_ordinary_history_startup passes guarded=None (startup.rs:140-159); advance calls OrdinaryRuntimeOwner::spawn_measured (startup.rs:479-486).",
+    "ownership": "NativeOrdinarySend.startup -> Box<NativeOrdinaryStartup>.process -> OrdinaryRuntimeOwner.runner -> NativeRunner.child. The child is retained before fallible begin_metadata (startup.rs:488). NativeRunner::spawn_internal creates a separate process group via process_group(0) at runner.rs:149. Therefore test PGID absence does not establish Python absence.",
+    "drop": "Fixture has no custom Drop. Normal return or ordinary Rust panic unwind drops its fields and nested owner. NativeRunner Drop calls cleanup_original_on_drop (runner.rs:458; runner_original_cleanup.rs:25): verify original unreaped child; attempt SIGKILL group; recheck original; leader kill fallback; child.wait. Errors are ignored by Drop; observed ECHILD is sticky and refuses further signals. This is a cleanup path, not a postcondition assertion. SIGKILL/abrupt parent termination can skip it.",
+    "directoryCaution": "Fixture declares _dir before owner; directory cleanup is not process settlement evidence. A removed TempDir does not prove Python exit. Recover correlation from bounded live process metadata, not temp-dir presence.",
+    "knownLimits": "Source recipe has no explicit descendants, but this is not host confinement or universal proof excluding interpreter startup effects/unmarked escaped descendants. Do not turn script-marker correlation into signaling authority."
+  },
+  "cases": [
+    {
+      "id": "startup-batch",
+      "exactName": "ordinary_history::append::send_origin::startup::tests::output_tests::genuine_native_batch_publishes_format_two_and_lost_ack_never_releases_or_recreates_it",
+      "source": "crates/orchestrator/src/ordinary_history_send_output_tests.rs:158",
+      "fixtureCountOnFullSuccessfulPath": 1,
+      "maxSimultaneouslyRetainedPythonOwners": 1,
+      "faults": [
+        "none"
+      ],
+      "failureLimit": "An earlier panic may create fewer owners; no PID or per-fixture role is printed by these tests. Failure line must be inspected before attributing startup or cleanup stage.",
+      "settlementAssertionsAndLimits": "No explicit stop. Asserts no exit observed/no exit code, retained identical batch and held writer/run. Normal/unwind Drop owns Python cleanup; test pass itself does not assert process absence."
+    },
+    {
+      "id": "startup-frame",
+      "exactName": "ordinary_history::append::send_origin::startup::tests::output_tests::native_frame_source_freezes_exact_input_and_rejects_crossed_original_receipts_without_release",
+      "source": "crates/orchestrator/src/ordinary_history_send_output_tests.rs:602",
+      "fixtureCountOnFullSuccessfulPath": 1,
+      "maxSimultaneouslyRetainedPythonOwners": 1,
+      "faults": [
+        "output-children"
+      ],
+      "failureLimit": "An earlier panic may create fewer owners; no PID or per-fixture role is printed by these tests. Failure line must be inspected before attributing startup or cleanup stage.",
+      "settlementAssertionsAndLimits": "No explicit stop. Native protocol child source assertions concern evidence/frame identity, not OS child processes. Same fixture Drop path."
+    },
+    {
+      "id": "startup-bookkeeping",
+      "exactName": "ordinary_history::append::send_origin::startup::tests::output_tests::only_the_same_live_batch_can_prepare_original_bookkeeping",
+      "source": "crates/orchestrator/src/ordinary_history_send_output_tests.rs:71",
+      "fixtureCountOnFullSuccessfulPath": 2,
+      "maxSimultaneouslyRetainedPythonOwners": 2,
+      "faults": [
+        "none",
+        "none"
+      ],
+      "failureLimit": "An earlier panic may create fewer owners; no PID or per-fixture role is printed by these tests. Failure line must be inspected before attributing startup or cleanup stage.",
+      "settlementAssertionsAndLimits": "Primary is explicitly request_stop -> stop_ordinary_history_startup; foreign fixture remains live until Drop. stop API outer Ok only proves retention of an attempted shutdown, since inner cleanup Result is stored; this case does not inspect that inner outcome."
+    },
+    {
+      "id": "startup-stop",
+      "exactName": "ordinary_history::append::send_origin::startup::tests::responses_tests::original_stop_closes_retained_local_tls_and_foreign_control_cannot_substitute",
+      "source": "crates/orchestrator/src/ordinary_history_send_responses_tests.rs:138",
+      "fixtureCountOnFullSuccessfulPath": 2,
+      "maxSimultaneouslyRetainedPythonOwners": 2,
+      "faults": [
+        "none",
+        "none"
+      ],
+      "failureLimit": "An earlier panic may create fewer owners; no PID or per-fixture role is printed by these tests. Failure line must be inspected before attributing startup or cleanup stage.",
+      "settlementAssertionsAndLimits": "Local TLS peer closure and gateway.poll_cleanup()==true are asserted after original Stop; foreign Stop cannot close original peer. These are socket/gateway assertions, not Python reaping. Both Python owners rely on Drop. NativeResponsesGate::Drop calls revoke; resolver is None in this local fixture."
+    },
+    {
+      "id": "startup-revocation",
+      "exactName": "ordinary_history::append::send_origin::startup::tests::responses_tests::responses_input_revocation_or_replaced_transmission_cannot_reuse_armed_listener",
+      "source": "crates/orchestrator/src/ordinary_history_send_responses_tests.rs:222",
+      "fixtureCountOnFullSuccessfulPath": 3,
+      "maxSimultaneouslyRetainedPythonOwners": 2,
+      "faults": [
+        "none",
+        "none",
+        "none"
+      ],
+      "failureLimit": "An earlier panic may create fewer owners; no PID or per-fixture role is printed by these tests. Failure line must be inspected before attributing startup or cleanup stage.",
+      "settlementAssertionsAndLimits": "Two loop iterations: revoke=false makes primary+foreign; revoke=true makes primary. Rejects reused/replaced input and asserts no first input / no downstream or resolver. No explicit stop; gate revoke/drop and fixture Drop own cleanup."
+    },
+    {
+      "id": "startup-cleanup",
+      "exactName": "ordinary_history::append::send_origin::startup::tests::retained_cleanup_tests::successful_negative_cleanup_keeps_original_after_account_or_core_revocation",
+      "source": "crates/orchestrator/src/ordinary_history_send_retained_cleanup_tests.rs:6",
+      "fixtureCountOnFullSuccessfulPath": 3,
+      "maxSimultaneouslyRetainedPythonOwners": 1,
+      "faults": [
+        "none",
+        "none",
+        "none"
+      ],
+      "failureLimit": "An earlier panic may create fewer owners; no PID or per-fixture role is printed by these tests. Failure line must be inspected before attributing startup or cleanup stage.",
+      "settlementAssertionsAndLimits": "Three serial iterations: no revocation, disconnect, Core revocation. Explicit stop; inspects retained shutdown Result Ok and outcome.cancelled && !timed_out; duplicate Stop returns exact result pointer and same chunks. The successful finish_retained path calls original-group SIGKILL then child.wait before setting reaped. It does not assert complete stream or universal descendant absence."
+    },
+    {
+      "id": "startup-drift",
+      "exactName": "ordinary_history::append::send_origin::startup::tests::same_process_account_or_configuration_drift_retains_stage_and_sends_no_frame",
+      "source": "crates/orchestrator/src/ordinary_history_send_startup_tests.rs:487",
+      "fixtureCountOnFullSuccessfulPath": 2,
+      "maxSimultaneouslyRetainedPythonOwners": 1,
+      "faults": [
+        "account",
+        "config"
+      ],
+      "failureLimit": "An earlier panic may create fewer owners; no PID or per-fixture role is printed by these tests. Failure line must be inspected before attributing startup or cleanup stage.",
+      "settlementAssertionsAndLimits": "Two serial fixtures; metadata failure, journal revision5, no initial frame, no admission attempt and held ownership are asserted. No explicit stop; each fixture Drop cleans its retained process on normal/unwind exit."
+    }
+  ],
+  "requiredLeadObservations": [
+    "Before advancing, inspect the exact completed result and stable log; retain failed/incomplete status. For failed startup the frozen harness keeps active-case because children have independent groups.",
+    "Use observe-startup-processes.mjs <case-id> while live if possible, then after completion. It reads one bounded full ps snapshot, filters internally and emits only PID/PPID/PGID/temp-root/role. This specialist did not execute it.",
+    "Observe the original recorded test PID and its PGID absent (or explicitly diagnose reuse); inspect current transitive children only when original argv identity matches. Independently inspect all inline-script-marker candidates across executable paths, including reparented Python.",
+    "If a matching fixture remains, preserve exact PID/PPID/PGID/temp-root and known original launch/birth evidence. Do not signal arbitrary Python, adopt prior fixtures, or kill by marker alone. A current match is only correlation; unresolved custody keeps the fence.",
+    "Read-only absence of the test/group plus no marked fixture in a successful complete ps parse is bounded evidence of known-fixture settlement, not proof that all possible host descendants are absent.",
+    "Hash the case log after settlement and compare with recorded digest. Retain a separate settlement artifact with observations/limitations before removing only an empty active-case directory. No rerun, no result rewrite, no deadline changes."
+  ],
+  "observationScript": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion160/startup-settlement-map/observe-startup-processes.mjs",
+    "sha256": "be729136b9c678896722fd2bce23e864aa4c4a305765d7a193b6eb706f0f19fe",
+    "syntaxCheck": {
+      "command": "node --check target/completion160/startup-settlement-map/observe-startup-processes.mjs",
+      "exitCode": 0
+    },
+    "execution": "not run by specialist"
+  },
+  "capacityRecoveryReview": {
+    "decision": "Sound with explicit incomplete outcome and separate observed failed summary; never replay.",
+    "conditions": [
+      "Create project-capacity.result.json only if absent; preserve original started/prelaunch/child/log artifacts byte-for-byte.",
+      "Use status='incomplete' and a distinct recoveryProvenance/recoveredAt; original exitCode, signal, finishedAt, directChildClosed, duration and original processGroup observation stay unknown/null unless independently retained.",
+      "Record the observed exact failed summary separately:0 passed/1 failed/0 ignored;955.43 seconds; generic persistence panic at projects_tests.rs701. This does not recover the harness exit or complete-close event.",
+      "Retain source-after-recovery reference/log SHA and bytes plus the drive-loss/host-observation basis; do not assert source continuity across the gap solely from one recovered snapshot.",
+      "Absence of recorded parent93318/child93718 is a current settlement observation, not original exit status; this local Store/filesystem case has no explicit provider helper launch in source.",
+      "Write separate settlement before removing the empty fence. Frozen harness can continue declared later case order because previous result exists, while finalization includes this incomplete recovery record.",
+      "If recovered log changes later, preserve both observations and flag evidence instability; do not overwrite or manufacture a normal failed harness record."
+    ]
+  },
+  "sourceManifest": [
+    {
+      "path": "crates/orchestrator/src/ordinary_history_send_startup_tests.rs",
+      "bytes": 32161,
+      "sha256": "26228951ef9193def0be3013fe9d9d575b74debf980f2283c3e9c2f809e56559"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_send_output_tests.rs",
+      "bytes": 39237,
+      "sha256": "4018948b9cd359be3063f52a49b3f7317a2ac4987ddfb44be51358a01aa45398"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_send_responses_tests.rs",
+      "bytes": 9955,
+      "sha256": "99fe8880ce825e0e403b44483db35fe6a3ab0e7af330e5792f4396907a7473d3"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_send_retained_cleanup_tests.rs",
+      "bytes": 4915,
+      "sha256": "ffa775bf02b2720a570a5043ca00aaff10411d54a55d35edfc7e14bcdd2431ec"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_reads_tests.rs",
+      "bytes": 25812,
+      "sha256": "aec928f47ddfa334cfd14ae56c6ed256e0fa0af3269313904da0fe247010ec2a"
+    },
+    {
+      "path": "crates/orchestrator/src/connections_current_tests.rs",
+      "bytes": 8093,
+      "sha256": "b75f5b152d7323dd0da9534c805e3931e7b7a0f56d2a11f4c66d13a681e5634b"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_send_origin.rs",
+      "bytes": 25992,
+      "sha256": "8755f4caa1502c7eb91054c3ab99ac0f8afdee59ea3e630293e1dfc0479331e4"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_send_startup.rs",
+      "bytes": 45509,
+      "sha256": "64ce6dac1c9b0efc1e91822e3f7fdc802a7cb2ac5ddf510e5b8cf8f0c7d783f1"
+    },
+    {
+      "path": "crates/providers/src/ordinary_runtime_owner.rs",
+      "bytes": 23076,
+      "sha256": "f5330bed1e2012d648633c5da59ddd4a886c1006fa2976b0ef9f7a929db318b7"
+    },
+    {
+      "path": "crates/providers/src/runner.rs",
+      "bytes": 33681,
+      "sha256": "bd2ede163be0310646245293c63e9210269a64893ebc1dce6306eeff62537ab0"
+    },
+    {
+      "path": "crates/providers/src/runner_original_cleanup.rs",
+      "bytes": 2679,
+      "sha256": "cc32ca7674ba6c61609dffdb9d03707678f7c13a4366f8a341f69cf199e99478"
+    },
+    {
+      "path": "crates/providers/src/ordinary_runtime_retained_cleanup.rs",
+      "bytes": 866,
+      "sha256": "1588c091388a18264217dd17a3fadeb255b73d4029f9ececc7f7567be862830d"
+    },
+    {
+      "path": "crates/providers/src/runner_retained_cleanup.rs",
+      "bytes": 1121,
+      "sha256": "981ddacbed2572833e89961413ab922a0b4c8ccfee63fb66c92327ef7617c8ba"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_egress/responses_gate.rs",
+      "bytes": 23957,
+      "sha256": "acf02c4c1235c0c0882dec4ed7637b611be10a1831d5b22d4c5ee9235817a8aa"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_egress/responses_tls_fixture.rs",
+      "bytes": 6060,
+      "sha256": "c0cc996cedd1caa0730db7ec5251c407f02c6441804e03619e661075dc074315"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/diagnostic-native-attempt158/plan.json",
+      "bytes": 4560,
+      "sha256": "9d2c40a1e18286d7dcc2b1aff9de8fce7ba4cb14e92c067ca8c9a2541c38182c"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/diagnostic-native-attempt158/harness.mjs",
+      "bytes": 19964,
+      "sha256": "d1e31250c349e00588f5446f26de8ac597734f447488b3be7b7d8b049a91bd0e"
+    },
+    {
+      "path": "crates/orchestrator/src/projects_tests.rs",
+      "bytes": 29293,
+      "sha256": "ded0f187b3af6bd0bbd5c849d9689758d619b1849b11e021f7bec09006c344f6"
+    },
+    {
+      "path": "crates/orchestrator/src/projects.rs",
+      "bytes": 29551,
+      "sha256": "9e0a13fa299daeb7db1938c2b7ff63bb5cbb3bd9d20ae08c26b78a65f2435229"
+    },
+    {
+      "path": "crates/orchestrator/src/projects_selection.rs",
+      "bytes": 26182,
+      "sha256": "9a060e5209af014c8883323eca16690730dcc93df578a6691b8b846f2b4cba78"
+    }
+  ],
+  "verification": {
+    "sourceRead": true,
+    "schemaWritten": true,
+    "tests": "not run",
+    "processObservation": "not run",
+    "Cargo": "not run",
+    "productionOrTestSourceEdits": false,
+    "ProgressEdit": "lead-owned"
+  }
+}

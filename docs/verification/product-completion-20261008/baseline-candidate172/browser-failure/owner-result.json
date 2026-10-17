@@ -1,0 +1,22 @@
+{
+  "status": "failed",
+  "incomplete": true,
+  "interrupted": false,
+  "childPid": 62667,
+  "childClosed": true,
+  "exitCode": 1,
+  "signal": null,
+  "reason": "Fixture reported failure; bounded recovery pending",
+  "signals": [],
+  "lastStage": "source_before_write",
+  "cleanupAcknowledged": false,
+  "descendants": "unverified; lead settlement required before another test lane",
+  "checkpointWrites": [
+    {
+      "status": "settled"
+    },
+    {
+      "status": "settled"
+    }
+  ]
+}

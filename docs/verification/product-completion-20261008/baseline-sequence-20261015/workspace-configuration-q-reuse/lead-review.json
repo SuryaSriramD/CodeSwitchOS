@@ -1,0 +1,9 @@
+{
+  "at": "2026-10-15T14:43:05.534599+00:00",
+  "scope": "BASE-03 immediate same-transaction workspace/configuration Q reuse only",
+  "patchSha256": "d20d203ac2e1b12dc35a5d0b00c6ed798e1121362631d95d63e1b3adbd6594be",
+  "leadReview": "Existing complete primary proof helper now returns its already-authenticated receipt; immediate duplicate Q read and its corresponding precharge removed only. Actual transaction, shared budget, recipe/guard/inventory/content/final checks unchanged. No cache/currentness/authority/deadline changes. Six regression groups source-reviewed; previous tests intact.",
+  "beforeAfterHashes": "all three verified",
+  "applyCheck": "passed",
+  "runtime": "pending native147"
+}

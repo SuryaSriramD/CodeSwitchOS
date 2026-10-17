@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "scope": "BASE-03 test fixture correction only",
+  "patchSha256": "c89a831b2dbf7a335aad93f2f1fbf686bdeac1ba70b1c25ecf636fc6424f5198",
+  "files": [
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_configuration_recipe_tests.rs",
+      "beforeSha256": "cb292eaf6c46293d07d233f0b2df6af0ee295906af54407f758bccd2610f81b8",
+      "afterSha256": "72844876ff42632604f8987d6916610e408a2f6085880d2643abc815ce0e1ede",
+      "rootMatchesBefore": true
+    }
+  ],
+  "cause": {
+    "log": "docs/verification/product-completion-20261008/integrated-native-attempt150/storage-historical-authentication.log",
+    "logSha256": "e29138c2fbf30d585043828aa386d920cb388e07be2b827c716ab6d8932121b4",
+    "failure": "Fixture UPDATE failed SQLite CHECK json_valid(projection_json) before the intended production length preflight."
+  },
+  "correction": "Use serde_json serialization of CONFIGURATION_BYTES-1 ASCII spaces: surrounding quotes produce exactly CONFIGURATION_BYTES+1 valid JSON bytes; assert this exact length before raw UPDATE. Leave database JSON checks active.",
+  "preserved": [
+    "real encrypted original and protected witnesses",
+    "two fresh successful original reads, each with counts [1,4]",
+    "exact UPDATE affected-row count = 1",
+    "next original read returns Error::InvalidInput",
+    "no recipe compiler or candidate checks reached: counts [0,0]",
+    "command count unchanged",
+    "all production code, bounds and deadlines"
+  ],
+  "unchangedDependencies": [
+    {
+      "path": "crates/storage/src/execution_receipts_experiment.rs",
+      "sha256": "5745ce4d6a68e1ef0fc121e2aaeceb3e2052f527e9ed98565fb89383adb2df5a"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_configuration_recipe.rs",
+      "sha256": "104e57545b86ddefe4783ce97164dd8133d61c7f382f8e991a673a572d97f3d0"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_experiment_configuration_tests.rs",
+      "sha256": "4ce92f3f23944a2408aebd2728fcfea8798f8e234dfac05cbea844466482e04e"
+    },
+    {
+      "path": "crates/storage/src/commit_engine.rs",
+      "sha256": "e4a133d6bed2b4f9ef839f1526971172a5bede6df69525f6384934fed8cf316d"
+    }
+  ],
+  "checks": {
+    "rustfmt": "pass",
+    "applyCheck": "pending",
+    "cargo": "not run",
+    "runtime": "not run",
+    "independentReview": "pending"
+  },
+  "rootEdits": false
+}
