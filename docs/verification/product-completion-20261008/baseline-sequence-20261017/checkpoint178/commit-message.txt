@@ -1,0 +1,5 @@
+Checkpoint baseline source and retained verification evidence
+
+Preserve the current baseline repairs, Progress.md consolidation and original qualification evidence in a local recovery checkpoint. Retain the archived source/design backups while keeping loose backups and generated diagnostic executables outside the commit.
+
+Step 1 remains open: endpoint containment, complete frozen qualification and identified installed acceptance are pending. Focused175/177 passes retain their original source provenance; this commit does not claim release readiness.

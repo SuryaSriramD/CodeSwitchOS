@@ -1,0 +1,501 @@
+docs/verification/product-completion-20261008/baseline-browser-build177/build.log:138: trailing whitespace.
++[plugin builtin:vite-reporter] 
+docs/verification/product-completion-20261008/baseline-candidate155/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/baseline-candidate155/native.log:3195: trailing whitespace.
++test release_update::bundle::preservation::tests::source_or_retained_mutation_after_success_prevents_capability_but_keeps_history ... 
+docs/verification/product-completion-20261008/baseline-candidate157/build.log:138: trailing whitespace.
++[plugin builtin:vite-reporter] 
+docs/verification/product-completion-20261008/baseline-candidate157/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/baseline-candidate157/frontend.log:21: new blank line at EOF.
+docs/verification/product-completion-20261008/baseline-candidate172/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/baseline-candidate172/frontend.log:21: new blank line at EOF.
+docs/verification/product-completion-20261008/baseline-frontend143/frontend.log:26: new blank line at EOF.
+docs/verification/product-completion-20261008/baseline-sequence-20261015/admission-census-allowance/changes.patch:6: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/admission-census-allowance/changes.patch:52: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/admission-census-allowance/changes.patch:61: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/admission-navigation-timing/changes-v2.patch:32: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/admission-navigation-timing/changes-v2.patch:158: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/admission-navigation-timing/changes-v2.patch:168: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/admission-navigation-timing/changes.patch:32: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/admission-navigation-timing/changes.patch:158: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/admission-navigation-timing/changes.patch:168: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/admission-recovery/changes.patch:15: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/artifact-dependency-inventory/changes.patch:8: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/artifact-dependency-inventory/changes.patch:81: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/artifact-dependency-inventory/changes.patch:87: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/baseline-fixture-diagnostics145/admission-census-diagnostic/changes.patch:168: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/baseline-fixture-diagnostics145/current-inspection-diagnostic/changes.patch:15: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/census-diagnostic-compile-repair145/changes.patch:5: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/census-diagnostic-compile-repair145/changes.patch:13: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/dependency-reuse/changes.patch:181: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/endpoint-fd-control/source-differential.patch:37: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/endpoint-fd-control/source-differential.patch:178: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/intent-pair/changes.patch:391: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/pending-intent-pair144-v1/changes.patch:391: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/pending-workspace-configuration147-v1/changes.patch:15: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/pending-workspace-configuration147-v1/changes.patch:42: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/physical-cohort/integrated.patch:253: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/physical-cohort/integrated.patch:356: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/physical-cohort/integrated.patch:381: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/physical-cohort/integrated.patch:2176: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/private-fixed-feasibility/navigation-excerpt.log:1: trailing whitespace.
++test tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope ... 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/project-selection-read-audit/navigation-excerpt.log:38: trailing whitespace.
++test tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope ... 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/q-reuse/changes.patch:248: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/q-reuse/changes.patch:280: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/workspace-configuration-q-reuse/changes.patch:15: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261015/workspace-configuration-q-reuse/changes.patch:42: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261016/browser-timeout-reviewed162/package/base/scripts/editor-browser-smoke.cjs:182: trailing whitespace.
++    
+docs/verification/product-completion-20261008/baseline-sequence-20261016/browser-timeout-reviewed162/package/source-v3/scripts/editor-browser-smoke.cjs:207: trailing whitespace.
++    
+docs/verification/product-completion-20261008/baseline-sequence-20261016/capacity-diagnostic-design160/diagnostic-v2.patch:196: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261016/capacity-diagnostic-integration162/diagnostic-v5.patch:244: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261016/capacity-diagnostic-reviewed160/diagnostic-v4.patch:244: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261016/concurrency-diagnostic160/log-prefix.txt:24: trailing whitespace.
++test supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record ... 
+docs/verification/product-completion-20261008/baseline-sequence-20261016/drift-followup-review160/exact.diff:4: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-custody165/package-v4/resource-set-v4.patch:74: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-custody165/package-v4/resource-set-v4.patch:92: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-custody165/package-v4/resource-set-v4.patch:148: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-custody165/package-v4/resource-set-v4.patch:160: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-custody165/package-v4/resource-set-v4.patch:491: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow164/shadow-v1-to-v2.patch:6: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261016/endpoint-shadow164/shadow-v1-to-v2.patch:41: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261016/observation-gap157/native-prefix-before-recovery.log:3436: trailing whitespace.
++test supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record ... 
+docs/verification/product-completion-20261008/baseline-sequence-20261017/final-native172-accounting/v2/final-native-accounting-v1-to-v2.diff:11: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/baseline-sequence-20261017/loopback-prerequisite176/window/add.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/baseline-sequence-20261017/loopback-prerequisite176/window/interface-after-add.log:4: trailing whitespace.
++	inet6 ::1 prefixlen 128 
+docs/verification/product-completion-20261008/baseline-sequence-20261017/loopback-prerequisite176/window/interface-after-add.log:5: trailing whitespace.
++	inet6 fe80::1%lo0 prefixlen 64 scopeid 0x1 
+docs/verification/product-completion-20261008/baseline-sequence-20261017/loopback-prerequisite176/window/interface-after-remove.log:4: trailing whitespace.
++	inet6 ::1 prefixlen 128 
+docs/verification/product-completion-20261008/baseline-sequence-20261017/loopback-prerequisite176/window/interface-after-remove.log:5: trailing whitespace.
++	inet6 fe80::1%lo0 prefixlen 64 scopeid 0x1 
+docs/verification/product-completion-20261008/baseline-sequence-20261017/loopback-prerequisite176/window/interface-before.log:4: trailing whitespace.
++	inet6 ::1 prefixlen 128 
+docs/verification/product-completion-20261008/baseline-sequence-20261017/loopback-prerequisite176/window/interface-before.log:5: trailing whitespace.
++	inet6 fe80::1%lo0 prefixlen 64 scopeid 0x1 
+docs/verification/product-completion-20261008/baseline-sequence-20261017/loopback-prerequisite176/window/remove.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/baseline-sequence-20261017/loopback-prerequisite176/window/tests.log:26: trailing whitespace.
++test distinct_loopback_guard_requires_successful_positive_controls_before_route_denials ... 
+docs/verification/product-completion-20261008/diagnostic-native-attempt158-drift-followup1/startup-drift.log:27: new blank line at EOF.
+docs/verification/product-completion-20261008/diagnostic-native-attempt158/decision-concurrency.log:24: trailing whitespace.
++test supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record ... 
+docs/verification/product-completion-20261008/diagnostic-native-attempt158/project-capacity.log:24: trailing whitespace.
++test service::projects::tests::registration_validates_directory_and_capacity_without_creating_files ... 
+docs/verification/product-completion-20261008/diagnostic-native-attempt158/project-capacity.log:36: new blank line at EOF.
+docs/verification/product-completion-20261008/diagnostic-native-attempt158/project-legacy.log:24: trailing whitespace.
++test service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows ... 
+docs/verification/product-completion-20261008/diagnostic-native-attempt158/project-legacy.log:36: new blank line at EOF.
+docs/verification/product-completion-20261008/diagnostic-native-attempt158/startup-batch.log:27: new blank line at EOF.
+docs/verification/product-completion-20261008/diagnostic-native-attempt158/startup-bookkeeping.log:27: new blank line at EOF.
+docs/verification/product-completion-20261008/diagnostic-native-attempt158/startup-cleanup.log:27: new blank line at EOF.
+docs/verification/product-completion-20261008/diagnostic-native-attempt158/startup-frame.log:27: new blank line at EOF.
+docs/verification/product-completion-20261008/diagnostic-native-attempt158/startup-revocation.log:27: new blank line at EOF.
+docs/verification/product-completion-20261008/diagnostic-native-attempt158/startup-stop.log:27: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt136/desktop-new-owners.log:42: trailing whitespace.
++test native_activity::learning_evaluation_prepare::tests::poisoned_source_lock_is_not_retried_as_contention ... 
+docs/verification/product-completion-20261008/integrated-native-attempt136/desktop-new-owners.log:53: trailing whitespace.
++test native_activity::simulation_command::tests::actual_transition_and_lost_reply_recover_one_original_without_second_write ... 
+docs/verification/product-completion-20261008/integrated-native-attempt136/desktop-new-owners.log:62: trailing whitespace.
++test native_activity::simulation_command::tests::poisoned_or_replaced_control_is_invalid_not_retryable_contention ... 
+docs/verification/product-completion-20261008/integrated-native-attempt136/desktop-new-owners.log:66: trailing whitespace.
++test native_activity::simulation_command::tests::same_original_status_contention_waits_before_one_fixed_transition ... 
+docs/verification/product-completion-20261008/integrated-native-attempt136/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt136/orchestrator-new-originals.log:43: trailing whitespace.
++test experiment_workspace::native::configuration::tests::actual_configuration_inventory_and_historical_guards_survive_workspace_stop ... 
+docs/verification/product-completion-20261008/integrated-native-attempt136/orchestrator-new-originals.log:49: trailing whitespace.
++test experiment_workspace::native::configuration::tests::caught_panic_after_files_preserves_observation_and_descriptors_for_reconciliation ... 
+docs/verification/product-completion-20261008/integrated-native-attempt136/orchestrator-new-originals.log:67: trailing whitespace.
++test experiment_workspace::native::execution_intent::tests::actual_intent_original_index_inventory_and_stop_remain_metadata_only ... 
+docs/verification/product-completion-20261008/integrated-native-attempt136/orchestrator-new-originals.log:82: trailing whitespace.
++test experiment_workspace::native::execution_intent::tests::independent_deadline_and_caught_read_panic_cancel_same_original_token ... 
+docs/verification/product-completion-20261008/integrated-native-attempt136/orchestrator-new-originals.log:97: trailing whitespace.
++test experiment_workspace::native::metadata::tests::actual_metadata_claim_inventory_index_and_stopped_cold_history_never_restore_effects ... 
+docs/verification/product-completion-20261008/integrated-native-attempt136/orchestrator-new-originals.log:110: trailing whitespace.
++test experiment_workspace::native::positive_control::tests::actual_positive_claim_inventory_and_stopped_history_keep_original_source_and_no_release ... 
+docs/verification/product-completion-20261008/integrated-native-attempt136/orchestrator-new-originals.log:139: trailing whitespace.
++test experiment_workspace::native::restricted_canary::tests::actual_restricted_claim_inventory_stopped_cold_history_and_index_remain_metadata_only ... 
+docs/verification/product-completion-20261008/integrated-native-attempt136/orchestrator-new-originals.log:144: trailing whitespace.
++test experiment_workspace::native::restricted_canary::tests::actual_runner_mirror_can_truncate_while_full_duplex_parser_coverage_is_complete ... 
+docs/verification/product-completion-20261008/integrated-native-attempt136/orchestrator-new-originals.log:151: trailing whitespace.
++test experiment_workspace::native::restricted_canary::tests::bounded_runtime_scratch_observed_without_weakening_pristine_prelaunch_config ... 
+docs/verification/product-completion-20261008/integrated-native-attempt136/orchestrator-new-originals.log:157: trailing whitespace.
++test experiment_workspace::native::restricted_canary::tests::configuration_drift_after_protocol_prevents_observed_and_retains_resources ... 
+docs/verification/product-completion-20261008/integrated-native-attempt136/orchestrator-new-originals.log:167: trailing whitespace.
++test experiment_workspace::native::restricted_canary::tests::final_receipt_before_commit_or_lost_ack_reuses_exact_evidence_without_io ... 
+docs/verification/product-completion-20261008/integrated-native-attempt136/orchestrator-new-originals.log:174: trailing whitespace.
++test experiment_workspace::native::restricted_canary::tests::original_owner_fixed_sequence_has_actual_pipe_receipts_eof_and_outer_terminal_only ... 
+docs/verification/product-completion-20261008/integrated-native-attempt136/storage-new-originals.log:112: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt137/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt138/desktop-retained-owners.log:42: trailing whitespace.
++test ide_workspace::review_enqueue::tests::genuine_worker_panic_preserves_unknown_original_and_cannot_be_acknowledged ... 
+docs/verification/product-completion-20261008/integrated-native-attempt138/desktop-retained-owners.log:55: trailing whitespace.
++test native_activity::direct_chat_preparation::tests::panicked_original_is_retained_without_result_ack_or_retry_authority ... 
+docs/verification/product-completion-20261008/integrated-native-attempt138/desktop-retained-owners.log:67: trailing whitespace.
++test native_activity::simulation_command::tests::poisoned_or_replaced_control_is_invalid_not_retryable_contention ... 
+docs/verification/product-completion-20261008/integrated-native-attempt138/desktop-retained-owners.log:76: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt138/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt138/orchestrator-retained-originals.log:45: trailing whitespace.
++test learning_review::tests::original_native_terminal_observation_produces_only_an_opted_in_queue_job ... 
+docs/verification/product-completion-20261008/integrated-native-attempt138/storage-review-queue.log:56: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt139/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt140/desktop-retained-owners.log:43: trailing whitespace.
++test ide_workspace::review_enqueue::tests::genuine_worker_panic_preserves_unknown_original_and_cannot_be_acknowledged ... 
+docs/verification/product-completion-20261008/integrated-native-attempt140/desktop-retained-owners.log:56: trailing whitespace.
++test native_activity::direct_chat_preparation::tests::panicked_original_is_retained_without_result_ack_or_retry_authority ... 
+docs/verification/product-completion-20261008/integrated-native-attempt140/desktop-retained-owners.log:68: trailing whitespace.
++test native_activity::project_selection::tests::selection_panic_retains_original_without_publication_or_ack ... 
+docs/verification/product-completion-20261008/integrated-native-attempt140/desktop-retained-owners.log:80: trailing whitespace.
++test native_activity::simulation_command::tests::poisoned_or_replaced_control_is_invalid_not_retryable_contention ... 
+docs/verification/product-completion-20261008/integrated-native-attempt140/desktop-retained-owners.log:89: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt140/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt140/orchestrator-restricted-canary.log:40: trailing whitespace.
++test experiment_workspace::native::restricted_canary::tests::live_source_bundle_is_fresh_at_every_boundary ... 
+docs/verification/product-completion-20261008/integrated-native-attempt140/orchestrator-restricted-canary.log:46: trailing whitespace.
++test experiment_workspace::native::restricted_canary::tests::live_source_reuse_refuses_raw_write_after_last_read_before_transport ... 
+docs/verification/product-completion-20261008/integrated-native-attempt140/orchestrator-restricted-canary.log:57: trailing whitespace.
++test experiment_workspace::native::restricted_canary::tests::original_owner_fixed_sequence_has_actual_pipe_receipts_eof_and_outer_terminal_only ... 
+docs/verification/product-completion-20261008/integrated-native-attempt140/orchestrator-restricted-canary.log:67: trailing whitespace.
++test experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof ... 
+docs/verification/product-completion-20261008/integrated-native-attempt140/orchestrator-retained-originals.log:68: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt140/storage-review-queue.log:34: trailing whitespace.
++test commit_engine::execution_receipts::desktop_project::selection::tests::missing_original_never_becomes_an_unused_selection ... 
+docs/verification/product-completion-20261008/integrated-native-attempt140/storage-review-queue.log:47: trailing whitespace.
++test evidence_read_budget::tests::panic_restores_settings_even_when_connection_mutex_is_poisoned ... 
+docs/verification/product-completion-20261008/integrated-native-attempt140/storage-review-queue.log:53: trailing whitespace.
++test evidence_read_budget::tests::unchanged_read_scope_detects_same_connection_and_external_writes_stickily ... 
+docs/verification/product-completion-20261008/integrated-native-attempt141/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt141/orchestrator-canary-diagnosis.log:35: trailing whitespace.
++test experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof ... 
+docs/verification/product-completion-20261008/integrated-native-attempt141/storage-corruption-regressions.log:32: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt142/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt142/orchestrator-source-controls.log:44: trailing whitespace.
++test experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof ... 
+docs/verification/product-completion-20261008/integrated-native-attempt142/orchestrator-stopped-history.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt142/storage-q-reuse-and-budget.log:52: trailing whitespace.
++test evidence_read_budget::tests::panic_restores_settings_even_when_connection_mutex_is_poisoned ... 
+docs/verification/product-completion-20261008/integrated-native-attempt142/storage-q-reuse-and-budget.log:62: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt143/desktop-historical-failures.log:46: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt143/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt143/integration-admission-sentinel.log:33: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt143/integration-admission.log:48: trailing whitespace.
++test tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts ... 
+docs/verification/product-completion-20261008/integrated-native-attempt143/integration-admission.log:56: trailing whitespace.
++test tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope ... 
+docs/verification/product-completion-20261008/integrated-native-attempt143/integration-admission.log:60: trailing whitespace.
++test tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision ... 
+docs/verification/product-completion-20261008/integrated-native-attempt143/integration-admission.log:64: trailing whitespace.
++test tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority ... 
+docs/verification/product-completion-20261008/integrated-native-attempt143/integration-admission.log:68: trailing whitespace.
++test tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority ... 
+docs/verification/product-completion-20261008/integrated-native-attempt143/integration-admission.log:73: trailing whitespace.
++test tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims ... 
+docs/verification/product-completion-20261008/integrated-native-attempt143/integration-admission.log:77: trailing whitespace.
++test tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once ... 
+docs/verification/product-completion-20261008/integrated-native-attempt143/integration-admission.log:83: trailing whitespace.
++test tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect ... 
+docs/verification/product-completion-20261008/integrated-native-attempt143/integration-admission.log:87: trailing whitespace.
++test tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent ... 
+docs/verification/product-completion-20261008/integrated-native-attempt143/integration-admission.log:91: trailing whitespace.
++test tool_approvals::user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply ... 
+docs/verification/product-completion-20261008/integrated-native-attempt143/integration-storage-volumes.log:33: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt143/orchestrator-historical-failures.log:39: trailing whitespace.
++test worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease ... 
+docs/verification/product-completion-20261008/integrated-native-attempt143/orchestrator-source-controls.log:44: trailing whitespace.
++test experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof ... 
+docs/verification/product-completion-20261008/integrated-native-attempt143/storage-fixed-dependencies.log:55: trailing whitespace.
++test evidence_read_budget::tests::panic_restores_settings_even_when_connection_mutex_is_poisoned ... 
+docs/verification/product-completion-20261008/integrated-native-attempt143/storage-fixed-dependencies.log:65: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt144/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt144/orchestrator-source-controls.log:44: trailing whitespace.
++test experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof ... 
+docs/verification/product-completion-20261008/integrated-native-attempt144/storage-historical-authentication.log:183: trailing whitespace.
++test evidence_read_budget::tests::panic_restores_settings_even_when_connection_mutex_is_poisoned ... 
+docs/verification/product-completion-20261008/integrated-native-attempt144/storage-historical-authentication.log:193: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt145/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt146/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt146/integration-admission-repairs.log:39: trailing whitespace.
++test tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts ... 
+docs/verification/product-completion-20261008/integrated-native-attempt146/integration-admission-repairs.log:44: trailing whitespace.
++test tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope ... 
+docs/verification/product-completion-20261008/integrated-native-attempt146/integration-admission-repairs.log:48: trailing whitespace.
++test tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision ... 
+docs/verification/product-completion-20261008/integrated-native-attempt146/integration-admission-repairs.log:54: trailing whitespace.
++test tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims ... 
+docs/verification/product-completion-20261008/integrated-native-attempt146/integration-admission-repairs.log:58: trailing whitespace.
++test tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once ... 
+docs/verification/product-completion-20261008/integrated-native-attempt146/integration-admission-repairs.log:62: trailing whitespace.
++test tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect ... 
+docs/verification/product-completion-20261008/integrated-native-attempt146/integration-admission-repairs.log:66: trailing whitespace.
++test tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent ... 
+docs/verification/product-completion-20261008/integrated-native-attempt146/orchestrator-census-and-deadline.log:34: trailing whitespace.
++test experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof ... 
+docs/verification/product-completion-20261008/integrated-native-attempt146/orchestrator-census-and-deadline.log:39: trailing whitespace.
++test worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease ... 
+docs/verification/product-completion-20261008/integrated-native-attempt147/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt147/orchestrator-source-controls.log:44: trailing whitespace.
++test experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof ... 
+docs/verification/product-completion-20261008/integrated-native-attempt147/storage-historical-authentication.log:189: trailing whitespace.
++test evidence_read_budget::tests::panic_restores_settings_even_when_connection_mutex_is_poisoned ... 
+docs/verification/product-completion-20261008/integrated-native-attempt147/storage-historical-authentication.log:199: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt148/artifact-dependency-and-consumption.log:98: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt148/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt149/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt149/integration-admission-census-allowance.log:44: trailing whitespace.
++test tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope ... 
+docs/verification/product-completion-20261008/integrated-native-attempt149/integration-admission-census-allowance.log:52: trailing whitespace.
++test tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims ... 
+docs/verification/product-completion-20261008/integrated-native-attempt149/integration-admission-census-allowance.log:58: trailing whitespace.
++test tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent ... 
+docs/verification/product-completion-20261008/integrated-native-attempt150/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt150/orchestrator-source-controls.log:47: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt150/storage-historical-authentication.log:80: trailing whitespace.
++test commit_engine::execution_receipts::experiment::configuration_tests::recipe_tests::real_original_reads_reprepare_and_respect_configuration_byte_preflight ... 
+docs/verification/product-completion-20261008/integrated-native-attempt150/storage-historical-authentication.log:201: trailing whitespace.
++test evidence_read_budget::tests::panic_restores_settings_even_when_connection_mutex_is_poisoned ... 
+docs/verification/product-completion-20261008/integrated-native-attempt151/configuration-recipe-regressions.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt151/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt152/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt152/integration-admission-recovery-and-navigation.log:38: trailing whitespace.
++test tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope ... 
+docs/verification/product-completion-20261008/integrated-native-attempt154/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt154/integration-admission-recovery-and-navigation.log:75: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt154/orchestrator-selection-lifecycle.log:49: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt154/orchestrator-source-controls.log:45: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt154/storage-census-and-authentication.log:201: trailing whitespace.
++test evidence_read_budget::tests::panic_restores_settings_even_when_connection_mutex_is_poisoned ... 
+docs/verification/product-completion-20261008/integrated-native-attempt154/storage-census-and-authentication.log:304: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt156/desktop-release-cohort.log:38: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt156/desktop-worker-tool-scope.log:46: trailing whitespace.
++test worker_tool_scope::tests::panic_unwind_releases_original_lock_and_permit_without_claiming_absence ... 
+docs/verification/product-completion-20261008/integrated-native-attempt156/desktop-worker-tool-scope.log:60: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt156/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt159/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt159/supervisor-1.log:33: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt159/supervisor-2.log:32: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt159/supervisor-3.log:32: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt159/supervisor-4.log:32: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt159/supervisor-5.log:32: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt160-retry1/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt160-retry1/workspace-observation.log:42: trailing whitespace.
++test inventory::exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills ... 
+docs/verification/product-completion-20261008/integrated-native-attempt160-retry2/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt160-retry2/workspace-observation.log:58: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt161/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt161/history-01.log:31: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt161/history-02.log:30: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt161/history-03.log:30: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt161/history-04.log:30: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt161/history-05.log:34: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt161/history-06.log:30: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt161/history-07.log:30: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt161/history-08.log:30: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt161/history-09.log:30: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt161/history-10.log:30: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt161/history-11.log:30: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt161/history-12.log:30: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt161/history-13.log:32: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt161/history-14.log:32: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt161/history-15.log:32: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt161/history-16.log:32: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt161/history-17.log:32: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt161/history-18.log:32: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt161/history-19.log:32: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt161/history-20.log:32: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt161/history-21.log:32: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt161/history-22.log:32: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt161/history-23.log:32: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt162/capacity.log:36: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt162/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt165/fileport-custody.log:43: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt165/format.log:15: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt168/format.log:14: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt168/recovery-desktop.log:39: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt169/format.log:14: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt169/integration-workspace.log:156: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt170-retry1/format.log:14: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt170-retry1/supervisor-1.log:32: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt170-retry1/supervisor-2.log:31: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt170-retry1/supervisor-3.log:31: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt170-retry1/supervisor-4.log:31: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt170-retry1/supervisor-5.log:31: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt170/format.log:14: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt171/format.log:14: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt171/initialization-diagnostics-v2.patch:132: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/integrated-native-attempt171/initialization.log:32: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt173/case-01.log:40: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt173/case-02.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt173/case-03.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt173/case-04.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt173/case-05.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt173/case-06.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt173/case-07.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt173/case-08.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt173/case-09.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt173/case-10.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt173/case-11.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt173/format.log:14: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt174-isolation1/case-01.log:38: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt174-isolation1/case-02.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt174-isolation1/case-03.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt174-isolation1/case-04.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt174-isolation1/case-05.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt174-isolation1/case-06.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt174-isolation1/case-07.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt174-isolation1/case-08.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt174-isolation1/case-09.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt174-isolation1/case-10.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt174-isolation1/case-11.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt174-isolation1/case-12.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt174-isolation1/case-13.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt174-isolation1/case-14.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt174-isolation1/case-15.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt174-isolation1/format.log:14: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt174/case-01.log:38: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt174/case-02.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt174/case-04.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt174/format.log:14: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt175/case-01.log:38: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt175/case-02.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt175/case-03.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt175/case-04.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt175/case-05.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt175/case-06.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt175/case-07.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt175/case-08.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt175/case-09.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt175/case-10.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt175/case-11.log:37: new blank line at EOF.
+docs/verification/product-completion-20261008/integrated-native-attempt175/format.log:14: new blank line at EOF.
+docs/verification/product-completion-20261008/navigation-profile153/test.log:3: trailing whitespace.
++test tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope ... 
+docs/verification/product-completion-20261008/navigation-profile153/test.log:38: new blank line at EOF.
+docs/verification/product-completion-20261008/reconstructed-review137/retained-metadata-registry-v1-rejected.patch:992: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reconstructed-review137/retained-metadata-registry-v1-rejected.patch:1105: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reconstructed-review137/retained-metadata-registry-v2.patch:1106: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reconstructed-review137/retained-metadata-registry-v2.patch:1219: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reconstructed-review137/retained-metadata-registry.patch:992: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reconstructed-review137/retained-metadata-registry.patch:1105: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reconstructed-review137/review-preparation-discovery-v1.patch:6: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reconstructed-review137/review-preparation-ui-vitest-attempt1.log:41: new blank line at EOF.
+docs/verification/product-completion-20261008/reviewed-recovery137/chat-preparation-native/changes.patch:96: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/chat-preparation-native/changes.patch:161: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/chat-preparation-native/changes.patch:168: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/chat-preparation-native/changes.patch:229: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/chat-preparation-native/changes.patch:248: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/chat-preparation-native/changes.patch:368: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/chat-preparation-native/changes.patch:375: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/chat-preparation-native/changes.patch:384: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/chat-preparation-native/changes.patch:1432: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/chat-preparation-renderer/changes.patch:68: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/chat-preparation-renderer/changes.patch:328: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/chat-preparation-renderer/changes.patch:351: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/changes.patch:107: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-lifecycle/changes.patch:112: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/changes.patch:5: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/changes.patch:45: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/pending-conversation-sources/changes.patch:524: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/project-selection-native/changes.patch:83: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/project-selection-native/changes.patch:90: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/project-selection-native/changes.patch:99: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/project-selection-native/changes.patch:972: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/project-selection-native/changes.patch:999: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/project-selection-native/changes.patch:1484: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/project-selection-native/changes.patch:1490: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/project-selection-native/changes.patch:1496: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/project-selection-native/changes.patch:1798: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/project-selection-native/changes.patch:2962: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/project-selection-native/changes.patch:3023: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/project-selection-native/changes.patch:3072: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/project-selection-renderer/changes.patch:48: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/renderer-focused1.log:10: new blank line at EOF.
+docs/verification/product-completion-20261008/reviewed-recovery137/restricted-canary/changes.patch:30: trailing whitespace.
++ 
+docs/verification/product-completion-20261008/reviewed-recovery137/selection-review-focused1.log:10: new blank line at EOF.

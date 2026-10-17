@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "at": "2026-10-17T13:06:23.236368+00:00",
+  "workItem": "BASE-01",
+  "checkpoint": "09fca69c33c49cccb7ae5386fb644a2c183bb67e",
+  "operations": [
+    {
+      "operation": "exact manifest staging",
+      "session": 69369,
+      "exit": 0
+    },
+    {
+      "operation": "index content verification",
+      "session": 49827,
+      "exit": 0,
+      "embeddedDiffWhitespaceCheckExit": 2,
+      "immutableEvidenceOnlyWarnings": 329
+    },
+    {
+      "operation": "local checkpoint commit",
+      "session": 2963,
+      "exit": 0
+    },
+    {
+      "operation": "portable Git bundle creation",
+      "session": 87002,
+      "exit": 0
+    },
+    {
+      "operation": "isolated source recovery",
+      "session": 27626,
+      "exit": 0
+    }
+  ],
+  "sourceChanged": false,
+  "testsRerun": false,
+  "remotePublication": false,
+  "temporaryHostChanges": false,
+  "remainingGates": [
+    "Endpoint enforcement and scoped environment/profile prerequisite",
+    "Fresh complete frozen candidate qualification",
+    "Identified Tauri candidate and installed startup/Context/history acceptance"
+  ],
+  "preservedRecords": [
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint178/recovery-verification.json",
+      "bytes": 2605,
+      "sha256": "ca5afbd0a1774ee729a12985ab9a781871d1f460b34ce494e967145a34199b31"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint178/bundle-preservation.json",
+      "bytes": 382,
+      "sha256": "6a872e8cc654ebf854a82dc8cc9c78c41e8b6ee80cb3153078829242a74dd606"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint178/bundle-verify.stdout",
+      "bytes": 179,
+      "sha256": "229bbc3f37899b537f7ee0a3234672a5d85118fe4f23c629dfabf43c73e000fd"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint178/bundle-verify.stderr",
+      "bytes": 83,
+      "sha256": "b4fccc6e939bc59899f0191ea6a0b10ba0ae6cf8dbd92238870d0940440b2c5f"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint178/bundle-clone.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint178/bundle-clone.stderr",
+      "bytes": 74,
+      "sha256": "d425a5d1089d3ec7a8b7a22a0445802a9316a2ccd02bca0abf3992a49a8b6efa"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint178/clone-head.stdout",
+      "bytes": 41,
+      "sha256": "d01c1224e5ecd02a7f382e5f3b354a2aecd0fd43c8006197fa757c05ff4d7824"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint178/clone-head.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint178/clone-fsck.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint178/clone-fsck.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint178/clone-tree.stdout",
+      "bytes": 1558842,
+      "sha256": "78f1c3da4abd86028f51f5961d3a29e62fa576451d10f271f8342c24a27721ab"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint178/clone-tree.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint178/clone-parent.stdout",
+      "bytes": 82,
+      "sha256": "1bfc60f5e602e02e4360c689692cd3ff5d65b1bb4c29f5bf86551179eb6af37a"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint178/clone-parent.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint178/clone-changed-paths.stdout",
+      "bytes": 243130,
+      "sha256": "ff6afe55199a211e972fff47a6d9b6107330962e372339161e31de654a965736"
+    },
+    {
+      "path": "docs/verification/product-completion-20261008/baseline-sequence-20261017/checkpoint178/clone-changed-paths.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

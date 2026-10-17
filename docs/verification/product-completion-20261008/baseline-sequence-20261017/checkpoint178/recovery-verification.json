@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "at": "2026-10-17T13:05:37.782682+00:00",
+  "workItem": "BASE-01",
+  "commit": "09fca69c33c49cccb7ae5386fb644a2c183bb67e",
+  "parent": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+  "actualParentAndExactChangedPathsVerified": true,
+  "inputPins": {
+    "target/completion178/recover-checkpoint.py": {
+      "bytes": 6517,
+      "sha256": "38b66c77e2515769c387d0c461f2eb954b84691098adef472781b3b28d76925f"
+    },
+    "target/completion178/stage-manifest.json": {
+      "bytes": 879680,
+      "sha256": "1947ad5dc12636dc25652e252c7682b64c52f9e69eb429f9f22a5f11962d678f"
+    },
+    "target/completion178/checkpoint-source-audit/source-inventory-v2.json": {
+      "bytes": 702349,
+      "sha256": "e18cc5cd864c480d42c7e5be226b782541328d874cf8ef9577d6ecdd8ecc63cb"
+    },
+    "target/completion178/checkpoint-source-audit/backup-archive-bindings-v1.json": {
+      "bytes": 3907,
+      "sha256": "2d77f47017a94e937fd098057515afc020dc65228267c8e470f18e2ed6d452ab"
+    },
+    "target/completion178/evidence-checkpoint/stage-classification-v1.json": {
+      "bytes": 258838,
+      "sha256": "9e4139dd3adcaf164bfcca94a058e6f6bfe0d8e5391e87e6188c7385cb75fde0"
+    }
+  },
+  "bundle": {
+    "path": "/private/tmp/codeswitch-checkpoint178-tnwk2h6r/codeswitch-core-beta.bundle",
+    "bytes": 46011005,
+    "sha256": "57884374c06b9acfc4a3804244f978f26c0fcf147261f4208726eb6425bfde0b"
+  },
+  "recoveryDirectory": "/private/tmp/codeswitch-checkpoint178-tnwk2h6r/recovery",
+  "bundleVerifyExit": 0,
+  "independentCloneExit": 0,
+  "cloneFsckExit": 0,
+  "objectAlternatesAbsent": true,
+  "stagedBlobBodiesVerified": 2375,
+  "documentedDeletionsVerified": 4,
+  "excludedPathsAbsentFromTree": 13,
+  "restoredSourceInputs": 2314,
+  "restoredSourceBytes": 38212922,
+  "restoredSourceSha256": "ad419300ae03dfb109651c0dc883710c540b8fbcbaaeb86f6ffddd10f902b321",
+  "sourceFromGit": 2310,
+  "sourceFromCommittedBackupArchive": 4,
+  "restoredLocalDesignFiles": 7,
+  "restoredModesMatchCaptured": true,
+  "buildsOrTestsRun": false,
+  "limitations": [
+    "Recovered content matches accepted175/177, but Git provenance changed; old passes are not relabeled for this commit.",
+    "Recovery directory intentionally materializes named source/design inputs only; Git object verification covers all reviewed checkpoint paths.",
+    "Temporary internal-volume bundle/clone is not a permanent off-device backup.",
+    "Dependencies, build caches, signing inputs, application data and ignored target packages are outside this checkpoint.",
+    "Previously missing historical storage base/after pair remains unresolved."
+  ]
+}

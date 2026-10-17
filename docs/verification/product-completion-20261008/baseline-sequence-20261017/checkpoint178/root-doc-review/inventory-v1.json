@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-17T12:56:53.363916+00:00",
+  "workItem": "BASE-01",
+  "kind": "Bounded five-root-document checkpoint inventory",
+  "comparisonRevision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+  "verdict": "No obvious path/content hazard in the five requested modified documents",
+  "files": [
+    {
+      "path": "MULTI_AGENT_CONTEXT.md",
+      "baseRevision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+      "baseSha256": "675aa88a25796b1c66a5d860ab01e5ce63385a4f530cc05bdc662fcc3be3a74c",
+      "baseBytes": 25712,
+      "currentSha256": "ac55efedd5776936ddc96fde6626fa7da4103c038dfdd95fe7c3242c4074ace2",
+      "currentBytes": 25711,
+      "currentFilesystemMode": 448,
+      "classification": "Existing architecture/context document; exact consolidation links only",
+      "linkSubstitutionsOnly": true,
+      "utf8Text": true,
+      "nulBytes": 0,
+      "credentialOrEncodedPayloadPatternCounts": {
+        "private_key_block": 0,
+        "github_token": 0,
+        "openai_key": 0,
+        "aws_access_key": 0,
+        "inline_data_payload": 0,
+        "long_encoded_payload": 0
+      }
+    },
+    {
+      "path": "PROJECT_CONTEXT.md",
+      "baseRevision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+      "baseSha256": "361e8d40bb3b16d4d0c178aa0558944a0f0998dded9dfdc0e67e92a661963f6f",
+      "baseBytes": 29973,
+      "currentSha256": "21a684e1b10e99c65e31be90a408bc1ac84a7973adf7a025738f5b29db347fb3",
+      "currentBytes": 29947,
+      "currentFilesystemMode": 448,
+      "classification": "Existing architecture/context document; exact consolidation links only",
+      "linkSubstitutionsOnly": true,
+      "utf8Text": true,
+      "nulBytes": 0,
+      "credentialOrEncodedPayloadPatternCounts": {
+        "private_key_block": 0,
+        "github_token": 0,
+        "openai_key": 0,
+        "aws_access_key": 0,
+        "inline_data_payload": 0,
+        "long_encoded_payload": 0
+      }
+    },
+    {
+      "path": "README.md",
+      "baseRevision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+      "baseSha256": "4dc2ed30ba34856a1c2a132402a266b886291a45b216eee34d55ec8fceadba7c",
+      "baseBytes": 40265,
+      "currentSha256": "5480c4a9b8f147f9209b7f2ca0eb7a1c17aa00cd101dc50ce3030c461c2282aa",
+      "currentBytes": 5829,
+      "currentFilesystemMode": 448,
+      "classification": "README entry point and developer guide; historical status relocated to Progress.md",
+      "linkSubstitutionsOnly": false,
+      "utf8Text": true,
+      "nulBytes": 0,
+      "credentialOrEncodedPayloadPatternCounts": {
+        "private_key_block": 0,
+        "github_token": 0,
+        "openai_key": 0,
+        "aws_access_key": 0,
+        "inline_data_payload": 0,
+        "long_encoded_payload": 0
+      }
+    },
+    {
+      "path": "SUPERVISOR_ARCHITECTURE.md",
+      "baseRevision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+      "baseSha256": "3e0f62b468452180cc95183fe9d2255f99caae146e8f5ed366f0e0160d297e13",
+      "baseBytes": 18189,
+      "currentSha256": "ae933261a7cee23065a9e3102dcf0aa4143c7894d2ad9b5a7ba131aaca5b8781",
+      "currentBytes": 18194,
+      "currentFilesystemMode": 448,
+      "classification": "Existing architecture/context document; exact consolidation links only",
+      "linkSubstitutionsOnly": true,
+      "utf8Text": true,
+      "nulBytes": 0,
+      "credentialOrEncodedPayloadPatternCounts": {
+        "private_key_block": 0,
+        "github_token": 0,
+        "openai_key": 0,
+        "aws_access_key": 0,
+        "inline_data_payload": 0,
+        "long_encoded_payload": 0
+      }
+    },
+    {
+      "path": "SYSTEM_ARCHITECTURE.md",
+      "baseRevision": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+      "baseSha256": "bab39cec33dc1b727d4e15996a01e154956023290507ae0f3e90090d235fa792",
+      "baseBytes": 63914,
+      "currentSha256": "d8d07959d131a84d80b14932f133fcfe0b7d41a746b6eed6bf3d4ed8fce8cbbd",
+      "currentBytes": 63921,
+      "currentFilesystemMode": 448,
+      "classification": "Existing architecture/context document; exact consolidation links only",
+      "linkSubstitutionsOnly": true,
+      "utf8Text": true,
+      "nulBytes": 0,
+      "credentialOrEncodedPayloadPatternCounts": {
+        "private_key_block": 0,
+        "github_token": 0,
+        "openai_key": 0,
+        "aws_access_key": 0,
+        "inline_data_payload": 0,
+        "long_encoded_payload": 0
+      }
+    }
+  ],
+  "readmeRelocation": {
+    "removedSubstantiveLines": 64,
+    "preservedInProgressWithConsolidatedLinks": 60,
+    "preservedWithExplicitArchivedStatusAnchor": 1,
+    "retainedInCurrentReadme": 1,
+    "replacedNavigationOrGuideLines": 2,
+    "newTrackerCreated": false
+  },
+  "recordedAuthority": {
+    "file": "Progress.md",
+    "entry": "2026-10-15 \u2014 Consolidate progress tracking (BASE-04)",
+    "currentStep": 1,
+    "laterSteps": "Queued; this inventory changes no implementation or acceptance status"
+  },
+  "limitations": [
+    "This is a bounded content/diff inventory of exactly five named docs, not a repository-wide secret scan or complete recovery proof.",
+    "No obvious credential or cached/encoded payload appeared in inspected additions or six bounded full-file patterns; absence of every possible secret is not proven.",
+    "Git baseline was read by explicit revision; no index/branch/source/Progress mutation, test, build or host action occurred.",
+    "Current filesystem modes reflect the external volume; checkpoint recovery must use its explicit source/archive mode evidence.",
+    "Actual checkpoint/bundle/clone recovery has not yet been audited and remains parent-owned until a concrete result is supplied."
+  ]
+}

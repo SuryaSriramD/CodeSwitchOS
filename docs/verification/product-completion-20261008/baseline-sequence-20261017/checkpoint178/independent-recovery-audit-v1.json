@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-17T13:08:01.562178+00:00",
+  "workItem": "BASE-01",
+  "kind": "Independent bounded audit of actual checkpoint178 recovery",
+  "verdict": "Passed; no discrepancy found",
+  "checkpoint": "09fca69c33c49cccb7ae5386fb644a2c183bb67e",
+  "parent": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+  "recoveryDirectory": "/private/tmp/codeswitch-checkpoint178-tnwk2h6r/recovery",
+  "bundleSha256": "57884374c06b9acfc4a3804244f978f26c0fcf147261f4208726eb6425bfde0b",
+  "counts": {
+    "changedPaths": 2379,
+    "stagedBlobs": 2375,
+    "deletions": 4,
+    "exclusions": 13,
+    "sourceInputs": 2314,
+    "sourceBytes": 38212922,
+    "sourceFromGit": 2310,
+    "sourceFromArchive": 4,
+    "designFiles": 7
+  },
+  "restoredSourceSha256": "ad419300ae03dfb109651c0dc883710c540b8fbcbaaeb86f6ffddd10f902b321",
+  "checks": [
+    "Reported original checkpoint and parent identities",
+    "Exact recovery input pin: target/completion178/recover-checkpoint.py",
+    "Exact recovery input pin: target/completion178/stage-manifest.json",
+    "Exact recovery input pin: target/completion178/checkpoint-source-audit/source-inventory-v2.json",
+    "Exact recovery input pin: target/completion178/checkpoint-source-audit/backup-archive-bindings-v1.json",
+    "Exact recovery input pin: target/completion178/evidence-checkpoint/stage-classification-v1.json",
+    "Reviewed recovery script identity",
+    "Exact portable bundle bytes: /private/tmp/codeswitch-checkpoint178-tnwk2h6r/codeswitch-core-beta.bundle",
+    "Bundle header has expected branch and no prerequisites: /private/tmp/codeswitch-checkpoint178-tnwk2h6r/codeswitch-core-beta.bundle",
+    "Exact portable bundle bytes: /Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion178/codeswitch-core-beta.bundle",
+    "Bundle header has expected branch and no prerequisites: /Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion178/codeswitch-core-beta.bundle",
+    "Bundle preservation metadata matches original",
+    "Actual isolated HEAD and single parent match",
+    "Actual changed path set exactly matches2379 unique manifest paths",
+    "Independent repository has no alternates or shared Git directory",
+    "Retained clone-head stdout matches independent read",
+    "Retained clone-parent stdout matches independent read",
+    "Retained clone-changed-paths stdout matches independent read",
+    "Retained clone-tree stdout matches independent read",
+    "Original fsck output is empty and normal reported exits retained",
+    "Retained bundle verification confirms complete history",
+    "Exact2375 blob/4 deletion/13 exclusion scope",
+    "Independent batch consumed exact requested Git object bodies",
+    "All2375 staged blob bytes/modes independently verified",
+    "Exact2314 restored source bodies and captured modes match accepted source",
+    "Committed backup archive exact digest",
+    "Exactly2310 source files recover from Git and4 unique archive backup members",
+    "All7 designs recovered exactly from their committed archive with captured modes",
+    "Clone materializes only exact2314 source and7 design files",
+    "Report recovery counts match independent audit"
+  ],
+  "checkCount": 30,
+  "evidencePins": {
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion178/recovery-verification.json": {
+      "sha256": "ca5afbd0a1774ee729a12985ab9a781871d1f460b34ce494e967145a34199b31",
+      "bytes": 2605
+    },
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion178/bundle-preservation.json": {
+      "sha256": "6a872e8cc654ebf854a82dc8cc9c78c41e8b6ee80cb3153078829242a74dd606",
+      "bytes": 382
+    },
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion178/stage-manifest.json": {
+      "sha256": "1947ad5dc12636dc25652e252c7682b64c52f9e69eb429f9f22a5f11962d678f",
+      "bytes": 879680
+    },
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion178/checkpoint-source-audit/source-inventory-v2.json": {
+      "sha256": "e18cc5cd864c480d42c7e5be226b782541328d874cf8ef9577d6ecdd8ecc63cb",
+      "bytes": 702349
+    },
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion178/checkpoint-source-audit/backup-archive-bindings-v1.json": {
+      "sha256": "2d77f47017a94e937fd098057515afc020dc65228267c8e470f18e2ed6d452ab",
+      "bytes": 3907
+    },
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion178/evidence-checkpoint/stage-classification-v1.json": {
+      "sha256": "9e4139dd3adcaf164bfcca94a058e6f6bfe0d8e5391e87e6188c7385cb75fde0",
+      "bytes": 258838
+    },
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion178/recover-checkpoint.py": {
+      "sha256": "38b66c77e2515769c387d0c461f2eb954b84691098adef472781b3b28d76925f",
+      "bytes": 6517
+    },
+    "/private/tmp/codeswitch-checkpoint178-tnwk2h6r/codeswitch-core-beta.bundle": {
+      "sha256": "57884374c06b9acfc4a3804244f978f26c0fcf147261f4208726eb6425bfde0b",
+      "bytes": 46011005
+    },
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion178/codeswitch-core-beta.bundle": {
+      "sha256": "57884374c06b9acfc4a3804244f978f26c0fcf147261f4208726eb6425bfde0b",
+      "bytes": 46011005
+    },
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion178/clone-head.stdout": {
+      "sha256": "d01c1224e5ecd02a7f382e5f3b354a2aecd0fd43c8006197fa757c05ff4d7824",
+      "bytes": 41
+    },
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion178/clone-parent.stdout": {
+      "sha256": "1bfc60f5e602e02e4360c689692cd3ff5d65b1bb4c29f5bf86551179eb6af37a",
+      "bytes": 82
+    },
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion178/clone-changed-paths.stdout": {
+      "sha256": "ff6afe55199a211e972fff47a6d9b6107330962e372339161e31de654a965736",
+      "bytes": 243130
+    },
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion178/clone-tree.stdout": {
+      "sha256": "78f1c3da4abd86028f51f5961d3a29e62fa576451d10f271f8342c24a27721ab",
+      "bytes": 1558842
+    },
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion178/bundle-verify.stdout": {
+      "sha256": "229bbc3f37899b537f7ee0a3234672a5d85118fe4f23c629dfabf43c73e000fd",
+      "bytes": 179
+    },
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion178/bundle-verify.stderr": {
+      "sha256": "b4fccc6e939bc59899f0191ea6a0b10ba0ae6cf8dbd92238870d0940440b2c5f",
+      "bytes": 83
+    },
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion178/bundle-clone.stdout": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion178/bundle-clone.stderr": {
+      "sha256": "d425a5d1089d3ec7a8b7a22a0445802a9316a2ccd02bca0abf3992a49a8b6efa",
+      "bytes": 74
+    },
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion178/clone-head.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion178/clone-parent.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion178/clone-changed-paths.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion178/clone-fsck.stdout": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion178/clone-fsck.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/completion178/clone-tree.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  },
+  "readOnlyCloneCommands": [
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exitCode": 0,
+      "stdoutSha256": "d01c1224e5ecd02a7f382e5f3b354a2aecd0fd43c8006197fa757c05ff4d7824",
+      "stdoutBytes": 41,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrBytes": 0
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "rev-list",
+        "--parents",
+        "-n",
+        "1",
+        "09fca69c33c49cccb7ae5386fb644a2c183bb67e"
+      ],
+      "exitCode": 0,
+      "stdoutSha256": "1bfc60f5e602e02e4360c689692cd3ff5d65b1bb4c29f5bf86551179eb6af37a",
+      "stdoutBytes": 82,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrBytes": 0
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "diff-tree",
+        "--no-commit-id",
+        "--name-only",
+        "-r",
+        "-z",
+        "09fca69c33c49cccb7ae5386fb644a2c183bb67e"
+      ],
+      "exitCode": 0,
+      "stdoutSha256": "ff6afe55199a211e972fff47a6d9b6107330962e372339161e31de654a965736",
+      "stdoutBytes": 243130,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrBytes": 0
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "ls-tree",
+        "-r",
+        "-z",
+        "09fca69c33c49cccb7ae5386fb644a2c183bb67e"
+      ],
+      "exitCode": 0,
+      "stdoutSha256": "78f1c3da4abd86028f51f5961d3a29e62fa576451d10f271f8342c24a27721ab",
+      "stdoutBytes": 1558842,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrBytes": 0
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "cat-file",
+        "--batch"
+      ],
+      "exitCode": 0,
+      "stdoutSha256": "a4b3b5525c9afb3f9ea02187c9a2632f5f88dc04f5fb678aa6ca73d96ca86f45",
+      "stdoutBytes": 144653394,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrBytes": 0
+    }
+  ],
+  "originalRecoveryOuter": {
+    "session": 27626,
+    "exitCode": 0,
+    "basis": "Lead-reported original terminal result; not independently polled by reviewer"
+  },
+  "limitations": [
+    "This is content-recovery acceptance only; no build, test, provider, installed or whole-candidate qualification occurred.",
+    "The Git commit/provenance differs from accepted175/177; those earlier results are not relabeled for this commit.",
+    "Original bundle-verify/clone/fsck terminal success is supported by the pinned reviewed recovery program, complete original result/logs and lead terminal evidence; those operations were not rerun.",
+    "Two identical portable bundle copies and this isolated clone are local; they do not establish permanent off-device backup.",
+    "Dependencies, ignored build caches/target packages, signing inputs and application data remain outside scope. The historical missing storage image pair remains unresolved.",
+    "No root source/index/Git/Progress mutation occurred. Only this immutable technical audit is written under target/completion178."
+  ]
+}

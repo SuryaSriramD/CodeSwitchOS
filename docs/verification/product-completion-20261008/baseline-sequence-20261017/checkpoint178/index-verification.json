@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "at": "2026-10-17T13:01:02.834189+00:00",
+  "workItem": "BASE-01",
+  "parent": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+  "stageManifestSha256": "1947ad5dc12636dc25652e252c7682b64c52f9e69eb429f9f22a5f11962d678f",
+  "exactPathsVerified": 2379,
+  "exactBlobBodiesVerified": 2375,
+  "deleted": 4,
+  "workingBytesMatchIndex": true,
+  "modesMatchReviewedManifest": true,
+  "diffCheckExit": 2,
+  "diffCheckStdoutBytes": 52175,
+  "diffCheckStderrBytes": 0,
+  "diffCheckStdoutSha256": "9783cf0ffc29517ce07c3b98c34fb976fb17730ad930eff43c81caa7fa145229"
+}

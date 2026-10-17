@@ -1,0 +1,7 @@
+{
+  "source": "/private/tmp/codeswitch-checkpoint178-tnwk2h6r/codeswitch-core-beta.bundle",
+  "retained": "target/completion178/codeswitch-core-beta.bundle",
+  "bytes": 46011005,
+  "sha256": "57884374c06b9acfc4a3804244f978f26c0fcf147261f4208726eb6425bfde0b",
+  "scope": "Identical portable bundle copies on project volume and internal temporary volume; not an off-device backup."
+}
