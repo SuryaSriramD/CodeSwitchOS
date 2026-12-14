@@ -301,7 +301,7 @@ export function DirectConversation({ api, exportApi, snapshotRevision = 0, proje
           enabled={active && historyObservation.valid && value?.viewState?.version === 2 && value.viewState.history.state === "available"}
           request={conversation.checkpoint.commandId && project?.id === conversation.projectId ? {projectId:project.id,conversationId:conversation.id,
             checkpointCommandId:conversation.checkpoint.commandId,expectedDigest:conversation.checkpoint.digest} : null} /></>}
-      {exportApi && project && <CheckpointArchiveExport api={exportApi} projectId={project.id} snapshotRevision={snapshotRevision}
+      {exportApi && project && conversation?.checkpoint && <CheckpointArchiveExport api={exportApi} projectId={project.id} snapshotRevision={snapshotRevision}
         observationGeneration={historyObservation.generation}
         enabled={active && historyObservation.valid && value?.viewState?.version === 2 && value.viewState.history.state === "available"}
         checkpoint={conversation?.checkpoint?.commandId && conversation.projectId === project.id ? { conversationId: conversation.id,

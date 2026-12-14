@@ -48,7 +48,9 @@ pub struct Request {
 }
 impl Request {
     pub fn encode_argument(&self) -> Option<String> {
-        if self.version != 2
+        // Version 3 is the proxy-only profile: the distinct interface has no
+        // listener at the allowed port, so refusal there is accepted (see collector).
+        if !matches!(self.version, 2 | 3)
             || self.ipv6_port != self.startup.loopback_port
             || self.udp_port != self.startup.loopback_port
             || !self.distinct_interface.well_formed()
@@ -199,7 +201,7 @@ pub fn serve(argument: &OsStr, after_self_exec: bool) -> u8 {
     let legacy = request.legacy_local_routes();
     let reply = Reply {
         protocol: PROTOCOL.into(),
-        version: 2,
+        version: request.version,
         startup: StartupCanaryReply {
             protocol: STARTUP_CANARY_PROTOCOL.into(),
             version: 1,

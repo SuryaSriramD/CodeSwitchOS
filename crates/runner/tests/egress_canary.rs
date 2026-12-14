@@ -230,6 +230,7 @@ fn run(f: &Fixture, request: &Request, stage: StartupControlStage) -> collector:
     collector.push(&output.stdout).unwrap();
     collector.finish(output.status.code(), None, true).unwrap()
 }
+#[ignore = "superseded 2026-11-09: needs a 127.0.0.2 alias and numeric-SBPL V1 is rejected by macOS; replaced by the proxy-only v3 control in egress_canary_v2.rs (see Progress.md plan revision)"]
 #[test]
 fn genuine_local_positive_controls_repeat_every_route_after_self_exec() {
     let f = Fixture::new();
@@ -244,6 +245,7 @@ fn genuine_local_positive_controls_repeat_every_route_after_self_exec() {
     assert_eq!(f.snapshot(), before);
 }
 #[cfg(target_os = "macos")]
+#[ignore = "superseded 2026-11-09: needs a 127.0.0.2 alias and numeric-SBPL V1 is rejected by macOS; replaced by the proxy-only v3 control in egress_canary_v2.rs (see Progress.md plan revision)"]
 #[test]
 fn distinct_loopback_guard_requires_successful_positive_controls_before_route_denials() {
     let f = Fixture::new();

@@ -47,11 +47,16 @@ describe("direct conversation application flow", () => {
 
   it("sends a normal message immediately without creating or reviewing a team", async () => {
     const f = await setup();
+    expect(screen.getByRole("heading", { name: /What should we work on in Direct chat project\s*\?/ })).toBeVisible();
+    expect(screen.queryByRole("region", { name: "Checkpoint archive export" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Export selected checkpoint evidence" })).not.toBeInTheDocument();
     fireEvent.change(f.input, { target: { value: "Explain the entry point" } });
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
     await waitFor(() => expect(f.chat.api.send).toHaveBeenCalledOnce());
     expect(f.chat.api.send).toHaveBeenCalledWith(expect.objectContaining({ prompt: "Explain the entry point", conversationId: null }));
     expect(await screen.findByText("Synthetic response for the shell test.")).toBeVisible();
+    expect(screen.queryByRole("region", { name: "Checkpoint archive export" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Export selected checkpoint evidence" })).not.toBeInTheDocument();
     expect(f.plan).not.toHaveBeenCalled();
     expect(f.team).not.toHaveBeenCalled();
     expect(f.proposal).not.toHaveBeenCalled();

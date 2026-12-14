@@ -2,7 +2,9 @@
 //! The default native-dispatch stop policy remains covered by its existing suite.
 use super::{
     managed::ManagedHarness,
-    native_dispatch::{native_session, synthetic_command},
+    native_dispatch::{
+        native_session, synthetic_command, synthetic_command_runtime, REVOCATION_RUNTIME_MS,
+    },
     *,
 };
 #[cfg(feature = "fixture-dispatch")]
@@ -197,7 +199,12 @@ fn managed_wait_expiry_and_account_revocation_stop_without_native_reply() {
         let h = ManagedHarness::new_tool_scoped(&f);
         let volume = h.volume();
         let workspace = h.prepare(&volume);
-        let (command, policy, _) = synthetic_command(&f, workspace.root(), "approval_transport");
+        let (command, policy, _) = synthetic_command_runtime(
+            &f,
+            workspace.root(),
+            "approval_transport",
+            REVOCATION_RUNTIME_MS,
+        );
         let p = h.run_with_launch(&workspace, &command, &policy);
         qualify(&f, &p);
         let managed = h.wrapper(&workspace);
@@ -223,9 +230,16 @@ fn managed_wait_expiry_and_account_revocation_stop_without_native_reply() {
             std::thread::sleep(Duration::from_millis(270));
         } else {
             decision(&mut turn, &observed, ToolDecision::ApproveOnce);
-            f.disconnect();
+            // Warm (about 6 s) and revoke inside the 10 s protocol heartbeat. The fixture
+            // store's own 11 s re-warm is deferred until the turn has stopped.
+            f.disconnect_with(&f.disconnector());
         }
         assert!(turn.tick().is_err());
+        if reason == "account" {
+            // The revocation went through a second store handle; re-warm this one now
+            // that the turn is stopping and its heartbeat no longer matters.
+            provider_fixture::warm_store(&f.store);
+        }
         let ended = terminal(&mut turn);
         assert!(ended.stop_requested);
         assert_eq!(f.action(&p).state, ExecutionActionState::Unknown);

@@ -93,7 +93,8 @@ fn current_addresses() -> io::Result<Vec<InterfaceAddress>> {
 /// constructor. Missing local reachability is unavailable, never a denial/pass.
 pub struct OwnedIpv4Pair {
     allowed: TcpListener,
-    distinct: TcpListener,
+    /// `None` for the proxy-only profile: nothing listens on the distinct interface.
+    distinct: Option<TcpListener>,
     interface: InterfaceAddress,
     port: u16,
 }
@@ -105,7 +106,7 @@ impl OwnedIpv4Pair {
             if let Ok(distinct) = TcpListener::bind((interface.address, port)) {
                 let result = Self {
                     allowed,
-                    distinct,
+                    distinct: Some(distinct),
                     interface,
                     port,
                 };
@@ -117,15 +118,42 @@ impl OwnedIpv4Pair {
             "No distinct assigned IPv4 listener is available at the original port",
         ))
     }
+    /// Proxy-only profile: bind only the loopback listener and pick an assigned
+    /// distinct interface that is verified to have no listener at that port.
+    pub fn bind_unlistened() -> io::Result<Self> {
+        let allowed = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))?;
+        let port = allowed.local_addr()?.port();
+        let interface = current_addresses()?.into_iter().next().ok_or_else(|| {
+            io::Error::other("No assigned non-loopback IPv4 interface is available")
+        })?;
+        let result = Self {
+            allowed,
+            distinct: None,
+            interface,
+            port,
+        };
+        result.verify()?;
+        Ok(result)
+    }
     pub fn verify(&self) -> io::Result<()> {
         self.interface.verify_current()?;
+        let distinct_ok = match &self.distinct {
+            Some(l) => {
+                l.local_addr()? == SocketAddrV4::new(self.interface.address, self.port).into()
+            }
+            // Fail closed if something else already listens there, since the
+            // refusal this profile relies on would then be meaningless.
+            None => TcpListener::bind((self.interface.address, self.port)).is_ok(),
+        };
         if self.allowed.local_addr()? != SocketAddrV4::new(Ipv4Addr::LOCALHOST, self.port).into()
-            || self.distinct.local_addr()?
-                != SocketAddrV4::new(self.interface.address, self.port).into()
+            || !distinct_ok
         {
             return Err(io::Error::other("The original local listener pair changed"));
         }
         Ok(())
+    }
+    pub fn allowed_listener(&self) -> &TcpListener {
+        &self.allowed
     }
     pub fn port(&self) -> u16 {
         self.port
@@ -136,7 +164,12 @@ impl OwnedIpv4Pair {
     /// Borrowing lets the native owner service the original sockets without
     /// adopting a different socket from a saved address or transcript.
     pub fn listeners(&self) -> [&TcpListener; 2] {
-        [&self.allowed, &self.distinct]
+        [
+            &self.allowed,
+            self.distinct
+                .as_ref()
+                .expect("unlistened pair has no distinct listener"),
+        ]
     }
 }
 

@@ -335,7 +335,8 @@ impl DeveloperTools {
             tools,
             root,
             "/usr/bin/xcrun",
-            &["--show-sdk-path"],
+            // Explicit SDK: plain `xcrun` can resolve to the CommandLineTools SDK on macOS 27.
+            &["--sdk", "macosx", "--show-sdk-path"],
             stop,
             uncertain,
         )?

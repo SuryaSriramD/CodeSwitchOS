@@ -4,6 +4,27 @@ import { OfflineBackupOwner, offlineMutationBusy } from "./offline-backup-owner"
 import { choice, completed, deferred, fixture, id, maintenance, request, running, session } from "./offline-backup-test-fixtures";
 async function ready() { const f = fixture(), owner = new OfflineBackupOwner(f.api); owner.adoptStartup(maintenance()); await owner.refresh(); return { ...f, owner }; }
 describe("offline backup owner", () => {
+    it("accepts native provider startup status and exposes a later recovery failure without reopening", async () => {
+        const f = fixture(), owner = new OfflineBackupOwner(f.api);
+        owner.adoptStartup(choice());
+        const starting: StartupStatus = { phase: "starting", attempt: 2, error: null,
+            providerConnections: { phase: "pending", original: null, detail: null },
+            progress: { attemptId: id(202), stage: "unlocking", canCancel: true, cancellationRequested: false, recoveryPackage: null } };
+        f.api.retryStartup = vi.fn().mockResolvedValue(starting);
+        expect(await owner.startupAction("open")).toBe(true);
+        expect(owner.startup).toEqual(starting);
+        expect(owner.error).toBeNull();
+        const failed: StartupStatus = { ...starting, phase: "failed", error: "Native workspace recovery failed.",
+            progress: { ...starting.progress!, stage: "recovering", canCancel: false } };
+        f.api.getStartupStatus = vi.fn().mockResolvedValue(failed);
+        expect(await owner.readStartup()).toEqual(failed);
+        expect(owner.startup?.error).toBe("Native workspace recovery failed.");
+        expect(owner.error).toBeNull();
+        expect(f.api.retryStartup).toHaveBeenCalledOnce();
+        expect(f.api.getStartupStatus).toHaveBeenCalledOnce();
+        expect(f.api.enterOfflineBackup).not.toHaveBeenCalled();
+        expect(f.api.startOfflineBackupOperation).not.toHaveBeenCalled();
+    });
     it("keeps a startup cancellation tied to its original attempt while status advances", async () => {
         const f = fixture(), owner = new OfflineBackupOwner(f.api), pending = deferred<StartupStatus>();
         const starting: StartupStatus = { phase: "starting", attempt: 1, error: null, progress: {

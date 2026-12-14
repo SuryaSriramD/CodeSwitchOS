@@ -67,6 +67,19 @@ pub(super) fn synthetic_command(
     root: &Path,
     scenario: &str,
 ) -> (RunnerCommand, RunnerPolicy, PathBuf) {
+    synthetic_command_runtime(f, root, scenario, 10_000)
+}
+
+/// Same synthetic runner with a longer lifetime, for revocation fixtures whose
+/// `Fixture::disconnect` census takes about 17 s before the next tick.
+pub(super) const REVOCATION_RUNTIME_MS: u64 = 120_000;
+
+pub(super) fn synthetic_command_runtime(
+    f: &Fixture,
+    root: &Path,
+    scenario: &str,
+    max_runtime_ms: u64,
+) -> (RunnerCommand, RunnerPolicy, PathBuf) {
     let provider = f.directory.path().join("native-child.py");
     fs::write(
         &provider,
@@ -87,8 +100,9 @@ pub(super) fn synthetic_command(
             environment: BTreeMap::new(),
         },
         RunnerPolicy {
-            heartbeat_timeout_ms: 2_000,
-            max_runtime_ms: 10_000,
+            // A long-lived fixture is not ticked during its slow disconnect, so the heartbeat window grows to the protocol maximum (10 s).
+            heartbeat_timeout_ms: if max_runtime_ms > 10_000 { 10_000 } else { 2_000 },
+            max_runtime_ms,
             stop_grace_ms: 50,
             max_output_bytes: MAX_CAPTURE_BYTES,
             io_mode: RunnerIoMode::Duplex,

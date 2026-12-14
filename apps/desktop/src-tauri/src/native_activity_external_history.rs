@@ -526,19 +526,60 @@ mod tests {
             .build()
             .unwrap()
     }
+    fn original_join_ready(original: &Task) -> bool {
+        let slot = match original.slot.try_lock() {
+            Ok(slot) => slot,
+            Err(std::sync::TryLockError::WouldBlock) => return false,
+            Err(std::sync::TryLockError::Poisoned(_)) => {
+                panic!("original history slot is poisoned")
+            }
+        };
+        if let Some(observer) = &slot.observer {
+            observer.inner().is_finished()
+        } else {
+            assert!(slot.native_joined && slot.observer_done && slot.joined);
+            assert!(slot.handle.is_none());
+            true
+        }
+    }
     fn wait_joined(original: &Task) {
         let deadline = Instant::now() + Duration::from_secs(2);
         loop {
-            original.observe_join().unwrap();
-            if original.slot.lock().unwrap().joined {
-                return;
-            }
             assert!(
                 Instant::now() < deadline,
                 "original history join did not finish"
             );
+            if original_join_ready(original) {
+                original.observe_join().unwrap();
+                let slot = original.slot.try_lock().unwrap();
+                assert!(slot.native_joined && slot.observer_done && slot.joined);
+                assert!(slot.handle.is_none() && slot.observer.is_none());
+                assert!(
+                    Instant::now() < deadline,
+                    "original history join did not finish"
+                );
+                return;
+            }
             std::thread::sleep(Duration::from_millis(1));
         }
+    }
+    #[test]
+    fn join_fixture_waits_for_slot_contention_and_requires_actual_original_completion() {
+        let (_sources, runtime, activity, project) = fixture();
+        let view = prepare(&activity, &runtime, request(project)).unwrap();
+        let original = task(&activity, view.original).unwrap();
+        let done = original.start().unwrap();
+        {
+            let slot = original.slot.lock().unwrap();
+            assert!(slot.observer.is_some());
+            assert!(!original_join_ready(&original));
+            assert_eq!(original.observe_join().unwrap_err(), UNAVAILABLE);
+        }
+        drop(done);
+        original.waiting.store(false, Ordering::Release);
+        wait_joined(&original);
+        assert!(original.finish().is_ok());
+        assert!(status(&activity, view.original).unwrap().joined);
     }
     #[test]
     fn actual_readers_join_and_page_beyond_the_active_owner_bound() {

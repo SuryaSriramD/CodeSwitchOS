@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DirectConversation } from "./DirectConversation";
+import { createDemoApi } from "./demo";
 import { preparedMessageFixture } from "./direct-chat-test-fixtures";
 import { createDirectChatApi, type ClaudeLoginStatus, type CodexLoginStatus, type ContinuationPreview, type DirectChatApi, type DirectChatConversation, type DirectChatStatus, type DirectChatTurn } from "./direct-chat-api";
 
@@ -42,6 +43,17 @@ describe("direct project conversation", () => {
     expect(screen.queryByText(/plan review|production team|confirm plan/i)).not.toBeInTheDocument();
     expect(api.send).not.toHaveBeenCalled();
     expect(api.status).toHaveBeenCalledExactlyOnceWith({ projectId: project.id, conversationId: null, provider: "codex" });
+  });
+
+  it("shows checkpoint export for a saved continuation without dispatching it", async () => {
+    const saved = { ...conversation(), checkpoint: { sourceConversationId: "source-conversation", sourceProvider: "claude" as const,
+      targetProvider: "codex" as const, commandId: crypto.randomUUID(), digest: "d".repeat(64), omittedTurns: 0 } };
+    const api = apiFor(withConversation(saved)), exportApi = createDemoApi();
+    const preview = vi.spyOn(exportApi, "previewCheckpointExport"), save = vi.spyOn(exportApi, "saveChatExport");
+    render(<DirectConversation {...propsFor(api)} conversationId={saved.id} exportApi={exportApi} />);
+    expect(await screen.findByRole("region", { name: "Checkpoint archive export" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Export selected checkpoint evidence" })).toBeVisible();
+    expect(preview).not.toHaveBeenCalled(); expect(save).not.toHaveBeenCalled(); expect(api.send).not.toHaveBeenCalled();
   });
 
   it("sends on Enter directly and retains the exact project and prompt", async () => {

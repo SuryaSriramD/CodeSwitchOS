@@ -224,14 +224,31 @@ fn active_owner_bound_counts_unbound_unknown_and_no_second_registration() {
         ACTIVE_LIMIT
     );
 }
-#[test]
-fn worker_and_timer_join_happen_outside_task_and_ledger_locks() {
-    struct OnExit(Weak<Task>);
+fn assert_tls_observation_during_original_join(hold_state: bool) {
+    struct OnExit {
+        original: Weak<Task>,
+        entered: mpsc::SyncSender<()>,
+        release: mpsc::Receiver<()>,
+        observed: mpsc::SyncSender<Result<TaskView>>,
+        end: Instant,
+    }
     impl Drop for OnExit {
         fn drop(&mut self) {
-            if let Some(task) = self.0.upgrade() {
-                task.observe(false).unwrap();
-            }
+            // A TLS panic aborts the whole test process. Preserve the exact
+            // single observation result for assertion on the owning test.
+            let result = (|| {
+                self.entered.send(()).map_err(|_| UNAVAILABLE.to_string())?;
+                self.release
+                    .recv_timeout(self.end.saturating_duration_since(Instant::now()))
+                    .map_err(|_| UNAVAILABLE.to_string())?;
+                if Instant::now() >= self.end {
+                    return Err(UNAVAILABLE.to_string());
+                }
+                self.original.upgrade().ok_or(UNAVAILABLE)?.observe(false)
+            })();
+            // This one-result buffer cannot block. Dropping the test receiver
+            // on failure must not cause a second panic in thread destruction.
+            let _ = self.observed.send(result);
         }
     }
     thread_local! {static EXIT: std::cell::RefCell<Option<OnExit>>=const{std::cell::RefCell::new(None)};}
@@ -241,8 +258,20 @@ fn worker_and_timer_join_happen_outside_task_and_ledger_locks() {
     let task = fresh(&activity, request());
     task.bind(&runtime).unwrap();
     let original = Arc::downgrade(&task);
+    let (entered, entered_rx) = mpsc::sync_channel(1);
+    let (release, release_rx) = mpsc::sync_channel(1);
+    let (observed, observed_rx) = mpsc::sync_channel(1);
+    let end = Instant::now() + Duration::from_secs(5);
     task.spawn(move || {
-        EXIT.with_borrow_mut(|v| *v = Some(OnExit(original)));
+        EXIT.with_borrow_mut(|v| {
+            *v = Some(OnExit {
+                original,
+                entered,
+                release: release_rx,
+                observed,
+                end,
+            })
+        });
         let _timer = codeswitch_workspace::ReviewDeadline::new(
             Instant::now() + Duration::from_secs(30),
             VolumeCancellation::default(),
@@ -252,10 +281,85 @@ fn worker_and_timer_join_happen_outside_task_and_ledger_locks() {
         (Ok(()), None)
     })
     .unwrap();
-    assert_eq!(joined(&task).joined, Some(true));
-    // No fixed read-completion marker: timers/resources stay retained even when
-    // their threads ended. A generic return cannot shed this owner.
-    assert!(task.resources().is_ok());
+    entered_rx
+        .recv_timeout(end.saturating_duration_since(Instant::now()))
+        .unwrap();
+    assert!(Instant::now() < end);
+    // This task joins synchronously in observe(true), so retain one observer
+    // while the owning test controls the original worker's TLS destructor.
+    // Scoped ownership joins the fixture observer even if readiness, TLS or
+    // deadline assertions unwind. TLS still has the same absolute deadline,
+    // and local state guards unwind before scope cleanup can wait for it.
+    std::thread::scope(|scope| {
+        let original = Arc::clone(&task);
+        let (completed, completed_rx) = mpsc::sync_channel(1);
+        let observer = scope.spawn(move || {
+            let result: Result<TaskView> = (|| loop {
+                if Instant::now() >= end {
+                    return Err(UNAVAILABLE.to_string());
+                }
+                if let Ok(view) = original.observe(true) {
+                    if view.joined.is_some() && view.original_timers_joined {
+                        if Instant::now() >= end {
+                            return Err(UNAVAILABLE.to_string());
+                        }
+                        return Ok(view);
+                    }
+                }
+                std::thread::yield_now();
+            })();
+            let _ = completed.send(result);
+        });
+        loop {
+            let joining = task
+                .state
+                .try_lock()
+                .map(|state| state.joining && state.handle.is_none() && state.joined.is_none())
+                .unwrap_or(false);
+            assert!(Instant::now() < end);
+            if joining {
+                break;
+            }
+            std::thread::yield_now();
+        }
+        // The original join must not retain either production lock. Release this
+        // temporary ledger guard before the one TLS observation, whose ledger
+        // acquisition is blocking. Only the state mutex is held in the refusal
+        // control because that acquisition is explicitly nonblocking.
+        assert!(activity.inner.try_lock().is_ok());
+        let state = hold_state.then(|| task.state.try_lock().unwrap());
+        release.send(()).unwrap();
+        let observed = observed_rx.recv_timeout(end.saturating_duration_since(Instant::now()));
+        drop(state);
+        let completed = completed_rx.recv_timeout(end.saturating_duration_since(Instant::now()));
+        // Join the retained fixture observer after its single result, before
+        // asserting the result of the original worker's TLS observation.
+        let result = completed.unwrap();
+        observer.join().unwrap();
+        assert!(Instant::now() < end);
+        let view = result.unwrap();
+        if hold_state {
+            assert_eq!(observed.unwrap(), Err(UNAVAILABLE.to_string()));
+        } else {
+            observed.unwrap().unwrap();
+        }
+        assert_eq!(view.joined, Some(true));
+        assert!(view.original_timers_joined);
+        // No fixed read-completion marker: timers/resources stay retained even when
+        // their threads ended. A generic return cannot shed this owner.
+        assert!(task.resources().is_ok());
+    });
+    assert!(Instant::now() < end);
+}
+
+#[test]
+fn worker_and_timer_join_happen_outside_task_and_ledger_locks() {
+    assert_tls_observation_during_original_join(false);
+}
+
+#[test]
+fn original_tls_observation_reports_fixture_contention_without_panicking() {
+    assert_tls_observation_during_original_join(true);
 }
 
 #[test]

@@ -18,6 +18,26 @@ describe("offline backup validation", () => {
             expect(() => validateOfflineStartup({ ...base, admission })).toThrow();
         }
     });
+    it.each(["pending", "inspecting", "ready", "unavailable"] as const)("accepts the native provider connection observation %s without granting execution", phase => {
+        const providerConnections = { phase, original: phase === "pending" ? null : id(92), detail: phase === "unavailable" ? "Provider input remains blocked." : null };
+        for (const startupPhase of ["starting", "ready", "failed"] as const) {
+            const value = { phase: startupPhase, attempt: 2, error: startupPhase === "failed" ? "Native workspace recovery failed." : null, providerConnections };
+            expect(validateOfflineStartup(value)).toEqual(value);
+        }
+    });
+    it("retains the prior provider detail while a native metadata upgrade is inspecting", () => {
+        const providerConnections = { phase: "inspecting", original: id(93), detail: "Current provider connections could not be proven." };
+        const value = { phase: "starting", attempt: 1, error: null, providerConnections };
+        expect(validateOfflineStartup(value).providerConnections).toEqual(providerConnections);
+    });
+    it("rejects malformed provider observations and unknown startup authority claims", () => {
+        const base = { phase: "ready", attempt: 2, error: null };
+        const unavailable = { phase: "unavailable", original: id(92), detail: "Provider input remains blocked." };
+        for (const providerConnections of [null, {}, { ...unavailable, phase: "connected" }, { ...unavailable, original: "missing" }, { ...unavailable, original: "00000000-0000-0000-0000-000000000000" }, { ...unavailable, detail: null }, { ...unavailable, phase: "ready" }, { ...unavailable, phase: "pending" }, { ...unavailable, detail: "bad\nmessage" }, { ...unavailable, detail: "x".repeat(4097) }, { ...unavailable, executionAvailable: true }]) {
+            expect(() => validateOfflineStartup({ ...base, providerConnections })).toThrow();
+        }
+        expect(() => validateOfflineStartup({ ...base, providerConnections: unavailable, executionAvailable: true })).toThrow();
+    });
     it("accepts pristine, running and typed completed status with exact original request", () => {
         expect(validateOfflineStatus(pristine(), session).revision).toBe(0);
         expect(validateOfflineStatus(running(), session, request()).inFlight).toBe(true);

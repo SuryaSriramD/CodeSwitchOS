@@ -157,6 +157,7 @@ impl Fixture {
             .conversation
             .unwrap()
     }
+    #[track_caller]
     fn wait(&self, id: &str) -> Conversation {
         self.until(|| {
             let c = self.status(Some(id.into()), None).conversation.unwrap();
@@ -171,6 +172,7 @@ impl Fixture {
             .then_some(c)
         })
     }
+    #[track_caller]
     fn until<T>(&self, mut f: impl FnMut() -> Option<T>) -> T {
         let deadline = Instant::now() + Duration::from_secs(10);
         loop {

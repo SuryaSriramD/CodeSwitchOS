@@ -588,9 +588,16 @@ impl Fixture {
             } => state.supervisor_runs[&run_id].actions[&action_id].clone(),
         }
     }
-    fn disconnect(&self) {
+    /// Open and census-warm the coordinator that `disconnect_with` writes through.
+    /// The census costs seconds, so a deadline-bound caller does this off-thread.
+    fn disconnector(&self) -> CoordinatorService {
         let coordinator = CoordinatorService::new(Store::open(self.path(), &KEY).unwrap());
         provider_fixture::warm_provider(&coordinator, &self.session);
+        coordinator
+    }
+    /// Revoke only. Callers must `provider_fixture::warm_store(&self.store)` before
+    /// using the fixture store again.
+    fn disconnect_with(&self, coordinator: &CoordinatorService) {
         coordinator
             .update_connection(
                 &ConnectionCommand {
@@ -604,6 +611,9 @@ impl Fixture {
                 None,
             )
             .unwrap();
+    }
+    fn disconnect(&self) {
+        self.disconnect_with(&self.disconnector());
         provider_fixture::warm_store(&self.store);
     }
     fn assert_not_admitted(&self, prepared: &Prepared, request: &AdmitRequest) {

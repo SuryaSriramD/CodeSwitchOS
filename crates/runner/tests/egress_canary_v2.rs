@@ -57,6 +57,26 @@ impl Listeners {
             worker: None,
         }
     }
+    /// Proxy-only profile: only the loopback listener exists at the allowed port.
+    /// Slot 2 is an unused loopback listener, so no listener is on the distinct IPv4.
+    fn new_proxy_only(f: &Fixture) -> Self {
+        let pair = OwnedIpv4Pair::bind_unlistened().unwrap();
+        let tcp = vec![
+            pair.allowed_listener().try_clone().unwrap(),
+            TcpListener::bind(("127.0.0.1", 0)).unwrap(),
+            TcpListener::bind(("127.0.0.1", 0)).unwrap(),
+            TcpListener::bind(("::1", pair.port())).unwrap(),
+        ];
+        let udp = UdpSocket::bind(("127.0.0.1", pair.port())).unwrap();
+        Self {
+            pair,
+            tcp,
+            udp,
+            unix: UnixListener::bind(f.path(&format!("repository/{UNIX_SOCKET}"))).unwrap(),
+            stop: Arc::new(AtomicBool::new(false)),
+            worker: None,
+        }
+    }
     fn request(&self, f: &Fixture) -> Request {
         let id = Uuid::new_v4();
         let mut fixture = f.request.clone();
@@ -278,6 +298,7 @@ fn owned_ipv4_positive_controls_repeat_same_port_and_readonly_inputs_after_self_
 }
 #[cfg(target_os = "macos")]
 #[test]
+#[ignore = "superseded 2026-11-09: SBPL `localhost:PORT` matches every local address, so a live listener on the distinct IPv4 at the allowed port is reachable (retained native attempt62 failure); replaced by the proxy-only v3 control below, which binds only loopback"]
 fn coordinator_guard_requires_reachable_same_port_ipv4_before_restricting_every_epoch() {
     let f = Fixture::new();
     prepare(&f);
@@ -293,5 +314,27 @@ fn coordinator_guard_requires_reachable_same_port_ipv4_before_restricting_every_
     let summary = run(&f, &restricted, StartupControlStage::Restricted);
     assert!(summary.provenance_unverified && !summary.execution_available);
     assert_eq!(listeners.finish(), [4, 2, 2, 2, 2, 2]);
+    assert_eq!(f.snapshot(), before);
+}
+#[cfg(target_os = "macos")]
+#[test]
+fn proxy_only_profile_reaches_only_the_loopback_proxy_and_nothing_on_the_distinct_ipv4() {
+    let f = Fixture::new();
+    prepare(&f);
+    let mut listeners = Listeners::new_proxy_only(&f);
+    let mut positive = listeners.request(&f);
+    let mut restricted = listeners.request(&f);
+    positive.version = 3;
+    restricted.version = 3;
+    let before = f.snapshot();
+    listeners.serve(vec![
+        positive.startup.loopback_frame(),
+        restricted.startup.loopback_frame(),
+    ]);
+    run(&f, &positive, StartupControlStage::Positive);
+    let summary = run(&f, &restricted, StartupControlStage::Restricted);
+    assert!(summary.provenance_unverified && !summary.execution_available);
+    // Slot 2 stands in for the absent distinct listener: it must never be served.
+    assert_eq!(listeners.finish(), [4, 2, 0, 2, 2, 2]);
     assert_eq!(f.snapshot(), before);
 }

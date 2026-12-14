@@ -39,7 +39,7 @@ function equal(a: unknown, b: unknown): boolean {
 }
 export const sameOfflineValue = equal;
 export function validateOfflineStartup(value: unknown): StartupStatus {
-    const r = object(value, ["phase", "attempt", "error"], ["maintenanceId", "maintenanceBusy", "progress", "admission"]);
+    const r = object(value, ["phase", "attempt", "error"], ["maintenanceId", "maintenanceBusy", "progress", "admission", "providerConnections"]);
     if (!["choice", "maintenance", "starting", "ready", "failed"].includes(r.phase as string))
         return bad();
     integer(r.attempt);
@@ -63,6 +63,15 @@ export function validateOfflineStartup(value: unknown): StartupStatus {
         if (a.original !== null) uuid(a.original);
         if (a.error !== null) text(a.error, 4096);
         if ((a.phase === "unavailable") !== (a.error !== null)) return bad();
+    }
+    if (r.providerConnections !== undefined) {
+        const p = object(r.providerConnections, ["phase", "original", "detail"]);
+        if (!["pending", "inspecting", "ready", "unavailable"].includes(p.phase as string)) return bad();
+        if (p.original !== null) uuid(p.original);
+        if (p.detail !== null) text(p.detail, 4096);
+        // An existing-profile upgrade keeps its prior detail while inspecting.
+        if (p.phase === "unavailable" && p.detail === null) return bad();
+        if ((p.phase === "pending" || p.phase === "ready") && p.detail !== null) return bad();
     }
     if (r.progress !== undefined && r.progress !== null) {
         if (r.phase === "choice" || r.phase === "maintenance") return bad();

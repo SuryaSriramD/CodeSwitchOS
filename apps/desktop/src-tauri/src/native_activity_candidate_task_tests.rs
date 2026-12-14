@@ -190,14 +190,31 @@ fn active_owner_bound_counts_unbound_unknown_and_no_second_registration() {
         ACTIVE_LIMIT
     );
 }
-#[test]
-fn worker_and_timer_join_happen_outside_task_and_ledger_locks() {
-    struct OnExit(Weak<Task>);
+fn assert_tls_observation_during_original_join(hold_ledger: bool) {
+    struct OnExit {
+        original: Weak<Task>,
+        entered: mpsc::SyncSender<()>,
+        release: mpsc::Receiver<()>,
+        observed: mpsc::SyncSender<Result<TaskView>>,
+        end: Instant,
+    }
     impl Drop for OnExit {
         fn drop(&mut self) {
-            if let Some(task) = self.0.upgrade() {
-                task.observe(false).unwrap();
-            }
+            // A TLS panic aborts the whole test process. Preserve the exact
+            // single observation result for assertion on the owning test.
+            let result = (|| {
+                self.entered.send(()).map_err(|_| UNAVAILABLE.to_string())?;
+                self.release
+                    .recv_timeout(self.end.saturating_duration_since(Instant::now()))
+                    .map_err(|_| UNAVAILABLE.to_string())?;
+                if Instant::now() >= self.end {
+                    return Err(UNAVAILABLE.to_string());
+                }
+                self.original.upgrade().ok_or(UNAVAILABLE)?.observe(false)
+            })();
+            // This one-result buffer cannot block. Dropping the test receiver
+            // on failure must not cause a second panic in thread destruction.
+            let _ = self.observed.send(result);
         }
     }
     thread_local! {static EXIT: std::cell::RefCell<Option<OnExit>>=const{std::cell::RefCell::new(None)};}
@@ -207,8 +224,20 @@ fn worker_and_timer_join_happen_outside_task_and_ledger_locks() {
     let task = fresh(&activity, request());
     task.bind(&runtime).unwrap();
     let original = Arc::downgrade(&task);
+    let (entered, entered_rx) = mpsc::sync_channel(1);
+    let (release, release_rx) = mpsc::sync_channel(1);
+    let (observed, observed_rx) = mpsc::sync_channel(1);
+    let end = Instant::now() + Duration::from_secs(5);
     task.spawn(move || {
-        EXIT.with_borrow_mut(|v| *v = Some(OnExit(original)));
+        EXIT.with_borrow_mut(|v| {
+            *v = Some(OnExit {
+                original,
+                entered,
+                release: release_rx,
+                observed,
+                end,
+            })
+        });
         let _timer = codeswitch_workspace::ReviewDeadline::new(
             Instant::now() + Duration::from_secs(30),
             VolumeCancellation::default(),
@@ -218,10 +247,62 @@ fn worker_and_timer_join_happen_outside_task_and_ledger_locks() {
         Ok(None)
     })
     .unwrap();
-    assert_eq!(joined(&task).joined, Some(true));
+    entered_rx
+        .recv_timeout(end.saturating_duration_since(Instant::now()))
+        .unwrap();
+    assert!(Instant::now() < end);
+    loop {
+        let joining = task
+            .state
+            .try_lock()
+            .map(|state| state.joining && state.native_joined.is_none())
+            .unwrap_or(false);
+        assert!(Instant::now() < end);
+        if joining {
+            break;
+        }
+        std::thread::yield_now();
+    }
+    // The retained observer is now joining this original handle while its TLS
+    // destructor waits. Do not poll observe(true) across the TLS observation.
+    // A deliberate ledger holder is the negative control for the old race.
+    let ledger = hold_ledger.then(|| activity.inner.try_lock().unwrap());
+    release.send(()).unwrap();
+    let observed = observed_rx
+        .recv_timeout(end.saturating_duration_since(Instant::now()))
+        .unwrap();
+    assert!(Instant::now() < end);
+    if hold_ledger {
+        assert_eq!(observed, Err(UNAVAILABLE.to_string()));
+    } else {
+        observed.unwrap();
+    }
+    drop(ledger);
+    let view = loop {
+        if let Ok(view) = task.observe(true) {
+            if view.joined.is_some() {
+                assert!(Instant::now() < end);
+                break view;
+            }
+        }
+        assert!(Instant::now() < end);
+        std::thread::yield_now();
+    };
+    assert_eq!(view.joined, Some(true));
+    assert!(view.original_timers_joined);
     // No positive publication marker: timers/resources stay retained even when
     // their threads ended. A generic return cannot shed this owner.
     assert!(task.resources().is_ok());
+}
+
+#[test]
+fn worker_and_timer_join_happen_outside_task_and_ledger_locks() {
+    assert_tls_observation_during_original_join(false);
+}
+
+#[test]
+fn original_tls_observation_reports_fixture_contention_without_panicking() {
+    assert_tls_observation_during_original_join(true);
 }
 
 #[test]

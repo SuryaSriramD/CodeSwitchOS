@@ -75,11 +75,21 @@ fn owner<T>(
     enabled: bool,
     body: impl FnOnce(&Fixture, &Prepared, &Path, &Path, &mut ManagedNativeTurn<'_, '_, '_>) -> T,
 ) -> T {
+    owner_runtime(scenario, enabled, 10_000, body)
+}
+
+fn owner_runtime<T>(
+    scenario: &str,
+    enabled: bool,
+    max_runtime_ms: u64,
+    body: impl FnOnce(&Fixture, &Prepared, &Path, &Path, &mut ManagedNativeTurn<'_, '_, '_>) -> T,
+) -> T {
     let f = Fixture::new(ChargeExposure::SubscriptionOnly, 2);
     let h = ManagedHarness::new(&f);
     let volume = h.volume();
     let workspace = h.prepare(&volume);
-    let (command, policy, marker) = synthetic_command(&f, workspace.root(), scenario);
+    let (command, policy, marker) =
+        synthetic_command_runtime(&f, workspace.root(), scenario, max_runtime_ms);
     let p = if enabled {
         opted_run(
             &f,
@@ -418,7 +428,7 @@ fn opted_profile_secret_oversized_or_ambiguous_request_remains_stop_only() {
 #[test]
 fn original_account_or_profile_revocation_after_user_intent_prevents_reply() {
     for reason in ["account", "profile"] {
-        owner("worker_input_owner", true, |f, p, _, marker, turn| {
+        owner_runtime("worker_input_owner", true, REVOCATION_RUNTIME_MS, |f, p, _, marker, turn| {
             let view = waiting(turn, 1);
             let answer = input(&view, 0);
             turn.answer_worker_input(&Actor::User, &answer).unwrap();

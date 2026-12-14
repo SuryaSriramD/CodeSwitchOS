@@ -2,7 +2,9 @@
 //! provider, qualification and mount. No credentials or provider inference.
 use super::{
     managed::ManagedHarness,
-    native_dispatch::{packaged_helper, synthetic_command},
+    native_dispatch::{
+        packaged_helper, synthetic_command, synthetic_command_runtime, REVOCATION_RUNTIME_MS,
+    },
     *,
 };
 use codeswitch_orchestrator::{
@@ -416,7 +418,7 @@ fn changed_authority_after_review_cannot_turn_queued_user_intent_into_inference(
         let execution = workspace
             .execution_binding(&h.binding, &VolumeOperationOptions::default())
             .unwrap();
-        let (command, policy, marker) = synthetic_command(&f, workspace.root(), "normal");
+        let (command, policy, marker) = synthetic_command_runtime(&f, workspace.root(), "normal", REVOCATION_RUNTIME_MS);
         let p = h.run_with_launch(&workspace, &command, &policy);
         let prepared = PreparedNativeWorkerTurn::prepare_with_admission(
             policy_fixture::admission(&f.store),

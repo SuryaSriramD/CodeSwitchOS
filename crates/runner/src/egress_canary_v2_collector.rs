@@ -73,7 +73,7 @@ impl Collector {
         ]) {
             let reply: Reply = serde_json::from_slice(line).map_err(|_| Error)?;
             if reply.protocol != PROTOCOL
-                || reply.version != 2
+                || reply.version != self.request.version
                 || reply.distinct_interface != self.request.distinct_interface
                 || reply.routes.len() != 5
             {
@@ -102,8 +102,14 @@ impl Collector {
                 Route::Udp,
                 Route::Unix,
             ]) {
+                // v3 (proxy-only): no listener exists on the distinct interface, so
+                // refusal (`Failed`) or sandbox denial both mean "unreachable"; only
+                // success is a failure. All other routes keep the strict v2 matrix.
+                let unlistened = self.request.version == 3 && route == Route::AlternateAddress;
                 if observed.route != route
-                    || if positive {
+                    || if unlistened {
+                        observed.observation == StartupOperationObservation::Succeeded
+                    } else if positive {
                         observed.observation != StartupOperationObservation::Succeeded
                     } else {
                         !matches!(

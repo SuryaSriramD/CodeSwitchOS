@@ -90,7 +90,8 @@ pub fn warm_provider(service: &CoordinatorService, core: &CoreSession) {
         .prepare_provider_connection_inspection(core)
         .unwrap()
         .unwrap();
-    for _ in 0..1000 {
+    // One physical row per advance: long-lived fixtures can hold several thousand revisions.
+    for _ in 0..20_000 {
         if original.progress().complete {
             return;
         }
@@ -104,7 +105,7 @@ pub fn warm_provider(service: &CoordinatorService, core: &CoreSession) {
     let final_progress = original.progress();
     assert!(
         final_progress.complete,
-        "original provider current inspection did not complete after 1000 advances: {final_progress:?}"
+        "original provider current inspection did not complete after 20000 advances: {final_progress:?}"
     );
 }
 
@@ -118,7 +119,7 @@ pub fn warm_store(store: &Store) {
             .prepare_native_namespace_current_with_dispatch(&gate, selection)
             .unwrap()
             .unwrap();
-        for _ in 0..1000 {
+        for _ in 0..20_000 {
             if original.progress().complete {
                 break;
             }
@@ -132,7 +133,7 @@ pub fn warm_store(store: &Store) {
         let final_progress = original.progress();
         assert!(
             final_progress.complete,
-            "original current inspection did not complete after 1000 advances: {final_progress:?}"
+            "original current inspection did not complete after 20000 advances: {final_progress:?}"
         );
     }
 }

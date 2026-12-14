@@ -404,9 +404,17 @@ fn new_core_recovery_preserves_existing_live_delivery_and_concurrent_retries_com
         .session;
     let command = recover_command(&p, before.revision, 128);
     let barrier = Arc::new(Barrier::new(2));
-    let workers: Vec<_> = (0..2)
+    // Each fresh store must complete its provider census before use; warm serially (the dispatch gate is exclusive).
+    let stores: Vec<_> = (0..2)
         .map(|_| {
             let store = Store::open(f.path(), &KEY).unwrap();
+            super::provider_fixture::warm_store(&store);
+            store
+        })
+        .collect();
+    let workers: Vec<_> = stores
+        .into_iter()
+        .map(|store| {
             let session = session.clone();
             let command = command.clone();
             let barrier = barrier.clone();
